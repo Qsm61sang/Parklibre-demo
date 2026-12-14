@@ -169,3 +169,22 @@ test('RC5 · scores identiques avec ex æquo, valeurs inconnues et filtres',()=>
   assert.deepEqual(list.map(a=>a.score),expected);
  }
 });
+
+const orleans={id_equipement:'00000000-0000-0000-0000-000000000001',nom:'Test',geo:{lat:47.9,lon:1.9},
+ etat_equipement:'en service',type_usagers:'tous',places_disponibles_temps_reel:'oui',
+ nb_places:'10',nb_places_disponibles:'2',taux_disponibilite:20,horodatage_maj_places_disponibles:new Date(now).toISOString()};
+for(const [label,patch,status,free=null] of [
+ ['comptage',{},'available',2],
+ ['zéro explicite',{nb_places_disponibles:'0',taux_disponibilite:0},'full',0],
+ ['travaux',{etat_equipement:'fermé pour travaux'},'closed'],
+ ['hors flux',{places_disponibles_temps_reel:'non'},'unknown'],
+ ['absent',{nb_places_disponibles:null,taux_disponibilite:0},'unknown'],
+ ['taux contradictoire',{taux_disponibilite:30},'unknown'],
+ ['capacité dépassée',{nb_places_disponibles:'11',taux_disponibilite:110},'unknown'],
+ ['expiré',{horodatage_maj_places_disponibles:new Date(now-900001).toISOString()},'unknown'],
+ ['futur',{horodatage_maj_places_disponibles:new Date(now+1).toISOString()},'unknown']
+])test('Orléans · '+label,()=>{
+ const p=normalizeRegional('Orléans',{...orleans,...patch},now);
+ assert.equal(p.status,status);
+ assert.equal(p.free,free);
+});

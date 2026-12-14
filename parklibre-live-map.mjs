@@ -1,11 +1,11 @@
-import {scoreEntries} from './parklibre-live.mjs?v=100rc8';
-import {nightSites} from './live-rates.mjs?v=100rc8';
+import {scoreEntries} from './parklibre-live.mjs?v=100rc10';
+import {nightSites} from './live-rates.mjs?v=100rc10';
 const sites=nightSites();
 const age=t=>{
  const minutes=Math.floor((Date.now()-t)/60000);
  return !Number.isFinite(minutes)||minutes<0?'Heure inconnue':minutes===0?'À l’instant':'Il y a '+minutes+' min';
 };
-import {loadNantes,loadBordeaux,loadRegional} from './parklibre-live.mjs?v=100rc8';
+import {loadNantes,loadBordeaux,loadRegional} from './parklibre-live.mjs?v=100rc10';
 
 
 const date=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',dateStyle:'short',timeStyle:'short'});
@@ -42,6 +42,7 @@ export function attachLive(map,L,base){
   Lille:{center:[50.636,3.064],load:()=>loadRegional('Lille'),source:'Métropole Européenne de Lille',license:'Licence Ouverte'},
   Marseille:{center:[43.2965,5.3698],load:()=>loadRegional('Marseille'),source:'Aix-Marseille-Provence · relevés à confirmer',license:'Licence Ouverte'},
   'La Rochelle':{center:[46.159,-1.152],load:()=>loadRegional('La Rochelle'),source:'La Rochelle · comptage différé',license:'Licence Ouverte'},
+  Orléans:{center:[47.902,1.909],load:()=>loadRegional('Orléans'),source:'Orléans Métropole',license:'Licence Ouverte 2.0'},
   Poitiers:{center:[46.581,0.34],load:()=>loadRegional('Poitiers'),source:'Grand Poitiers',license:'ODbL'},
   Grenoble:{center:[45.1885,5.7245],load:()=>loadRegional('Grenoble'),source:'SMMAG · Grenoble',license:'ODbL'},
   Lyon:{center:[45.7578,4.832],load:()=>loadRegional('Lyon'),source:'Lyon Parc Auto · Métropole de Lyon',license:'Licence Ouverte'},
@@ -435,7 +436,7 @@ export function attachLive(map,L,base){
   ].map(([color,text])=>{const span=element('span',text);span.style.color=color;return span}));
   const old=rows.filter(p=>Number.isFinite(p.time)&&now-p.time>900000).length;
   time.textContent=[latest>0?'Dernier relevé · '+age(latest):'Aucun relevé récent',
-   future&&future+' dates futures',old&&old+' expirés',city.value==='La Rochelle'&&'La Rochelle · différé',city.value==='Poitiers'&&'Grand Poitiers',city.value==='Grenoble'&&'SMMAG · horaires à vérifier',city.value==='Rennes'&&'P+R · solistes',city.value==='Marseille'&&'Comptages à vérifier'].filter(Boolean).join(' · ');
+   future&&future+' dates futures',old&&old+' expirés',city.value==='La Rochelle'&&'La Rochelle · différé',city.value==='Orléans'&&'Orléans Métropole',city.value==='Poitiers'&&'Grand Poitiers',city.value==='Grenoble'&&'SMMAG · horaires à vérifier',city.value==='Rennes'&&'P+R · solistes',city.value==='Marseille'&&'Comptages à vérifier'].filter(Boolean).join(' · ');
   ranking();
  }
  function clear(message){

@@ -78,6 +78,18 @@ export function normalizeRegional(city,r,now=Date.now(),processed=NaN){
   if(!/^17300-P-[0-9]+$/.test(id)||!(location?.lat>46.10&&location.lat<46.22&&location.lon>-1.25&&location.lon<-1.06))return null;
   n=r.free;
   open=true;
+ }else if(city==='Orléans'){
+  id=r.id_equipement;name=r.nom;location=r.geo;
+  if(!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(id)||
+     !Number.isFinite(location?.lat)||!Number.isFinite(location.lon)||
+     location.lat<47.75||location.lat>48.05||location.lon<1.7||location.lon>2.1)return null;
+  const count=v=>typeof v==='string'&&/^[0-9]+$/.test(v)?Number(v):null;
+  capacity=count(r.nb_places);n=count(r.nb_places_disponibles);
+  updatedAt=r.horodatage_maj_places_disponibles;
+  closed=r.etat_equipement==='fermé pour travaux';
+  open=r.etat_equipement==='en service'&&r.type_usagers==='tous'&&
+   r.places_disponibles_temps_reel==='oui'&&Number.isFinite(r.taux_disponibilite)&&
+   Math.abs(r.taux_disponibilite-100*n/capacity)<0.01;
  }else if(city==='Poitiers'){
   if(!Number.isSafeInteger(r.Id)||r.Id<0||typeof r._geopoint!=='string')return null;
   const [lat,lon]=r._geopoint.split(',').map(Number);
@@ -140,6 +152,7 @@ export function normalizeRegional(city,r,now=Date.now(),processed=NaN){
 
 const ampBase='https://data.ampmetropole.fr/api/explore/v2.1/catalog/datasets/disponibilites-des-places-de-parkings';
 const regionalFeeds={
+ Orléans:'https://data.orleans-metropole.fr/api/explore/v2.1/catalog/datasets/om-mobilite-parcs-stationnement/records?limit=100',
  'La Rochelle':'./larochelle.json',
  Poitiers:'https://data.grandpoitiers.fr/data-fair/api/v1/datasets/mobilites-stationnement-des-parkings-en-temps-reel/lines?size=100',
  Grenoble:'https://data.mobilites-m.fr/api/dyn/parking/json',

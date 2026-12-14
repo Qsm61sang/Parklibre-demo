@@ -12,7 +12,7 @@ const assert=require('node:assert/strict');
    await p.goto(process.env.BASE,{waitUntil:'domcontentloaded'});
    await p.waitForFunction(()=>navigator.serviceWorker.controller);
    const city=p.locator('#live-city');
-   for(const name of ['Lille','Marseille','La Rochelle','Poitiers','Grenoble','Lyon','Rennes','Strasbourg','Bordeaux','Nantes']){
+   for(const name of process.env.ORLEANS_ONLY?['Orléans']:['Orléans','Lille','Marseille','La Rochelle','Poitiers','Grenoble','Lyon','Rennes','Strasbourg','Bordeaux','Nantes']){
     await city.selectOption(name);
     if(name==='Rennes'&&process.env.RENNES_QUOTA){
      await p.locator('#live-state').filter({hasText:'Quota du fournisseur'}).waitFor();
