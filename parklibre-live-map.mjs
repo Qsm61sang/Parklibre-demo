@@ -4,7 +4,7 @@ const age=t=>{
  const minutes=Math.floor((Date.now()-t)/60000);
  return !Number.isFinite(minutes)||minutes<0?'Heure inconnue':minutes===0?'À l’instant':'Il y a '+minutes+' min';
 };
-import {loadNantes} from './parklibre-live.mjs';
+import {loadNantes,loadBordeaux} from './parklibre-live.mjs';
 
 
 const date=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',dateStyle:'short',timeStyle:'short'});
@@ -35,10 +35,27 @@ export function attachLive(map,L,base){
  const pins=new Map();
  let timer,expiry,generation=0,active=false,rows=[],partial=false;
  const control=L.control({position:'bottomleft'});
- const toggle=element('button','Live Nantes (bêta)');
+ const cities={
+  Nantes:{center:[47.2184,-1.5536],load:loadNantes,license:'ODbL'},
+  Bordeaux:{center:[44.8378,-0.5792],load:loadBordeaux,license:'Licence Ouverte'}
+ };
+ const city=element('select','');
+ city.id='live-city';city.setAttribute('aria-label','Ville en temps réel');
+ for(const name of Object.keys(cities))city.add(new Option(name,name));
+ const toggle=element('button','Temps réel');
+ function suggestCity(){
+  if(active)return;
+  for(const [name,config] of Object.entries(cities)){
+   if(map.distance(map.getCenter(),config.center)<20000)city.value=name;
+  }
+ }
+ suggestCity();map.on('moveend',suggestCity);
  toggle.id='live-toggle';
  toggle.setAttribute('aria-pressed','false');
- control.onAdd=()=>{L.DomEvent.disableClickPropagation(toggle);return toggle};
+ control.onAdd=()=>{
+  const bar=element('div','');bar.className='live-control';bar.append(city,toggle);
+  L.DomEvent.disableClickPropagation(bar);L.DomEvent.disableScrollPropagation(bar);return bar;
+ };
  control.addTo(map);
 
  const only=get('live-only'),near=get('live-near');
@@ -83,16 +100,31 @@ export function attachLive(map,L,base){
    (mode==='smart'?a.score-b.score:mode==='free'?(b.p.free??-1)-(a.p.free??-1):
     mode==='price'?(a.price??Infinity)-(b.price??Infinity):0)||a.d-b.d);
   const first=entries[0];
-  const note=mode==='smart'?'Rang moyen · distance, places'+(usePrice?', prix':' (prix incomplets)'):
-   mode==='price'?'Prix connus en tête des disponibles':'Disponibles en tête';
-  get('live-origin').textContent=note+' · '+duration.selectedOptions[0].text+' dès '+arrival+' (Paris). '+originLabel()+' Hors filtres classiques.';
+  const note=mode==='smart'?(usePrice?'Distance, places et prix':'Distance et places · prix exclus'):
+   mode==='price'?'Tarifs connus en premier':'Disponibles en premier';
+  const period=city.value==='Nantes'?' · '+duration.selectedOptions[0].text+' dès '+arrival:'';
+  get('live-origin').textContent=(partial&&rows.length?'Flux partiel · ':'')+note+period+'. '+originLabel()+' Hors filtres classiques.';
   const items=entries.map(({p,d,price},i)=>{
    const choice=i===0&&first.p.status==='available'&&(mode!=='price'||price!==null);
-   const button=element('button',(choice?'★ ':'')+p.name+' · '+label(p));
-   if(choice)button.dataset.choice='true';
-   button.append(element('small',displayDistance(d)+' · '+(price===null?'Tarif non vérifié':euros.format(price)+' · nuit Naolib')+' · '+age(p.time)));
+   const card=element('div','');card.className='live-card';
+   const button=element('button','');
+   if(choice){
+    button.dataset.choice='true';
+    button.append(element('strong',({smart:'Meilleur compromis',distance:'Le plus proche',free:'Le plus de places',price:'Tarif le plus bas connu'})[mode]));
+   }
+   button.append(p.name,element(p.status==='available'?'em':'span',(p.status==='available'?'':' · ')+label(p)),
+    element('small',displayDistance(d)+' · '+age(p.time)),
+    element('small',price===null?'Tarif non vérifié':euros.format(price)+' · nuit Naolib'));
    button.onclick=()=>locate(p);
-   return button;
+   card.append(button);
+   if(p.status==='available'){
+    const link=element('a','Y aller');
+    const [provider,url]=routeLinks(p.coords)[/iPhone|iPad|Macintosh/.test(navigator.userAgent)?0:1];
+    link.href=url.href;link.target='_blank';link.rel='noopener noreferrer';
+    link.setAttribute('aria-label','Y aller · '+p.name+' · '+provider);
+    card.append(link);
+   }
+   return card;
   });
   list.replaceChildren(...(items.length?items:[rows.length?'Aucune place confirmée':state.textContent]));
  }
@@ -135,7 +167,7 @@ export function attachLive(map,L,base){
     pin.setIcon(icon(type,text));
    }
    const popup=element('div','');
-   popup.append(element('strong',p.name),element('p',label(p)),element('small','Nantes Métropole · ODbL · '+stamp(p)));
+   popup.append(element('strong',p.name),element('p',label(p)),element('small',city.value+' Métropole · '+cities[city.value].license+' · '+stamp(p)));
    if(pin.getPopup())pin.setPopupContent(popup);
    else pin.bindPopup(popup,{maxWidth:210});
   }
@@ -147,7 +179,7 @@ export function attachLive(map,L,base){
    ['#64edb5',totals.available+' avec places'],['#ff939e',totals.full+' complet'+(totals.full===1?'':'s')],
    ['#ffd493','! '+totals.limited+' limités ou fermés'],['#d7e1ef','? '+totals.unknown+' inconnu'+(totals.unknown===1?'':'s')]
   ].map(([color,text])=>{const span=element('span',text);span.style.color=color;return span}));
-  time.textContent='Nantes Métropole · '+(latest>0?'Dernier relevé · '+age(latest):'Aucun relevé récent')+' · P = parkings · ≥ minimum connu';
+  time.textContent=city.value+' Métropole · '+(latest>0?'Dernier relevé · '+age(latest):'Aucun relevé récent')+' · P = parkings · ≥ minimum connu';
   ranking();
  }
  function clear(message){
@@ -160,7 +192,7 @@ export function attachLive(map,L,base){
   const run=++generation;
   if(!navigator.onLine)return clear('Hors ligne');
   if(!rows.length)state.textContent='Actualisation…';
-  const results=await loadNantes();
+  const results=await cities[city.value].load();
   if(run!==generation||!active)return;
   partial=results.some(r=>r.status==='rejected'||!r.value.length);
   const records=new Map();
@@ -178,16 +210,25 @@ export function attachLive(map,L,base){
   if(rows.length)render();
   else clear('Disponibilité inconnue · aucun relevé');
  }
+ function startCity(){
+  generation++;clearInterval(timer);clear('Actualisation…');
+  compare.querySelector('summary').textContent=city.value+' · en direct';
+  const noPrices=city.value==='Bordeaux';
+  sort.querySelector('[value=price]').disabled=noPrices;
+  if(noPrices&&sort.value==='price')sort.value='smart';
+  map.setView(cities[city.value].center,12,{animate:false});
+  refresh();timer=setInterval(()=>{if(rows.length)render();refresh()},60000);
+ }
+ city.onchange=()=>{if(active)startCity();else toggle.click()};
  toggle.onclick=()=>{
   active=!active;
   toggle.setAttribute('aria-pressed',String(active));
-  toggle.textContent=active?'Live Nantes · quitter':'Live Nantes (bêta)';
+  toggle.textContent=active?'Quitter le direct':'Temps réel';
   info.hidden=compare.hidden=!active;
   info.parentNode.classList.toggle('live-on',active);
   if(active){
    near.disabled=true;base.remove();layer.addTo(map);
-   map.setView([47.2184,-1.5536],12);
-   refresh();timer=setInterval(()=>{if(rows.length)render();refresh()},60000);
+   startCity();
   }else{
    generation++;clearInterval(timer);clear('');layer.remove();base.addTo(map);compare.open=false;
   }
