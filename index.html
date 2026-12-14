@@ -2,12 +2,16 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-/pWcxWgoUmJjRlawxXRqB2BcKy3+0/A2g8sJREYkEn/jaKzqCkEeHtRpQ5mjvsvO'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-Nl5ApTPjSBxSEfatj3LdfkFGS7TbipXY5nBLCYL7dLlSTxe/smiSMDdc+rcJ6daC'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-dtJw3msFYRqID6jKhMWGjxGS5pRmAxRZn3HMwVpgxDm4FNKefl+1LFUsxXfk79+n'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-mp+gOzUZoEMIZ4ZtbaBr8ct3Tmda+CcZ7Bbgoq9fmn6jHCfm1HsGabzJhrmGV9uZ'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="referrer" content="no-referrer">
-<title>ParkLibre V1.0 RC13</title>
+<link rel="manifest" href="./app.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="./park-180.png">
+<meta name="apple-mobile-web-app-title" content="ParkLibre">
+<meta name="mobile-web-app-capable" content="yes">
+<title>ParkLibre V1.0 RC14</title>
 <link rel="icon" href="./favicon.ico" type="image/x-icon" sizes="64x64">
 <link rel="stylesheet" href="./vendor/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H">
 <link rel="stylesheet" href="./vendor/MarkerCluster.css" integrity="sha384-pmjIAcz2bAn0xukfxADbZIb3t8oRT9Sv0rvO+BR5Csr6Dhqq+nZs59P0pPKQJkEV">
@@ -335,12 +339,17 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
 .car-here{display:block;width:100%;margin:8px 0}
 .car-pin{background:#ffcc64;color:#101827;display:grid;place-items:center;border:2px solid white;border-radius:12px;font-weight:bold}
 @media(max-width:390px){.top .version{display:none}}
+#install-guide summary{display:flex;align-items:center;min-height:44px;color:var(--green);font-weight:700;cursor:pointer}
+#install-guide summary:after{content:"＋";margin-left:auto}
+#install-guide[open] summary:after{content:"−"}
+#car-open,#live-radius,#live-sort{min-height:44px}
+@media(display-mode:standalone){#install-guide{display:none}}
 </style>
 </head>
 <body>
 <div class="app">
 <header>
- <div class="top"><div><h1>Park<span>Libre</span></h1><p class="muted">Ne tourne plus en rond</p></div><button id="car-open" aria-label="Ma voiture">Ma voiture</button><span class="version">V1.0 RC13</span></div>
+ <div class="top"><div><h1>Park<span>Libre</span></h1><p class="muted">Ne tourne plus en rond</p></div><button id="car-open" aria-label="Ma voiture">Ma voiture</button><span class="version">V1.0 RC14</span></div>
  <div id="filter-home">
  <div id="choices">
  <div class="filters">
@@ -400,6 +409,11 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
  </section>
  <section class="view-panel" id="settings-panel" aria-labelledby="settings-title" hidden>
   <div class="panel-heading"><h2 id="settings-title" tabindex="-1">Réglages</h2><button class="icon-button" data-map aria-label="Retour à la carte">×</button></div>
+  <details id="install-guide"><summary>Installer ParkLibre · RC14</summary>
+   <p>Sur iPhone, ouvre le site dans Safari puis choisis Partager et Sur l’écran d’accueil. Active le mode app web si proposé.</p>
+   <p>Sur Android, ouvre le menu de Chrome puis Installer l’application ou Ajouter à l’écran d’accueil.</p>
+   <p class="muted">Démo temporaire. Une installation peut avoir son propre stockage. Vérifie tes favoris et ta voiture avant de fermer le navigateur.</p>
+  </details>
   <h3>Confidentialité</h3>
   <p class="muted">L’adresse saisie est envoyée au service de géocodage. Les favoris restent dans ce navigateur. L’historique est désactivé par défaut et peut être activé ici. La position GPS précise reste en mémoire pendant la session, sauf enregistrement volontaire dans Ma voiture. Efface ce point séparément dans Ma voiture. Oublier le GPS conserve les secteurs consultés. Les fournisseurs de cartes et Overpass peuvent déduire la zone affichée. Le chargement de la carte utilise un secteur arrondi. Les données publiques de chaque secteur sont conservées dans ce navigateur jusqu’à 24 heures.</p>
   <label><input id="remember-history" type="checkbox"> Enregistrer mes prochaines recherches</label>
@@ -2002,7 +2016,12 @@ map.on('moveend',()=>{
  scheduleArea(offline || (hit && Date.now()-hit.time<300000) ? 0 : 650);
 });
 
-new ResizeObserver(()=>map.invalidateSize({pan:true,debounceMoveend:true})).observe(document.getElementById('map'));
+// Keep Leaflet layout writes outside the browser's resize notification cycle.
+let mapResizeFrame;
+new ResizeObserver(()=>{
+ cancelAnimationFrame(mapResizeFrame);
+ mapResizeFrame=requestAnimationFrame(()=>map.invalidateSize({pan:true,debounceMoveend:true}));
+}).observe(map.getContainer());
 
 let activeView = 'map';
 const views = ['search','favorites','settings','nearest','compare'];
@@ -2889,6 +2908,6 @@ if('serviceWorker' in navigator && !loadedFromOfflineShell){
 }
 
 </script>
-<script type="module" src="./parklibre-live-start.mjs?v=100rc13"></script>
+<script type="module" src="./parklibre-live-start.mjs?v=100rc14"></script>
 </body>
 </html>
