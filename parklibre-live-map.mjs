@@ -1,16 +1,16 @@
-import {scoreEntries,walkMinutes} from './parklibre-live.mjs?v=100rc14';
-import {nightSites} from './live-rates.mjs?v=100rc14';
+import {scoreEntries,walkMinutes} from './parklibre-live.mjs?v=100rc15';
+import {nightSites} from './live-rates.mjs?v=100rc15';
 const sites=nightSites();
 const age=t=>{
  const minutes=Math.floor((Date.now()-t)/60000);
  return !Number.isFinite(minutes)||minutes<0?'Heure inconnue':minutes===0?'À l’instant':'Il y a '+minutes+' min';
 };
-import {loadNantes,loadBordeaux,loadRegional} from './parklibre-live.mjs?v=100rc14';
+import {loadNantes,loadBordeaux,loadRegional} from './parklibre-live.mjs?v=100rc15';
 
 
 const date=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',dateStyle:'short',timeStyle:'short'});
 const labels={reported:'Comptage à confirmer',full:'Complet',threshold:'Seuil de saturation atteint',closed:'Fermé',restricted:'Accès restreint',uncounted:'Sans comptage',unknown:'Disponibilité inconnue'};
-const label=p=>p.time>Date.now()?'Heure future · disponibilité inconnue':p.status==='reported'?'Annonce à vérifier · '+p.reported+' places libres':p.status==='available'?p.free+(p.free===1?' place libre':' places libres'):labels[p.status];
+const label=p=>p.time>Date.now()?'Heure future · disponibilité inconnue':p.invalidClock?'Horodatage incohérent · disponibilité inconnue':p.status==='reported'?'Annonce à vérifier · '+p.reported+' places libres':p.status==='available'?p.free+(p.free===1?' place libre':' places libres'):labels[p.status];
 const kind=p=>p.status==='reported'?'unknown':['restricted','closed','threshold'].includes(p.status)?'limited':p.status;
 const stamp=p=>Number.isFinite(p.time)?date.format(p.time)+' · Paris':'Heure inconnue';
 function element(tag,text){
@@ -438,7 +438,7 @@ export function attachLive(map,L,base){
   layer.refreshClusters();
   near.disabled=!totals.available;
   if(Number.isFinite(next))expiry=setTimeout(render,Math.max(1,next-now));
-  const future=rows.filter(p=>p.time>now).length;
+  const future=rows.filter(p=>p.time>now||p.invalidClock).length;
   const feedLabel=future===rows.length?'dates incohérentes':cities[city.value]?.provisional?'en vérification':'flux reçu';
   state.textContent=rows.length+' relevés · '+(partial&&future!==rows.length?'flux partiel':feedLabel);
   counts.replaceChildren(...[
@@ -447,7 +447,7 @@ export function attachLive(map,L,base){
   ].map(([color,text])=>{const span=element('span',text);span.style.color=color;return span}));
   const old=rows.filter(p=>Number.isFinite(p.time)&&now-p.time>900000).length;
   time.textContent=[latest>0?'Dernier relevé · '+age(latest):'Aucun relevé récent',
-   future&&future+' dates futures',old&&old+' expirés',city.value==='La Rochelle'&&'La Rochelle · différé',city.value==='Orléans'&&'Orléans Métropole',city.value==='Poitiers'&&'Grand Poitiers',city.value==='Grenoble'&&'SMMAG · horaires à vérifier',city.value==='Rennes'&&'P+R · solistes',cities[city.value]?.provisional&&'Comptages à vérifier'].filter(Boolean).join(' · ');
+   future&&future+' dates incohérentes',old&&old+' expirés',city.value==='La Rochelle'&&'La Rochelle · différé',city.value==='Orléans'&&'Orléans Métropole',city.value==='Poitiers'&&'Grand Poitiers',city.value==='Grenoble'&&'SMMAG · horaires à vérifier',city.value==='Rennes'&&'P+R · solistes',cities[city.value]?.provisional&&'Comptages à vérifier'].filter(Boolean).join(' · ');
   ranking();
  }
  function clear(message){
@@ -479,6 +479,14 @@ export function attachLive(map,L,base){
   if(rows.length)render();
   else{
    const quota=results.find(x=>x.reason?.message==='quota')?.reason;
+   if(quota){
+    clearInterval(timer);
+    timer=setTimeout(()=>{
+     if(!active)return;
+     if(run===generation)refresh();
+     timer=setInterval(()=>{if(rows.length)render();refresh()},60000);
+    },Math.max(1000,quota.retryAt-Date.now()+250));
+   }
    clear(quota?'Quota du fournisseur atteint · nouvel essai dès le '+date.format(quota.retryAt)+' (Paris)':'Disponibilité inconnue · aucun relevé');
   }
  }

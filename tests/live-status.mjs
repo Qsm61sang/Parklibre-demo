@@ -80,6 +80,7 @@ test('Lille · date future exclue et fermeture prioritaire',()=>{
  const read=fields=>normalizeRegional('Lille',{properties:{...f,...fields}},now);
  assert.equal(read({}).free,2);
  assert.equal(read({dtdate:new Date(now+1000).toISOString()}).free,null);
+ assert.equal(read({dtdate:new Date(now+1000).toISOString()}).invalidClock,true);
  assert.equal(read({etat:'FERME'}).status,'closed');
 });
 test('Marseille · aucun comptage incertain ne devient une disponibilité',()=>{
@@ -156,6 +157,7 @@ test('Poitiers · une date postérieure à la publication reste exclue même apr
  const read=fields=>normalizeRegional('Poitiers',{...row,...fields},now);
  assert.equal(read({}).free,3);
  assert.equal(read({_updatedAt:new Date(now-5000).toISOString()}).free,null);
+ assert.equal(read({_updatedAt:new Date(now-5000).toISOString()}).invalidClock,true);
  assert.equal(read({taux_doccupation:5}).free,null);
  assert.equal(read({_geopoint:null}),null);
 });

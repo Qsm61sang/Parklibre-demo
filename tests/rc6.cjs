@@ -36,6 +36,15 @@ assert.equal(Object.keys(items).length,ids.length);
    },ids.map(id=>items[id]));
    console.log(engine.name(),report);
    assert.deepEqual(report,{notice:true,routes:0,prices:[3.8,5],tests:[false,true,false,false,false,true],lyon:[true,false],included:[false,true,false,true]});
+   assert.deepEqual(await p.evaluate(([c,v])=>{
+    parkings=[v];streets=[];
+    byId('compare-date').value='2026-12-31';
+    byId('compare-arrival').value='23:30';
+    renderComparison();
+    const later=plannedStay('2027-01-03','06:00',60);
+    return [checkedHours(v,later.end),suitableStay(c,later,'06:00',60),
+     byId('stay-status').textContent.includes('Tarifs exclus'),document.querySelectorAll('#comparison-results .quote').length];
+   },[items[ids[1]],items[ids[3]]]),['Horaires à revérifier',true,true,0]);
    await p.clock.setFixedTime(new Date('2026-12-31T23:00:00Z'));
    assert(await p.evaluate(rows=>rows.every(x=>!visibleTariff(x).prices),[items[ids[1]],items[ids[3]]]));
    assert.deepEqual(errors,[]);

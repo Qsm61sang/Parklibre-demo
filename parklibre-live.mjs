@@ -72,7 +72,7 @@ function ampDate(value,processed){
 // SMMAG, ODbL · 2026-12-14 · scripts/grenoble-sites.py
 const grenobleSites={"38185-P-001": ["ESTACADE", 45.18878, 5.716033, 581], "38185-P-002": ["GARES - EUROPOLE", 45.191959, 5.712008, 548], "38185-P-003": ["HOCHE - CENTRE", 45.185748, 5.726327, 660], "38185-P-004": ["SAINTE-CLAIRE LES HALLES", 45.190778, 5.729321, 285], "38185-P-005": ["NOTRE DAME - MUSÉE", 45.194399, 5.732239, 851], "38185-P-006": ["MONTORGE - TELEPHERIQUE", 45.191835, 5.725235, 517], "38185-P-007": ["SAINT-BRUNO", 45.185621, 5.712443, 120], "38185-P-008": ["VERDUN - PREFECTURE", 45.18897, 5.732018, 110], "38185-P-009": ["CHAVANT", 45.185612, 5.731463, 394], "38185-P-010": ["GEANTS", 45.162166, 5.738663, 304], "38185-P-011": ["VALLIER-CATANE", 45.181035, 5.70503, 492], "38185-P-012": ["STADE - PALAIS DES SPORTS", 45.188365, 5.741289, 400], "38185-P-013": ["PRESQU'ILE", 45.20445, 5.701214, 475], "38185-P-014": ["GARES - PALAIS DE JUSTICE", 45.1935, 5.711838, 396], "38185-P-015": ["VAUCANSON", 45.188401, 5.728358, 120], "38185-P-016": ["GARE ROUTIERE", 45.194345, 5.713614, 200], "38185-P-017": ["GRENOBLE - ESPLANADE", 45.199166, 5.717306, 95]};
 export function normalizeRegional(city,r,now=Date.now(),processed=NaN){
- let id,name,location,updatedAt,capacity,n,open,closed;
+ let id,name,location,updatedAt,capacity,n,open,closed,inconsistent=false;
  if(city==='La Rochelle'){
   ({id,name,location,updatedAt,capacity}=r);
   if(!/^17300-P-[0-9]+$/.test(id)||!(location?.lat>46.10&&location.lat<46.22&&location.lon>-1.25&&location.lon<-1.06))return null;
@@ -98,6 +98,7 @@ export function normalizeRegional(city,r,now=Date.now(),processed=NaN){
   updatedAt=r.Dernière_mise_à_jour_Base;
   const published=Date.parse(r._updatedAt);
   n=r.Places;capacity=r.Capacite;
+  inconsistent=Date.parse(updatedAt)>published;
   open=typeof r._updatedAt==='string'&&r._updatedAt.endsWith('Z')&&published<=now&&Date.parse(updatedAt)<=published&&
    Number.isFinite(r.taux_doccupation)&&Math.abs(r.taux_doccupation-100*(1-n/capacity))<0.1;
  }else if(city==='Grenoble'){
@@ -146,7 +147,7 @@ export function normalizeRegional(city,r,now=Date.now(),processed=NaN){
  if(fresh&&closed)status='closed';
  else if(fresh&&open&&valid)status=Object.hasOwn(ampCities,city)?'reported':n===0?'full':'available';
  if(city==='Lille'&&status==='full'&&r.properties.etat==='LIBRE')status='unknown';
- return {id:city+':'+id,name,location,reported:status==='reported'?n:null,updatedAt:Number.isFinite(t)?updatedAt:null,status,
+ return {id:city+':'+id,name,location,invalidClock:inconsistent||t>now,reported:status==='reported'?n:null,updatedAt:Number.isFinite(t)?updatedAt:null,status,
   free:status==='available'||status==='full'?n:null,capacity:valid?capacity:null};
 }
 
