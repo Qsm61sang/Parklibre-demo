@@ -17,6 +17,7 @@ const assert=require('node:assert/strict');
     if(name==='Rennes'&&process.env.RENNES_QUOTA){
      await p.locator('#live-state').filter({hasText:'Quota du fournisseur'}).waitFor();
      assert(await p.isDisabled('#live-best'));
+     assert.match(await p.locator('#live-state').innerText(),/nouvel essai/);
      console.log(engine.name(),'Rennes 429 simulé OK');
      continue;
     }

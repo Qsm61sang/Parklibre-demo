@@ -121,19 +121,37 @@ const regionalFeeds={
  Strasbourg:'https://data.strasbourg.eu/api/explore/v2.1/catalog/datasets/occupation-parkings-temps-reel/records?limit=100'
 };
 const regionalPause=new Map();
+function quotaError(retryAt){
+ return Object.assign(Error('quota'),{retryAt});
+}
+function pausedUntil(city){
+ const key='parklibre.quota.v1:'+city;
+ let until=regionalPause.get(city)||0;
+ try{
+  const saved=Number(localStorage.getItem(key));
+  if(saved>Date.now()&&saved<=Date.now()+86400000)until=Math.max(saved,until);
+  else if(saved)localStorage.removeItem(key);
+ }catch{} // Storage can be disabled.
+ return until;
+}
 async function verifyRegionalResponse(city,response){
  if(response.status===429){
   const limit=await response.json().catch(()=>({}));
   const reset=Date.parse(limit?.reset_time);
   const now=Date.now();
-  regionalPause.set(city,reset>now&&reset<=now+86400000?reset:now+900000);
-  throw Error('quota');
+  const retry=response.headers?.get('Retry-After');
+  const stamp=/^\d+$/.test(retry)?now+Number(retry)*1000:Date.parse(retry);
+  const until=Math.max(...[stamp,reset,pausedUntil(city)].filter(t=>t>now&&t<=now+86400000),0)||now+900000;
+  regionalPause.set(city,until);
+  try{localStorage.setItem('parklibre.quota.v1:'+city,String(until))}catch{}
+  throw quotaError(until);
  }
  if(!response.ok)throw Error('HTTP '+response.status);
 }
 export function loadRegional(city,fetcher=fetch){
  return Promise.allSettled([(async()=>{
-  if(regionalPause.get(city)>Date.now())throw Error('quota');
+  const until=pausedUntil(city);
+  if(until>Date.now())throw quotaError(until);
   const response=await fetcher(regionalFeeds[city],{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:AbortSignal.timeout(10000)});
   await verifyRegionalResponse(city,response);
   const doc=await response.json();
@@ -146,8 +164,12 @@ export function loadRegional(city,fetcher=fetch){
   const raw=city==='Lyon'?doc:city==='Lille'?doc.features:doc.results;
   const total=city==='Lille'?doc.numberMatched:doc.total_count;
   if(!Array.isArray(raw)||!raw.length||(city!=='Lyon'&&total!==raw.length))throw Error('Flux incomplet');
-  const rows=raw.filter(r=>city!=='Marseille'||r.commune==='MARSEILLE').map(r=>normalizeRegional(city,r,Date.now(),processed));
-  if(rows.some(r=>!r)||new Set(rows.map(r=>r.id)).size!==rows.length)throw Error('Identifiants ambigus');
-  return rows;
+  const rows=raw.filter(r=>!r||city!=='Marseille'||r.commune==='MARSEILLE').map(r=>r&&normalizeRegional(city,r,Date.now(),processed));
+  const counts=new Map();
+  for(const r of rows)if(r)counts.set(r.id,(counts.get(r.id)||0)+1);
+  const unique=rows.filter(r=>r&&counts.get(r.id)===1);
+  if(!unique.length)throw Error('Identifiants ambigus');
+  if(unique.length!==rows.length)unique.partial=true;
+  return unique;
  })()]);
 }

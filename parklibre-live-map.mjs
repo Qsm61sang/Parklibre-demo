@@ -1,10 +1,10 @@
-import {nightSites} from './live-rates.mjs?v=099';
+import {nightSites} from './live-rates.mjs?v=100rc1';
 const sites=nightSites();
 const age=t=>{
  const minutes=Math.floor((Date.now()-t)/60000);
  return !Number.isFinite(minutes)||minutes<0?'Heure inconnue':minutes===0?'À l’instant':'Il y a '+minutes+' min';
 };
-import {loadNantes,loadBordeaux,loadRegional} from './parklibre-live.mjs?v=099';
+import {loadNantes,loadBordeaux,loadRegional} from './parklibre-live.mjs?v=100rc1';
 
 
 const date=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',dateStyle:'short',timeStyle:'short'});
@@ -345,12 +345,13 @@ export function attachLive(map,L,base){
   layer.refreshClusters();
   near.disabled=!totals.available;
   if(Number.isFinite(next))expiry=setTimeout(render,Math.max(1,next-now));
-  state.textContent=rows.length+' relevés · '+(partial?'flux partiel':'flux reçu');
+  const future=rows.filter(p=>p.time>now).length;
+  const feedLabel=future===rows.length?'dates incohérentes':city.value==='Marseille'?'en vérification':'flux reçu';
+  state.textContent=rows.length+' relevés · '+(partial?'flux partiel':feedLabel);
   counts.replaceChildren(...[
    ['#64edb5',totals.available+' disponibles'],['#ff939e',totals.full+' complet'+(totals.full===1?'':'s')],
    ['#ffd493','! '+totals.limited+' limités/fermés'],['#d7e1ef','? '+totals.unknown+' inconnu'+(totals.unknown===1?'':'s')]
   ].map(([color,text])=>{const span=element('span',text);span.style.color=color;return span}));
-  const future=rows.filter(p=>p.time>now).length;
   const old=rows.filter(p=>Number.isFinite(p.time)&&now-p.time>900000).length;
   time.textContent=[latest>0?'Dernier relevé · '+age(latest):'Aucun relevé récent',
    future&&future+' dates futures',old&&old+' expirés',city.value==='Rennes'&&'P+R · solistes',city.value==='Marseille'&&'Comptages à vérifier'].filter(Boolean).join(' · ');
@@ -369,7 +370,7 @@ export function attachLive(map,L,base){
   if(!rows.length)state.textContent='Actualisation…';
   const results=await cities[city.value].load();
   if(run!==generation||!active)return;
-  partial=results.some(r=>r.status==='rejected'||!r.value.length);
+  partial=results.some(r=>r.status==='rejected'||r.value.partial||!r.value.length);
   const records=new Map();
   for(const result of results){
    if(result.status!=='fulfilled')continue;
@@ -383,8 +384,10 @@ export function attachLive(map,L,base){
   }
   rows=[...records.values()];
   if(rows.length)render();
-  else clear(results.some(x=>x.reason?.message==='quota')?
-   'Quota du fournisseur atteint · disponibilités inconnues':'Disponibilité inconnue · aucun relevé');
+  else{
+   const quota=results.find(x=>x.reason?.message==='quota')?.reason;
+   clear(quota?'Quota du fournisseur atteint · nouvel essai dès le '+date.format(quota.retryAt)+' (Paris)':'Disponibilité inconnue · aucun relevé');
+  }
  }
  function startCity(keepView=false){
   generation++;clearInterval(timer);clear('Actualisation…');
@@ -396,7 +399,7 @@ export function attachLive(map,L,base){
   if(!keepView)map.setView(cities[city.value].center,12,{animate:false});
   refresh();timer=setInterval(()=>{if(rows.length)render();refresh()},60000);
  }
- city.onchange=()=>{resetDestination();if(active)startCity();else toggle.click()};
+ city.onchange=()=>{only.setAttribute('aria-pressed','false');resetDestination();if(active)startCity();else toggle.click()};
  toggle.onclick=()=>{
   active=!active;
   toggle.setAttribute('aria-pressed',String(active));

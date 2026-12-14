@@ -98,3 +98,25 @@ test('Quota · aucun deuxième appel pendant la pause',async()=>{
  for(let i=0;i<2;i++)assert.equal((await loadRegional('Rennes',fail))[0].reason.message,'quota');
  assert.equal(count,1);
 });
+test('Lille · exclut les deux doublons et conserve le site indépendant',async()=>{
+ const row=id=>({properties:{id,nom:'Test',etat:'OUVERT',nbr_libre:2,nbr_total:4,dtdate:new Date().toISOString()}});
+ const [batch]=await loadRegional('Lille',async()=>({ok:true,json:async()=>({numberMatched:4,features:[row('A'),row('B'),null,row('A')]})}));
+ assert.equal(batch.value.partial,true);
+ assert.deepEqual(batch.value.map(p=>p.id),['Lille:B']);
+});
+test('Quota persistant après rechargement, Retry-After sans JSON',async()=>{
+ const store=new Map();
+ const original=Object.getOwnPropertyDescriptor(globalThis,'localStorage');
+ Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v)}});
+ try{
+  let calls=0;
+  const fail=async()=>{calls++;return new Response('pause',{status:429,headers:{'Retry-After':'120'}})};
+  const start=Date.now();
+  for(const n of [1,2]){
+   const mod=await import('../parklibre-live.mjs?reload='+n);
+   const [r]=await mod.loadRegional('Rennes',fail);
+   assert.ok(r.reason.retryAt>=start+120000&&r.reason.retryAt<=Date.now()+120000);
+  }
+  assert.equal(calls,1);
+ }finally{if(original)Object.defineProperty(globalThis,'localStorage',original);else delete globalThis.localStorage}
+});
