@@ -68,7 +68,7 @@ jobs:
             await cached.context().setOffline(true);
             await cached.reload({waitUntil:'domcontentloaded'});
             await cached.locator('#map').waitFor();
-            await cached.getByRole('button',{name:'Live Nantes (bêta)',exact:true}).waitFor();
+            await cached.getByRole('button',{name:'Temps réel',exact:true}).waitFor();
             console.log('PASS: cached modules and offline reload');
           } finally {await browser.close();}
           JS

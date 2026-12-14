@@ -1,4 +1,4 @@
-# Smart Live 0.9.2 — démonstration
+# Smart Live 0.9.3 — démonstration
 
 ## Nantes
 
@@ -14,9 +14,9 @@ La commande python scripts/live-rates.py extrait uniquement les grilles nocturne
 
 ## Recherche du 14 décembre 2026
 
-Aucune des sources ci-dessous n'est interrogée par l'application.
+Seul Bordeaux est activé en plus de Nantes. La sélection du mode Temps réel déclenche une requête par source de la ville choisie toutes les 60 secondes. Les liens Y aller envoient la destination au service de cartographie choisi par la plateforme uniquement après activation.
 
-- [Bordeaux](https://datahub.bordeaux-metropole.fr/api/explore/v2.1/catalog/datasets/st_park_p/records?limit=100) — Licence Ouverte. 100 fiches. Contrôler que mdate date bien la mesure de libres et vérifier les valeurs de connecte.
+- [Bordeaux](https://datahub.bordeaux-metropole.fr/api/explore/v2.1/catalog/datasets/st_park_p/records?limit=100) — Licence Ouverte. 100 fiches. Le champ mdate date la modification de la fiche, sans garantie sur l'instant exact du comptage. Le direct exige connecte égal à 1, une modification de moins de 15 minutes, un état cohérent et un nombre de places compris entre zéro et total. Les fiches fermées ne proposent pas d'itinéraire. Deux sites portent CUBPK117, donc la clé utilisée est gid. Si l'inventaire dépasse la limite de 100 lignes, le chargement est refusé pour éviter un classement tronqué.
 - [Strasbourg](https://data.strasbourg.eu/api/explore/v2.1/catalog/datasets/occupation-parkings-temps-reel/records?limit=100) — Licence Ouverte Etalab. 36 lignes. Exemple de ts postérieur à l'heure UTC de collecte. Vérifier le fuseau sans corriger arbitrairement l'heure.
 - [Rennes](https://data.rennesmetropole.fr/api/explore/v2.1/catalog/datasets/export-api-parking-citedia/records?limit=30) — ODbL. 10 lignes avec free, sans horodatage individuel observé.
 - [Montpellier](https://data.montpellier3m.fr/dataset/disponibilite-des-places-dans-les-parkings-de-montpellier-mediterranee-metropole) — ODbL. API temps réel et historique annoncés. Accès direct sans clé à confirmer.

@@ -28,3 +28,29 @@ export async function loadNantes(fetcher = fetch) {
  return data.results.filter(r => r && typeof r === 'object' && !Array.isArray(r) && ((typeof r.grp_identifiant === 'string' && r.grp_identifiant.trim() !== '') || Number.isFinite(r.grp_identifiant))).map(r=>({...normalize(r),id:`${dataset}:${r.grp_identifiant}`}));
  }));
 }
+
+// Bordeaux Métropole, Licence Ouverte. mdate is the record modification time.
+export function normalizeBordeaux(r,now=Date.now()){
+ const {gid,nom,libres:n,total,connecte,etat,mdate,geo_point_2d}=r;
+ const age=typeof mdate==='string'?now-Date.parse(mdate):NaN;
+ const valid=Number.isInteger(n)&&Number.isInteger(total)&&total>0&&n>=0&&n<=total;
+ let status='unknown';
+ if(connecte===1&&age>=0&&age<=900000){
+  if(etat==='FERME')status='closed';
+  else if(valid&&etat==='LIBRE'&&n>0)status='available';
+  else if(valid&&etat==='COMPLET'&&n===0)status='full';
+ }
+ return {id:'bordeaux:'+gid,name:nom,location:geo_point_2d,updatedAt:mdate,status,
+  free:['available','full'].includes(status)?n:null};
+}
+export function loadBordeaux(fetcher=fetch){
+ return Promise.allSettled([(async()=>{
+  const res=await fetcher('https://datahub.bordeaux-metropole.fr/api/explore/v2.1/catalog/datasets/st_park_p/records?limit=100',
+   {cache:'no-store',signal:AbortSignal.timeout(10000)});
+  if(!res.ok)throw Error('Bordeaux HTTP '+res.status);
+  const {results,total_count}=await res.json();
+  if(!Array.isArray(results)||results.length!==total_count||
+   results.some(r=>!r?.gid)||new Set(results.map(r=>String(r.gid))).size!==results.length)throw Error('Inventaire Bordeaux incomplet');
+  return results.map(r=>normalizeBordeaux(r));
+ })()]);
+}
