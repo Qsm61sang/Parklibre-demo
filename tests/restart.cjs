@@ -23,19 +23,38 @@ async function run(engine){
   const p=await ctx.newPage();
   await p.goto(url,{waitUntil:'domcontentloaded'});
   await p.waitForFunction(()=>parkingsLoaded && streetsLoaded && navigator.serviceWorker.controller);
-  const count=await p.evaluate(()=>parkings.length);
+  const ids=()=>({
+   parkings:parkings.map(x=>x.id).sort(), streets:streets.map(x=>x.id).sort()
+  });
+  if(process.env.ANGERS){
+   await p.evaluate(()=>map.setView([47.4675,-.5625],17,{animate:false}));
+   await p.waitForFunction(()=>!activeLoad && parkings.some(x=>x.id.startsWith('angers:')));
+   await p.evaluate(()=>map.setView([47.4674737564614,-.5616116523742677],17,{animate:false}));
+   await p.waitForFunction(()=>parkings.some(x=>x.id==='osm:way:1546894708'));
+  }
+  const before=await p.evaluate(ids);
   await p.waitForTimeout(1200);
+  if(process.env.ANGERS)console.log('boundary in memory / disk',await p.evaluate(()=>{
+   const disk=JSON.parse(localStorage.getItem(sectorPrefix+currentSector()));
+   return [sectorView(currentSector()),new Map(disk.entries).get('osm').view]
+    .map(v=>v.ids.includes('osm:way:1546894708'));
+  }));
   await ctx.close();
   await new Promise(resolve=>{server.close(resolve);server.closeAllConnections()});
   ctx=await open();
   const q=await ctx.newPage();
   await q.goto(url,{waitUntil:'domcontentloaded',timeout:12000});
-  const result=await q.evaluate(async()=>[offline,parkings.length,await caches.keys()]);
-  console.log(engine.name(),count,result);
-  assert(result[0] && result[1]===count);
+  const after=await q.evaluate(ids);
+  assert(await q.evaluate(()=>offline));
+  for(const kind of ['parkings','streets']){
+   const lost=before[kind].filter(id=>!after[kind].includes(id));
+   const added=after[kind].filter(id=>!before[kind].includes(id));
+   console.log(engine.name(),kind,before[kind].length,after[kind].length,{lost,added});
+   assert.deepEqual(after[kind],before[kind]);
+  }
  }finally{
   await ctx?.close(); server.close();
   await fs.rm(dir,{recursive:true,force:true});
  }
 }
-(async()=>{for(const engine of [chromium,webkit])try{await run(engine)}catch(e){console.error(engine.name(),e);process.exitCode=1}})();
+(async()=>{for(const engine of (process.env.WEBKIT?[webkit]:[chromium,webkit]))try{await run(engine)}catch(e){console.error(engine.name(),e);process.exitCode=1}})();
