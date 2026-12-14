@@ -140,3 +140,22 @@ test('Grenoble · jointure stricte et flux partiel',async()=>{
  assert.deepEqual(res.value.filter(p=>p.free!==null).map(p=>p.name),['ESTACADE']);
  assert.equal((await load({}))[0].status,'rejected');
 });
+test('La Rochelle · mesure datée, complète ou périmée',()=>{
+ const row={id:'17300-P-002',name:'Test',location:{lat:46.15,lon:-1.14},updatedAt:new Date(now).toISOString(),capacity:10,free:2};
+ const read=fields=>normalizeRegional('La Rochelle',{...row,...fields},now);
+ assert.equal(read({}).status,'available');
+ assert.equal(read({free:0}).status,'full');
+ for(const patch of [{free:null},{free:11},{updatedAt:new Date(now-900001).toISOString()},{updatedAt:new Date(now+1).toISOString()}]){
+  assert.equal(read(patch).free,null);
+ }
+ assert.equal(read({id:''}),null);
+});
+test('Poitiers · une date postérieure à la publication reste exclue même après attente',()=>{
+ const row={Id:0,Nom:'Test',_geopoint:'46.58,0.34',Places:3,Capacite:10,taux_doccupation:70,
+  Dernière_mise_à_jour_Base:new Date(now-1000).toISOString(),_updatedAt:new Date(now).toISOString()};
+ const read=fields=>normalizeRegional('Poitiers',{...row,...fields},now);
+ assert.equal(read({}).free,3);
+ assert.equal(read({_updatedAt:new Date(now-5000).toISOString()}).free,null);
+ assert.equal(read({taux_doccupation:5}).free,null);
+ assert.equal(read({_geopoint:null}),null);
+});

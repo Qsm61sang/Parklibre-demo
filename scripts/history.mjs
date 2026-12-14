@@ -13,10 +13,10 @@ CREATE TABLE IF NOT EXISTS observation(
  PRIMARY KEY(city,id,observed), CHECK(free>=0 AND free<=capacity AND capacity>0));
 CREATE TABLE IF NOT EXISTS attempt(city TEXT PRIMARY KEY,stamp INTEGER);`);
 const insert=db.prepare('INSERT OR IGNORE INTO observation VALUES(?,?,?,?,?,?)');
-const sources={Lyon:f=>loadRegional('Lyon',f),Nantes:loadNantes,Bordeaux:loadBordeaux};
+const sources={Grenoble:f=>loadRegional('Grenoble',f),Lyon:f=>loadRegional('Lyon',f),Nantes:loadNantes,Bordeaux:loadBordeaux};
 const replay=process.env.PL_CAPTURE;
 const fetcher=replay?async url=>{
- const name=url.includes('nantesmetropole')?url.split('/').at(-2):url.includes('grandlyon')?'Lyon':'Bordeaux';
+ const name=url.includes('mobilites-m.fr')?'Grenoble':url.includes('nantesmetropole')?url.split('/').at(-2):url.includes('grandlyon')?'Lyon':'Bordeaux';
  return {ok:true,json:async()=>JSON.parse(readFileSync(join(replay,name+'.json'),'utf8'))};
 }:fetch;
 const reserve=db.prepare(`INSERT INTO attempt VALUES(?,?) ON CONFLICT(city) DO UPDATE SET stamp=excluded.stamp

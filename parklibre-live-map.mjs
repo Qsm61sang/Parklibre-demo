@@ -1,10 +1,10 @@
-import {nightSites} from './live-rates.mjs?v=100rc3g';
+import {nightSites} from './live-rates.mjs?v=100rc4';
 const sites=nightSites();
 const age=t=>{
  const minutes=Math.floor((Date.now()-t)/60000);
  return !Number.isFinite(minutes)||minutes<0?'Heure inconnue':minutes===0?'À l’instant':'Il y a '+minutes+' min';
 };
-import {loadNantes,loadBordeaux,loadRegional} from './parklibre-live.mjs?v=100rc3g';
+import {loadNantes,loadBordeaux,loadRegional} from './parklibre-live.mjs?v=100rc4';
 
 
 const date=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',dateStyle:'short',timeStyle:'short'});
@@ -40,6 +40,8 @@ export function attachLive(map,L,base){
   Bordeaux:{center:[44.8378,-0.5792],load:loadBordeaux,license:'Licence Ouverte'},
   Lille:{center:[50.636,3.064],load:()=>loadRegional('Lille'),source:'Métropole Européenne de Lille',license:'Licence Ouverte'},
   Marseille:{center:[43.2965,5.3698],load:()=>loadRegional('Marseille'),source:'Aix-Marseille-Provence · relevés à confirmer',license:'Licence Ouverte'},
+  'La Rochelle':{center:[46.159,-1.152],load:()=>loadRegional('La Rochelle'),source:'La Rochelle · comptage différé',license:'Licence Ouverte'},
+  Poitiers:{center:[46.581,0.34],load:()=>loadRegional('Poitiers'),source:'Grand Poitiers',license:'ODbL'},
   Grenoble:{center:[45.1885,5.7245],load:()=>loadRegional('Grenoble'),source:'SMMAG · Grenoble',license:'ODbL'},
   Lyon:{center:[45.7578,4.832],load:()=>loadRegional('Lyon'),source:'Lyon Parc Auto · Métropole de Lyon',license:'Licence Ouverte'},
   Rennes:{center:[48.1113,-1.68],load:()=>loadRegional('Rennes'),source:'STAR · P+R · places solistes',license:'ODbL'},
@@ -72,7 +74,7 @@ export function attachLive(map,L,base){
    return;
   }
   if(!city.value){
-   toggle.textContent='Pas de direct ici';
+   toggle.textContent=map.distance(map.getCenter(),[47.47,-0.55])<10000?'Angers · flux suspendu':'Pas de direct ici';
    toggle.title='Choisis une autre ville pour voir les disponibilités';
    return;
   }
@@ -425,14 +427,14 @@ export function attachLive(map,L,base){
   if(Number.isFinite(next))expiry=setTimeout(render,Math.max(1,next-now));
   const future=rows.filter(p=>p.time>now).length;
   const feedLabel=future===rows.length?'dates incohérentes':city.value==='Marseille'?'en vérification':'flux reçu';
-  state.textContent=rows.length+' relevés · '+(partial?'flux partiel':feedLabel);
+  state.textContent=rows.length+' relevés · '+(partial&&future!==rows.length?'flux partiel':feedLabel);
   counts.replaceChildren(...[
    ['#64edb5',totals.available+' disponibles'],['#ff939e',totals.full+' complet'+(totals.full===1?'':'s')],
    ['#ffd493','! '+totals.limited+' limités/fermés'],['#d7e1ef','? '+totals.unknown+' inconnu'+(totals.unknown===1?'':'s')]
   ].map(([color,text])=>{const span=element('span',text);span.style.color=color;return span}));
   const old=rows.filter(p=>Number.isFinite(p.time)&&now-p.time>900000).length;
   time.textContent=[latest>0?'Dernier relevé · '+age(latest):'Aucun relevé récent',
-   future&&future+' dates futures',old&&old+' expirés',city.value==='Grenoble'&&'SMMAG · horaires à vérifier',city.value==='Rennes'&&'P+R · solistes',city.value==='Marseille'&&'Comptages à vérifier'].filter(Boolean).join(' · ');
+   future&&future+' dates futures',old&&old+' expirés',city.value==='La Rochelle'&&'La Rochelle · différé',city.value==='Poitiers'&&'Grand Poitiers',city.value==='Grenoble'&&'SMMAG · horaires à vérifier',city.value==='Rennes'&&'P+R · solistes',city.value==='Marseille'&&'Comptages à vérifier'].filter(Boolean).join(' · ');
   ranking();
  }
  function clear(message){

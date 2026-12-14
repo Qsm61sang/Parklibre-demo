@@ -15,7 +15,7 @@ groups = {}
 with sqlite3.connect(db.as_uri()+'?mode=ro', uri=True) as conn:
     for city, ident, stamp, collected, free, capacity in conn.execute(
             'SELECT city,id,observed,collected,free,capacity FROM observation'):
-        if (city not in ('Lyon','Bordeaux','Nantes') or not ident or
+        if (city not in ('Lyon','Bordeaux','Nantes','Grenoble') or not ident or
                 not 0 <= collected-stamp <= 900000 or not 0 <= free <= capacity or capacity <= 0):
             raise ValueError('Observation incohérente')
         day = dt.datetime.fromtimestamp(stamp/1000, dt.timezone.utc).date()
