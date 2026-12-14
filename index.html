@@ -2,12 +2,12 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-/FFdtrHIagazRdT+E2d2i5+GfvFVC2lJ9OZqKdEJhtvH2YLja5nbjCv3rPIHvTb0'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-8Iyj0ysnDeeUpzWb/i+41Qng84yiEw3i/EFVPqRvtiJTqRMusdcb+YZjHUbdr+MI'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-DhtbNI/CLKMlXTv3vR3aWTU3LPm+Aopqr4gPc8LRPvFRQvovVa8gREY6s6SXgq45'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-8Iyj0ysnDeeUpzWb/i+41Qng84yiEw3i/EFVPqRvtiJTqRMusdcb+YZjHUbdr+MI'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="referrer" content="no-referrer">
-<title>ParkLibre V0.9.6 BÊTA</title>
+<title>ParkLibre V0.9.7 BÊTA</title>
 <link rel="icon" href="./favicon.ico" type="image/x-icon" sizes="64x64">
 <link rel="stylesheet" href="./vendor/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H">
 <link rel="stylesheet" href="./vendor/MarkerCluster.css" integrity="sha384-pmjIAcz2bAn0xukfxADbZIb3t8oRT9Sv0rvO+BR5Csr6Dhqq+nZs59P0pPKQJkEV">
@@ -280,7 +280,7 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
 <body>
 <div class="app">
 <header>
- <div class="top"><div><h1>Park<span>Libre</span></h1><p class="muted">Ne tourne plus en rond</p></div><span class="version">V0.9.6 BÊTA</span></div>
+ <div class="top"><div><h1>Park<span>Libre</span></h1><p class="muted">Ne tourne plus en rond</p></div><span class="version">V0.9.7 BÊTA</span></div>
  <div id="filter-home">
  <div id="choices">
  <div class="filters">
@@ -575,8 +575,9 @@ function announce(id,message,loading = false){
  el.classList.toggle('loading',loading);
 }
 
-function distanceLabel(item){
- return displayDistance(map.distance(gpsCoords || map.getCenter(),item.coords));
+let sheetOrigin;
+function distanceLabel(item,origin){
+ return displayDistance(map.distance(gpsCoords || origin || map.getCenter(),item.coords));
 }
 
 function originLabel(){
@@ -584,7 +585,8 @@ function originLabel(){
  return 'À vol d’oiseau depuis ta position GPS.'+(gpsAccuracy ? ' Précision estimée à '+gpsAccuracy+' m.' : '');
 }
 
-function parkingDetails(item){
+function parkingDetails(item,origin){
+ sheetOrigin=origin || (sheet.open && selectedParking?.id===item.id ? sheetOrigin : map.getCenter());
  item=visibleTariff(item);
  const content = byId('sheet-content');
  const heading = document.createElement('div');
@@ -607,10 +609,10 @@ function parkingDetails(item){
  body.className = 'sheet-content';
  const distance = document.createElement('p');
  distance.id = 'sheet-distance';
- distance.textContent = distanceLabel(item)+' · '+originLabel();
+ distance.textContent = distanceLabel(item,sheetOrigin)+' · '+originLabel();
  const facts = document.createElement('dl');
  for(const [label,value] of [
-  ['Horaires',readableHours(item.hours)],
+  ['Horaires',reviewedOperator(item)?.[2] || readableHours(item.hours)],
   ...(item.closingInformation ? [['Fermeture (source)',item.closingInformation]] : []),
   ['Capacité totale',item.capacity],['Places PMR',item.accessibleSpaces],
   ...(item.maxStay ? [['Durée maximale renseignée',item.maxStay]] : []),
@@ -632,11 +634,20 @@ function parkingDetails(item){
  summary.textContent = 'Tarifs détaillés';
  const rates = document.createElement('div');
  rates.className = 'rates';
- const rate = item.referenceRates ? ['Montants à vérifier · '+referenceNotice(item),
+ const rate = reviewedOperator(item) && !item.rates ? 'Grille sous conditions · hors classement' : item.referenceRates ? ['Montants à vérifier · '+referenceNotice(item),
   ...comparisonFields.filter(([m])=>item.referenceRates[m]).map(([m,label])=>label+' · '+euros.format(item.referenceRates[m]))].join('\n') : item.rates || (item.fee === 'free' && !item.feeConditions && !item.rateConditions ? 'Gratuit' : missing);
  rates.textContent = [rate,item.feeConditions && 'Conditions de paiement · '+item.feeConditions,
   item.rateConditions && 'Tarifs sous conditions · '+item.rateConditions].filter(Boolean).join('\n');
  tariffs.append(summary,rates);
+ const operator=reviewedOperator(item);
+ if(operator){
+  const grid=document.createElement('a');
+  grid.href=operator[1];
+  grid.target='_blank';
+  grid.rel='noopener noreferrer';
+  grid.textContent='Source exploitant · consultée le 14/12/2026';
+  tariffs.append(document.createElement('br'),operator[0],document.createElement('br'),grid);
+ }
 
  const note = document.createElement('p');
  note.className = 'detail-note';
@@ -778,7 +789,7 @@ sheet.addEventListener('click',event=>{if(event.target === sheet) sheet.close();
 sheet.addEventListener('close',()=>{selectedParking = undefined;});
 
 function updateSheetDistance(){
- if(selectedParking && sheet.open) byId('sheet-distance').textContent = distanceLabel(selectedParking)+' · '+originLabel();
+ if(selectedParking && sheet.open) byId('sheet-distance').textContent = distanceLabel(selectedParking,sheetOrigin)+' · '+originLabel();
 }
 
 function marker(item){
@@ -900,7 +911,7 @@ const overpassRetryAt = new Map();
 
 async function fetchOverpass(query,center,signal){
  const params = new URLSearchParams({data:query});
- const deadline = Date.now()+18000;
+ const deadline = Date.now()+10000;
  const failures = [];
  for(const endpoint of overpassEndpoints(center)){
   if(signal.aborted) throw signal.reason;
@@ -914,7 +925,7 @@ async function fetchOverpass(query,center,signal){
    continue;
   }
   try{
-   const data = await fetchJSON(queryKey,signal,Math.min(host === 'ovp.dresel.systems' ? 9500 : 6500,remaining),true);
+   const data = await fetchJSON(queryKey,signal,Math.min(host === 'ovp.dresel.systems' ? 4500 : 3500,remaining),true);
    if(!data || data.error || data.remark || !validAreaData('osm',data.elements)){
     throw new Error(data?.error || data?.remark || 'Réponse Overpass invalide');
    }
@@ -1004,10 +1015,125 @@ function referenceNotice(item){
   'catalogue du '+item.referencePublished+' · validité non précisée';
 }
 
+// Operator evidence is scoped to the reviewed IDs. Never extrapolate missing durations.
+const operatorNotes=new Map(Object.entries({
+ "paris:75113-P-152": [
+  "Indigo · 1 h indicative 4,20 € · à vérifier, hors classement",
+  "https://fr.parkindigo.com/parking/paris-75013/cite-de-la-mode-austerlitz-75130900"
+ ],
+ "paris:75113-P-150": [
+  "Indigo · 1 h indicative 4,20 € · à vérifier, hors classement",
+  "https://fr.parkindigo.com/parking/paris-75013/bords-de-seine-freyssinet-75131000"
+ ],
+ "paris:75106-P-057": [
+  "SAEMES · grille voitures TTC au 01/01/2026, hors réservation",
+  "https://www.saemes.fr/fr/parking/parking-saint-sulpice"
+ ],
+ "paris:75106-P-003": [
+  "Indigo · 1 h indicative 4,60 € · à vérifier, hors classement",
+  "https://fr.parkindigo.com/parking/paris-75006/odeon-75061600"
+ ],
+ "paris:75108-P-107": [
+  "SAEMES · grille voitures TTC au 01/01/2026, hors réservation",
+  "https://www.saemes.fr/fr/parking/parking-champs-elysees"
+ ],
+ "paris:75101-P-052": [
+  "Indigo · 1 h indicative 5 € · à vérifier, hors classement",
+  "https://www.indigoneo.fr/fr/parkings/31965/parking-pyramides"
+ ],
+ "paris:75101-P-104": [
+  "Indigo · 1 h indicative 5 € · à vérifier, hors classement",
+  "https://fr.parkindigo.com/parking/paris-75001/croix-des-petits-champs-75010400"
+ ],
+ "paris:75103-P-044": [
+  "Indigo · 1 h indicative 5,40 € · à vérifier, hors classement",
+  "https://fr.parkindigo.com/parking/paris-75003/saint-martin-75030100"
+ ],
+ "bordeaux:220": [
+  "METPARK · voiture, journée · 0,80 € par 15 min jusqu’à 3 h, puis 0,60 € par 15 min. Conditions et nuit sur le site.",
+  "https://www.mtpk.fr/parking/parking-centre-commercial-meriadeck/"
+ ],
+ "bordeaux:216": [
+  "METPARK · voiture, journée · 0,80 € par 15 min jusqu’à 3 h, puis 0,60 € par 15 min. Conditions et nuit sur le site.",
+  "https://www.mtpk.fr/parking/parking-victoire/"
+ ],
+ "bordeaux:231": [
+  "METPARK · voiture, journée · 0,70 € par 15 min jusqu’à 3 h, puis 0,60 € par 15 min. Conditions et nuit sur le site.",
+  "https://www.mtpk.fr/parking/parking-porte-de-bordeaux/"
+ ],
+ "angers:49007-P-006": [
+  "Parking Angers · nuit 19 h – 9 h, forfait 3 €. Tranche de 24 h, 28,20 €. Vérifier les conditions et le tarif de jour.",
+  "https://parking-angers.fr/parking-du-ralliement-2/",
+  "Lun.–sam. 6 h – 0 h 30, dim. et fériés 8 h – 0 h 30"
+ ],
+ "angers:49007-P-001": [
+  "Parking Angers · nuit 19 h – 9 h, forfait 3 €. Tranche de 24 h, 17,40 €. Vérifier les conditions et le tarif de jour.",
+  "https://parking-angers.fr/parking-des-berges-du-maine/",
+  "Lun.–sam. 6 h – 1 h, dim. et fériés 9 h – 1 h"
+ ],
+ "angers:49007-P-003": [
+  "Parking Angers · nuit 19 h – 9 h, forfait 3 €. Tranche de 24 h, 15,40 €. Vérifier les conditions et le tarif de jour.",
+  "https://parking-angers.fr/republique/",
+  "Lun.–sam. 6 h – 0 h 30, dim. et fériés 8 h – 0 h 30"
+ ],
+ "angers:49007-P-005": [
+  "Parking Angers · nuit 19 h – 7 h, forfait 3 €. Tranche de 24 h, 19,70 €. Vérifier les conditions et le tarif de jour.",
+  "https://parking-angers.fr/parking-gare-saint-laud-2/",
+  "Tous les jours 4 h 50 – 0 h 15"
+ ],
+ "angers:49007-P-009": [
+  "Parking Angers · nuit 19 h – 9 h, forfait 3 €. Tranche de 24 h, 15,40 €. Vérifier les conditions et le tarif de jour.",
+  "https://parking-angers.fr/parking-bressigny-en-enclos/",
+  "Tous les jours 6 h – 0 h 30"
+ ],
+ "angers:49007-P-010": [
+  "Parking Angers · nuit 19 h – 9 h, forfait 3 €. Tranche de 24 h, 15,40 €. Vérifier les conditions et le tarif de jour.",
+  "https://parking-angers.fr/parking-du-mail-2/",
+  "Lun.–sam. 6 h – 0 h 30, dim. et fériés 8 h – 20 h"
+ ],
+ "angers:49007-P-011": [
+  "Parking Angers · nuit 19 h – 7 h, forfait 3 €. Tranche de 24 h, 19,70 €. Vérifier les conditions et le tarif de jour.",
+  "https://parking-angers.fr/parking-gare-saint-laud-1/",
+  "Tous les jours 4 h 50 – 0 h 15"
+ ],
+ "angers:49007-P-014": [
+  "Parking Angers · nuit 19 h – 9 h, forfait 3 €. Tranche de 24 h, 15,40 €. Vérifier les conditions et le tarif de jour.",
+  "https://parking-angers.fr/parking-moliere-2/",
+  "Lun.–sam. 6 h – minuit, fermé dim. et fériés"
+ ],
+ "angers:49007-P-017": [
+  "Parking Angers · nuit 19 h – 9 h, forfait 3 €. Tranche de 24 h, 17,40 €. Vérifier les conditions et le tarif de jour.",
+  "https://parking-angers.fr/parking-le-quai-2/",
+  "Tous les jours 6 h 45 – minuit"
+ ],
+ "angers:49007-P-015": [
+  "Parking Angers · tranche de 24 h, 16 €. Vérifier les conditions et le tarif de jour.",
+  "https://parking-angers.fr/parking-leclerc-en-enclos/"
+ ]
+}));
+function reviewedOperator(item,now=Date.now()){
+ if(item.favoriteStatus || item.staleAt || ['conflict','disputed'].includes(item.tariffState) ||
+    now<Date.parse('2026-12-14T00:00:00Z') || now>=Date.parse('2026-12-31T23:00:00Z')) return;
+ if(naolibNightSites.get(item.id)===item.name && naolibNightSites.has(item.id))
+  return ['Naolib · nuit de 19 h à 8 h, plafond de 3,80 € sous conditions.','https://naolib.fr/fr/tarifs/stationnement'];
+ return operatorNotes.get(item.id);
+}
 function visibleTariff(item){
  item=PARKLIBRE_DATA.schedule(item);
  if(item.favoriteStatus || item.staleAt) return {...item,referenceRates:undefined,fee:'',prices:undefined,
   rates:undefined,officialQuotes:undefined,tariffState:item.tariffState==='conflict' ? 'conflict' : 'unchecked'};
+ // Do not restore superseded catalogue rates when operator notes expire.
+ if(item.id?.startsWith('angers:') && operatorNotes.has(item.id) && Date.now()>=Date.parse('2026-12-14T00:00:00Z') &&
+    !['conflict','disputed'].includes(item.tariffState)){
+  item={...item,referenceRates:undefined,tariffState:reviewedOperator(item)?'conditional':'unchecked'};
+ }
+ if(item.source==='Paris Data' && reviewedOperator(item)){
+  const prices=item.id==='paris:75106-P-057' ? {60:5.4,180:16.2,1440:48.6} :
+   item.id==='paris:75108-P-107' ? {60:5.5,180:16.5,1440:49.5} : null;
+  if(prices) item={...item,prices,tariffState:undefined,fee:'paid',confirmedFree:false,
+   officialQuotes:undefined,tariffExpiry:'2026-12-31T23:00:00Z',
+   rates:'SAEMES · 1 h '+euros.format(prices[60])+' · 3 h '+euros.format(prices[180])+' · 24 h '+euros.format(prices[1440])};
+ }
  return PARKLIBRE_DATA.display(item);
 }
 
@@ -1141,7 +1267,15 @@ const loadedFromOfflineShell = document.documentElement.hasAttribute('data-offli
  ?.some(metric=>metric.name==='parklibre-offline-shell');
 let offline = !navigator.onLine || Boolean(loadedFromOfflineShell);
 
-// Scope to this tab. Only public IDs, the existing coarse sector and zoom survive reload.
+// Prefer the tab on reload. Reuse public IDs in the expiring sector record after a restart.
+function sectorView(sector){
+ for(const entry of lastValidAreas.get(sector)?.values() || []){
+  const v=entry.view;
+  if(v && v.time===entry.time && entry.expiresAt>Date.now() && v.sector===sector &&
+     Number.isInteger(v.zoom) && v.zoom>=14 && v.zoom<=19 &&
+     Array.isArray(v.ids) && v.ids.every(id=>typeof id==='string')) return v;
+ }
+}
 const viewKey='parklibre.view.v1';
 let restoredView;
 function readView(){
@@ -1157,7 +1291,13 @@ function readView(){
 function saveView(sector,time){
  try{
   const ids=[...parkings,...streets].map(row=>row.id).sort();
-  sessionStorage.setItem(viewKey,JSON.stringify({sector,time,zoom:map.getZoom(),ids}));
+  const view={sector,time,zoom:map.getZoom(),ids};
+  if(!offline){
+   const entries=lastValidAreas.get(sector);
+   const primary=entries?.get('osm') || entries?.get('static:'+sector.split(':')[2]);
+   if(primary?.time===time) primary.view=view;
+  }
+  sessionStorage.setItem(viewKey,JSON.stringify(view));
  }catch{}
 }
 
@@ -1208,7 +1348,9 @@ async function loadCurrentArea(force = false){
  let loading = !offline;
  const city = pilotAt([map.getCenter().lat,map.getCenter().lng]);
  const localSources=localInventories(center,includeStreets);
- const sourceMode = city ? 'Lots ParkLibre DATA · '+{paris:'Paris',lyon:'Lyon',nantes:'Nantes'}[city] : 'Sources historiques · OpenStreetMap via Overpass'+[...new Set(localSources.map(region=>' + '+region.label))].join('');
+ // Allow for the entire query radius and the offset of the rounded sector.
+ const inAngers=map.distance(center,[47.4675,-.5625])<=4400;
+ let sourceMode = inAngers ? 'Angers · © OpenStreetMap 11/12/2026 + Angers Loire Métropole' : city ? 'Lots ParkLibre DATA · '+{paris:'Paris',lyon:'Lyon',nantes:'Nantes'}[city] : 'Sources historiques · OpenStreetMap via Overpass'+[...new Set(localSources.map(region=>' + '+region.label))].join('');
  // A detailed response contains the same car parks. Reuse it for zoom 14
  // only in the same cell, within the original TTL, never on a forced refresh.
  const detailed='osm:'+sector.replace(':false:',':true:');
@@ -1241,7 +1383,26 @@ async function loadCurrentArea(force = false){
  });
  const osmSource = {
   key:'osm',label:'OpenStreetMap / Overpass',cacheKey:osmKey,
-  load:()=>cached(osmKey,()=>fetchOverpass(overpassQuery(center,includeStreets),center,signal),signal)
+  load:()=>cached(osmKey,async()=>{
+   if(inAngers){
+    try{
+     const batch=await cached('angers-snapshot',async()=>{
+      const snapshot=await fetchJSON(new URL('./data/angers-osm.json',location.href).href,signal,3000);
+      if(snapshot.asOf!=='2026-12-11T21:21:20Z' || !validAreaData('osm',snapshot.elements) || snapshot.elements.length!==4159) throw Error('Lot incomplet');
+      return snapshot;
+     },signal,3600000);
+     return batch.elements.filter(el=>{
+      if(el.geometry) return includeStreets && el.geometry.some(pt=>pt && map.distance(center,[pt.lat,pt.lon])<=2000);
+      const pt=el.center || el;
+      return map.distance(center,[pt.lat,pt.lon])<=3000;
+     });
+    }catch(error){
+     if(signal.aborted) throw error;
+     sourceMode='Angers · OpenStreetMap via Overpass + Angers Loire Métropole';
+    }
+   }
+   return fetchOverpass(overpassQuery(center,includeStreets),center,signal);
+  },signal)
  };
  const staticKey = 'static:'+city;
  const sources = city ? [{key:staticKey,label:sourceMode,cacheKey:staticAreaKey,
@@ -1331,7 +1492,7 @@ async function loadCurrentArea(force = false){
    const result = await source.load();
    if(signal.aborted) return;
    const data = city ? result.rows : result;
-   if(!validAreaData(source.key,data)) throw new Error('format de données invalide');
+   if(!validAreaData(source.key,data) || (!data.length && previous.get(source.key)?.data.length)) throw new Error('format de données invalide');
    const time = cache.get(source.cacheKey)?.time ?? Date.now();
    current.set(source.key,{data,time,expiresAt:time+areaLifetime});
    partialCells = city ? result.missing : 0;
@@ -1339,7 +1500,7 @@ async function loadCurrentArea(force = false){
    // Keep the last complete sector for a later full outage. Current partial results remain visible.
    if(!partialCells){
     rememberArea(sector,freshEntries(new Map([...previous,...current])));
-    persistAreas(sector);
+
    }
    if(sources.length>1) publish();
   }catch(error){
@@ -1350,6 +1511,7 @@ async function loadCurrentArea(force = false){
  activeLoad = undefined;
  loading = false;
  publish();
+ if(current.size && !partialCells) persistAreas(sector);
 }
 
 function scheduleArea(delay){
@@ -1471,8 +1633,9 @@ function renderFavorites(message = ''){
   row.className = 'favorite-row';
   const open = button((item.name || missing)+(gpsCoords && item.coords ? ' · '+distanceLabel(item) : '')+' · '+(item.favoriteStatus ? 'Données à vérifier' : tariffLabel(item)),()=>{
    showView('map',false);
+   const from=map.getCenter();
    map.setView(item.coords,17);
-   parkingDetails([...parkings,...streets].find(p=>p.id===item.id || p.aliases?.includes(item.id))||item);
+   parkingDetails([...parkings,...streets].find(p=>p.id===item.id || p.aliases?.includes(item.id))||item,from);
   });
   const remove = button('Retirer',()=>{
    favorites = favorites.filter(p=>p.id !== item.id);
@@ -1571,7 +1734,7 @@ function nearest(focus = true){
   list.append(button((item.name || missing)+' — '+displayDistance(distance)+(item.possibleDuplicate ? ' · doublon possible' : ''),()=>{
    showView('map',false);
    map.setView(item.coords,18);
-   if(item.id) parkingDetails(item);
+   if(item.id) parkingDetails(item,origin);
   }));
  }
 }
@@ -1601,6 +1764,7 @@ function selectAddress(item){
    entry.coords[0]!==item.coords[0] || entry.coords[1]!==item.coords[1])].slice(0,12);
   saved=writeLocal('history',historyItems);
  }
+ announce('searchStatus','');
  address.value = item.label;
  showView('map',false);
  focusDestination(item.coords);
@@ -1899,7 +2063,7 @@ function renderComparison(){
    const row=button('',()=>{
     showView('map',false);
     map.setView(item.coords,17);
-    parkingDetails(item);
+    parkingDetails(item,origin);
    });
    row.className='quote';
    const amount=document.createElement('strong');
@@ -1966,7 +2130,7 @@ function renderComparison(){
    section.append(button(item.name+' · '+describe(item),()=>{
     showView('map',false);
     map.setView(item.coords,17);
-    parkingDetails(item);
+    parkingDetails(item,origin);
    }));
   }
   results.append(section);
@@ -1993,7 +2157,7 @@ function renderComparison(){
    const row=button(item.name+' · '+displayDistance(distance),()=>{
     showView('map',false);
     map.setView(item.coords,17);
-    parkingDetails(item);
+    parkingDetails(item,origin);
    });
    for(const label of labels){
     const detail=document.createElement('small');
@@ -2061,6 +2225,7 @@ const savedView=readView();
 if(offline && lastValidAreas.size){
  restoredView=savedView;
  const lastSector=restoredView?.sector || [...lastValidAreas.keys()].at(-1);
+ restoredView ||= sectorView(lastSector);
  const [position,streetLevel]=lastSector.split(':');
  const center=position.split(',').map(Number);
  if(Math.abs(center[0])<=90 && Math.abs(center[1])<=180){
@@ -2078,6 +2243,6 @@ if('serviceWorker' in navigator && !loadedFromOfflineShell){
 }
 
 </script>
-<script type="module" src="./parklibre-live-start.mjs?v=096"></script>
+<script type="module" src="./parklibre-live-start.mjs?v=097"></script>
 </body>
 </html>

@@ -80,3 +80,7 @@ Nice · [Base nationale des lieux de stationnement](https://www.data.gouv.fr/dat
 
 - [Bordeaux Métropole, exemples de février 2026](https://datahub.bordeaux-metropole.fr/explore/dataset/parkings-tarifs-2026-fevrier/) · Licence Ouverte · consultation du 13 décembre 2026.
 - [Ville de Paris, emprises de stationnement](https://opendata.paris.fr/explore/dataset/stationnement-sur-voie-publique-emprises/) · ODbL 1.0 · mesures dérivées dans le rapport de contrôle, le 13 décembre 2026.
+
+### Angers · complément V0.9.7
+
+[Extrait géographique](data/angers-osm.json) © [contributeurs OpenStreetMap](https://www.openstreetmap.org/copyright), ODbL 1.0, instantané Overpass du 11/12/2026 à 21:21:20 UTC. Distribution séparée des tuiles. Filtrage des attributs par `scripts/angers-snapshot.py`. Le catalogue Angers Loire Métropole reste distinct. Tarifs et horaires exploitants consultés le 14/12/2026, liens dans les fiches.

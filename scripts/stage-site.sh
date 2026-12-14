@@ -12,11 +12,11 @@ node scripts/verify-data.js "$data_root"
 python scripts/check-csp.py
 staging="$(mktemp -d "$(dirname "$site_root")/.parklibre-site.XXXXXX")"
 trap 'rm -rf -- "$staging"' EXIT
-cp index.html favicon.ico parking-model.js data-policy.js static-data.js offline-map.js parklibre-live.mjs parklibre-live-map.mjs parklibre-live-start.mjs sources.html DATA-LICENSE.md sw.js .nojekyll "$staging/"
+cp index.html favicon.ico parking-model.js data-policy.js static-data.js offline-map.js live-rates.mjs parklibre-live.mjs parklibre-live-map.mjs parklibre-live-start.mjs sources.html DATA-LICENSE.md sw.js .nojekyll "$staging/"
 cp -a vendor "$staging/"
 mkdir "$staging/data"
 cp -a data/regions "$staging/data/"
-cp data/municipal.json "$staging/data/"
+cp data/angers-osm.json data/municipal.json "$staging/data/"
 cp -a "$data_root"/tiles "$data_root"/manifest.json "$data_root"/*-conflicts.json "$staging/data/"
 python scripts/export-data.py "$staging/data"
 python scripts/pack-tiles.py "$staging/data"
