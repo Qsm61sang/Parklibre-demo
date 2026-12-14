@@ -2,12 +2,12 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-Oq0yJzWvVN8N5SQLLSgX5Rp6j5USYRvjMrvO7be5k0y8pSQEwP4RLxgY3FdqmnPx'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-C7rqzToBzueDlbe+bthT48JD2Lpeny8e46ErrZZYAAIx3wLGbzormRVFmyBFw1kC'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-/pWcxWgoUmJjRlawxXRqB2BcKy3+0/A2g8sJREYkEn/jaKzqCkEeHtRpQ5mjvsvO'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-Nl5ApTPjSBxSEfatj3LdfkFGS7TbipXY5nBLCYL7dLlSTxe/smiSMDdc+rcJ6daC'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="referrer" content="no-referrer">
-<title>ParkLibre V1.0 RC12</title>
+<title>ParkLibre V1.0 RC13</title>
 <link rel="icon" href="./favicon.ico" type="image/x-icon" sizes="64x64">
 <link rel="stylesheet" href="./vendor/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H">
 <link rel="stylesheet" href="./vendor/MarkerCluster.css" integrity="sha384-pmjIAcz2bAn0xukfxADbZIb3t8oRT9Sv0rvO+BR5Csr6Dhqq+nZs59P0pPKQJkEV">
@@ -323,12 +323,24 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
 .live-pin{font-variant-numeric:tabular-nums;box-shadow:0 1px 5px #07132399}
 #live-origin{display:block;overflow-wrap:anywhere;margin-top:6px}#live-compare .method{padding:0;margin:6px 0;background:none;border:0}
 #live-compare .method summary{font-size:.84rem;min-height:32px;display:flex;align-items:center}
+#car-open{color:var(--green);font-size:.82rem;padding:5px 9px;max-width:118px;margin-left:auto}
+#car-open.late,#car-delete{color:#ffabb4}
+#car-sheet{padding:16px 16px max(16px,env(safe-area-inset-bottom));overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere}
+#car-sheet :is(section,form,label){display:grid;gap:9px;margin:10px 0}
+#car-sheet small{display:block;color:var(--muted);line-height:1.45}
+#car-sheet input{background:var(--bg);color:white;padding:10px;font-size:16px;width:100%;border:1px solid var(--line);border-radius:10px}
+#car-links,#car-pick{display:flex;gap:6px;margin:8px 0}
+#car-pick button{flex:1}
+#car-time,#car-status{color:var(--green);font-weight:650}
+.car-here{display:block;width:100%;margin:8px 0}
+.car-pin{background:#ffcc64;color:#101827;display:grid;place-items:center;border:2px solid white;border-radius:12px;font-weight:bold}
+@media(max-width:390px){.top .version{display:none}}
 </style>
 </head>
 <body>
 <div class="app">
 <header>
- <div class="top"><div><h1>Park<span>Libre</span></h1><p class="muted">Ne tourne plus en rond</p></div><span class="version">V1.0 RC12</span></div>
+ <div class="top"><div><h1>Park<span>Libre</span></h1><p class="muted">Ne tourne plus en rond</p></div><button id="car-open" aria-label="Ma voiture">Ma voiture</button><span class="version">V1.0 RC13</span></div>
  <div id="filter-home">
  <div id="choices">
  <div class="filters">
@@ -389,7 +401,7 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
  <section class="view-panel" id="settings-panel" aria-labelledby="settings-title" hidden>
   <div class="panel-heading"><h2 id="settings-title" tabindex="-1">Réglages</h2><button class="icon-button" data-map aria-label="Retour à la carte">×</button></div>
   <h3>Confidentialité</h3>
-  <p class="muted">L’adresse saisie est envoyée au service de géocodage. Les favoris restent dans ce navigateur. L’historique est désactivé par défaut et peut être activé ici. La position GPS précise reste en mémoire pendant la session. Oublier le GPS conserve les secteurs consultés. Les fournisseurs de cartes et Overpass peuvent déduire la zone affichée. Le chargement de la carte utilise un secteur arrondi. Les données publiques de chaque secteur sont conservées dans ce navigateur jusqu’à 24 heures.</p>
+  <p class="muted">L’adresse saisie est envoyée au service de géocodage. Les favoris restent dans ce navigateur. L’historique est désactivé par défaut et peut être activé ici. La position GPS précise reste en mémoire pendant la session, sauf enregistrement volontaire dans Ma voiture. Efface ce point séparément dans Ma voiture. Oublier le GPS conserve les secteurs consultés. Les fournisseurs de cartes et Overpass peuvent déduire la zone affichée. Le chargement de la carte utilise un secteur arrondi. Les données publiques de chaque secteur sont conservées dans ce navigateur jusqu’à 24 heures.</p>
   <label><input id="remember-history" type="checkbox"> Enregistrer mes prochaines recherches</label>
   <div class="results"><button id="clear-history">Effacer l’historique</button><button id="forget-gps">Oublier ma position GPS</button></div>
   <p class="status-line" id="settingsStatus" role="status"></p>
@@ -439,6 +451,27 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
 <p>Disponibilités inconnues dans ParkLibre. Consulte la fiche de l’exploitant avant de partir. Le compteur peut être absent.</p>
 <p class="muted" id="paris-origin"></p><div id="paris-options"></div></dialog>
 <dialog id="legend-sheet"  aria-labelledby="legend-title"><h2 id="legend-title">Lire la carte</h2><p>★ Meilleur compromis parmi les parkings disponibles. Un groupe étoilé contient ce parking.</p><p><b>P</b> indique le nombre de parkings regroupés. Le nombre en dessous additionne les places libres signalées.</p><p><b>≥</b> indique une somme partielle. Certains parkings du groupe ne donnent aucun comptage utilisable.</p><p>Vert · places signalées libres<br>0 · complet<br>! · accès limité, fermeture ou seuil de saturation<br>? · disponibilité inconnue ou périmée</p><p>Au-delà de 15 minutes ou en cas de date future, la disponibilité est inconnue. À Rennes, seules les places solistes des parcs relais STAR sont comptées. Les relevés ne garantissent pas une place à votre arrivée.</p><form method="dialog"><button class="primary">Fermer</button></form></dialog>
+<dialog id="car-sheet" aria-labelledby="car-title">
+ <div class="panel-heading"><h2 id="car-title">Ma voiture</h2><button class="icon-button" id="car-close" aria-label="Fermer">×</button></div>
+ <section id="car-saved" hidden>
+  <strong id="car-place"></strong>
+  <small id="car-info"></small>
+  <div id="car-time" role="timer"></div>
+  <button id="car-map">Voir sur la carte</button>
+  <small>Retour à pied · le lien transmet le point enregistré au service choisi.</small>
+  <div id="car-links"></div>
+  <button id="car-delete">Effacer le stationnement</button>
+ </section>
+ <div id="car-pick"><button id="car-gps">Utiliser le GPS</button><button id="car-center">Centre de carte</button></div>
+ <form id="car-form" hidden>
+  <strong id="car-point"></strong>
+  <label>Repère facultatif<input id="car-note" maxlength="64" placeholder="Étage, allée, numéro…"></label>
+  <label>Minuteur en minutes · facultatif<input id="car-minutes" type="number" inputmode="numeric" min="1" max="10080" placeholder="Ex. 60"></label>
+  <button class="primary" id="car-save">Enregistrer</button>
+ </form>
+ <div role="status" id="car-status"></div>
+ <small>Enregistrement local sur cet appareil jusqu’à suppression. Le minuteur se recalcule à la réouverture. Aucune alarme en arrière-plan ni prolongation du paiement.</small>
+</dialog>
 <dialog id="live-sheet" aria-labelledby="live-name"><header><h2 id="live-name"></h2><button class="icon-button" id="live-close" aria-label="Fermer la fiche">×</button></header><div id="live-detail"></div></dialog>
 <dialog id="parking-sheet" aria-labelledby="sheet-title"><article class="sheet" id="sheet-content"></article></dialog>
 <script src="./vendor/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH"></script>
@@ -1091,7 +1124,7 @@ function parkingDetails(item,origin,quote){
  }
  const check=parisOperator(item);
  if(check)body.append(check);
- body.append(provenance,favorite,feedback,tariffs);
+ body.append(provenance,favorite,feedback,carButton(item),tariffs);
 
  const routes = document.createElement('div');
  routes.className = 'routes';
@@ -2005,6 +2038,121 @@ document.addEventListener('keydown',event=>{
  if(event.key === 'Escape' && !sheet.open && activeView !== 'map') showView('map');
 });
 
+const carDialog=byId('car-sheet');
+const carKey='parklibre.car.v1:'+new URL('.',location.href).pathname;
+let parked,carMarker,carTimer,carRequest=0,carCandidate,carSession=false;
+function validCarPoint(c){
+ return Array.isArray(c)&&c.length===2&&c.every(Number.isFinite)&&Math.abs(c[0])<=90&&Math.abs(c[1])<=180;
+}
+function readCar(){
+ try{
+  const c=JSON.parse(localStorage.getItem(carKey));
+  if(c&&validCarPoint(c.coords)&&typeof c.label==='string'&&typeof c.note==='string'&&
+   Number.isSafeInteger(c.at)&&c.at>0&&c.at<8640000000000000&&Number.isInteger(c.minutes)&&c.minutes>=0&&c.minutes<=10080)return c;
+ }catch{}
+}
+function carTick(){
+ clearTimeout(carTimer);
+ const badge=byId('car-open');
+ const left=parked?.minutes?parked.at+parked.minutes*60000-Date.now():null;
+ const mins=Math.ceil(left/60000);
+ const time=left===null?'':left<=0?'Temps écoulé':mins+' min';
+ badge.textContent=time?'Auto · '+time:'Ma voiture';
+ badge.classList.toggle('late',left!==null&&left<=0);
+ byId('car-time').textContent=time?'Minuteur · '+time:'';
+ if(left>0&&!document.hidden)carTimer=setTimeout(carTick,left%60000+50);
+}
+function displayCar(){
+ carMarker?.remove();carMarker=null;
+ byId('car-saved').hidden=!parked;
+ byId('car-place').textContent=parked?[parked.label,parked.note].filter(Boolean).join(' · '):'';
+ byId('car-info').textContent=parked?'Depuis le '+new Date(parked.at).toLocaleString('fr-FR')+' · '+parked.coords.map(n=>n.toFixed(5)).join(', ')+(carSession?' · session uniquement':''):'';
+ const links=byId('car-links');
+ links.replaceChildren();
+ if(parked)for(const [name,url] of routeLinks(parked.coords)){
+  if(url.hostname==='maps.apple.com')url.searchParams.set('dirflg','w');
+  else url.searchParams.set('travelmode','walking');
+  const a=document.createElement('a');
+  a.href=url.href;a.rel='noopener noreferrer';a.target='_blank';a.className='route';a.textContent=name;
+  links.append(a);
+ }
+ carTick();
+}
+function chooseCar(coords,label){
+ carRequest++;
+ if(!validCarPoint(coords))return;
+ carCandidate={coords:coords.slice(),label};
+ byId('car-point').textContent=label+' · '+coords.map(n=>n.toFixed(5)).join(', ');
+ byId('car-save').textContent=parked?'Remplacer le stationnement':'Enregistrer ma voiture';
+ byId('car-status').textContent='';
+ byId('car-form').hidden=false;
+ byId('car-point').scrollIntoView({block:'nearest'});
+}
+function openCar(){
+ byId('car-status').textContent='';
+ carDialog.showModal();carDialog.scrollTop=0;
+}
+function carButton(p){
+ const b=button('Ma voiture est ici',()=>{
+  openCar();chooseCar(p.coords,p.name||'Parking');
+ });
+ b.className='car-here';
+ return b;
+}
+function clearCandidate(){
+ carRequest++;carCandidate=null;
+ byId('car-form').reset();byId('car-form').hidden=true;
+ byId('car-point').textContent='';
+}
+byId('car-open').onclick=openCar;
+byId('car-close').onclick=()=>carDialog.close();
+carDialog.addEventListener('close',clearCandidate);
+byId('car-center').onclick=()=>{
+ const {lat,lng}=map.getCenter();
+ chooseCar([lat,lng],'Centre de carte');
+};
+byId('car-gps').onclick=()=>{
+ clearCandidate();
+ const seq=carRequest;
+ const error=()=>{if(seq===carRequest)byId('car-status').textContent='GPS indisponible. Centre la carte sur ta voiture ou choisis une fiche.'};
+ byId('car-status').textContent='Localisation…';
+ if(!navigator.geolocation)return error();
+ navigator.geolocation.getCurrentPosition(({coords:c})=>{
+  if(seq===carRequest&&carDialog.open)chooseCar([c.latitude,c.longitude],'GPS · précision ± '+Math.ceil(c.accuracy)+' m');
+ },error,{enableHighAccuracy:true,maximumAge:0,timeout:10000});
+};
+byId('car-form').onsubmit=e=>{
+ e.preventDefault();
+ if(!carCandidate)return;
+ const next={...carCandidate,at:Date.now(),note:byId('car-note').value.trim(),minutes:Number(byId('car-minutes').value)};
+ try{localStorage.setItem(carKey,JSON.stringify(next));carSession=false}
+ catch{
+  if(parked&&!carSession){byId('car-status').textContent='Stockage indisponible. Ancien point conservé.';return}
+  carSession=true;
+ }
+ parked=next;clearCandidate();displayCar();carDialog.scrollTop=0;
+ byId('car-status').textContent=carSession?'Stockage indisponible · session uniquement.':'Position enregistrée.';
+};
+byId('car-delete').onclick=()=>{
+ if(!carSession)try{localStorage.removeItem(carKey)}catch{byId('car-status').textContent='Suppression impossible. Vérifie le stockage du navigateur.';return}
+ parked=undefined;carSession=false;clearCandidate();displayCar();
+ byId('car-status').textContent='Stationnement et minuteur effacés.';
+};
+byId('car-map').onclick=()=>{
+ if(!parked)return;
+ carDialog.close();sheet.close();byId('live-sheet').close();
+ showView('map',false);
+ map.setView(parked.coords,18);
+ carMarker?.remove();
+ carMarker=L.marker(parked.coords,{title:'Ma voiture',zIndexOffset:2000,icon:L.divIcon({className:'car-pin',html:'Auto',iconSize:[50,36]})}).addTo(map).on('click',openCar);
+};
+parked=readCar();displayCar();
+document.addEventListener('visibilitychange',carTick);
+window.addEventListener('pageshow',carTick);
+window.addEventListener('storage',e=>{
+ if(e.key===carKey||e.key===null){parked=readCar();carSession=false;clearCandidate();displayCar()}
+});
+
 function renderFavorites(message = ''){
  const list = byId('favorites');
  list.replaceChildren();
@@ -2741,6 +2889,6 @@ if('serviceWorker' in navigator && !loadedFromOfflineShell){
 }
 
 </script>
-<script type="module" src="./parklibre-live-start.mjs?v=100rc12"></script>
+<script type="module" src="./parklibre-live-start.mjs?v=100rc13"></script>
 </body>
 </html>

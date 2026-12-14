@@ -33,6 +33,13 @@ async function run(engine){
    await p.waitForFunction(()=>parkings.some(x=>x.id==='osm:way:1546894708'));
   }
   const before=await p.evaluate(ids);
+  await p.click('#car-open');
+  await p.click('#car-center');
+  await p.fill('#car-note','Test hors ligne');
+  await p.fill('#car-minutes','30');
+  await p.click('#car-save');
+  const saved=await p.evaluate(()=>readCar());
+  assert.equal(saved.minutes,30);
   await p.waitForTimeout(1200);
   if(process.env.ANGERS)console.log('boundary in memory / disk',await p.evaluate(()=>{
    const disk=JSON.parse(localStorage.getItem(sectorPrefix+currentSector()));
@@ -46,6 +53,12 @@ async function run(engine){
   await q.goto(url,{waitUntil:'domcontentloaded',timeout:12000});
   const after=await q.evaluate(ids);
   assert(await q.evaluate(()=>offline));
+  assert.deepEqual(await q.evaluate(()=>readCar()),saved);
+  await q.click('#car-open');
+  assert.match(await q.innerText('#car-place'),/Test hors ligne/);
+  await q.click('#car-delete');
+  assert.equal(await q.evaluate(()=>localStorage.getItem(carKey)),null);
+  console.log(engine.name(),'voiture restaurée puis effacée hors ligne');
   for(const kind of ['parkings','streets']){
    const lost=before[kind].filter(id=>!after[kind].includes(id));
    const added=after[kind].filter(id=>!before[kind].includes(id));

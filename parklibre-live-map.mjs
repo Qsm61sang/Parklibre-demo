@@ -1,11 +1,11 @@
-import {scoreEntries,walkMinutes} from './parklibre-live.mjs?v=100rc12';
-import {nightSites} from './live-rates.mjs?v=100rc12';
+import {scoreEntries,walkMinutes} from './parklibre-live.mjs?v=100rc13';
+import {nightSites} from './live-rates.mjs?v=100rc13';
 const sites=nightSites();
 const age=t=>{
  const minutes=Math.floor((Date.now()-t)/60000);
  return !Number.isFinite(minutes)||minutes<0?'Heure inconnue':minutes===0?'À l’instant':'Il y a '+minutes+' min';
 };
-import {loadNantes,loadBordeaux,loadRegional} from './parklibre-live.mjs?v=100rc12';
+import {loadNantes,loadBordeaux,loadRegional} from './parklibre-live.mjs?v=100rc13';
 
 
 const date=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',dateStyle:'short',timeStyle:'short'});
@@ -297,7 +297,7 @@ export function attachLive(map,L,base){
   }else{
    facts.textContent=(price===null?'Tarif non vérifié':euros.format(price)+' · nuit Naolib · '+duration.selectedOptions[0].text+' dès '+arrival)+'\nHoraires non vérifiés';
   }
-  body.append(facts,element('small',(cities[city.value].source||city.value+' Métropole')+' · '+cities[city.value].license));
+  body.append(carButton(p),facts,element('small',(cities[city.value].source||city.value+' Métropole')+' · '+cities[city.value].license));
   if(fresh&&p.status==='available'){
    const go=directions(p);
    go.textContent=/maps.apple.com/.test(go.hostname)?'Itinéraire dans Plans':'Itinéraire dans Google Maps';
