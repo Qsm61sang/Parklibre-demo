@@ -159,3 +159,13 @@ test('Poitiers · une date postérieure à la publication reste exclue même apr
  assert.equal(read({taux_doccupation:5}).free,null);
  assert.equal(read({_geopoint:null}),null);
 });
+import {scoreEntries} from '../parklibre-live.mjs';
+test('RC5 · scores identiques avec ex æquo, valeurs inconnues et filtres',()=>{
+ for(const usePrice of [false,true]){
+  const list=Array.from({length:160},(_,i)=>({d:i%19,price:i%7?i%5:null,p:{free:i%7?i%11:null,status:i%7?'available':'unknown'}}));
+  const valid=list.filter(x=>x.p.status==='available');
+  const expected=list.map(a=>valid.reduce((s,b)=>s+Number(b.d<a.d)+Number(b.p.free>a.p.free)+Number(usePrice&&b.price<a.price),0));
+  scoreEntries(list,usePrice);
+  assert.deepEqual(list.map(a=>a.score),expected);
+ }
+});

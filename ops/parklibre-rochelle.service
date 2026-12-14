@@ -1,0 +1,9 @@
+[Unit]
+Description=Comptages publics de La Rochelle
+[Service]
+Type=oneshot
+WorkingDirectory=%h/Parklibre-demo
+ExecStart=/usr/bin/python3 scripts/larochelle.py %h/parklibre-site
+TimeoutStartSec=45
+NoNewPrivileges=yes
+PrivateTmp=yes

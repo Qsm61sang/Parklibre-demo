@@ -2,12 +2,12 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-hjdj36yk1OPpJnrh4cufhlufwH3xDfvcry4ZFpGscjLbPFHIE3t4ldAtcCOHQU/O'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-wEEzjslf04PTL5bxOZHQzL7HMg8zRUttqzMbAwWxLgZdu1NccMBJGS9l5u9pGckZ'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-yvaIhI49rsBKXguErolaf/RUSzqEYJ1GCYflqXD47G4HFJlBVpgx8U0VvNyuguSH'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-M/d2bzHmO3VzUch8Tgt+7l1j0HpLhgmZTnX0l4/WCglL2QNn/CGLDpVkQPlXOz40'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="referrer" content="no-referrer">
-<title>ParkLibre V1.0 RC4</title>
+<title>ParkLibre V1.0 RC5</title>
 <link rel="icon" href="./favicon.ico" type="image/x-icon" sizes="64x64">
 <link rel="stylesheet" href="./vendor/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H">
 <link rel="stylesheet" href="./vendor/MarkerCluster.css" integrity="sha384-pmjIAcz2bAn0xukfxADbZIb3t8oRT9Sv0rvO+BR5Csr6Dhqq+nZs59P0pPKQJkEV">
@@ -227,7 +227,7 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
 #live-tools button[aria-pressed=true]{background:var(--green);color:var(--bg)}
 #live-info{line-height:1.22}
 #live-compare[open] summary{padding:0}
-#live-origin{font-size:.8rem;margin:5px 0}
+#live-origin{font-size:.875rem;line-height:1.4;margin:5px 0}
 #live-radius,#live-sort{min-height:40px;font-size:16px;max-width:min(100%,190px);border:1px solid var(--line);border-radius:10px;padding:5px 8px;background:var(--surface);color:white}
 .live-on{max-height:28dvh}
 @media(max-height:450px){.live-on{max-height:32dvh!important}#live-tools{float:right}#live-tools button{padding:3px 5px}}
@@ -239,7 +239,7 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
 .live-card strong,.live-card em{display:block;color:#62ebba;font-size:13px;font-style:normal}
 .live-card a{display:grid;place-items:center;min-height:44px;padding:5px 9px;border-radius:12px;background:#35dc9b;color:#082524;text-decoration:none;font-size:13px;font-weight:700;white-space:nowrap}
 #live-list{grid-template-columns:minmax(0,1fr);max-height:43dvh}
-#live-list small{font-size:12px;font-weight:500}
+#live-list small{font-size:13px;line-height:1.4;font-weight:500}
 #live-sheet{padding:16px 16px max(16px,env(safe-area-inset-bottom));overflow:auto;overscroll-behavior:contain}
 #live-sheet header{display:flex;align-items:center;justify-content:space-between;background:none;padding:0;border:0}
 #live-sheet h2{font-size:1.15rem;overflow-wrap:anywhere;margin:0}
@@ -247,6 +247,7 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
 #live-detail{display:grid;gap:8px;margin-top:8px}
 #live-detail strong{font-size:1.3rem}
 #live-detail small{color:#c4d2e4;font-size:.81rem}
+.rate-deadline{background:#392e20;color:#ffe1a0;border-radius:10px;padding:9px 12px;font-size:.92rem;line-height:1.4}
 #live-detail .trip{overflow-wrap:anywhere;line-height:1.45}
 #live-detail .why,.live-card [data-choice] small:first-child{color:#92f4cb;line-height:1.4;font-weight:600}
 #live-detail .why{padding:10px 12px;border-left:3px solid var(--green);border-radius:8px;background:#113a38;font-size:.88rem}
@@ -293,7 +294,7 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
 <body>
 <div class="app">
 <header>
- <div class="top"><div><h1>Park<span>Libre</span></h1><p class="muted">Ne tourne plus en rond</p></div><span class="version">V1.0 RC4</span></div>
+ <div class="top"><div><h1>Park<span>Libre</span></h1><p class="muted">Ne tourne plus en rond</p></div><span class="version">V1.0 RC5</span></div>
  <div id="filter-home">
  <div id="choices">
  <div class="filters">
@@ -894,6 +895,13 @@ function parkingDetails(item,origin){
  }
  updateFavoriteButton();
  body.append(distance,facts,note);
+ const deadline=Math.min(operator?reviewEnd:Infinity,Date.parse(item.tariffExpiry)||Infinity);
+ if(deadline>Date.now()&&deadline-Date.now()<=30*86400000&&(operator||item.prices||item.referenceRates||item.officialQuotes||item.rates)){
+  const warning=document.createElement('p');
+  warning.className='rate-deadline';
+  warning.textContent='Tarif à revérifier dès le '+new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',dateStyle:'short',timeStyle:'short'}).format(deadline)+' (Paris).';
+  body.append(warning);
+ }
  const check=parisOperator(item);
  if(check)body.append(check);
  body.append(provenance,favorite,feedback,tariffs);
@@ -1662,7 +1670,7 @@ async function loadCurrentArea(force = false){
   const expiresAt = Math.min(...deadlines,...sources.map(source=>read(source.key)?.expiresAt ?? Infinity));
   if(Number.isFinite(expiresAt)) expiryTimer = setTimeout(()=>{
    publish();
-  },Math.max(1,expiresAt-Date.now()));
+  },Math.min(2147483647,Math.max(1,expiresAt-Date.now())));
  }
 
  renderSector = publish;
@@ -2433,7 +2441,7 @@ function reviewOpenViews(){
  if(sheet.open && selectedParking) parkingDetails(selectedParking,sheetOrigin);
  if(activeView==='compare') renderComparison();
  if(activeView==='favorites') renderFavorites();
- const deadlines=[reviewEnd,...[...favorites,selectedParking].map(x=>Date.parse(x?.tariffExpiry))];
+ const deadlines=[reviewEnd,...[...favorites,selectedParking,...parkings,...streets].map(x=>Date.parse(x?.tariffExpiry))];
  const next=Math.min(...deadlines.filter(t=>t>now));
  if(Number.isFinite(next)) reviewTimer=setTimeout(reviewOpenViews,Math.min(2147483647,next-now+1));
 }
@@ -2461,6 +2469,6 @@ if('serviceWorker' in navigator && !loadedFromOfflineShell){
 }
 
 </script>
-<script type="module" src="./parklibre-live-start.mjs?v=100rc4"></script>
+<script type="module" src="./parklibre-live-start.mjs?v=100rc5"></script>
 </body>
 </html>

@@ -211,3 +211,20 @@ export function loadRegional(city,fetcher=fetch){
   return unique;
  })()]);
 }
+
+// Competition ranks. Only available sites contribute to each rank.
+export function scoreEntries(entries,usePrice){
+ for(const a of entries)a.score=0;
+ const metrics=[a=>a.d,a=>-a.p.free];
+ if(usePrice)metrics.push(a=>Number(a.price));
+ for(const metric of metrics){
+  const sorted=entries.slice().sort((a,b)=>metric(a)-metric(b));
+  let previous,seen=0,rank=0;
+  for(const a of sorted){
+   const value=metric(a);
+   if(value!==previous){rank=seen;previous=value}
+   a.score+=rank;
+   if(a.p.status==='available')seen++;
+  }
+ }
+}

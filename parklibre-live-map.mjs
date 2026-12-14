@@ -1,10 +1,11 @@
-import {nightSites} from './live-rates.mjs?v=100rc4';
+import {scoreEntries} from './parklibre-live.mjs?v=100rc5';
+import {nightSites} from './live-rates.mjs?v=100rc5';
 const sites=nightSites();
 const age=t=>{
  const minutes=Math.floor((Date.now()-t)/60000);
  return !Number.isFinite(minutes)||minutes<0?'Heure inconnue':minutes===0?'À l’instant':'Il y a '+minutes+' min';
 };
-import {loadNantes,loadBordeaux,loadRegional} from './parklibre-live.mjs?v=100rc4';
+import {loadNantes,loadBordeaux,loadRegional} from './parklibre-live.mjs?v=100rc5';
 
 
 const date=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',dateStyle:'short',timeStyle:'short'});
@@ -305,18 +306,17 @@ export function attachLive(map,L,base){
   const stay=plannedStay(local.slice(0,10),arrival,minutes);
   const mode=sort.value;
   const budget=mode==='budget';
-  const all=rows.filter(p=>shown(p)&&inRange(distance(p))).map(p=>{
-   const price=night(p,minutes,arrival,stay);
-   return {p,d:distance(p),price:price??null};
-  });
+  const all=[];
+  for(const p of rows){
+   if(!shown(p))continue;
+   const d=distance(p);
+   if(inRange(d))all.push({p,d,price:night(p,minutes,arrival,stay)??null});
+  }
   const entries=budget?all.filter(x=>x.p.status==='available'&&x.price!==null):all;
   const available=entries.filter(x=>x.p.status==='available');
   const pricedCount=available.filter(x=>x.price!==null).length;
   const usePrice=pricedCount>=2&&pricedCount===available.length;
-  // Mean rank across comparable criteria, ties share the same rank.
-  for(const a of entries){
-   a.score=available.reduce((s,b)=>s+Number(b.d<a.d)+Number(b.p.free>a.p.free)+Number(usePrice&&b.price<a.price),0);
-  }
+  if(mode==='smart'||budget)scoreEntries(entries,usePrice);
   // A missing price is never treated as zero. Break equal ranks by freshness.
   const smartOrder=(a,b)=>a.score-b.score||b.p.time-a.p.time||a.d-b.d||a.p.id.localeCompare(b.p.id);
   const ordered=(a,b)=>mode==='smart'||budget?smartOrder(a,b):(

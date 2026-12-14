@@ -1,0 +1,8 @@
+[Unit]
+Description=Vérification quotidienne des tarifs
+[Timer]
+OnCalendar=*-*-* 06:20:00 Europe/Paris
+Persistent=true
+RandomizedDelaySec=300
+[Install]
+WantedBy=timers.target
