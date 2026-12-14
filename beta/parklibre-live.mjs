@@ -1,0 +1,253 @@
+// Source: Nantes Métropole, ODbL. Relevés de stationnement.
+export function normalize(r, now = Date.now()) {
+ if (!r || typeof r !== 'object' || !((typeof r.grp_identifiant === 'string' && r.grp_identifiant.trim() !== '') || Number.isFinite(r.grp_identifiant))) throw new TypeError('Invalid parking identifier');
+ const age = typeof r.grp_horodatage === "string" ? now - Date.parse(r.grp_horodatage) : NaN;
+ const fresh = Number.isFinite(age) && age >= 0 && age <= 900000;
+ const n = r.grp_disponible, capacity = r.grp_exploitation;
+ const valid = Number.isInteger(n) && Number.isInteger(capacity) && n >= 0 && capacity > 0 && n <= capacity;
+ let status = 'unknown';
+ if (fresh) {
+  if (r.grp_statut === 0 && r.places_disponibles === 'Pas de comptage') status = 'uncounted';
+  else if (r.grp_statut === 1) status = 'closed';
+  else if (r.grp_statut === 2) status = 'restricted';
+  else if (r.grp_statut === 5 && valid) {
+   const threshold = r.grp_complet ?? 0;
+   if (n === 0) status = "full";
+   else if (Number.isInteger(threshold) && threshold >= 0 && threshold <= capacity) status = n <= threshold ? "threshold" : "available";
+  }
+ }
+ return {id:String(r.grp_identifiant),address:r.adresse,name:r.grp_nom, status, free:['available','full'].includes(status)?n:null, capacity, updatedAt:r.grp_horodatage, location:r.location, source:'Nantes Métropole',license:'ODbL'};
+}
+export async function loadNantes(fetcher = fetch) {
+ const datasets=['244400404_parkings-publics-nantes-disponibilites','244400404_parcs-relais-nantes-metropole-disponibilites'];
+ return Promise.allSettled(datasets.map(async dataset=>{
+ const response=await fetcher(`https://data.nantesmetropole.fr/api/explore/v2.1/catalog/datasets/${dataset}/records?limit=100`,{cache:"no-store",signal:AbortSignal.timeout(10000)});
+ if(!response.ok) throw Error(`HTTP ${response.status}`);
+ const data=await response.json();
+ if(!Array.isArray(data.results)) throw Error('Invalid response');
+ return data.results.filter(r => r && typeof r === 'object' && !Array.isArray(r) && ((typeof r.grp_identifiant === 'string' && r.grp_identifiant.trim() !== '') || Number.isFinite(r.grp_identifiant))).map(r=>({...normalize(r),id:`${dataset}:${r.grp_identifiant}`}));
+ }));
+}
+
+// Bordeaux Métropole, Licence Ouverte. mdate is the record modification time.
+export function normalizeBordeaux(r,now=Date.now()){
+ const {gid,nom,libres:n,total,connecte,etat,mdate,geo_point_2d}=r;
+ const age=typeof mdate==='string'?now-Date.parse(mdate):NaN;
+ const valid=Number.isInteger(n)&&Number.isInteger(total)&&total>0&&n>=0&&n<=total;
+ let status='unknown';
+ if(connecte===1&&age>=0&&age<=900000){
+  if(etat==='FERME')status='closed';
+  else if(valid&&etat==='LIBRE'&&n>0)status='available';
+  else if(valid&&etat==='COMPLET'&&n===0)status='full';
+ }
+ return {id:'bordeaux:'+gid,capacity:valid&&connecte===1?total:null,address:r.adresse,operatorUrl:r.url,name:nom,location:geo_point_2d,updatedAt:mdate,status,
+  free:['available','full'].includes(status)?n:null};
+}
+export function loadBordeaux(fetcher=fetch){
+ return Promise.allSettled([(async()=>{
+  const res=await fetcher('https://datahub.bordeaux-metropole.fr/api/explore/v2.1/catalog/datasets/st_park_p/records?limit=100',
+   {cache:'no-store',signal:AbortSignal.timeout(10000)});
+  if(!res.ok)throw Error('Bordeaux HTTP '+res.status);
+  const {results,total_count}=await res.json();
+  if(!Array.isArray(results)||results.length!==total_count||
+   results.some(r=>!r?.gid)||new Set(results.map(r=>String(r.gid))).size!==results.length)throw Error('Inventaire Bordeaux incomplet');
+  return results.map(r=>normalizeBordeaux(r));
+ })()]);
+}
+
+// Métropole de Lyon, LPA (Licence Ouverte). Public inventory 2026-12-14.
+// Rebuild with scripts/live-lyon.py, join by operator identifier only.
+const lyonSites={"LPA0701": [45.764326, 4.831946, 751], "LPA0702": [45.764463, 4.837211, 756], "LPA0703": [45.76287, 4.85133, 435], "LPA0706": [45.749339, 4.828786, 855], "LPA0709": [45.760576, 4.828487, 856], "LPA0716": [45.758674, 4.862898, 686], "LPA0724": [45.75653, 4.83587, 639], "LPA0729": [45.767543, 4.832217, 497], "LPA0731": [45.76011, 4.83689, 693], "LPA0732": [45.75992, 4.83087, 348], "LPA0737": [45.76178, 4.84847, 759], "LPA0738": [45.78162, 4.83287, 317], "LPA0739": [45.76054, 4.8617, 1719], "LPA0740": [45.74617, 4.83638, 321], "LPA0746": [45.759798, 4.827721, 652], "LPA0749": [45.7841, 4.8501, 934], "LPA0750": [45.719753, 5.076918, 1948], "LPA0751": [45.75714, 4.84052, 304], "LPA0752": [45.76618, 4.87877, 357], "LPA0754": [45.729445, 4.822946, 802], "LPA0755": [45.7747, 4.833557, 409], "LPA0756": [45.767741, 4.841533, 661], "LPA0757": [45.784614, 4.851647, 15], "LPA0758": [45.785853, 4.856708, 1142], "LPA0759": [45.76308, 4.83654, 217], "LPA0764": [45.768522, 4.83773, 201], "LPA0768": [45.741054, 4.823733, 806], "LPA0772": [45.75958, 4.858517, 807], "LPA0773": [45.724848, 4.829207, 270], "LPA0774": [45.727888, 4.831583, 273], "LPA0776": [45.71669, 4.80804, 193], "LPA0777": [45.731699, 4.823836, 146]};
+
+// AMP supplies an unzoned batch timestamp. Require a unique Paris wall time
+// corroborated by the publisher's UTC processing timestamp, never receipt time.
+function ampDate(value,processed){
+ if(!/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(value)||!Number.isFinite(processed))return null;
+ const utc=Date.parse(value.replace(' ','T')+'Z');
+ if(!Number.isFinite(utc))return null;
+ const fmt=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Paris',dateStyle:'short',timeStyle:'medium'});
+ const matches=[utc-3600000,utc-7200000].filter(t=>fmt.format(t)===value);
+ return matches.length===1&&Math.abs(matches[0]-processed)<=300000?new Date(matches[0]).toISOString():null;
+}
+// SMMAG, ODbL · 2026-12-14 · scripts/grenoble-sites.py
+const grenobleSites={"38185-P-001": ["ESTACADE", 45.18878, 5.716033, 581], "38185-P-002": ["GARES - EUROPOLE", 45.191959, 5.712008, 548], "38185-P-003": ["HOCHE - CENTRE", 45.185748, 5.726327, 660], "38185-P-004": ["SAINTE-CLAIRE LES HALLES", 45.190778, 5.729321, 285], "38185-P-005": ["NOTRE DAME - MUSÉE", 45.194399, 5.732239, 851], "38185-P-006": ["MONTORGE - TELEPHERIQUE", 45.191835, 5.725235, 517], "38185-P-007": ["SAINT-BRUNO", 45.185621, 5.712443, 120], "38185-P-008": ["VERDUN - PREFECTURE", 45.18897, 5.732018, 110], "38185-P-009": ["CHAVANT", 45.185612, 5.731463, 394], "38185-P-010": ["GEANTS", 45.162166, 5.738663, 304], "38185-P-011": ["VALLIER-CATANE", 45.181035, 5.70503, 492], "38185-P-012": ["STADE - PALAIS DES SPORTS", 45.188365, 5.741289, 400], "38185-P-013": ["PRESQU'ILE", 45.20445, 5.701214, 475], "38185-P-014": ["GARES - PALAIS DE JUSTICE", 45.1935, 5.711838, 396], "38185-P-015": ["VAUCANSON", 45.188401, 5.728358, 120], "38185-P-016": ["GARE ROUTIERE", 45.194345, 5.713614, 200], "38185-P-017": ["GRENOBLE - ESPLANADE", 45.199166, 5.717306, 95]};
+export function normalizeRegional(city,r,now=Date.now(),processed=NaN){
+ let id,name,location,updatedAt,capacity,n,open,closed,inconsistent=false;
+ if(city==='La Rochelle'){
+  ({id,name,location,updatedAt,capacity}=r);
+  if(!/^17300-P-[0-9]+$/.test(id)||!(location?.lat>46.10&&location.lat<46.22&&location.lon>-1.25&&location.lon<-1.06))return null;
+  n=r.free;
+  open=true;
+ }else if(city==='Orléans'){
+  id=r.id_equipement;name=r.nom;location=r.geo;
+  if(!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(id)||
+     !Number.isFinite(location?.lat)||!Number.isFinite(location.lon)||
+     location.lat<47.75||location.lat>48.05||location.lon<1.7||location.lon>2.1)return null;
+  const count=v=>typeof v==='string'&&/^[0-9]+$/.test(v)?Number(v):null;
+  capacity=count(r.nb_places);n=count(r.nb_places_disponibles);
+  updatedAt=r.horodatage_maj_places_disponibles;
+  closed=r.etat_equipement==='fermé pour travaux';
+  open=r.etat_equipement==='en service'&&r.type_usagers==='tous'&&
+   r.places_disponibles_temps_reel==='oui'&&Number.isFinite(r.taux_disponibilite)&&
+   Math.abs(r.taux_disponibilite-100*n/capacity)<0.01;
+ }else if(city==='Poitiers'){
+  if(!Number.isSafeInteger(r.Id)||r.Id<0||typeof r._geopoint!=='string')return null;
+  const [lat,lon]=r._geopoint.split(',').map(Number);
+  if(!(lat>46.5&&lat<46.65&&lon>0.25&&lon<0.45))return null;
+  location={lat,lon};name=r.Nom;id=String(r.Id);
+  updatedAt=r.Dernière_mise_à_jour_Base;
+  const published=Date.parse(r._updatedAt);
+  n=r.Places;capacity=r.Capacite;
+  inconsistent=Date.parse(updatedAt)>published;
+  open=typeof r._updatedAt==='string'&&r._updatedAt.endsWith('Z')&&published<=now&&Date.parse(updatedAt)<=published&&
+   Number.isFinite(r.taux_doccupation)&&Math.abs(r.taux_doccupation-100*(1-n/capacity))<0.1;
+ }else if(city==='Grenoble'){
+  id=r.id;
+  if(!Object.hasOwn(grenobleSites,id))return null;
+  const [label,lat,lon,max]=grenobleSites[id];
+  location={lat,lon};name=label;capacity=max;
+  updatedAt=Number.isSafeInteger(r.time)&&r.time>0&&r.time<8640000000000000?new Date(r.time).toISOString():null;
+  n=r.nb_parking_libres;
+  // Only an explicit car count agreeing with the total, never a P+R or capacity.
+  open=[1,2,3].includes(r.nsv_id)&&n===r.nb_places_libres&&r.nb_pr_libres===0;
+ }else if(city==='Lille'){
+  const f=r.properties;
+  if(!f)return null;
+  id=f.id;name=f.nom;location={lat:f.latitude,lon:f.longitude};updatedAt=f.dtdate;
+  capacity=f.nbr_total;n=f.nbr_libre;
+  open=f.etat==='OUVERT'||f.etat==='LIBRE';closed=f.etat==='FERME';
+ }else if(Object.hasOwn(ampCities,city)){
+  name=r.nom;location=r.pointgeo;
+  id=name+'@'+location?.lat+','+location?.lon;
+  updatedAt=ampDate(r.datemajpy,processed);
+  capacity=r.voitureplacescapacite;n=r.voitureplacesdisponibles;
+  open=r.tempsreel==='True'&&/^\d+$/.test(r.voitureplacesoccupees)&&Number(r.voitureplacesoccupees)+n===capacity;
+ }else if(city==='Lyon'){
+  id=r['Parking_schema:identifier'];
+  if(!Object.hasOwn(lyonSites,id))return null;
+  const [lat,lon,max]=lyonSites[id];
+  location={lat,lon};capacity=max;name=r['Parking_schema:name'];
+  updatedAt=r['dct:date'];n=r['mv:currentValue'];
+  open=r.ferme===false;closed=r.ferme===true;
+ }else if(city==='Rennes'){
+  id=r.idparc;name=r.nom;location=r.coordonnees;updatedAt=r.lastupdate;
+  capacity=r.capacitesoliste;n=r.jrdinfosoliste;
+  open=r.etatouverture==='OUVERT';closed=r.etatouverture==='FERME';
+ }else if(city==='Strasbourg'){
+  id=r.idsurfs;name=r.nom_parking;location=r.position;updatedAt=r.ts;
+  capacity=r.total;n=r.libre;
+  open=r.etat_descriptif==='Ouvert'&&r.etat===1;
+  closed=r.etat_descriptif==='Fermé';
+ }else return null;
+ if(typeof id!=='string'||!id.trim()||typeof name!=='string'||!name.trim())return null;
+ const t=typeof updatedAt==='string'&&/(Z|[+-]\d\d:\d\d)$/.test(updatedAt)?Date.parse(updatedAt):NaN;
+ const fresh=t<=now&&now-t<=900000;
+ const valid=Number.isSafeInteger(capacity)&&capacity>0&&Number.isSafeInteger(n)&&n>=0&&n<=capacity;
+ let status='unknown';
+ if(fresh&&closed)status='closed';
+ else if(fresh&&open&&valid)status=Object.hasOwn(ampCities,city)?'reported':n===0?'full':'available';
+ if(city==='Lille'&&status==='full'&&r.properties.etat==='LIBRE')status='unknown';
+ return {id:city+':'+id,name,location,invalidClock:inconsistent||t>now,reported:status==='reported'?n:null,updatedAt:Number.isFinite(t)?updatedAt:null,status,
+  free:status==='available'||status==='full'?n:null,capacity:valid?capacity:null};
+}
+
+const ampCities={Cassis:"CASSIS","La Ciotat":"LA CIOTAT",Marseille:'MARSEILLE','Aix-en-Provence':'AIX EN PROVENCE'};
+const ampBase='https://data.ampmetropole.fr/api/explore/v2.1/catalog/datasets/disponibilites-des-places-de-parkings';
+const regionalFeeds={
+ Orléans:'https://data.orleans-metropole.fr/api/explore/v2.1/catalog/datasets/om-mobilite-parcs-stationnement/records?limit=100',
+ 'La Rochelle':'./larochelle.json',
+ Poitiers:'https://data.grandpoitiers.fr/data-fair/api/v1/datasets/mobilites-stationnement-des-parkings-en-temps-reel/lines?size=100',
+ Grenoble:'https://data.mobilites-m.fr/api/dyn/parking/json',
+ Cassis:ampBase+'/records?limit=100',
+ 'La Ciotat':ampBase+'/records?limit=100',
+ 'Aix-en-Provence':ampBase+'/records?limit=100',
+ Marseille:ampBase+'/records?limit=100',
+ Lille:'https://data.lillemetropole.fr/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=mel_mobilite_et_transport:parking&outputFormat=application/json&srsName=EPSG:4326',
+ Lyon:'https://download.data.grandlyon.com/files/rdata/lpa_mobilite.donnees/parking_temps_reel.json',
+ Rennes:'https://data.rennesmetropole.fr/api/explore/v2.1/catalog/datasets/tco-parcsrelais-star-etat-tr/records?limit=100',
+ Strasbourg:'https://data.strasbourg.eu/api/explore/v2.1/catalog/datasets/occupation-parkings-temps-reel/records?limit=100'
+};
+const regionalPause=new Map();
+function quotaError(retryAt){
+ return Object.assign(Error('quota'),{retryAt});
+}
+function pausedUntil(city){
+ const key='parklibre.quota.v1:'+city;
+ let until=regionalPause.get(city)||0;
+ try{
+  const saved=Number(localStorage.getItem(key));
+  if(saved>Date.now()&&saved<=Date.now()+86400000)until=Math.max(saved,until);
+  else if(saved)localStorage.removeItem(key);
+ }catch{} // Storage can be disabled.
+ return until;
+}
+async function verifyRegionalResponse(city,response){
+ if(response.status===429){
+  const limit=await response.json().catch(()=>({}));
+  const reset=Date.parse(limit?.reset_time);
+  const now=Date.now();
+  const retry=response.headers?.get('Retry-After');
+  const stamp=/^\d+$/.test(retry)?now+Number(retry)*1000:Date.parse(retry);
+  const until=Math.max(...[stamp,reset,pausedUntil(city)].filter(t=>t>now&&t<=now+86400000),0)||now+900000;
+  regionalPause.set(city,until);
+  try{localStorage.setItem('parklibre.quota.v1:'+city,String(until))}catch{}
+  throw quotaError(until);
+ }
+ if(!response.ok)throw Error('HTTP '+response.status);
+}
+export function loadRegional(city,fetcher=fetch){
+ return Promise.allSettled([(async()=>{
+  const quotaCity=Object.hasOwn(ampCities,city)?'Marseille':city;
+  const until=pausedUntil(quotaCity);
+  if(until>Date.now())throw quotaError(until);
+  const response=await fetcher(regionalFeeds[city],{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:AbortSignal.timeout(10000)});
+  await verifyRegionalResponse(quotaCity,response);
+  const doc=await response.json();
+  if(city==='Grenoble'){
+   const now=Date.now();
+   if(!doc||typeof doc!=='object'||Array.isArray(doc))throw Error('Flux invalide');
+   const ids=Object.keys(grenobleSites);
+   if(!ids.some(id=>doc[id]&&typeof doc[id]==='object'))throw Error('Inventaire absent');
+   const sites=ids.map(id=>normalizeRegional(city,{...doc[id],id},now));
+   if(ids.some(id=>!doc[id])||Object.keys(doc).some(id=>id.startsWith('38185-P-')&&!Object.hasOwn(grenobleSites,id)))sites.partial=true;
+   return sites;
+  }
+  let processed=NaN;
+  if(Object.hasOwn(ampCities,city)){
+   const meta=await fetcher(ampBase,{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:AbortSignal.timeout(8000)});
+   await verifyRegionalResponse(quotaCity,meta);
+   processed=Date.parse((await meta.json()).metas?.default?.data_processed);
+  }
+  const raw=city==='Lyon'?doc:city==='Lille'?doc.features:doc.results;
+  const total=city==='Lille'?doc.numberMatched:city==='Poitiers'?doc.total:doc.total_count;
+  if(!Array.isArray(raw)||!raw.length||(city!=='Lyon'&&total!==raw.length))throw Error('Flux incomplet');
+  const rows=raw.filter(r=>!r||!Object.hasOwn(ampCities,city)||r.commune===ampCities[city]).map(r=>r&&normalizeRegional(city,r,Date.now(),processed));
+  const counts=new Map();
+  for(const r of rows)if(r)counts.set(r.id,(counts.get(r.id)||0)+1);
+  const unique=rows.filter(r=>r&&counts.get(r.id)===1);
+  if(!unique.length)throw Error('Identifiants ambigus');
+  if(unique.length!==rows.length)unique.partial=true;
+  return unique;
+ })()]);
+}
+
+// Competition ranks. Only available sites contribute to each rank.
+// Straight-line proxy at 4.5 km/h, not a pedestrian route.
+export function walkMinutes(meters){
+ return Number.isFinite(meters)&&meters>=0?Math.ceil(meters/75):null;
+}
+export function scoreEntries(entries,usePrice,preferWalking=false){
+ for(const a of entries)a.score=0;
+ const metrics=[a=>a.d,a=>-a.p.free];
+ if(usePrice)metrics.push(a=>Number(a.price));
+ for(const metric of metrics){
+  const sorted=entries.slice().sort((a,b)=>metric(a)-metric(b));
+  let previous,seen=0,rank=0;
+  for(const a of sorted){
+   const value=metric(a);
+   if(value!==previous){rank=seen;previous=value}
+   a.score+=rank*(preferWalking&&metric===metrics[0]?2:1);
+   if(a.p.status==='available')seen++;
+  }
+ }
+}

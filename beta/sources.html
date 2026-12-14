@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sources et licences · ParkLibre</title>
+<h1>Sources et licences de ParkLibre</h1>
+<p><a href="./">Retour à ParkLibre</a> · <a href="./data/manifest.json">Manifeste, versions, dates et inventaire par source</a></p>
+<h2>Smart Parking · V1.0 RC15</h2>
+<p>Seuls les relevés datés des 15 dernières minutes peuvent indiquer des places libres. Les dates futures, incohérences et absences de mesure ne donnent lieu à aucune estimation. Les horaires et les prix ne sont pas déduits des disponibilités.</p>
+<ul>
+<li><a href="https://www.data.gouv.fr/datasets/parking-places-disponibles-en-temps-reel">La Rochelle</a> · Licence Ouverte · flux différé de 2 à 4 minutes selon le producteur. Heures locales interprétées en Europe/Paris. Horaires d’ouverture non confirmés.</li>
+<li><a href="https://data.geopf.fr/navigation/getCapabilities">Géoplateforme IGN</a> · itinéraire piéton BD TOPO sur demande, dans un rayon de 20 m à 15 km. Coordonnées du parking et de la destination, sans nom ni position GPS automatique. Durée indicative.</li>
+<li><a href="https://data.orleans-metropole.fr/explore/dataset/om-mobilite-parcs-stationnement/">Orléans Métropole</a> · Licence Ouverte 2.0 · seuls les sites équipés avec comptage récent et cohérent sont comparés en direct.</li>
+<li><a href="https://data.grandpoitiers.fr/datasets/mobilites-stationnement-des-parkings-en-temps-reel">Grand Poitiers</a> · ODbL · les dates postérieures à la publication sont exclues.</li>
+<li><a href="https://data.angers.fr/explore/dataset/parking-angers/">Angers</a> · flux déclaré indisponible par la source le 14 décembre 2026.</li>
+<li>Grenoble · SMMAG · <a href="https://www.data.gouv.fr/datasets/disponibilite-temps-des-parkings-1">comptages</a> et <a href="https://www.data.gouv.fr/datasets/parkings-6">inventaire</a>, ODbL 1.0. Extrait du 14 décembre 2026 dans parklibre-live.mjs, réutilisable sous ODbL. Les comptages ne garantissent pas l’ouverture à l’arrivée.</li>
+<li><a href="https://data.lillemetropole.fr/geoserver/ows?service=WFS&amp;version=2.0.0&amp;request=GetFeature&amp;typeNames=mel_mobilite_et_transport:parking&amp;outputFormat=application/json&amp;srsName=EPSG:4326">Métropole Européenne de Lille</a>, Licence Ouverte 2.0. Les horodatages UTC sont utilisés sans correction.</li>
+<li><a href="https://data.ampmetropole.fr/explore/dataset/disponibilites-des-places-de-parkings/">Métropole Aix-Marseille-Provence</a>, Licence Ouverte 2.0. Marseille, Aix-en-Provence, Cassis et La Ciotat. Le producteur signale des vérifications en cours. Les chiffres signalés restent hors conseil et hors total des places confirmées. Heure du lot interprétée à Paris uniquement si elle concorde à cinq minutes près avec la publication.</li>
+<li><a href="https://www.data.gouv.fr/datasets/parkings-lyon-parc-auto-de-la-metropole-de-lyon-disponibilites-temps-reel">Lyon Parc Auto · Métropole de Lyon</a>, Licence Ouverte. Rapprochement par identifiant LPA avec le référentiel public du 14 décembre 2026.</li>
+<li><a href="https://data.rennesmetropole.fr/explore/dataset/tco-parcsrelais-star-etat-tr/">Rennes · STAR</a>, ODbL. Parcs relais, places solistes uniquement.</li>
+<li><a href="https://data.strasbourg.eu/explore/dataset/occupation-parkings-temps-reel/">Eurométropole de Strasbourg</a>, Licence Ouverte Etalab.</li>
+<li><a href="https://data.nantesmetropole.fr/explore/dataset/244400404_parkings-publics-nantes-disponibilites/">Nantes Métropole</a>, parkings et <a href="https://data.nantesmetropole.fr/explore/dataset/244400404_parcs-relais-nantes-metropole-disponibilites/">parcs relais</a>, ODbL.</li>
+<li><a href="https://datahub.bordeaux-metropole.fr/explore/dataset/st_park_p/">Bordeaux Métropole</a>, Licence Ouverte. La date correspond à la modification de la fiche.</li>
+</ul>
+<h2>Données ODbL 1.0</h2>
+<p>© les contributeurs <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>.
+Extraits régionaux <a href="https://download.geofabrik.de/europe/france.html">Geofabrik</a>.
+La couverture et la fraîcheur des informations varient selon les objets.
+Ville de Paris, Direction de la Voirie et des Déplacements,
+<a href="https://opendata.paris.fr/explore/dataset/stationnement-en-ouvrage/">stationnement en ouvrage</a>
+et <a href="https://opendata.paris.fr/explore/dataset/stationnement-voie-publique-emplacements/">stationnement sur voie publique</a>.</p>
+<p>La base dérivée statique ParkLibre est réutilisable sous
+<a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>.
+Le manifeste indique les noms des fichiers dans <code>data/tiles/</code>.
+<a href="./data/parklibre-odbl.zip">Télécharger la base complète au format ZIP</a>.
+Les lots peuvent répéter un même tronçon, identifiable par son identifiant stable.</p>
+<h2>Données d’origine sous Licence Ouverte 2.0</h2>
+<ul>
+<li>Métropole de Lyon, <a href="https://www.data.gouv.fr/datasets/parkings-de-la-metropole-de-lyon">inventaire</a>,
+<a href="https://www.data.gouv.fr/datasets/parkings-lyon-parc-auto-de-la-metropole-de-lyon-v2">parkings LPA</a> et
+<a href="https://www.data.gouv.fr/datasets/acces-des-parkings-lyon-parc-auto-de-la-metropole-de-lyon">accès LPA</a>.</li>
+<li>Nantes Métropole, <a href="https://www.data.gouv.fr/datasets/parkings-publics-naolib-de-la-ville-de-nantes">parkings publics</a>,
+<a href="https://www.data.gouv.fr/datasets/parkings-relais-naolib-de-nantes-metropole">parcs relais</a> et
+<a href="https://www.data.gouv.fr/datasets/tarifs-horaires-des-parkings-publics-et-parkings-relais-naolib-de-nantes-metropole">grilles Naolib</a>.</li>
+</ul>
+<p><a href="https://www.etalab.gouv.fr/licence-ouverte-open-licence/">Licence Ouverte 2.0</a>.
+Les dates métier disponibles figurent sur les fiches. Le manifeste indique la date de constitution du lot et la période tarifaire Naolib.</p>
+<h2>Plan hors connexion</h2>
+<p>© IGN, <a href="https://www.data.gouv.fr/datasets/bd-topo-r">BD TOPO®</a>,
+<a href="https://www.etalab.gouv.fr/licence-ouverte-open-licence/">Licence Ouverte 2.0</a>.
+Extrait local du flux WFS Géoplateforme à la date indiquée sur la carte.
+Les tronçons sont arrondis et stylisés. Les noms peuvent être abrégés et la couverture partielle.
+Aucune tuile OpenStreetMap ou Esri n’est téléchargée par cette fonction.
+À défaut, les tracés de stationnement disponibles proviennent des sources citées ci-dessus.</p>
+<h2>Couverture et tarifs</h2>
+<p><a href="https://datahub.bordeaux-metropole.fr/explore/dataset/parkings-tarifs-2026-fevrier/">Bordeaux Métropole · exemples de février 2026</a> · Licence Ouverte. Cinq fiches hors classement, tarifs actuels à confirmer.</p>
+<p><a href="https://www.data.gouv.fr/datasets/les-aires-de-covoiturage-en-haute-garonne">Conseil départemental de la Haute-Garonne</a> · Aires de covoiturage · Licence Ouverte 2.0 · export du 2026-12-12. Accès à vérifier.</p>
+<p><a href="https://www.data.gouv.fr/datasets/jours-feries-en-france">Jours fériés en France</a> · Métropole, 2026–2027 · Licence Ouverte 2.0 · extraction du 13 décembre 2026. Hors exceptions locales.</p>
+<p><a href="https://www.data.gouv.fr/datasets/aires-de-covoiturage-dans-lherault">Département de l'Hérault</a> · Aires de covoiturage · Licence Ouverte 2.0 · export du 2026-12-12. Accès à vérifier.</p>
+<p><a href="https://www.data.gouv.fr/datasets/aires-de-covoiturage-en-loir-et-cher">Direction Départementale des Territoires de Loir-et-Cher</a> · Aires de covoiturage · Licence Ouverte 2.0 · export du 2026-01-13. Relevés parfois anciens. Vérifier les conditions d’accès.</p>
+<p><a href="https://www.data.gouv.fr/datasets/aires-de-covoiturage-dans-laude">Département de l'Aude</a> · Aires de covoiturage · Licence Ouverte 2.0 · export du 2026-12-12. Relevés parfois anciens. Vérifier les conditions d’accès.</p>
+<p><a href="https://www.data.gouv.fr/datasets/places-de-stationnement-pmr-orleans-metropole">Orléans Métropole · places réservées PMR</a> · Licence Ouverte 2.0 · 12 décembre 2026. Vérifier la signalisation et les conditions d’accès.</p>
+<p>Ville de La Rochelle · Licence Ouverte · 11 décembre 2026.
+<a href="https://www.data.gouv.fr/datasets/lieux-de-stationnement-sur-la-rochelle">Inventaire</a> et
+<a href="https://www.data.gouv.fr/datasets/tarifs-des-parkings">grille tarifaire</a>.
+Montants à vérifier hors classement pour un séjour entièrement compris entre 8 h et 20 h.
+Vérifier les conditions de transport des parcs relais.</p>
+<p><a href="https://www.data.gouv.fr/datasets/places-de-stationnement-pmr-2">Mairie de Cannes</a> · Stationnement réservé PMR · Licence Ouverte 2.0 · export du 2026-12-01. Vérifier la signalisation sur place.</p>
+<p><a href="https://www.data.gouv.fr/datasets/stationnement-pmr-selon-le-standard-cnig-accessibilite-bayonne">Ville de Bayonne</a> · Stationnement réservé PMR · Licence Ouverte 2.0 · export du 2026-12-09. Vérifier la signalisation sur place.</p>
+<p><a href="https://www.data.gouv.fr/datasets/stationnement-pmr-tours-metropole-val-de-loire">Tours Métropole Val de Loire</a> · Stationnement réservé PMR · Licence Ouverte 2.0 · export du 2026-12-09. Vérifier la signalisation sur place.</p>
+<ul>
+<li><a href="https://www.data.gouv.fr/datasets/lieux-de-stationnement-parkings-couverts-payants-ville-dannecy">Ville d'Annecy</a> · Licence Ouverte 2.0. Inventaire du 2026-05-27. Parkings couverts, sans grille tarifaire.</li>
+<li><a href="https://www.data.gouv.fr/datasets/localisation-des-parkings-poche-de-stationnement-sur-la-ville-de-soissons">Ville de Soissons</a> · Licence Ouverte 2.0. Inventaire du 2025-06-24. Accès à vérifier sur place.</li>
+<li><a href="https://data.orleans-metropole.fr/explore/dataset/om-mobilite-parcs-stationnement/">Orléans Métropole</a> · Licence Ouverte 2.0. Parcs et parcs relais, hors dépose-minute. Champs statiques uniquement.</li>
+</ul>
+<p>Les inventaires publics complètent Overpass.
+<a href="https://www.data.gouv.fr/datasets/parkings-relais-toulouse-metropole">Toulouse Métropole</a>
+publie les parcs relais (Licence Ouverte 2.0).
+<a href="https://www.data.gouv.fr/datasets/parkings-sur-le-territoire-de-rennes-metropole">Rennes Métropole</a>
+publie ses parkings (ODbL). Nous retenons les ouvrages, dalles et souterrains existants du domaine public intercommunal.
+Ces extraits partiels ne confirment ni les tarifs ni les conditions d’accès.</p>
+<p>Compléments du 13 décembre 2026, sans disponibilités. Pour Angers et Rouen, les montants positifs par durée sont hors classement. La date du catalogue ne garantit pas la validité du tarif. Les valeurs nulles ne prouvent aucune gratuité. Les capacités sont des totaux déclarés.
+À Caen et à Saint-Brieuc, les emplacements réservés sont visibles avec le filtre PMR en vue voirie.
+Au Havre, les points représentent l’intérieur des parcs, les entrées restent à vérifier.</p>
+<ul>
+<li><a href="https://www.data.gouv.fr/datasets/parkings-de-competence-metropolitaine">Métropole Aix-Marseille-Provence</a> · Licence Ouverte 2.0</li>
+<li><a href="https://datahub.bordeaux-metropole.fr/explore/dataset/st_park_p/">Bordeaux Métropole</a> · Licence Ouverte</li>
+<li><a href="https://www.data.gouv.fr/datasets/ilevia-parking-relais-2">Métropole Européenne de Lille</a> · Licence Ouverte 2.0</li>
+<li><a href="https://www.data.gouv.fr/datasets/parkings-en-ouvrage-de-montpellier">Montpellier Méditerranée Métropole</a> · ODbL 1.0</li>
+<li><a href="https://www.data.gouv.fr/datasets/angers-stationnement">Angers Loire Métropole</a> · ODbL 1.0</li>
+<li><a href="https://www.data.gouv.fr/datasets/sla-parkings-publics-communautaires">Saint-Louis Agglomération</a> · Licence Ouverte 2.0</li>
+<li><a href="https://www.data.gouv.fr/datasets/localisation-des-places-de-stationnement-reservees-pmr-voirie-ville-de-caen">Ville de Caen</a> · Licence Ouverte 2.0</li>
+<li><a href="https://www.data.gouv.fr/datasets/parcs-de-stationnement-2">Ville du Havre</a> · Licence ODbL</li>
+<li><a href="https://data.strasbourg.eu/explore/dataset/parkings/">Eurométropole de Strasbourg</a> · Licence Ouverte (Etalab)</li>
+<li><a href="https://data.metropole-rouen-normandie.fr/explore/dataset/parkings-en-ouvrage-metropole-rouen-normandie/">Métropole Rouen Normandie</a> · Licence Ouverte v2.0</li>
+</ul>
+<ul>
+<li><a href="https://www.data.gouv.fr/datasets/parkings-gratuits-a-antibes-juan-les-pins">Ville d’Antibes</a> · Licence Ouverte 2.0. Source : Ville d’Antibes, disponible sur data.gouv.fr, mise à jour du 30/07/2026. Gratuité publiée pour tous, à vérifier sur place.</li>
+<li><a href="https://www.data.gouv.fr/datasets/parkings-du-mont-saint-michel-etablissement-public-national-du-mont-saint-michel">Établissement public national du Mont-Saint-Michel</a> · Licence Ouverte 2.0. Syndicat mixte Atoumod, informations de l’Établissement public national du Mont-Saint-Michel. Les points indiquent les entrées, certaines sont réservées.</li>
+<li><a href="https://www.data.gouv.fr/datasets/places-de-parking-pmr-de-la-ville-de-saint-brieuc">Ville de Saint-Brieuc</a> · Licence Ouverte. Ville de Saint-Brieuc, emplacements réservés PMR. Les relevés peuvent être anciens. Vérifier la signalisation.</li>
+</ul>
+<p>Les rectangles pilotes couvrent Paris et les environs, Lyon et les environs, Nantes et les environs.
+La carte indique « Sources historiques » lorsque la recherche utilise Overpass en dehors de ces secteurs.
+La voirie à Lyon et Nantes provient essentiellement d’OpenStreetMap. Les inventaires et grilles publiés ont des périmètres différents.</p>
+<p>Le filtre Gratuits inclut les gratuités confirmées et les indications OSM à vérifier. Seule la catégorie Gratuité confirmée exige une confirmation officielle applicable. Les conflits restent signalés.
+La signalisation et les conditions d’accès en vigueur restent à vérifier sur place.</p>
+<p><a href="https://www.data.gouv.fr/datasets/aires-de-covoiturage-des-cotes-darmor">Département des Côtes d'Armor</a> · Aires de covoiturage · Licence Ouverte 2.0 · extraction du 13 décembre 2026.</p>
+<p>Contrôle du 13 décembre 2026 · <a href="https://naolib.fr/fr/tarifs/stationnement">Naolib, conditions de nuit</a> et <a href="https://www.data.gouv.fr/api/1/datasets/659d8191b7566525a0e75701/">inventaire Saemes</a>. Les montants de l’inventaire sans date tarifaire ne prolongent pas les grilles municipales.</p>
+<p>Nice · <a href="https://www.data.gouv.fr/datasets/base-nationale-des-lieux-de-stationnement">Base nationale des lieux de stationnement</a> · ODbL 1.0, édition du 17 septembre 2025. Adresses et accès horaire recoupés le 13 décembre 2026 avec <a href="https://parkingsdazur.fr/parking/nice/">Parkings d’Azur</a>.</p>
+</html>
