@@ -1,6 +1,6 @@
 'use strict';
 // Run separately with Playwright and a Chromium executable installed.
-const { chromium }=require('playwright');
+const { chromium,webkit }=require('playwright');
 const assert=require('node:assert/strict');
 const fs=require('node:fs/promises');
 const http=require('node:http');
@@ -19,7 +19,7 @@ async function main(){
    const json=filename.endsWith('.json');
    const body=json ? zlib.gzipSync(raw) : raw;
    if(json) transfers.set(filename,{raw:raw.length,gzip:body.length});
-   const types={'.html':'text/html; charset=utf-8','.js':'application/javascript','.css':'text/css','.json':'application/json','.png':'image/png'};
+   const types={'.mjs':'text/javascript','.html':'text/html; charset=utf-8','.js':'application/javascript','.css':'text/css','.json':'application/json','.png':'image/png'};
    res.writeHead(200,{'Content-Type':types[path.extname(filename)] || 'application/octet-stream',
     ...(json && {'Content-Encoding':'gzip'})}).end(body);
   }catch{res.writeHead(404).end();}
@@ -27,9 +27,9 @@ async function main(){
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  let browser;
  try{
-  browser=await chromium.launch({executablePath:process.env.CHROMIUM || '/usr/bin/chromium',headless:true,args:['--no-sandbox']});
+  browser=process.env.WEBKIT ? await webkit.launch() : await chromium.launch({executablePath:process.env.CHROMIUM || '/usr/bin/chromium',headless:true,args:['--no-sandbox']});
   const base='http://127.0.0.1:'+server.address().port+'/parklibre/';
-  const page=await browser.newPage({viewport:{width:1366,height:900},
+  const page=await browser.newPage({serviceWorkers:process.env.WEBKIT?'block':'allow',viewport:{width:1366,height:900},
    geolocation:{latitude:45.764,longitude:4.836},permissions:['geolocation']});
   const failures=[],legacy=[];
   page.on('pageerror',error=>failures.push(error.message));
@@ -177,7 +177,7 @@ async function main(){
   assert.equal(legacy.length,0);
   await page.unroute('**/data/manifest.json',unavailable);
 
-  const degraded=await browser.newPage();
+  const degraded=await browser.newPage({serviceWorkers:process.env.WEBKIT?'block':'allow'});
   const fallback=[];
   await degraded.route(/overpass|ovp\.dresel\.systems/,route=>{fallback.push(route.request().url());return route.abort();});
   await degraded.route(/tile\.openstreetmap\.org/,route=>route.abort());
@@ -302,7 +302,7 @@ async function main(){
    return prompted && precise && !calls[0].enableHighAccuracy && calls[1].enableHighAccuracy &&
     calls[1].maximumAge===0 && !gpsCoords && !gpsAccuracy;
   }));
-  const edge=await browser.newPage();
+  const edge=await browser.newPage({serviceWorkers:process.env.WEBKIT?'block':'allow'});
   await edge.route(/tile\.openstreetmap\.org/,route=>route.abort());
   await edge.goto(base);
   await edge.evaluate(()=>map.setView([45.778,4.681],15,{animate:false}));
@@ -326,7 +326,7 @@ async function main(){
   assert.equal(compressedHits,1);
   assert.deepEqual(restored,JSON.parse(await fs.readFile('data/tiles/'+hash+'.json','utf8')));
 
-  const partial=await browser.newPage();
+  const partial=await browser.newPage({serviceWorkers:process.env.WEBKIT?'block':'allow'});
   const broken=new Set();
   await partial.route(/tile\.openstreetmap\.org/,route=>route.abort());
   await partial.route('**/data/tiles/*.json',route=>{
@@ -342,6 +342,18 @@ async function main(){
 
   const recovery=await browser.newContext();
   await recovery.route(/tile\.openstreetmap\.org/,route=>route.abort());
+  // WebKit can fail navigation internally before consulting the service worker
+  // under setOffline. Stop the actual server for that engine instead.
+  const port=server.address().port;
+  async function outage(value){
+   if(!process.env.WEBKIT)return recovery.setOffline(value);
+   if(value){
+    await new Promise(resolve=>{server.close(resolve);server.closeAllConnections()});
+   }else{
+    await new Promise(resolve=>server.listen(port,'127.0.0.1',resolve));
+    for(const tab of recovery.pages())await tab.evaluate(()=>window.dispatchEvent(new Event('online')));
+   }
+  }
   const warm=await recovery.newPage();
   await warm.goto(base);
   await warm.waitForFunction(()=>parkingsLoaded && parkings.length===162);
@@ -367,7 +379,7 @@ async function main(){
   assert(!tileRequests.some(url=>broken.has(url)),'Une cellule intacte et déjà vérifiée doit rester locale');
   assert(tileRequests.includes(altered),'La copie modifiée doit être remplacée');
   console.log('Requêtes de cellules au retour à Paris avec une copie modifiée',tileRequests.length);
-  await recovery.setOffline(true);
+  await outage(true);
   await recovered.reload();
   await recovered.waitForFunction(()=>parkingsLoaded && parkings.length>0 && currentSector().endsWith(':paris') &&
    document.querySelector('#parkingStatus').textContent.includes('Hors connexion'));
@@ -383,13 +395,30 @@ async function main(){
   }
   const refreshedManifest=recovered.waitForResponse(response=>
    response.url()===base+'data/manifest.json' && response.request().method()==='GET' && response.ok());
-  await recovery.setOffline(false);
+  await outage(false);
   await refreshedManifest;
   await recovered.waitForFunction(()=>navigator.onLine && parkingsLoaded &&
    !document.querySelector('#parkingStatus').textContent.match(/Hors connexion|Recherche|Copie du/));
   // The downloaded layer is independent of the public raster services.
+  // WebKit's page.route misses cross-origin fetches in SW-controlled pages.
+  // Provide the same two HTTP fixtures at the fetch boundary on that engine.
+  async function fixture(pattern,handler){
+   if(!process.env.WEBKIT)return recovered.route(pattern,handler);
+   const key=pattern.source.includes('geopf')?'roadFixture':'parkingFixture';
+   await recovered.exposeFunction(key,url=>handler({
+    request:()=>({url:()=>url}),fulfill:response=>response.json
+   }));
+   await recovered.evaluate(({key,pattern})=>{
+    const real=window.fetch;
+    window.fetch=async (url,options)=>{
+     const target=String(url);
+     if(!new RegExp(pattern).test(target))return real(url,options);
+     return new Response(JSON.stringify(await window[key](target)),{headers:{'Content-Type':'application/json'}});
+    };
+   },{key,pattern:pattern.source});
+  }
   const roadRequests=[];
-  await recovered.route('https://data.geopf.fr/wfs/**',route=>{
+  await fixture(/^https:\/\/data\.geopf\.fr\/wfs\//,route=>{
    roadRequests.push(new URL(route.request().url()));
    return route.fulfill({headers:{'Access-Control-Allow-Origin':'*'},json:{
     numberMatched:2,features:[{geometry:{type:'LineString',coordinates:[[2.352,48.856],[2.353,48.857]]},
@@ -402,7 +431,7 @@ async function main(){
   await recovered.waitForFunction(()=>readRoads()?.partial);
   assert.equal(roadRequests.length,1);
   assert.equal(roadRequests[0].searchParams.get('BBOX'),'2.3405,48.8495,2.3645,48.8655,EPSG:4326');
-  await recovery.setOffline(true);
+  await outage(true);
   await recovered.reload();
   await recovered.waitForFunction(()=>offline && roads.ign && roads.getLayers().some(layer=>layer instanceof L.Polyline));
   assert(await recovered.evaluate(()=>!map.hasLayer(plan) && !map.hasLayer(sat)));
@@ -410,7 +439,7 @@ async function main(){
   await recovered.click('[data-view=settings]');
   await recovered.click('#delete-roads');
   assert(await recovered.evaluate(()=>!readRoads() && !roads.ign));
-  await recovery.setOffline(false);
+  await outage(false);
   await recovered.waitForFunction(()=>!offline && map.hasLayer(plan) && parkingsLoaded && !activeLoad);
   await recovered.click('[data-view=map]');
 
@@ -437,16 +466,16 @@ async function main(){
   await Promise.all([warm,recovered].map(tab=>tab.evaluate(()=>persistAreas(currentSector()))));
   await warm.evaluate(()=>persistAreas(currentSector()));
   assert(await recovered.evaluate(()=>readSavedAreas().has(currentSector()) && readView()?.sector===currentSector()));
-  await recovery.setOffline(true);
+  await outage(true);
   await recovered.reload();
   await recovered.waitForFunction(()=>offline && parkingsLoaded && streetsLoaded);
   assert.deepEqual(await snapshot(),lyon);
   assert(await recovered.evaluate(()=>!gpsCoords && !positionMarker &&
    [...parkings,...streets].every(row=>row.staleAt && !row.prices)));
-  await recovery.setOffline(false);
+  await outage(false);
   await recovered.waitForFunction(()=>!offline && !activeLoad && parkingsLoaded && !parkings[0].staleAt);
   let queries=0;
-  await recovered.route(/overpass|ovp\.dresel\.systems/,route=>{
+  await fixture(/overpass|ovp\.dresel\.systems/,route=>{
    queries++;
    return route.fulfill({
    json:{elements:[{type:'node',id:9001,lat:43.605,lon:1.445,tags:{amenity:'parking',name:'Parking synthétique'}}]},
@@ -470,7 +499,7 @@ async function main(){
   await recovered.evaluate(()=>window.dispatchEvent(new Event('offline')));
   await warm.evaluate(()=>window.dispatchEvent(new Event('offline')));
   assert.equal(await lastKey(),toulouse);
-  await recovery.setOffline(true);
+  await outage(true);
   await recovered.reload();
   await recovered.waitForFunction(()=>document.querySelector('#parkingStatus').textContent.includes('Hors connexion') && Math.abs(map.getCenter().lat-43.605)<0.001 &&
    parkings.some(row=>row.id==='osm:node:9001'));
@@ -485,8 +514,9 @@ async function main(){
    return !readRoads() && [key,areaStorageKey,roadStore].every(k=>localStorage.getItem(k)===null);
   }),'Les copies expirées doivent être supprimées à la lecture');
   await recovery.close();
+  if(!server.listening)await outage(false);
 
-  const api=await browser.newPage();
+  const api=await browser.newPage({serviceWorkers:process.env.WEBKIT?'block':'allow'});
   await api.addInitScript(()=>{
    Object.defineProperty(navigator,'geolocation',{value:{
     getCurrentPosition:(_,reject)=>reject({code:1})

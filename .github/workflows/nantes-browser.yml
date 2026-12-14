@@ -34,7 +34,7 @@ jobs:
               await route.fulfill({json:{results:[{grp_identifiant:1,grp_nom:relay?'Relay fixture':'Public fixture',grp_horodatage:new Date().toISOString(),grp_statut:relay?0:5,grp_disponible:relay?0:12,grp_exploitation:relay?0:100,grp_complet:0,places_disponibles:relay?'Pas de comptage':'12',location:{lat:47.2184,lon:relay?-1.57:-1.55}}]}});
             });
             await page.goto('http://127.0.0.1:8765/',{waitUntil:'domcontentloaded'});
-            const toggle=page.getByRole('button',{name:'Live Nantes (bêta)',exact:true});
+            const toggle=page.locator('#live-toggle');
             await toggle.waitFor({timeout:30000});
             await toggle.click();
             await page.getByText('2 relevés · flux reçu',{exact:true}).waitFor({timeout:20000});
