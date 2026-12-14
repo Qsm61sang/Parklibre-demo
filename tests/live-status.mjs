@@ -120,3 +120,23 @@ test('Quota persistant après rechargement, Retry-After sans JSON',async()=>{
   assert.equal(calls,1);
  }finally{if(original)Object.defineProperty(globalThis,'localStorage',original);else delete globalThis.localStorage}
 });
+test('Grenoble · horodatage, cohérence, absence de mesure et comptage nul',()=>{
+ const row={id:'38185-P-001',time:now,nb_parking_libres:2,nb_places_libres:2,nb_pr_libres:0,nsv_id:1};
+ const read=fields=>normalizeRegional('Grenoble',{...row,...fields},now);
+ assert.equal(read({}).status,'available');
+ assert.equal(read({nb_parking_libres:0,nb_places_libres:0,nsv_id:3}).status,'full');
+ for(const patch of [{time:now+1},{time:now-900001},{time:null},{nsv_id:0},
+  {nb_parking_libres:1},{nb_pr_libres:1},{nb_places_libres:null,nb_parking_libres:null},
+  {nb_places_libres:582,nb_parking_libres:582}]){
+  assert.equal(read(patch).status,'unknown');
+  assert.equal(read(patch).free,null);
+ }
+ assert.equal(read({id:'38185-P-999'}),null);
+});
+test('Grenoble · jointure stricte et flux partiel',async()=>{
+ const load=data=>loadRegional('Grenoble',async()=>({ok:true,json:async()=>data}));
+ const [res]=await load({'38185-P-001':{time:Date.now(),nb_parking_libres:3,nb_places_libres:3,nb_pr_libres:0,nsv_id:1}});
+ assert.equal(res.value.partial,true);
+ assert.deepEqual(res.value.filter(p=>p.free!==null).map(p=>p.name),['ESTACADE']);
+ assert.equal((await load({}))[0].status,'rejected');
+});

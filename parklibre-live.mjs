@@ -69,9 +69,20 @@ function ampDate(value,processed){
  const matches=[utc-3600000,utc-7200000].filter(t=>fmt.format(t)===value);
  return matches.length===1&&Math.abs(matches[0]-processed)<=300000?new Date(matches[0]).toISOString():null;
 }
+// SMMAG, ODbL · 2026-12-14 · scripts/grenoble-sites.py
+const grenobleSites={"38185-P-001": ["ESTACADE", 45.18878, 5.716033, 581], "38185-P-002": ["GARES - EUROPOLE", 45.191959, 5.712008, 548], "38185-P-003": ["HOCHE - CENTRE", 45.185748, 5.726327, 660], "38185-P-004": ["SAINTE-CLAIRE LES HALLES", 45.190778, 5.729321, 285], "38185-P-005": ["NOTRE DAME - MUSÉE", 45.194399, 5.732239, 851], "38185-P-006": ["MONTORGE - TELEPHERIQUE", 45.191835, 5.725235, 517], "38185-P-007": ["SAINT-BRUNO", 45.185621, 5.712443, 120], "38185-P-008": ["VERDUN - PREFECTURE", 45.18897, 5.732018, 110], "38185-P-009": ["CHAVANT", 45.185612, 5.731463, 394], "38185-P-010": ["GEANTS", 45.162166, 5.738663, 304], "38185-P-011": ["VALLIER-CATANE", 45.181035, 5.70503, 492], "38185-P-012": ["STADE - PALAIS DES SPORTS", 45.188365, 5.741289, 400], "38185-P-013": ["PRESQU'ILE", 45.20445, 5.701214, 475], "38185-P-014": ["GARES - PALAIS DE JUSTICE", 45.1935, 5.711838, 396], "38185-P-015": ["VAUCANSON", 45.188401, 5.728358, 120], "38185-P-016": ["GARE ROUTIERE", 45.194345, 5.713614, 200], "38185-P-017": ["GRENOBLE - ESPLANADE", 45.199166, 5.717306, 95]};
 export function normalizeRegional(city,r,now=Date.now(),processed=NaN){
  let id,name,location,updatedAt,capacity,n,open,closed;
- if(city==='Lille'){
+ if(city==='Grenoble'){
+  id=r.id;
+  if(!Object.hasOwn(grenobleSites,id))return null;
+  const [label,lat,lon,max]=grenobleSites[id];
+  location={lat,lon};name=label;capacity=max;
+  updatedAt=Number.isSafeInteger(r.time)&&r.time>0&&r.time<8640000000000000?new Date(r.time).toISOString():null;
+  n=r.nb_parking_libres;
+  // Only an explicit car count agreeing with the total, never a P+R or capacity.
+  open=[1,2,3].includes(r.nsv_id)&&n===r.nb_places_libres&&r.nb_pr_libres===0;
+ }else if(city==='Lille'){
   const f=r.properties;
   if(!f)return null;
   id=f.id;name=f.nom;location={lat:f.latitude,lon:f.longitude};updatedAt=f.dtdate;
@@ -114,6 +125,7 @@ export function normalizeRegional(city,r,now=Date.now(),processed=NaN){
 
 const ampBase='https://data.ampmetropole.fr/api/explore/v2.1/catalog/datasets/disponibilites-des-places-de-parkings';
 const regionalFeeds={
+ Grenoble:'https://data.mobilites-m.fr/api/dyn/parking/json',
  Marseille:ampBase+'/records?limit=100',
  Lille:'https://data.lillemetropole.fr/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=mel_mobilite_et_transport:parking&outputFormat=application/json&srsName=EPSG:4326',
  Lyon:'https://download.data.grandlyon.com/files/rdata/lpa_mobilite.donnees/parking_temps_reel.json',
@@ -155,6 +167,15 @@ export function loadRegional(city,fetcher=fetch){
   const response=await fetcher(regionalFeeds[city],{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:AbortSignal.timeout(10000)});
   await verifyRegionalResponse(city,response);
   const doc=await response.json();
+  if(city==='Grenoble'){
+   const now=Date.now();
+   if(!doc||typeof doc!=='object'||Array.isArray(doc))throw Error('Flux invalide');
+   const ids=Object.keys(grenobleSites);
+   if(!ids.some(id=>doc[id]&&typeof doc[id]==='object'))throw Error('Inventaire absent');
+   const sites=ids.map(id=>normalizeRegional(city,{...doc[id],id},now));
+   if(ids.some(id=>!doc[id])||Object.keys(doc).some(id=>id.startsWith('38185-P-')&&!Object.hasOwn(grenobleSites,id)))sites.partial=true;
+   return sites;
+  }
   let processed=NaN;
   if(city==='Marseille'){
    const meta=await fetcher(ampBase,{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:AbortSignal.timeout(8000)});
