@@ -2,12 +2,12 @@
 <html lang="fr" data-packed="true">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-3hB1MLvvH58AxgJfSw2KYBpBk4rOT6vYMzPNHjpoiJBMk6/hWvuGElpAtmPRmH96'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-dVUCwrPwPzUOvtGk3xsto5V2rSBPHf3xCQuEA/Z9tkvJ5TDmKURecqNvi2zeFZmn'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.nantesmetropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-3hB1MLvvH58AxgJfSw2KYBpBk4rOT6vYMzPNHjpoiJBMk6/hWvuGElpAtmPRmH96'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-P7dS11MT3jSdTCrd9IVK0OM/B40U2Hjjcf32J/QCAk+uf7s8wHTvWPnzt3zIYqwT'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.nantesmetropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="referrer" content="no-referrer">
-<title>ParkLibre V0.8 BÊTA</title>
+<title>ParkLibre V0.9.1 BÊTA</title>
 <link rel="icon" href="./favicon.ico" type="image/x-icon" sizes="64x64">
 <link rel="stylesheet" href="./vendor/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H">
 <link rel="stylesheet" href="./vendor/MarkerCluster.css" integrity="sha384-pmjIAcz2bAn0xukfxADbZIb3t8oRT9Sv0rvO+BR5Csr6Dhqq+nZs59P0pPKQJkEV">
@@ -202,12 +202,29 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
  .toolbar button{padding-inline:5px}
  .bottom-nav button{font-size:.69rem}
 }
+.live-on{max-height:25dvh}
+.live-on :is(.count-line,#parkingStatus,#status){display:none}
+#live-info{font-size:.8rem;line-height:1.3;font-variant-numeric:tabular-nums}
+#live-counts{display:flex;flex-wrap:wrap;gap:0 12px;font-weight:700}
+#live-info small{color:#c1cee0;font-size:.76rem}
+.live-pin{display:grid;place-items:center;border:2px solid white;border-radius:22px;box-shadow:0 2px 6px #10182766;font:bold 14px system-ui;color:white;background:#46566c}
+.live-pin.available{background:#087448}
+.live-pin.full{background:#ba2536}
+.live-pin.limited{background:#974606}
+.live-pin.group{background:#234e9e;border-radius:13px;font-size:13px}
+#live-toggle{background:#17263d;color:white;border:1px solid #718299;box-shadow:0 2px 8px #10182755;font:bold 14px system-ui;min-height:44px}
+#live-toggle[aria-pressed=true]{background:#102539;color:#65f3bb;border-color:#35df99}
+#live-compare{background:#1b2b42;border:1px solid #42536a;border-radius:14px;padding:10px;margin:8px 0}
+#live-compare summary{color:#65f3bb;font-weight:700;cursor:pointer;padding:6px 0}
+#live-list{max-height:38dvh;overflow:auto}
+#live-list small{display:block;color:#d2deed}
+@media(max-height:450px){#live-info{font-size:12px;line-height:1.25}.live-on{max-height:24dvh!important}}
 </style>
 </head>
 <body>
 <div class="app">
 <header>
- <div class="top"><div><h1>Park<span>Libre</span></h1><p class="muted">Ne tourne plus en rond</p></div><span class="version">V0.8 BÊTA</span></div>
+ <div class="top"><div><h1>Park<span>Libre</span></h1><p class="muted">Ne tourne plus en rond</p></div><span class="version">V0.9.1 BÊTA</span></div>
  <div id="filter-home">
  <div id="choices">
  <div class="filters">
@@ -240,6 +257,7 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
  </div>
  </div>
  <div class="map-status" tabindex="0" aria-label="État des données">
+  <div id="live-info" hidden><strong id="live-state" role="status"></strong><div id="live-counts"></div><small id="live-time"></small></div>
   <div class="count-line"><span><span id="parkingCount">—</span> parkings</span><span><span id="streetCount">—</span> zones en rue</span></div>
   <p class="status-line" id="parkingStatus" role="status">Chargement…</p>
   <p class="status-line" id="status" role="status"></p>
@@ -286,6 +304,7 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
  </section>
  <section class="view-panel" id="compare-panel" aria-labelledby="compare-title" hidden>
   <div class="panel-heading"><h2 id="compare-title" tabindex="-1">Comparateur de prix</h2><button class="icon-button" data-map aria-label="Retour à la carte">×</button></div>
+  <details id="live-compare" hidden><summary>Live Nantes · maintenant</summary><p class="muted" id="live-origin"></p><label>Trier par <select id="live-sort"><option value="free">Places libres</option><option value="distance">Distance</option></select></label><div class="results" id="live-list"></div></details>
   <label class="compare-duration">Durée <select id="compare-duration"></select></label>
   <label class="compare-duration">Trier par <select id="compare-sort"><option value="price">Prix croissant</option><option value="distance">Distance</option></select></label>
   <label class="compare-duration">Arrivée locale <input type="time" id="compare-arrival" aria-describedby="arrival-help"></label>
