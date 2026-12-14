@@ -1,10 +1,10 @@
-import {nightSites} from './live-rates.mjs?v=100rc2';
+import {nightSites} from './live-rates.mjs?v=100rc3';
 const sites=nightSites();
 const age=t=>{
  const minutes=Math.floor((Date.now()-t)/60000);
  return !Number.isFinite(minutes)||minutes<0?'Heure inconnue':minutes===0?'À l’instant':'Il y a '+minutes+' min';
 };
-import {loadNantes,loadBordeaux,loadRegional} from './parklibre-live.mjs?v=100rc2';
+import {loadNantes,loadBordeaux,loadRegional} from './parklibre-live.mjs?v=100rc3';
 
 
 const date=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',dateStyle:'short',timeStyle:'short'});
@@ -55,6 +55,14 @@ export function attachLive(map,L,base){
   if(active)startCity(true);
  }
  suggestCity();map.on('moveend',suggestCity);
+ function updateShortcut(){
+  if(active)return;
+  const here=destination&&map.distance(destination.coords,cities[city.value].center)<20000;
+  toggle.textContent=here?'Direct ici':'Temps réel';
+  toggle.title=here?'Disponibilités près de '+destination.label:'Voir les disponibilités à '+city.value;
+ }
+ map.on('moveend',updateShortcut);
+ window.addEventListener('parking-origin',updateShortcut);
  toggle.id='live-toggle';
  toggle.setAttribute('aria-pressed','false');
  control.onAdd=()=>{
@@ -134,9 +142,13 @@ export function attachLive(map,L,base){
  const filtered=()=>only.getAttribute('aria-pressed')==='true';
  const shown=p=>!filtered()||p.status==='available';
  only.onclick=()=>{only.setAttribute('aria-pressed',String(!filtered()));if(rows.length)render()};
+ let focus=null,reason='';
  function locate(p){
   const pin=pins.get(p.id);
   if(!pin)return;
+  // Preserve the comparison origin when the map pans to the selected site.
+  focus={id:p.id,meters:distance(p),origin:destination||gpsCoords?originLabel():'Depuis le centre avant zoom, à vol d’oiseau.',
+   reason:p.id===bestId?reason:'',stamp:p.time};
   showView('map');
   map.setView(p.coords,17,{animate:false});
   layer.zoomToShowLayer(pin,()=>{if(layer.hasLayer(pin))showDetail(p.id)});
@@ -182,6 +194,10 @@ export function attachLive(map,L,base){
  const isBassins=p=>reviewed()&&p.id==='bordeaux:663'&&p.operatorUrl===effia&&p.name==='Bassins A Flots'&&/^1 quai Armand Lalande/i.test(p.address);
  // METPARK vehicle conditions checked on the operator's individual pages, 14 Dec 2026.
  const operators={
+  'bordeaux:224':['Camille Jullian','camille-jullian','1,90'],
+  'bordeaux:225':['Republique','republique','1,95','0,80','2 h'],
+  'bordeaux:222':['Gambetta','gambetta','1,95','0,80','2 h'],
+  'bordeaux:215':['Victor Hugo','victor-hugo','1,80','0,80','1 h 45'],
   'bordeaux:220':['Centre Commercial Meriadeck','centre-commercial-meriadeck','1,80','0,80','2 h',
    'Moins de 2 h offertes aux clients pendant les heures d’ouverture du centre commercial, dès 15 € d’achats cumulés le jour même. Justificatifs et numéro de plaque requis. Hors remboursements, retours, échanges et retraits de commandes en ligne. Au-delà de 2 h, facturation dès la première minute.'],
   'bordeaux:231':['Porte De Bordeaux','porte-de-bordeaux','1,90','0,70','2 h 30'],
@@ -193,11 +209,13 @@ export function attachLive(map,L,base){
  }
  function operatorFacts(p,facts,expanded){
   const [,slug,height,rate,limit,conditions]=operator(p);
-  facts.append((slug==='victoire'?'Accès 24 h/24, 7 j/7':'Horaires non vérifiés')+' · Hauteur max. '+height+' m');
+  facts.append((['victoire','camille-jullian'].includes(slug)?'Accès 24 h/24, 7 j/7':'Horaires non vérifiés')+' · Hauteur max. '+height+' m');
   const more=element('details','');
   more.open=!!expanded;
   more.append(element('summary','Tarifs METPARK · vérifiés le 14/12/2026'),
+   slug==='camille-jullian'?'15 min · 1,20 €   /   30 min · 2,40 €\n1 h · 3,20 €   /   2 h · 6,90 €   /   24 h · 29,90 €\n':
    'Voiture, jour · '+rate+' € par 15 min jusqu’à 3 h, puis 0,60 € par 15 min.\nNuit · 7 € de 20 h à 7 h au-delà de '+limit+' de stationnement.\n');
+  if(['republique','gambetta','victor-hugo'].includes(slug))more.append('Jour · de 9 h à 24 h de stationnement, 24 €.\n');
   if(conditions)more.append(conditions+'\n');
   const source=element('a','Consulter la grille complète');
   source.href='https://www.mtpk.fr/parking/parking-'+slug+'/';
@@ -215,9 +233,18 @@ export function attachLive(map,L,base){
   status.className=p.status==='available'&&fresh?'open':p.status;
   const when=element('small',(city.value==='Bordeaux'?'Fiche modifiée · ':'')+age(p.time)+' · '+stamp(p)+(p.time<Date.now()-900000?' · Relevé expiré':''));
   body.replaceChildren(status,when);
+  const ref=focus?.id===id?focus:null;
+  const distanceNote=element('small',displayDistance(ref?.meters??distance(p))+' · '+(ref?.origin||originLabel()));
+  distanceNote.className='trip';
+  body.append(distanceNote);
+  if(fresh&&p.status==='available'&&ref?.reason&&ref.stamp===p.time){
+   const why=element('div',ref.reason);
+   why.className='why';
+   body.append(why);
+  }
   if(fresh&&p.free!==null&&p.capacity)body.append(element('small','Capacité suivie en direct · '+p.capacity+' places'));
   if(p.address)body.append(element('span',isBassins(p)?'1 quai Armand Lalande · Bâtiment G1 · Bordeaux':p.address));
-  if(fresh&&p.status==='available')body.append(directions(p));
+
   const local=parisWallTime(Date.now()+60000),arrival=local.slice(11);
   const minutes=Number(duration.value);
   const price=night(p,minutes,arrival,plannedStay(local.slice(0,10),arrival,minutes));
@@ -237,6 +264,11 @@ export function attachLive(map,L,base){
    facts.textContent=(price===null?'Tarif non vérifié':euros.format(price)+' · nuit Naolib · '+duration.selectedOptions[0].text+' dès '+arrival)+'\nHoraires non vérifiés';
   }
   body.append(facts,element('small',(cities[city.value].source||city.value+' Métropole')+' · '+cities[city.value].license));
+  if(fresh&&p.status==='available'){
+   const go=directions(p);
+   go.textContent=/maps.apple.com/.test(go.hostname)?'Itinéraire dans Plans':'Itinéraire dans Google Maps';
+   body.append(go);
+  }
   if(!detail.open){detail.showModal();detail.scrollTop=0}
  }
  let bestId;
@@ -268,6 +300,21 @@ export function attachLive(map,L,base){
   bestId=available.filter(a=>mode!=='price'||a.price!==null).sort(ordered)[0]?.p.id;
   near.disabled=!all.some(a=>a.p.status==='available');
   best.title=bestId?'Voir le premier choix · '+sort.selectedOptions[0].text:'Aucun conseil pour ces critères';
+  const winner=available.find(a=>a.p.id===bestId);
+  reason='';
+  if(winner){
+   const closer=available.filter(a=>a.d<winner.d).length;
+   const more=available.filter(a=>a.p.free>winner.p.free).length;
+   const cheaper=available.filter(a=>a.price!==null&&a.price<winner.price).length;
+   const factors=[];
+   if(!closer)factors.push('le plus proche');
+   if(!more)factors.push('le plus de places');
+   if(winner.price!==null&&!cheaper)factors.push(pricedCount===1?'seul tarif vérifié':'prix vérifié le plus bas');
+   const rank=n=>(n+1)+'/'+available.length;
+   reason=available.length===1?'Seul parking disponible pour ces critères.':
+    'Conseil · '+(factors.join(' · ')||'distance '+rank(closer)+' · places '+rank(more)+(usePrice?' · prix '+rank(cheaper):''));
+   if(mode==='smart'&&!usePrice&&available.length>1)reason+=' · prix exclus du classement';
+  }
   best.disabled=!bestId;
   arrange();
   if(!compare.open||get('compare-panel').hidden)return;
@@ -287,6 +334,7 @@ export function attachLive(map,L,base){
    const button=element('button','');
    if(choice){
     button.dataset.choice='true';
+    button.append(element('small',reason));
     button.append(element('strong',({budget:'Compromis avec prix vérifié',smart:'Meilleur compromis',distance:'Le plus proche',free:'Le plus de places',price:priced.length>1?'Tarif le plus bas connu':'Seul tarif vérifié'})[mode]));
    }
    if(!choice&&p.status==='available'){
@@ -341,7 +389,7 @@ export function attachLive(map,L,base){
    if(pin&&!pin.getLatLng().equals(p.coords)){layer.removeLayer(pin);pin=null}
    if(!pin){
     pin=L.marker(p.coords,{icon:icon(type,text),title,free:p.free}).addTo(layer);
-    pin.on("click",()=>showDetail(p.id));
+    pin.on("click",()=>{focus=null;showDetail(p.id)});
     pins.set(p.id,pin);
    }else if(pin.options.title!==title){
     pin.options.title=title;pin.options.free=p.free;
@@ -397,6 +445,7 @@ export function attachLive(map,L,base){
   }
  }
  function startCity(keepView=false){
+  focus=null;
   only.setAttribute('aria-pressed','false');
   radius.value='0';
   generation++;clearInterval(timer);clear('Actualisation…');
@@ -421,7 +470,7 @@ export function attachLive(map,L,base){
    for(const el of [map.getContainer(),...document.querySelectorAll('.toolbar,.live-control,.leaflet-control-zoom')])controlsObserver.observe(el);
    startCity(Boolean(destination&&map.distance(destination.coords,cities[city.value].center)<20000));
   }else{
-   markerObserver.disconnect();controlsObserver.disconnect();
+   updateShortcut();markerObserver.disconnect();controlsObserver.disconnect();
    generation++;clearInterval(timer);clear('');layer.remove();base.addTo(map);compare.open=false;
   }
  };

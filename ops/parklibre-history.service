@@ -1,0 +1,14 @@
+[Unit]
+Description=Collecte des disponibilités ParkLibre
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/Parklibre-demo
+Environment=PL_PUBLISH=1
+Environment=GIT_TERMINAL_PROMPT=0
+UnsetEnvironment=PL_CAPTURE PL_DB
+ExecStart=/usr/bin/bash scripts/collect-once.sh
+TimeoutStartSec=180
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes

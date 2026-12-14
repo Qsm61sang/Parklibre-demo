@@ -23,6 +23,7 @@ async function run(engine){
   });
   await p.goto(process.env.BASE,{waitUntil:'domcontentloaded'});
   await p.evaluate(()=>{gpsCoords=[47.2184,-1.5536];selectAddress({label:'Destination test',coords:[47.214075295,-1.552558781]})});
+  await p.waitForFunction(()=>document.querySelector('#live-toggle').textContent==='Direct ici');
   await p.tap('#live-toggle');
   await p.tap('#compare-button');
   await p.selectOption('#compare-duration','60');
@@ -44,6 +45,12 @@ async function run(engine){
   assert.equal(await p.locator('.live-card').count(),1);
   assert.match(await p.innerText('#live-list'),/Feydeau.*1,60/s);
   await p.tap('#compare-panel [data-map]');
+  await p.tap('#live-best');
+  await p.waitForSelector('#live-detail .why');
+  assert.match(await p.innerText('#live-detail .trip'),/GPS/);
+  assert.match(await p.innerText('#live-detail .why'),/Seul parking/);
+  assert.match(await p.getAttribute('#live-detail .go','href'),/^https:\/\/(maps.apple.com|www.google.com)\//);
+  await p.tap('#live-close');
   await p.evaluate(()=>map.setView([45.758,4.835],13,{animate:false}));
   await p.waitForFunction(()=>document.querySelector('#live-counts').textContent.includes('1 complet'));
   assert.equal(await p.inputValue('#live-city'),'Lyon');
