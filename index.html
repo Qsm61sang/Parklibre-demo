@@ -2,12 +2,12 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-x+OJ4P/UikOQbjRT1a0VPq70lDke96GBJPTqd1W/eYTxdm2gTVFd/Xbv++nPMsxJ'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-DRwFHNOpWixGzPDw7vdT3JdXjdM2YPfvZK3aHlkW5YjtEqWt1QXIYEOQ96HeM9bl'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-Hfoy6RElobGPya++mtyoIXnYqthL27SHfrasNkXlXJcNBbk1GzMw2JRko6NPI8zI'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-XK83ke497TJ9rtTAQXCxl1aTAVGzNvQ1gzijmEHrSFNsZ8zkBMUJjpU31/j+iAV6'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="referrer" content="no-referrer">
-<title>ParkLibre V1.0 RC7</title>
+<title>ParkLibre V1.0 RC8</title>
 <link rel="icon" href="./favicon.ico" type="image/x-icon" sizes="64x64">
 <link rel="stylesheet" href="./vendor/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H">
 <link rel="stylesheet" href="./vendor/MarkerCluster.css" integrity="sha384-pmjIAcz2bAn0xukfxADbZIb3t8oRT9Sv0rvO+BR5Csr6Dhqq+nZs59P0pPKQJkEV">
@@ -312,12 +312,16 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
 #live-balance{display:block;font-size:.86rem;color:#a6f7ce;font-weight:650;margin:10px 0 6px}
 #comparison-results .quote strong{color:#83f1bf;white-space:nowrap}
 #comparison-results .quote{border-radius:14px;border:1px solid var(--line);padding:12px}
+.trip-choice{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px}
+.trip-choice .quote{grid-template-columns:minmax(0,1fr) auto;overflow-wrap:anywhere}
+.trip-choice .route{color:var(--green);padding:6px;align-self:center}
+@media(max-width:390px){.trip-choice .quote strong{grid-column:1/-1}}
 </style>
 </head>
 <body>
 <div class="app">
 <header>
- <div class="top"><div><h1>Park<span>Libre</span></h1><p class="muted">Ne tourne plus en rond</p></div><span class="version">V1.0 RC7</span></div>
+ <div class="top"><div><h1>Park<span>Libre</span></h1><p class="muted">Ne tourne plus en rond</p></div><span class="version">V1.0 RC8</span></div>
  <div id="filter-home">
  <div id="choices">
  <div class="filters">
@@ -811,7 +815,14 @@ function showParisChecks(){
  byId('paris-close').onclick=()=>dialog.close();
  dialog.showModal();dialog.scrollTop=0;
 }
-function parkingDetails(item,origin){
+function parkingRoutes(item){
+ const destination=(item.accesses||[]).find(entry=>entry.mode==='vehicle' && !entry.restricted && !entry.locationUnverified && entry.coords?.every(Number.isFinite))?.coords || item.coords;
+ const providers=routeLinks(destination);
+ if(!/iPhone|iPad|Macintosh/.test(navigator.userAgent))providers.reverse();
+ return providers;
+}
+
+function parkingDetails(item,origin,quote){
  sheetOrigin=origin || (sheet.open && selectedParking?.id===item.id ? sheetOrigin : map.getCenter());
  item=visibleTariff(item);
  const content = byId('sheet-content');
@@ -973,8 +984,12 @@ function parkingDetails(item,origin){
  summaryBox.className='trip-summary';
  const cost=document.createElement('strong');
  const availability=document.createElement('small');
- const hourPrice=comparablePrice(item,60);
- cost.textContent=hourPrice>0?'1 h · '+euros.format(hourPrice):tariffLabel(item);
+ const minutes=quote?.duration??60;
+ const amount=comparablePrice(item,minutes);
+ const label=quote?.label??'1 h';
+ cost.textContent=quote && (quote.price==null || quote.price!==amount)
+  ? label+' · Tarif à vérifier'
+  : amount!==null ? label+' · '+euros.format(amount) : tariffLabel(item);
  availability.textContent='Places libres · inconnues';
  if(closureNotice(item)){
   summaryBox.classList.add('blocked');
@@ -1027,9 +1042,7 @@ function parkingDetails(item,origin){
   accessList.append(list);
   body.append(accessList);
  }
- const destination=accesses.find(entry=>entry.mode==='vehicle' && !entry.restricted && !entry.locationUnverified && entry.coords?.every(Number.isFinite))?.coords || item.coords;
- const providers=routeLinks(destination);
- if(!/iPhone|iPad|Macintosh/.test(navigator.userAgent))providers.reverse();
+ const providers=parkingRoutes(item);
  for(const [label,url] of closureNotice(item)?[]:providers){
   const link = document.createElement('a');
   link.href = url.href;
@@ -2371,6 +2384,7 @@ function renderComparison(){
  byId("arrival-help").textContent=currentSector().endsWith(":lyon")?"Lyon · Aucun calcul entre deux plages tarifaires LPA. Vérifie les forfaits et jours fériés.":"Heure locale du parking. Vérifie les forfaits et jours fériés.";
  const duration = Number(byId('compare-duration').value);
  const origin = routeOrigin();
+ const quoteContext={duration,label:byId('compare-duration').selectedOptions[0].textContent};
  const arrival=byId('compare-arrival').value;
  const stay=plannedStay(byId('compare-date').value,arrival,duration);
  const status=byId('stay-status');
@@ -2431,7 +2445,7 @@ function renderComparison(){
    const row=button('',()=>{
     showView('map',false);
     map.setView(item.coords,17);
-    parkingDetails(item,origin);
+    parkingDetails(item,origin,{...quoteContext,price});
    });
    row.className='quote';
    const amount=document.createElement('strong');
@@ -2439,7 +2453,21 @@ function renderComparison(){
    const detail=document.createElement('small');
    detail.textContent=displayDistance(distance)+(suffix ? ' · '+suffix : '');
    row.append(item.name,amount,detail);
-   section.append(row);
+   const line=document.createElement('div');
+   line.className='trip-choice';
+   line.append(row);
+   if(!closureNotice(item)){
+    const [provider,url]=parkingRoutes(item)[0];
+    const go=document.createElement('a');
+    go.className='route';
+    go.href=url.href;
+    go.target='_blank';
+    go.rel='noopener noreferrer';
+    go.textContent='Y aller';
+    go.setAttribute('aria-label','Itinéraire vers '+item.name+' avec '+provider);
+    line.append(go);
+   }
+   section.append(line);
   }
   results.append(section);
  }
@@ -2498,7 +2526,7 @@ function renderComparison(){
    section.append(button(item.name+' · '+describe(item),()=>{
     showView('map',false);
     map.setView(item.coords,17);
-    parkingDetails(item,origin);
+    parkingDetails(item,origin,quoteContext);
    }));
   }
   results.append(section);
@@ -2525,7 +2553,7 @@ function renderComparison(){
    const row=button(item.name+' · '+displayDistance(distance),()=>{
     showView('map',false);
     map.setView(item.coords,17);
-    parkingDetails(item,origin);
+    parkingDetails(item,origin,quoteContext);
    });
    for(const label of labels){
     const detail=document.createElement('small');
@@ -2634,6 +2662,6 @@ if('serviceWorker' in navigator && !loadedFromOfflineShell){
 }
 
 </script>
-<script type="module" src="./parklibre-live-start.mjs?v=100rc7"></script>
+<script type="module" src="./parklibre-live-start.mjs?v=100rc8"></script>
 </body>
 </html>

@@ -1,11 +1,11 @@
-import {scoreEntries} from './parklibre-live.mjs?v=100rc7';
-import {nightSites} from './live-rates.mjs?v=100rc7';
+import {scoreEntries} from './parklibre-live.mjs?v=100rc8';
+import {nightSites} from './live-rates.mjs?v=100rc8';
 const sites=nightSites();
 const age=t=>{
  const minutes=Math.floor((Date.now()-t)/60000);
  return !Number.isFinite(minutes)||minutes<0?'Heure inconnue':minutes===0?'À l’instant':'Il y a '+minutes+' min';
 };
-import {loadNantes,loadBordeaux,loadRegional} from './parklibre-live.mjs?v=100rc7';
+import {loadNantes,loadBordeaux,loadRegional} from './parklibre-live.mjs?v=100rc8';
 
 
 const date=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',dateStyle:'short',timeStyle:'short'});
