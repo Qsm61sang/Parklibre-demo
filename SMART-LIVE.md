@@ -1,4 +1,4 @@
-# Smart Live 0.9.3 — démonstration
+# Smart Live 0.9.5 — démonstration
 
 ## Nantes
 
@@ -29,3 +29,11 @@ Seul Bordeaux est activé en plus de Nantes. La sélection du mode Temps réel d
 Le panneau de détail affiche la modification de la fiche de Bordeaux Métropole et le relevé individuel à Nantes. Le lien d'itinéraire reprend les coordonnées du flux. Une coupure réseau ferme le panneau et une mesure périmée retire le lien. Les tarifs de nuit à Nantes suivent les mêmes règles que dans le comparateur.
 
 Pour Bassins à Flots, la [grille EFFIA](https://www.effia.com/parking/parking-bordeaux-bassins-flot-effia) a été relevée le 14 décembre 2026 pour les voitures sans réservation, avec les horaires du parking. Ces valeurs datées sont consultables sur la fiche et ne servent pas au classement en direct. Le rapprochement impose le gid 663, le nom, l'URL de l'exploitant et le début de l'adresse. Le code postal est omis car les deux sources divergent. Les horaires d'accueil et les conditions propres aux vélos ne sont pas repris comme horaires du parking.
+
+## Carte et tarifs du 14 décembre 2026
+
+Le nombre de places libres de Bordeaux provient de libres. Le dénominateur du comptage est total, jamais np_total qui décrit l’inventaire. Exemple relevé à Mériadeck le 14 décembre à 02 h 22, heure de Paris, 1 020 libres pour 1 230 suivies et 1 323 inventoriées. Ces valeurs ne sont pas fixes dans l’application.
+
+Grilles de jour et de nuit pour les voitures et hauteurs consultées sur les pages METPARK de [Mériadeck](https://www.mtpk.fr/parking/parking-centre-commercial-meriadeck/), [Porte de Bordeaux](https://www.mtpk.fr/parking/parking-porte-de-bordeaux/) et [Victoire](https://www.mtpk.fr/parking/parking-victoire/). Le rapprochement exige le nom, le gid et le domaine de l’opérateur. Les conditions de gratuité à Mériadeck ne déclenchent aucun classement gratuit. Les horaires d’accueil ne déterminent pas l’ouverture des parkings.
+
+La carte étoile le meilleur compromis ou son groupe. Pour éviter les commandes, les symboles peuvent être légèrement décalés et reliés à leur emplacement. Ces décalages ne modifient ni les coordonnées ni les itinéraires.

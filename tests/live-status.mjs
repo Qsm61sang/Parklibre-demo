@@ -37,3 +37,9 @@ test('Bordeaux conserve les deux gid pour un même ident',async()=>{
  const [result]=await loadBordeaux(async()=>({ok:true,json:async()=>({total_count:2,results:[b,{...b,gid:'2'}]})}));
  assert.deepEqual(result.value.map(p=>p.id),['bordeaux:1','bordeaux:2']);
 });
+test('Mériadeck : sépare le nombre libre, le total suivi et le total inventorié',()=>{
+ const row=normalizeBordeaux({...b,gid:'220',libres:1020,total:1230,np_total:1323},now);
+ assert.equal(row.free,1020);
+ assert.equal(row.capacity,1230);
+ assert.equal(normalizeBordeaux({...b,libres:1250,total:1230,np_total:1323},now).free,null);
+});

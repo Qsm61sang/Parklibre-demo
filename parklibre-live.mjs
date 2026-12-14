@@ -40,7 +40,7 @@ export function normalizeBordeaux(r,now=Date.now()){
   else if(valid&&etat==='LIBRE'&&n>0)status='available';
   else if(valid&&etat==='COMPLET'&&n===0)status='full';
  }
- return {id:'bordeaux:'+gid,address:r.adresse,operatorUrl:r.url,name:nom,location:geo_point_2d,updatedAt:mdate,status,
+ return {id:'bordeaux:'+gid,capacity:valid&&connecte===1?total:null,address:r.adresse,operatorUrl:r.url,name:nom,location:geo_point_2d,updatedAt:mdate,status,
   free:['available','full'].includes(status)?n:null};
 }
 export function loadBordeaux(fetcher=fetch){
