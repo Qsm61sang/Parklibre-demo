@@ -16,7 +16,7 @@ export function normalize(r, now = Date.now()) {
    else if (Number.isInteger(threshold) && threshold >= 0 && threshold <= capacity) status = n <= threshold ? "threshold" : "available";
   }
  }
- return {id:String(r.grp_identifiant),name:r.grp_nom, status, free:['available','full'].includes(status)?n:null, capacity, updatedAt:r.grp_horodatage, location:r.location, source:'Nantes Métropole',license:'ODbL'};
+ return {id:String(r.grp_identifiant),address:r.adresse,name:r.grp_nom, status, free:['available','full'].includes(status)?n:null, capacity, updatedAt:r.grp_horodatage, location:r.location, source:'Nantes Métropole',license:'ODbL'};
 }
 export async function loadNantes(fetcher = fetch) {
  const datasets=['244400404_parkings-publics-nantes-disponibilites','244400404_parcs-relais-nantes-metropole-disponibilites'];
@@ -40,7 +40,7 @@ export function normalizeBordeaux(r,now=Date.now()){
   else if(valid&&etat==='LIBRE'&&n>0)status='available';
   else if(valid&&etat==='COMPLET'&&n===0)status='full';
  }
- return {id:'bordeaux:'+gid,name:nom,location:geo_point_2d,updatedAt:mdate,status,
+ return {id:'bordeaux:'+gid,address:r.adresse,operatorUrl:r.url,name:nom,location:geo_point_2d,updatedAt:mdate,status,
   free:['available','full'].includes(status)?n:null};
 }
 export function loadBordeaux(fetcher=fetch){
