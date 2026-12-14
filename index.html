@@ -2,12 +2,12 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-hlAiUiV/EXdH/dk/86spKCMFx98fsB1IxozLu2IMUpb0tTcnLVZnFaE/qMN2arCA'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-vZJ4bXWNBPVFd4cW0josImUud/e2pmksOLA6nX6iPgEaU9fdl2FgeymJfUTwi1a3'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-hCgrVURPUWWbzpX5qxq7oCRY3MwcSN1gNqAlCODE0wqf6QT6FZDFonJAVxSIF9FQ'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-xDxjciTjTaT2yDMTmdhWno4crsfDqSF57o7l8BnWP3jlcCwvJ9ZEru7bYBJaM5wd'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="referrer" content="no-referrer">
-<title>ParkLibre V1.0 RC3</title>
+<title>ParkLibre V1.0 RC3a</title>
 <link rel="icon" href="./favicon.ico" type="image/x-icon" sizes="64x64">
 <link rel="stylesheet" href="./vendor/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H">
 <link rel="stylesheet" href="./vendor/MarkerCluster.css" integrity="sha384-pmjIAcz2bAn0xukfxADbZIb3t8oRT9Sv0rvO+BR5Csr6Dhqq+nZs59P0pPKQJkEV">
@@ -213,6 +213,7 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
 .live-pin.limited{background:#974606}
 .live-pin.group{background:#234e9e;border-radius:13px;font-size:13px}
 #live-toggle{background:#17263d;color:white;border:1px solid #718299;box-shadow:0 2px 8px #10182755;font:bold 14px system-ui;min-height:44px}
+#live-toggle:disabled{opacity:1;color:#d0daeb;font-size:12px;padding:4px 8px;border-color:transparent}
 #live-toggle[aria-pressed=true]{background:#102539;color:#65f3bb;border-color:#35df99}
 #live-compare{background:#1b2b42;border:1px solid #42536a;border-radius:14px;padding:10px;margin:8px 0}
 #live-compare summary{color:#65f3bb;font-weight:700;cursor:pointer;padding:6px 0}
@@ -271,7 +272,8 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
 #legend-sheet{padding:16px 18px max(16px,env(safe-area-inset-bottom))}
 #legend-sheet p{margin:8px 0}
 #legend-sheet button{width:100%}
-.map-surface:has(#live-toggle[aria-pressed=true]) .toolbar button{min-height:40px;padding:4px 6px}
+.map-surface:has(#live-toggle:disabled{opacity:1;color:#d0daeb;font-size:12px;padding:4px 8px;border-color:transparent}
+#live-toggle[aria-pressed=true]) .toolbar button{min-height:40px;padding:4px 6px}
 @media(max-width:480px){.live-pin.group{font-size:11px}.live-pin.group b{font-size:12px}}
 #live-tools{display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:4px;float:none}
 #live-tools button{min-width:0;padding:3px;font-size:12px;min-height:44px}
@@ -284,7 +286,7 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
 <body>
 <div class="app">
 <header>
- <div class="top"><div><h1>Park<span>Libre</span></h1><p class="muted">Ne tourne plus en rond</p></div><span class="version">V1.0 RC3</span></div>
+ <div class="top"><div><h1>Park<span>Libre</span></h1><p class="muted">Ne tourne plus en rond</p></div><span class="version">V1.0 RC3a</span></div>
  <div id="filter-home">
  <div id="choices">
  <div class="filters">
@@ -629,11 +631,11 @@ function parkingDetails(item,origin){
  for(const [label,value] of [
   ['Horaires',reviewedOperator(item)?.[2] || readableHours(item.hours)],
   ...(item.closingInformation ? [['Fermeture (source)',item.closingInformation]] : []),
-  ['Capacité totale',item.capacity],['Places PMR',item.accessibleSpaces],
+  ['Capacité totale',item.capacity],['Places PMR',item.accessibleSpaces??(item.pmr?'Signalées, nombre inconnu':missing)],
   ...(item.maxStay ? [['Durée maximale renseignée',item.maxStay]] : []),
-  ['Type',item.kind === 'street' ? 'Stationnement en rue' : item.type],['Hauteur maximale autorisée',item.maxHeight],
+  ...(item.kind==='street'||item.type&&item.type!==missing ? [['Type',item.kind==='street'?'Stationnement en rue':item.type]] : []),['Hauteur maximale autorisée',item.maxHeight],
   ...(item.side ? [['Côté (sens du tracé OSM)',item.side === 'left' ? 'Gauche' : 'Droite']] : []),
-  ['PMR',item.pmr ? 'Renseigné' : missing]
+
  ]){
   const row = document.createElement('div');
   const term = document.createElement('dt');
@@ -784,13 +786,15 @@ function parkingDetails(item,origin){
   body.append(accessList);
  }
  const destination=accesses.find(entry=>entry.mode==='vehicle' && !entry.restricted && !entry.locationUnverified && entry.coords?.every(Number.isFinite))?.coords || item.coords;
- for(const [label,url] of routeLinks(destination).reverse()){
+ const providers=routeLinks(destination);
+ if(!/iPhone|iPad|Macintosh/.test(navigator.userAgent))providers.reverse();
+ for(const [label,url] of providers){
   const link = document.createElement('a');
   link.href = url.href;
   link.target = '_blank';
   link.rel = 'noopener noreferrer';
   link.textContent = label;
-  link.className = label === 'Google Maps' ? 'route primary' : 'route';
+  link.className = label === providers[0][0] ? 'route primary' : 'route';
   link.setAttribute('aria-label','Itinéraire avec '+label);
   routes.append(link);
  }
@@ -2316,6 +2320,6 @@ if('serviceWorker' in navigator && !loadedFromOfflineShell){
 }
 
 </script>
-<script type="module" src="./parklibre-live-start.mjs?v=100rc3"></script>
+<script type="module" src="./parklibre-live-start.mjs?v=100rc3a"></script>
 </body>
 </html>
