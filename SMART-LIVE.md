@@ -23,3 +23,9 @@ Seul Bordeaux est activé en plus de Nantes. La sélection du mode Temps réel d
 - [Lille](https://data.lillemetropole.fr/geoserver/ogc/features/v1/collections/dsp_ilevia:parking_relais/items?f=application%2Fgeo%2Bjson&limit=100) — 12 parcs relais. Tous les nb_places_dispo étaient nuls au sens JSON. Licence à confirmer.
 - [Toulouse](https://data.toulouse-metropole.fr/api/explore/v2.1/catalog/datasets/parcs-de-stationnement/records?limit=100) — 23 fiches d'inventaire. Aucun compteur de disponibilité identifié dans ce lot.
 - [Paris](https://opendata.paris.fr/explore/dataset/stationnement-en-ouvrage/) — aucun flux de comptage validé dans les résultats consultés du catalogue Paris Data et de data.gouv.fr.
+
+## Fiches V0.9.4
+
+Le panneau de détail affiche la modification de la fiche de Bordeaux Métropole et le relevé individuel à Nantes. Le lien d'itinéraire reprend les coordonnées du flux. Une coupure réseau ferme le panneau et une mesure périmée retire le lien. Les tarifs de nuit à Nantes suivent les mêmes règles que dans le comparateur.
+
+Pour Bassins à Flots, la [grille EFFIA](https://www.effia.com/parking/parking-bordeaux-bassins-flot-effia) a été relevée le 14 décembre 2026 pour les voitures sans réservation, avec les horaires du parking. Ces valeurs datées sont consultables sur la fiche et ne servent pas au classement en direct. Le rapprochement impose le gid 663, le nom, l'URL de l'exploitant et le début de l'adresse. Le code postal est omis car les deux sources divergent. Les horaires d'accueil et les conditions propres aux vélos ne sont pas repris comme horaires du parking.

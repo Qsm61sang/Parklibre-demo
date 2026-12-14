@@ -2,12 +2,12 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-1CrBJpK4S4p+Kyr7zU8pk32K0EzBB7yfw27AR+CsMJrI18vJfnY1APoVSGDx5+A9'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-wE3n3C1CeLjGNKfDn4bfg+LDqNqjLU5cJrU7E05ZqkMStzDtXg+i6sTBbnhW6OLj'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-1CrBJpK4S4p+Kyr7zU8pk32K0EzBB7yfw27AR+CsMJrI18vJfnY1APoVSGDx5+A9'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-hLSw05GqnM8KByrjehfAJQb3o8IYA/sDF+rZy2+TQNwZhK8/rBn4zcxR+hTP5NRL'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="referrer" content="no-referrer">
-<title>ParkLibre V0.9.3 BÊTA</title>
+<title>ParkLibre V0.9.4 BÊTA</title>
 <link rel="icon" href="./favicon.ico" type="image/x-icon" sizes="64x64">
 <link rel="stylesheet" href="./vendor/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H">
 <link rel="stylesheet" href="./vendor/MarkerCluster.css" integrity="sha384-pmjIAcz2bAn0xukfxADbZIb3t8oRT9Sv0rvO+BR5Csr6Dhqq+nZs59P0pPKQJkEV">
@@ -239,12 +239,31 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
 .live-card a{display:grid;place-items:center;min-height:44px;padding:5px 9px;border-radius:12px;background:#35dc9b;color:#082524;text-decoration:none;font-size:13px;font-weight:700;white-space:nowrap}
 #live-list{grid-template-columns:minmax(0,1fr);max-height:43dvh}
 #live-list small{font-size:12px;font-weight:500}
+#live-sheet{padding:16px 16px max(16px,env(safe-area-inset-bottom));overflow:auto;overscroll-behavior:contain}
+#live-sheet header{display:flex;align-items:center;justify-content:space-between;background:none;padding:0;border:0}
+#live-sheet h2{font-size:1.15rem;overflow-wrap:anywhere;margin:0}
+#live-close{border-radius:50%;font-size:22px;flex-shrink:0}
+#live-detail{display:grid;gap:8px;margin-top:8px}
+#live-detail strong{font-size:1.3rem}
+#live-detail small{color:#c4d2e4;font-size:.81rem}
+#live-detail .open{color:var(--green)}
+#live-detail .full{color:#ff939e}
+#live-detail .facts{background:#22324a;border-radius:12px;padding:10px;font-size:.88rem;white-space:pre-line}
+#live-detail .go{display:grid;place-items:center;min-height:48px;color:#0b2231;background:var(--green);font-weight:750;border-radius:14px;text-decoration:none}
+#live-detail summary{cursor:pointer;color:var(--green);padding:6px 0}
+#live-info{font-size:12px;line-height:1.2}
+#live-tools{margin-bottom:3px}
+#live-tools button{min-height:40px}
+#live-tools button:first-child{flex:1}
+#live-counts{gap:0 9px}
+#live-time{display:block;color:var(--muted);font-size:12px}
+@media(max-height:450px){#live-tools button{min-height:36px}#live-info{line-height:1.2}#live-sheet{max-height:96dvh}}
 </style>
 </head>
 <body>
 <div class="app">
 <header>
- <div class="top"><div><h1>Park<span>Libre</span></h1><p class="muted">Ne tourne plus en rond</p></div><span class="version">V0.9.3 BÊTA</span></div>
+ <div class="top"><div><h1>Park<span>Libre</span></h1><p class="muted">Ne tourne plus en rond</p></div><span class="version">V0.9.4 BÊTA</span></div>
  <div id="filter-home">
  <div id="choices">
  <div class="filters">
@@ -349,6 +368,7 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
  <div id="filter-body"></div>
  <button class="primary" id="apply-filters">Voir la carte</button>
 </dialog>
+<dialog id="live-sheet" aria-labelledby="live-name"><header><h2 id="live-name"></h2><button class="icon-button" id="live-close" aria-label="Fermer la fiche">×</button></header><div id="live-detail"></div></dialog>
 <dialog id="parking-sheet" aria-labelledby="sheet-title"><article class="sheet" id="sheet-content"></article></dialog>
 <script src="./vendor/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH"></script>
 <script src="./vendor/leaflet.markercluster.js" integrity="sha384-eXVCORTRlv4FUUgS/xmOyr66XBVraen8ATNLMESp92FKXLAMiKkerixTiBvXriZr"></script>

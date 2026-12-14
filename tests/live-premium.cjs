@@ -49,8 +49,9 @@ async function run(engine){
   await page.locator('#compare-panel [data-map]').tap();
   await page.locator('#live-only').tap();
   await page.locator('#live-near').tap();
-  await page.locator('.leaflet-popup-content').waitFor();
-  assert.match(await page.locator('.leaflet-popup-content').innerText(),/9 places libres/);
+  await page.locator('#live-detail').waitFor();
+  assert.match(await page.locator('#live-detail').innerText(),/9 places libres/);
+  await page.locator("#live-close").tap();
  }
  await page.locator('#compare-button').tap();
  assert(await page.locator('#live-compare').evaluate(x=>x.open));
@@ -71,8 +72,8 @@ async function run(engine){
  }
  await page.selectOption('#live-sort','distance');
  await buttons.first().tap();
- await page.locator('.leaflet-popup-content').waitFor();
- console.log(await page.locator('.leaflet-popup-content').innerText());
+ await page.locator('#live-detail').waitFor();
+ console.log(await page.locator('#live-detail').innerText());
  await page.context().setOffline(true);
  await page.getByText('Hors ligne',{exact:true}).first().waitFor();
  assert.equal(await page.locator('.live-pin').count(),0);

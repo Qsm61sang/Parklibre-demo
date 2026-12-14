@@ -67,7 +67,7 @@ export function attachLive(map,L,base){
   if(!pin)return;
   showView('map');
   map.setView(p.coords,17,{animate:false});
-  layer.zoomToShowLayer(pin,()=>{if(layer.hasLayer(pin))pin.openPopup()});
+  layer.zoomToShowLayer(pin,()=>{if(layer.hasLayer(pin))showDetail(p.id)});
  }
  const distance=p=>map.distance(gpsCoords||map.getCenter(),p.coords);
  near.onclick=()=>{
@@ -75,6 +75,62 @@ export function attachLive(map,L,base){
   if(best)locate(best);
  };
  const duration=get('compare-duration');
+ const detail=get('live-sheet'),body=get('live-detail');
+ let selectedId=null;
+ get('live-close').onclick=()=>detail.close();
+ detail.addEventListener('click',event=>{
+  if(event.target===detail&&event.clientY<detail.getBoundingClientRect().top)detail.close();
+ });
+ function directions(p){
+  const link=element('a','Y aller');
+  const [provider,url]=routeLinks(p.coords)[/iPhone|iPad|Macintosh/.test(navigator.userAgent)?0:1];
+  link.href=url.href;link.target='_blank';link.rel='noopener noreferrer';
+  link.setAttribute('aria-label','Y aller · '+p.name+' · '+provider);
+  link.className='go';
+  return link;
+ }
+ function night(p,minutes,arrival,stay){
+  const site=sites[p.id.split(':')[1]];
+  const clean=s=>normalized(s).replace(/[^a-z0-9]/g,'');
+  if(!site||!p.id.startsWith('244400404_parkings-publics-')||
+    clean(site.name.slice(8))!==clean(p.name)||map.distance(site.coords,p.coords)>=1)return null;
+  return naolibNight(site,minutes,arrival,stay)?.price??null;
+ }
+ const effia='https://www.effia.com/parking/parking-bordeaux-bassins-flot-effia';
+ const isBassins=p=>p.id==='bordeaux:663'&&p.operatorUrl===effia&&p.name==='Bassins A Flots'&&/^1 quai Armand Lalande/i.test(p.address);
+ function showDetail(id){
+  const p=rows.find(item=>item.id===id);
+  if(!p||!shown(p)){detail.close();return}
+  selectedId=id;
+  const fresh=p.time<=Date.now()&&Date.now()-p.time<=900000;
+  const expanded=detail.open&&body.querySelector('details')?.open;
+  get('live-name').textContent=p.name;
+  const status=element('strong',fresh?label(p):labels.unknown);
+  status.className=p.status==='available'&&fresh?'open':p.status;
+  const when=element('small',(city.value==='Bordeaux'?'Fiche modifiée · ':'')+age(p.time)+' · '+stamp(p)+(p.time<Date.now()-900000?' · Relevé expiré':''));
+  body.replaceChildren(status,when);
+  if(p.address)body.append(element('span',isBassins(p)?'1 quai Armand Lalande · Bâtiment G1 · Bordeaux':p.address));
+  if(fresh&&p.status==='available')body.append(directions(p));
+  const local=parisWallTime(Date.now()+60000),arrival=local.slice(11);
+  const minutes=Number(duration.value);
+  const price=night(p,minutes,arrival,plannedStay(local.slice(0,10),arrival,minutes));
+  const facts=element('div','');
+  facts.className='facts';
+  if(isBassins(p)){
+   facts.append('Parking ouvert 24 h/24, 7 j/7\nVoiture sans réservation · 1 h à 2,80 €');
+   const table=element('details','');
+   table.open=!!expanded;
+   table.append(element('summary','Grille EFFIA · consultée le 14/12/2026'),
+    '15 min · 0,70 €   /   30 min · 1,40 €\n3 h · 7,60 €   /   6 h · 13,60 €\n12 h · 23,10 €   /   24 h · 24,80 €\n');
+   const source=element('a','Vérifier sur le site EFFIA');
+   source.href=effia;source.target='_blank';source.rel='noopener noreferrer';
+   table.append(source);facts.append(table);
+  }else{
+   facts.textContent=(price===null?'Tarif non vérifié':euros.format(price)+' · nuit Naolib · '+duration.selectedOptions[0].text+' dès '+arrival)+'\nHoraires non vérifiés';
+  }
+  body.append(facts,element('small',city.value+' Métropole · '+cities[city.value].license));
+  if(!detail.open){detail.showModal();detail.scrollTop=0}
+ }
  function ranking(){
   if(!active||!compare.open||get('compare-panel').hidden)return;
   const minutes=Number(duration.value);
@@ -82,11 +138,7 @@ export function attachLive(map,L,base){
   const arrival=local.slice(11);
   const stay=plannedStay(local.slice(0,10),arrival,minutes);
   const entries=rows.filter(shown).map(p=>{
-   const site=sites[p.id.split(':')[1]];
-   const clean=s=>normalized(s).replace(/[^a-z0-9]/g,'');
-   const matched=site&&p.id.startsWith('244400404_parkings-publics-')&&
-    clean(site.name.slice(8))===clean(p.name)&&map.distance(site.coords,p.coords)<1;
-   const price=matched?naolibNight(site,minutes,arrival,stay)?.price:null;
+   const price=night(p,minutes,arrival,stay);
    return {p,d:distance(p),price:price??null};
   });
   const available=entries.filter(x=>x.p.status==='available');
@@ -114,15 +166,11 @@ export function attachLive(map,L,base){
    }
    button.append(p.name,element(p.status==='available'?'em':'span',(p.status==='available'?'':' · ')+label(p)),
     element('small',displayDistance(d)+' · '+age(p.time)),
-    element('small',price===null?'Tarif non vérifié':euros.format(price)+' · nuit Naolib'));
+    element('small',isBassins(p)?'Grille EFFIA sur la fiche':price===null?'Tarif non vérifié':euros.format(price)+' · nuit Naolib'));
    button.onclick=()=>locate(p);
    card.append(button);
    if(p.status==='available'){
-    const link=element('a','Y aller');
-    const [provider,url]=routeLinks(p.coords)[/iPhone|iPad|Macintosh/.test(navigator.userAgent)?0:1];
-    link.href=url.href;link.target='_blank';link.rel='noopener noreferrer';
-    link.setAttribute('aria-label','Y aller · '+p.name+' · '+provider);
-    card.append(link);
+    card.append(directions(p));
    }
    return card;
   });
@@ -161,30 +209,28 @@ export function attachLive(map,L,base){
    if(pin&&!pin.getLatLng().equals(p.coords)){layer.removeLayer(pin);pin=null}
    if(!pin){
     pin=L.marker(p.coords,{icon:icon(type,text),title,free:p.free}).addTo(layer);
+    pin.on("click",()=>showDetail(p.id));
     pins.set(p.id,pin);
    }else if(pin.options.title!==title){
     pin.options.title=title;pin.options.free=p.free;
     pin.setIcon(icon(type,text));
    }
-   const popup=element('div','');
-   popup.append(element('strong',p.name),element('p',label(p)),element('small',city.value+' Métropole · '+cities[city.value].license+' · '+stamp(p)));
-   if(pin.getPopup())pin.setPopupContent(popup);
-   else pin.bindPopup(popup,{maxWidth:210});
   }
+  if(detail.open)showDetail(selectedId);
   layer.refreshClusters();
   near.disabled=!totals.available;
   if(Number.isFinite(next))expiry=setTimeout(render,Math.max(1,next-now));
   state.textContent=rows.length+' relevés · '+(partial?'flux partiel':'flux reçu');
   counts.replaceChildren(...[
-   ['#64edb5',totals.available+' avec places'],['#ff939e',totals.full+' complet'+(totals.full===1?'':'s')],
-   ['#ffd493','! '+totals.limited+' limités ou fermés'],['#d7e1ef','? '+totals.unknown+' inconnu'+(totals.unknown===1?'':'s')]
+   ['#64edb5',totals.available+' disponibles'],['#ff939e',totals.full+' complet'+(totals.full===1?'':'s')],
+   ['#ffd493','! '+totals.limited+' limités/fermés'],['#d7e1ef','? '+totals.unknown+' inconnu'+(totals.unknown===1?'':'s')]
   ].map(([color,text])=>{const span=element('span',text);span.style.color=color;return span}));
-  time.textContent=city.value+' Métropole · '+(latest>0?'Dernier relevé · '+age(latest):'Aucun relevé récent')+' · P = parkings · ≥ minimum connu';
+  time.textContent=(latest>0?'Dernier · '+age(latest):'Aucun relevé récent')+' · P = parkings · ≥ min.';
   ranking();
  }
  function clear(message){
   clearTimeout(expiry);
-  near.disabled=true;rows=[];pins.clear();layer.clearLayers();
+  detail.close();near.disabled=true;rows=[];pins.clear();layer.clearLayers();
   state.textContent=message;counts.replaceChildren();time.textContent='';
   list.replaceChildren();ranking();
  }

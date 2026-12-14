@@ -13,7 +13,7 @@ const assert=require('node:assert/strict');
    const city=p.locator('#live-city');
    for(const name of ['Bordeaux','Nantes']){
     await city.selectOption(name);
-    await p.locator('#live-time').filter({hasText:name}).waitFor();
+    await p.locator('#live-state').filter({hasText:'relevés'}).waitFor();
     console.log(engine.name(),await p.locator('#live-info').innerText());
     await p.locator('#compare-button').tap();
     const card=p.locator('.live-card').first();
