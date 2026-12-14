@@ -1,15 +1,15 @@
-import {nightSites} from './live-rates.mjs?v=100rc1';
+import {nightSites} from './live-rates.mjs?v=100rc2';
 const sites=nightSites();
 const age=t=>{
  const minutes=Math.floor((Date.now()-t)/60000);
  return !Number.isFinite(minutes)||minutes<0?'Heure inconnue':minutes===0?'À l’instant':'Il y a '+minutes+' min';
 };
-import {loadNantes,loadBordeaux,loadRegional} from './parklibre-live.mjs?v=100rc1';
+import {loadNantes,loadBordeaux,loadRegional} from './parklibre-live.mjs?v=100rc2';
 
 
 const date=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',dateStyle:'short',timeStyle:'short'});
 const labels={reported:'Comptage à confirmer',full:'Complet',threshold:'Seuil de saturation atteint',closed:'Fermé',restricted:'Accès restreint',uncounted:'Sans comptage',unknown:'Disponibilité inconnue'};
-const label=p=>p.status==='reported'?'Annonce à vérifier · '+p.reported+' places libres':p.status==='available'?p.free+(p.free===1?' place libre':' places libres'):labels[p.status];
+const label=p=>p.time>Date.now()?'Heure future · disponibilité inconnue':p.status==='reported'?'Annonce à vérifier · '+p.reported+' places libres':p.status==='available'?p.free+(p.free===1?' place libre':' places libres'):labels[p.status];
 const kind=p=>p.status==='reported'?'unknown':['restricted','closed','threshold'].includes(p.status)?'limited':p.status;
 const stamp=p=>Number.isFinite(p.time)?date.format(p.time)+' · Paris':'Heure inconnue';
 function element(tag,text){
@@ -141,14 +141,17 @@ export function attachLive(map,L,base){
   map.setView(p.coords,17,{animate:false});
   layer.zoomToShowLayer(pin,()=>{if(layer.hasLayer(pin))showDetail(p.id)});
  }
+ const radius=get('live-radius');
+ const inRange=d=>!Number(radius.value)||d<=Number(radius.value);
+ const recent=p=>p.time<=Date.now()&&Date.now()-p.time<=900000;
  const distance=p=>map.distance(routeOrigin(),p.coords);
  near.onclick=()=>{
-  const best=rows.filter(p=>p.status==='available'&&Date.now()-p.time<=900000).sort((a,b)=>distance(a)-distance(b))[0];
+  const best=rows.filter(p=>p.status==='available'&&recent(p)&&inRange(distance(p))).sort((a,b)=>distance(a)-distance(b))[0];
   if(best)locate(best);
  };
  best.onclick=()=>{
   const choice=rows.find(p=>p.id===bestId);
-  if(choice?.status==='available'&&Date.now()-choice.time<=900000)locate(choice);
+  if(choice?.status==='available'&&recent(choice)&&inRange(distance(choice)))locate(choice);
   else render();
  };
  const duration=get('compare-duration');
@@ -208,7 +211,7 @@ export function attachLive(map,L,base){
   const fresh=p.time<=Date.now()&&Date.now()-p.time<=900000;
   const expanded=detail.open&&body.querySelector('details')?.open;
   get('live-name').textContent=p.name;
-  const status=element('strong',fresh?label(p):labels.unknown);
+  const status=element('strong',fresh||p.time>Date.now()?label(p):labels.unknown);
   status.className=p.status==='available'&&fresh?'open':p.status;
   const when=element('small',(city.value==='Bordeaux'?'Fiche modifiée · ':'')+age(p.time)+' · '+stamp(p)+(p.time<Date.now()-900000?' · Relevé expiré':''));
   body.replaceChildren(status,when);
@@ -245,7 +248,7 @@ export function attachLive(map,L,base){
   const stay=plannedStay(local.slice(0,10),arrival,minutes);
   const mode=sort.value;
   const budget=mode==='budget';
-  const all=rows.filter(shown).map(p=>{
+  const all=rows.filter(p=>shown(p)&&inRange(distance(p))).map(p=>{
    const price=night(p,minutes,arrival,stay);
    return {p,d:distance(p),price:price??null};
   });
@@ -259,13 +262,17 @@ export function attachLive(map,L,base){
   }
   // A missing price is never treated as zero. Break equal ranks by freshness.
   const smartOrder=(a,b)=>a.score-b.score||b.p.time-a.p.time||a.d-b.d||a.p.id.localeCompare(b.p.id);
-  bestId=available.sort(smartOrder)[0]?.p.id;
+  const ordered=(a,b)=>mode==='smart'||budget?smartOrder(a,b):(
+   mode==='free'?(b.p.free??-1)-(a.p.free??-1):
+   mode==='price'?(a.price??Infinity)-(b.price??Infinity):0)||a.d-b.d||b.p.time-a.p.time;
+  bestId=available.filter(a=>mode!=='price'||a.price!==null).sort(ordered)[0]?.p.id;
+  near.disabled=!all.some(a=>a.p.status==='available');
+  best.title=bestId?'Voir le premier choix · '+sort.selectedOptions[0].text:'Aucun conseil pour ces critères';
   best.disabled=!bestId;
   arrange();
   if(!compare.open||get('compare-panel').hidden)return;
   entries.sort((a,b)=>Number(b.p.status==='available')-Number(a.p.status==='available')||
-   (mode==='smart'||budget?smartOrder(a,b):mode==='free'?(b.p.free??-1)-(a.p.free??-1):
-    mode==='price'?(a.price??Infinity)-(b.price??Infinity):0)||a.d-b.d);
+   ordered(a,b));
   const first=entries[0];
   const note=budget?'Disponibles avec prix vérifié uniquement · distance, places et prix.':mode==='smart'?(usePrice?'Classement selon la distance, les places et le prix.':'Classement selon la distance et les places libres.'):
    mode==='price'?'Seuls les tarifs vérifiés sont comparés.':'Les parkings disponibles apparaissent en premier.';
@@ -299,10 +306,10 @@ export function attachLive(map,L,base){
    }
    return card;
   });
-  list.replaceChildren(...(items.length?items:[!rows.length?state.textContent:budget?'Aucun parking disponible avec tarif vérifié pour ce séjour.':'Aucune place confirmée']));
+  list.replaceChildren(...(items.length?items:[!rows.length?state.textContent:!all.length&&Number(radius.value)?'Aucun résultat dans ce rayon. Élargis la recherche.':budget?'Aucun parking disponible avec tarif vérifié pour ce séjour.':'Aucune place confirmée']));
  }
  duration.addEventListener('change',ranking);
- compare.ontoggle=sort.onchange=ranking;
+ compare.ontoggle=sort.onchange=radius.onchange=ranking;
  get('compare-button').addEventListener('click',()=>{if(active){compare.open=true;queueMicrotask(ranking)}});
 
  function render(){
@@ -390,6 +397,8 @@ export function attachLive(map,L,base){
   }
  }
  function startCity(keepView=false){
+  only.setAttribute('aria-pressed','false');
+  radius.value='0';
   generation++;clearInterval(timer);clear('Actualisation…');
   compare.querySelector('summary').textContent=city.value+' · en direct';
   const noPrices=city.value!=='Nantes';
@@ -399,7 +408,7 @@ export function attachLive(map,L,base){
   if(!keepView)map.setView(cities[city.value].center,12,{animate:false});
   refresh();timer=setInterval(()=>{if(rows.length)render();refresh()},60000);
  }
- city.onchange=()=>{only.setAttribute('aria-pressed','false');resetDestination();if(active)startCity();else toggle.click()};
+ city.onchange=()=>{resetDestination();if(active)startCity();else toggle.click()};
  toggle.onclick=()=>{
   active=!active;
   toggle.setAttribute('aria-pressed',String(active));
