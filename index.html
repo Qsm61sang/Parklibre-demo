@@ -2,12 +2,12 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-Hfoy6RElobGPya++mtyoIXnYqthL27SHfrasNkXlXJcNBbk1GzMw2JRko6NPI8zI'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-XK83ke497TJ9rtTAQXCxl1aTAVGzNvQ1gzijmEHrSFNsZ8zkBMUJjpU31/j+iAV6'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-Oq0yJzWvVN8N5SQLLSgX5Rp6j5USYRvjMrvO7be5k0y8pSQEwP4RLxgY3FdqmnPx'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-C7rqzToBzueDlbe+bthT48JD2Lpeny8e46ErrZZYAAIx3wLGbzormRVFmyBFw1kC'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="referrer" content="no-referrer">
-<title>ParkLibre V1.0 RC11</title>
+<title>ParkLibre V1.0 RC12</title>
 <link rel="icon" href="./favicon.ico" type="image/x-icon" sizes="64x64">
 <link rel="stylesheet" href="./vendor/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H">
 <link rel="stylesheet" href="./vendor/MarkerCluster.css" integrity="sha384-pmjIAcz2bAn0xukfxADbZIb3t8oRT9Sv0rvO+BR5Csr6Dhqq+nZs59P0pPKQJkEV">
@@ -227,7 +227,7 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
 #live-tools button[aria-pressed=true]{background:var(--green);color:var(--bg)}
 #live-info{line-height:1.22}
 #live-compare[open] summary{padding:0}
-#live-origin{font-size:.875rem;line-height:1.4;margin:5px 0}
+#live-method{font-size:.875rem;line-height:1.4;margin:5px 0}
 #live-radius,#live-sort{min-height:40px;font-size:16px;max-width:min(100%,190px);border:1px solid var(--line);border-radius:10px;padding:5px 8px;background:var(--surface);color:white}
 .live-on{max-height:28dvh}
 @media(max-height:450px){.live-on{max-height:32dvh!important}#live-tools{float:right}#live-tools button{padding:3px 5px}}
@@ -316,12 +316,19 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
 .trip-choice .quote{grid-template-columns:minmax(0,1fr) auto;overflow-wrap:anywhere}
 .trip-choice .route{color:var(--green);padding:6px;align-self:center}
 @media(max-width:390px){.trip-choice .quote strong{grid-column:1/-1}}
+.foot-panel{display:grid;min-width:0;gap:6px;padding:10px;border:1px solid var(--line);border-radius:14px;background:#17283c;margin:6px 0;overflow-wrap:anywhere}
+.foot-panel output{color:#8ef3cb;font-weight:700}
+.foot-panel small{color:var(--muted)}
+.foot-map{height:180px;border-radius:10px;isolation:isolate}
+.live-pin{font-variant-numeric:tabular-nums;box-shadow:0 1px 5px #07132399}
+#live-origin{display:block;overflow-wrap:anywhere;margin-top:6px}#live-compare .method{padding:0;margin:6px 0;background:none;border:0}
+#live-compare .method summary{font-size:.84rem;min-height:32px;display:flex;align-items:center}
 </style>
 </head>
 <body>
 <div class="app">
 <header>
- <div class="top"><div><h1>Park<span>Libre</span></h1><p class="muted">Ne tourne plus en rond</p></div><span class="version">V1.0 RC11</span></div>
+ <div class="top"><div><h1>Park<span>Libre</span></h1><p class="muted">Ne tourne plus en rond</p></div><span class="version">V1.0 RC12</span></div>
  <div id="filter-home">
  <div id="choices">
  <div class="filters">
@@ -403,7 +410,7 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
  <section class="view-panel" id="compare-panel" aria-labelledby="compare-title" hidden>
   <div class="panel-heading"><h2 id="compare-title" tabindex="-1">Comparer les parkings</h2><button class="icon-button" data-map aria-label="Retour à la carte">×</button></div>
   <button id="destination-clear" class="secondary" hidden>Ne plus utiliser la destination</button>
-  <details id="live-compare"  hidden><summary>Live Nantes · maintenant</summary><p class="muted" id="live-origin"></p><label>Trier par <select id="live-sort"><option value="smart">Compromis</option><option value="walk">Priorité marche</option><option value="budget">Compromis avec prix</option><option value="free">Le plus de places</option><option value="distance">Le plus proche</option><option value="price">Le moins cher vérifié</option></select></label> <label>Rayon <select id="live-radius"><option value="0">Sans limite</option><option value="250">250 m · ≈ 4 min</option><option value="500">500 m · ≈ 7 min</option><option value="1000">1 km · ≈ 14 min</option><option value="2000">2 km · ≈ 27 min</option></select></label><span id="live-balance"></span><div class="results" id="live-list"></div></details>
+  <details id="live-compare"  hidden><summary>Live Nantes · maintenant</summary><small id="live-origin" class="muted"></small><details class="method"><summary>Comment est calculé le classement ?</summary><p class="muted" id="live-method"></p></details><label>Trier par <select id="live-sort"><option value="smart">Compromis</option><option value="walk">Priorité marche</option><option value="budget">Compromis avec prix</option><option value="free">Le plus de places</option><option value="distance">Le plus proche</option><option value="price">Le moins cher vérifié</option></select></label> <label>Rayon <select id="live-radius"><option value="0">Sans limite</option><option value="250">250 m · ≈ 4 min</option><option value="500">500 m · ≈ 7 min</option><option value="1000">1 km · ≈ 14 min</option><option value="2000">2 km · ≈ 27 min</option></select></label><span id="live-balance"></span><div class="results" id="live-list"></div></details>
   <label class="compare-duration">Durée <select id="compare-duration"></select></label>
   <label class="compare-duration">Trier par <select id="compare-sort"><option value="price">Prix croissant</option><option value="distance">Distance</option></select></label>
   <label class="compare-duration">Arrivée locale <input type="time" id="compare-arrival" aria-describedby="arrival-help"></label>
@@ -551,6 +558,76 @@ const distanceFormat = new Intl.NumberFormat('fr',{maximumFractionDigits:1});
 
 function displayDistance(distance){
  return distance < 1000 ? Math.round(distance)+' m' : distanceFormat.format(distance/1000)+' km';
+}
+
+// A route exists only while its parking sheet is open. Never use GPS as the endpoint.
+const footPanels=new WeakMap();
+function pedestrianPanel(dialog,coords){
+ const prior=footPanels.get(dialog);
+ const target=destination;
+ const distance=target?map.distance(coords,target.coords):0;
+ const key=coords.join(',');
+ if(prior&&prior.target===target&&prior.key===key)return prior.panel;
+ prior?.dispose();
+ if(!target||distance<20||distance>15000)return document.createDocumentFragment();
+ const panel=document.createElement('section');
+ panel.className='foot-panel';
+ const hint=document.createElement('small');
+ hint.textContent='Vers '+target.label+' · En calculant, tu transmets les deux points à l’IGN. Fond de carte OpenStreetMap.';
+ const message=document.createElement('output');
+ const draw=document.createElement('div');
+ const control=button('Calculer le trajet à pied',calculate);
+ panel.append(control,hint,message,draw);
+ let mini,request;
+ function dispose(){
+  request?.abort();
+  mini?.remove();
+  dialog.removeEventListener('close',dispose);
+  footPanels.delete(dialog);
+ }
+ dialog.addEventListener('close',dispose);
+ footPanels.set(dialog,{target,key,panel,dispose});
+ return panel;
+ async function calculate(){
+  if(!navigator.onLine){message.textContent='Hors connexion · trajet non calculé.';return}
+  if(target!==destination||control.disabled)return;
+  control.disabled=true;
+  message.textContent='Calcul en cours…';
+  request=new AbortController();
+  const timeout=setTimeout(()=>request.abort(),8500);
+  try{
+   const point=([lat,lon])=>Number(lon.toFixed(5))+','+Number(lat.toFixed(5));
+   const query=new URLSearchParams({resource:'bdtopo-osrm',start:point(coords),end:point(target.coords),
+    profile:'pedestrian',optimization:'shortest',distanceUnit:'meter',timeUnit:'second'});
+   const response=await fetch('https://data.geopf.fr/navigation/itineraire?'+query,
+    {signal:request.signal,credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer'});
+   if(!response.ok)throw Error();
+   const data=await response.json();
+   const line=data.geometry?.coordinates;
+   if(data.profile!=='pedestrian'||data.resource!=='bdtopo-osrm'||data.distanceUnit!=='meter'||data.timeUnit!=='second'||
+    !Number.isFinite(data.distance)||data.distance<=0||!Number.isFinite(data.duration)||data.duration<=0||
+    data.geometry?.type!=='LineString'||!Array.isArray(line)||line.length<2||line.length>30000||
+    !line.every(p=>Array.isArray(p)&&Number.isFinite(p[0])&&Number.isFinite(p[1])&&Math.abs(p[0])<=180&&Math.abs(p[1])<=90))throw Error();
+   const path=line.map(([x,y])=>[y,x]);
+   if(map.distance(path[0],coords)>100||map.distance(path.at(-1),target.coords)>100)throw Error();
+   if(request.signal.aborted||!panel.isConnected||target!==destination||!dialog.open)return;
+   draw.className='foot-map';
+   mini=L.map(draw,{attributionControl:true,zoomControl:false,scrollWheelZoom:false,dragging:false,touchZoom:false,doubleClickZoom:false});
+   mini.attributionControl.setPrefix(false);
+   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(mini);
+   const route=L.polyline(path,{weight:5,color:'#1745ae'}).addTo(mini);
+   mini.fitBounds(route.getBounds(),{padding:[16,22],maxZoom:18});
+   for(const [where,color] of [[path[0],'#1745ae'],[path.at(-1),'#087448']])
+    L.circleMarker(where,{radius:6,color:'white',fillColor:color,fillOpacity:1,weight:2}).addTo(mini);
+   message.textContent='Trajet IGN · '+displayDistance(data.distance)+' · ≈ '+Math.ceil(data.duration/60)+' min';
+   hint.textContent='Départ bleu · arrivée verte près de '+target.label+'. Accès exacts à vérifier.';
+   control.hidden=true;
+  }catch{
+   mini?.remove();mini=null;draw.className='';
+   message.textContent='Trajet indisponible · distance à vol d’oiseau uniquement.';
+   control.disabled=false;
+  }finally{clearTimeout(timeout)}
+ }
 }
 
 function routeLinks(coords){
@@ -996,7 +1073,9 @@ function parkingDetails(item,origin,quote){
   availability.textContent='Réouverture à confirmer';
  }
  summaryBox.append(cost,availability);
- body.append(distance,summaryBox,facts,note);
+ body.append(distance,summaryBox);
+ if(!closureNotice(item))body.append(pedestrianPanel(sheet,item.coords));
+ body.append(facts,note);
  if(lyonAccess.has(item.id)&&Date.now()<reviewEnd&&!item.staleAt&&!item.favoriteStatus){
   const alert=document.createElement('p');
   alert.className='rate-deadline';
@@ -2662,6 +2741,6 @@ if('serviceWorker' in navigator && !loadedFromOfflineShell){
 }
 
 </script>
-<script type="module" src="./parklibre-live-start.mjs?v=100rc11"></script>
+<script type="module" src="./parklibre-live-start.mjs?v=100rc12"></script>
 </body>
 </html>

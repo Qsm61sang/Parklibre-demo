@@ -1,11 +1,11 @@
-import {scoreEntries,walkMinutes} from './parklibre-live.mjs?v=100rc11';
-import {nightSites} from './live-rates.mjs?v=100rc11';
+import {scoreEntries,walkMinutes} from './parklibre-live.mjs?v=100rc12';
+import {nightSites} from './live-rates.mjs?v=100rc12';
 const sites=nightSites();
 const age=t=>{
  const minutes=Math.floor((Date.now()-t)/60000);
  return !Number.isFinite(minutes)||minutes<0?'Heure inconnue':minutes===0?'À l’instant':'Il y a '+minutes+' min';
 };
-import {loadNantes,loadBordeaux,loadRegional} from './parklibre-live.mjs?v=100rc11';
+import {loadNantes,loadBordeaux,loadRegional} from './parklibre-live.mjs?v=100rc12';
 
 
 const date=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',dateStyle:'short',timeStyle:'short'});
@@ -40,6 +40,8 @@ export function attachLive(map,L,base){
   Nantes:{center:[47.2184,-1.5536],load:loadNantes,license:'ODbL'},
   Bordeaux:{center:[44.8378,-0.5792],load:loadBordeaux,license:'Licence Ouverte'},
   Lille:{center:[50.636,3.064],load:()=>loadRegional('Lille'),source:'Métropole Européenne de Lille',license:'Licence Ouverte'},
+  Cassis:{center:[43.2159,5.538],load:()=>loadRegional('Cassis'),source:'Aix-Marseille-Provence · relevés à confirmer',license:'Licence Ouverte',provisional:true},
+  'La Ciotat':{center:[43.175,5.609],load:()=>loadRegional('La Ciotat'),source:'Aix-Marseille-Provence · relevés à confirmer',license:'Licence Ouverte',provisional:true},
   'Aix-en-Provence':{center:[43.5297,5.4474],load:()=>loadRegional('Aix-en-Provence'),source:'Aix-Marseille-Provence · relevés à confirmer',license:'Licence Ouverte',provisional:true},
   Marseille:{provisional:true,center:[43.2965,5.3698],load:()=>loadRegional('Marseille'),source:'Aix-Marseille-Provence · relevés à confirmer',license:'Licence Ouverte'},
   'La Rochelle':{center:[46.159,-1.152],load:()=>loadRegional('La Rochelle'),source:'La Rochelle · comptage différé',license:'Licence Ouverte'},
@@ -273,6 +275,7 @@ export function attachLive(map,L,base){
    why.className='why';
    body.append(why);
   }
+  body.append(pedestrianPanel(detail,p.coords));
   if(fresh&&p.free!==null&&p.capacity)body.append(element('small','Capacité suivie en direct · '+p.capacity+' places'));
   if(p.address)body.append(element('span',isBassins(p)?'1 quai Armand Lalande · Bâtiment G1 · Bordeaux':p.address));
 
@@ -353,13 +356,14 @@ export function attachLive(map,L,base){
   if(!compare.open||get('compare-panel').hidden)return;
   entries.sort((a,b)=>Number(b.p.status==='available')-Number(a.p.status==='available')||
    ordered(a,b));
+  get('live-origin').textContent=originLabel()+' Marche estimée à 4,5 km/h.';
   get('live-balance').textContent=available.length+' parking'+(available.length===1?'':'s')+' avec places · '+pricedCount+' tarif'+(pricedCount===1?' vérifié':'s vérifiés');
   const first=entries[0];
   const note=walking?'Distance comptée deux fois, places une fois.'+(usePrice?' Prix compté une fois.':' Prix exclus.'):budget?'Disponibles avec prix vérifié uniquement · distance, places et prix.':mode==='smart'?(usePrice?'Classement selon la distance, les places et le prix.':'Classement selon la distance et les places libres.'):
    mode==='price'?'Seuls les tarifs vérifiés sont comparés.':'Les parkings disponibles apparaissent en premier.';
   const coverage=mode==='smart'&&!usePrice&&pricedCount?' Prix exclus ('+pricedCount+'/'+available.length+' vérifiés).':'';
   const period=cities[city.value]?.provisional?' Données en vérification, hors conseil.':city.value==='Nantes'?' Séjour de '+duration.selectedOptions[0].text+' dès '+arrival+'.':'';
-  get('live-origin').textContent=(partial&&rows.length?'Flux partiel. ':'')+note+coverage+period+' '+originLabel()+' '+assumption+' Hors filtres classiques.';
+  get('live-method').textContent=(partial&&rows.length?'Flux partiel. ':'')+note+coverage+period+' '+originLabel()+' '+assumption+' Hors filtres classiques.';
   const closest=Math.min(...available.map(a=>a.d)),most=Math.max(...available.map(a=>a.p.free));
   const priced=available.filter(a=>a.price!==null),lowest=Math.min(...priced.map(a=>a.price));
   const items=entries.map(({p,d,price},i)=>{

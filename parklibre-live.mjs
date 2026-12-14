@@ -150,13 +150,15 @@ export function normalizeRegional(city,r,now=Date.now(),processed=NaN){
   free:status==='available'||status==='full'?n:null,capacity:valid?capacity:null};
 }
 
-const ampCities={Marseille:'MARSEILLE','Aix-en-Provence':'AIX EN PROVENCE'};
+const ampCities={Cassis:"CASSIS","La Ciotat":"LA CIOTAT",Marseille:'MARSEILLE','Aix-en-Provence':'AIX EN PROVENCE'};
 const ampBase='https://data.ampmetropole.fr/api/explore/v2.1/catalog/datasets/disponibilites-des-places-de-parkings';
 const regionalFeeds={
  Orléans:'https://data.orleans-metropole.fr/api/explore/v2.1/catalog/datasets/om-mobilite-parcs-stationnement/records?limit=100',
  'La Rochelle':'./larochelle.json',
  Poitiers:'https://data.grandpoitiers.fr/data-fair/api/v1/datasets/mobilites-stationnement-des-parkings-en-temps-reel/lines?size=100',
  Grenoble:'https://data.mobilites-m.fr/api/dyn/parking/json',
+ Cassis:ampBase+'/records?limit=100',
+ 'La Ciotat':ampBase+'/records?limit=100',
  'Aix-en-Provence':ampBase+'/records?limit=100',
  Marseille:ampBase+'/records?limit=100',
  Lille:'https://data.lillemetropole.fr/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=mel_mobilite_et_transport:parking&outputFormat=application/json&srsName=EPSG:4326',
