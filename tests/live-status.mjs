@@ -43,3 +43,35 @@ test('Mériadeck : sépare le nombre libre, le total suivi et le total inventori
  assert.equal(row.capacity,1230);
  assert.equal(normalizeBordeaux({...b,libres:1250,total:1230,np_total:1323},now).free,null);
 });
+
+import {normalizeRegional,loadRegional} from '../parklibre-live.mjs';
+const date=new Date(now).toISOString();
+const lyon={'Parking_schema:identifier':'LPA0776','Parking_schema:name':'Test','dct:date':date,ferme:false,'mv:currentValue':2};
+for(const [title,patch,status] of [
+ ['récent',{},'available'],['zéro confirmé',{'mv:currentValue':0},'full'],
+ ['fermé',{ferme:true},'closed'],['sans statut',{ferme:null},'unknown'],
+ ['capacité dépassée',{'mv:currentValue':99999},'unknown'],
+ ['futur',{'dct:date':new Date(now+1).toISOString()},'unknown'],
+ ['périmé',{'dct:date':new Date(now-900001).toISOString()},'unknown'],
+ ['sans fuseau',{'dct:date':'2026-12-14T03:01:00'},'unknown']
+])test('Lyon · '+title,()=>{
+ const p=normalizeRegional('Lyon',{...lyon,...patch},now);
+ assert.equal(p.status,status);
+ assert.equal(p.free,status==='available'?2:status==='full'?0:null);
+});
+test('Rennes · places solistes uniquement',()=>{
+ const r={idparc:'A',nom:'Test',etatouverture:'OUVERT',lastupdate:date,capacitesoliste:20,jrdinfosoliste:3,jrdinfopmr:4};
+ assert.equal(normalizeRegional('Rennes',r,now).free,3);
+ assert.equal(normalizeRegional('Rennes',{...r,etatouverture:'FERME'},now).free,null);
+});
+test('Strasbourg · indisponible même avec un chiffre',()=>{
+ const r={idsurfs:'A',nom_parking:'Test',total:30,libre:5,ts:date,etat:1,etat_descriptif:'Ouvert'};
+ assert.equal(normalizeRegional('Strasbourg',r,now).free,5);
+ assert.equal(normalizeRegional('Strasbourg',{...r,etat_descriptif:'indisponible'},now).free,null);
+});
+test('Lyon · un doublon ou une identité inconnue invalide le lot',async()=>{
+ for(const data of [[lyon,lyon],[{...lyon,'Parking_schema:identifier':'?'}]]){
+  const [result]=await loadRegional('Lyon',async()=>({ok:true,json:async()=>data}));
+  assert.equal(result.status,'rejected');
+ }
+});

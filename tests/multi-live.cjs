@@ -11,7 +11,7 @@ const assert=require('node:assert/strict');
    await p.goto(process.env.BASE,{waitUntil:'domcontentloaded'});
    await p.waitForFunction(()=>navigator.serviceWorker.controller);
    const city=p.locator('#live-city');
-   for(const name of ['Bordeaux','Nantes']){
+   for(const name of ['Lyon','Rennes','Strasbourg','Bordeaux','Nantes']){
     await city.selectOption(name);
     await p.locator('#live-state').filter({hasText:'relevés'}).waitFor();
     console.log(engine.name(),await p.locator('#live-info').innerText());
@@ -19,7 +19,7 @@ const assert=require('node:assert/strict');
     const card=p.locator('.live-card').first();
     await card.waitFor();
     assert((await p.locator('#live-compare summary').innerText()).includes(name));
-    assert.equal(await p.locator('#live-sort option[value=price]').evaluate(el=>el.disabled),name==='Bordeaux');
+    assert.equal(await p.locator('#live-sort option[value=price]').evaluate(el=>el.disabled),name!=='Nantes');
     if(await p.locator('.live-card a').count()){
      assert(await card.locator('[data-choice]').count());
      assert.match(await card.locator('a').getAttribute('href'),/^https:\/\/(www.google.com|maps.apple.com)\//);

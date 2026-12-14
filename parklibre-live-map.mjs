@@ -1,10 +1,10 @@
-import {nightSites} from './live-rates.mjs?v=0971';
+import {nightSites} from './live-rates.mjs?v=098';
 const sites=nightSites();
 const age=t=>{
  const minutes=Math.floor((Date.now()-t)/60000);
  return !Number.isFinite(minutes)||minutes<0?'Heure inconnue':minutes===0?'À l’instant':'Il y a '+minutes+' min';
 };
-import {loadNantes,loadBordeaux} from './parklibre-live.mjs?v=0971';
+import {loadNantes,loadBordeaux,loadRegional} from './parklibre-live.mjs?v=098';
 
 
 const date=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',dateStyle:'short',timeStyle:'short'});
@@ -37,17 +37,20 @@ export function attachLive(map,L,base){
  const control=L.control({position:'bottomleft'});
  const cities={
   Nantes:{center:[47.2184,-1.5536],load:loadNantes,license:'ODbL'},
-  Bordeaux:{center:[44.8378,-0.5792],load:loadBordeaux,license:'Licence Ouverte'}
+  Bordeaux:{center:[44.8378,-0.5792],load:loadBordeaux,license:'Licence Ouverte'},
+  Lyon:{center:[45.7578,4.832],load:()=>loadRegional('Lyon'),source:'Lyon Parc Auto · Métropole de Lyon',license:'Licence Ouverte'},
+  Rennes:{center:[48.1113,-1.68],load:()=>loadRegional('Rennes'),source:'STAR · P+R · places solistes',license:'ODbL'},
+  Strasbourg:{center:[48.583,7.748],load:()=>loadRegional('Strasbourg'),source:'Eurométropole de Strasbourg',license:'Licence Ouverte'}
  };
  const city=element('select','');
  city.id='live-city';city.setAttribute('aria-label','Ville en temps réel');
  for(const name of Object.keys(cities))city.add(new Option(name,name));
  const toggle=element('button','Temps réel');
  function suggestCity(){
-  if(active)return;
-  for(const [name,config] of Object.entries(cities)){
-   if(map.distance(map.getCenter(),config.center)<20000)city.value=name;
-  }
+  const detected=Object.keys(cities).find(name=>map.distance(map.getCenter(),cities[name].center)<20000);
+  if(!detected||city.value===detected)return;
+  city.value=detected;
+  if(active)startCity(true);
  }
  suggestCity();map.on('moveend',suggestCity);
  toggle.id='live-toggle';
@@ -227,7 +230,7 @@ export function attachLive(map,L,base){
   }else{
    facts.textContent=(price===null?'Tarif non vérifié':euros.format(price)+' · nuit Naolib · '+duration.selectedOptions[0].text+' dès '+arrival)+'\nHoraires non vérifiés';
   }
-  body.append(facts,element('small',city.value+' Métropole · '+cities[city.value].license));
+  body.append(facts,element('small',(cities[city.value].source||city.value+' Métropole')+' · '+cities[city.value].license));
   if(!detail.open){detail.showModal();detail.scrollTop=0}
  }
  let bestId;
@@ -237,29 +240,35 @@ export function attachLive(map,L,base){
   const local=parisWallTime(Date.now()+60000);
   const arrival=local.slice(11);
   const stay=plannedStay(local.slice(0,10),arrival,minutes);
-  const entries=rows.filter(shown).map(p=>{
+  const mode=sort.value;
+  const budget=mode==='budget';
+  const all=rows.filter(shown).map(p=>{
    const price=night(p,minutes,arrival,stay);
    return {p,d:distance(p),price:price??null};
   });
+  const entries=budget?all.filter(x=>x.p.status==='available'&&x.price!==null):all;
   const available=entries.filter(x=>x.p.status==='available');
-  const usePrice=available.length>0&&available.every(x=>x.price!==null);
+  const pricedCount=available.filter(x=>x.price!==null).length;
+  const usePrice=pricedCount>=2&&pricedCount===available.length;
   // Mean rank across comparable criteria, ties share the same rank.
   for(const a of entries){
    a.score=available.reduce((s,b)=>s+Number(b.d<a.d)+Number(b.p.free>a.p.free)+Number(usePrice&&b.price<a.price),0);
   }
-  bestId=available.sort((a,b)=>a.score-b.score||a.d-b.d)[0]?.p.id;
+  // A missing price is never treated as zero. Break equal ranks by freshness.
+  const smartOrder=(a,b)=>a.score-b.score||b.p.time-a.p.time||a.d-b.d||a.p.id.localeCompare(b.p.id);
+  bestId=available.sort(smartOrder)[0]?.p.id;
   best.disabled=!bestId;
   arrange();
   if(!compare.open||get('compare-panel').hidden)return;
-  const mode=sort.value;
   entries.sort((a,b)=>Number(b.p.status==='available')-Number(a.p.status==='available')||
-   (mode==='smart'?a.score-b.score:mode==='free'?(b.p.free??-1)-(a.p.free??-1):
+   (mode==='smart'||budget?smartOrder(a,b):mode==='free'?(b.p.free??-1)-(a.p.free??-1):
     mode==='price'?(a.price??Infinity)-(b.price??Infinity):0)||a.d-b.d);
   const first=entries[0];
-  const note=mode==='smart'?(usePrice?'Classement selon la distance, les places et le prix.':'Classement selon la distance et les places libres.'):
+  const note=budget?'Disponibles avec prix vérifié uniquement · distance, places et prix.':mode==='smart'?(usePrice?'Classement selon la distance, les places et le prix.':'Classement selon la distance et les places libres.'):
    mode==='price'?'Seuls les tarifs vérifiés sont comparés.':'Les parkings disponibles apparaissent en premier.';
+  const coverage=mode==='smart'&&!usePrice&&pricedCount?' Prix exclus ('+pricedCount+'/'+available.length+' vérifiés).':'';
   const period=city.value==='Nantes'?' Séjour de '+duration.selectedOptions[0].text+' dès '+arrival+'.':'';
-  get('live-origin').textContent=(partial&&rows.length?'Flux partiel. ':'')+note+period+' '+originLabel()+' Hors filtres classiques.';
+  get('live-origin').textContent=(partial&&rows.length?'Flux partiel. ':'')+note+coverage+period+' '+originLabel()+' Hors filtres classiques.';
   const closest=Math.min(...available.map(a=>a.d)),most=Math.max(...available.map(a=>a.p.free));
   const priced=available.filter(a=>a.price!==null),lowest=Math.min(...priced.map(a=>a.price));
   const items=entries.map(({p,d,price},i)=>{
@@ -268,7 +277,7 @@ export function attachLive(map,L,base){
    const button=element('button','');
    if(choice){
     button.dataset.choice='true';
-    button.append(element('strong',({smart:'Meilleur compromis',distance:'Le plus proche',free:'Le plus de places',price:priced.length>1?'Tarif le plus bas connu':'Seul tarif vérifié'})[mode]));
+    button.append(element('strong',({budget:'Compromis avec prix vérifié',smart:'Meilleur compromis',distance:'Le plus proche',free:'Le plus de places',price:priced.length>1?'Tarif le plus bas connu':'Seul tarif vérifié'})[mode]));
    }
    if(!choice&&p.status==='available'){
     const badges=[];
@@ -287,7 +296,7 @@ export function attachLive(map,L,base){
    }
    return card;
   });
-  list.replaceChildren(...(items.length?items:[rows.length?'Aucune place confirmée':state.textContent]));
+  list.replaceChildren(...(items.length?items:[!rows.length?state.textContent:budget?'Aucun parking disponible avec tarif vérifié pour ce séjour.':'Aucune place confirmée']));
  }
  duration.addEventListener('change',ranking);
  compare.ontoggle=sort.onchange=ranking;
@@ -304,7 +313,7 @@ export function attachLive(map,L,base){
   }
   for(const p of rows){
    if(p.status!=='unknown'){
-    if(now-p.time>900000||p.time>now){p.status='unknown';p.free=null}
+    if(!Number.isFinite(p.time)||now-p.time>900000||p.time>now){p.status='unknown';p.free=null}
     else{
      next=Math.min(next,p.time+900001);
      latest=Math.max(latest,p.time);
@@ -338,7 +347,10 @@ export function attachLive(map,L,base){
    ['#64edb5',totals.available+' disponibles'],['#ff939e',totals.full+' complet'+(totals.full===1?'':'s')],
    ['#ffd493','! '+totals.limited+' limités/fermés'],['#d7e1ef','? '+totals.unknown+' inconnu'+(totals.unknown===1?'':'s')]
   ].map(([color,text])=>{const span=element('span',text);span.style.color=color;return span}));
-  time.textContent=latest>0?'Dernier relevé · '+age(latest):'Aucun relevé récent';
+  const future=rows.filter(p=>p.time>now).length;
+  const old=rows.filter(p=>Number.isFinite(p.time)&&now-p.time>900000).length;
+  time.textContent=[latest>0?'Dernier relevé · '+age(latest):'Aucun relevé récent',
+   future&&future+' dates futures',old&&old+' expirés',city.value==='Rennes'&&'P+R · solistes'].filter(Boolean).join(' · ');
   ranking();
  }
  function clear(message){
@@ -348,6 +360,7 @@ export function attachLive(map,L,base){
   list.replaceChildren();ranking();
  }
  async function refresh(){
+  if(document.hidden)return;
   const run=++generation;
   if(!navigator.onLine)return clear('Hors ligne');
   if(!rows.length)state.textContent='Actualisation…';
@@ -369,13 +382,14 @@ export function attachLive(map,L,base){
   if(rows.length)render();
   else clear('Disponibilité inconnue · aucun relevé');
  }
- function startCity(){
+ function startCity(keepView=false){
   generation++;clearInterval(timer);clear('Actualisation…');
   compare.querySelector('summary').textContent=city.value+' · en direct';
-  const noPrices=city.value==='Bordeaux';
+  const noPrices=city.value!=='Nantes';
   sort.querySelector('[value=price]').disabled=noPrices;
-  if(noPrices&&sort.value==='price')sort.value='smart';
-  map.setView(cities[city.value].center,12,{animate:false});
+  sort.querySelector('[value=budget]').disabled=noPrices;
+  if(noPrices&&['price','budget'].includes(sort.value))sort.value='smart';
+  if(!keepView)map.setView(cities[city.value].center,12,{animate:false});
   refresh();timer=setInterval(()=>{if(rows.length)render();refresh()},60000);
  }
  city.onchange=()=>{if(active)startCity();else toggle.click()};
@@ -398,5 +412,10 @@ export function attachLive(map,L,base){
  window.addEventListener('offline',()=>{if(active){generation++;clear('Hors ligne')}});
  window.addEventListener('pageshow',()=>{if(active&&rows.length)render()});
  window.addEventListener('online',()=>{if(active)refresh()});
- document.addEventListener('visibilitychange',()=>{if(active&&!document.hidden&&rows.length)render()});
+ document.addEventListener('visibilitychange',()=>{
+  if(active&&!document.hidden){
+   if(rows.length)render();
+   if(!rows.length||!rows.some(p=>p.time<=Date.now()&&Date.now()-p.time<60000))refresh();
+  }
+ });
 }

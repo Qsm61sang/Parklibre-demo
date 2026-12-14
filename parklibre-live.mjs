@@ -54,3 +54,55 @@ export function loadBordeaux(fetcher=fetch){
   return results.map(r=>normalizeBordeaux(r));
  })()]);
 }
+
+// Métropole de Lyon, LPA (Licence Ouverte). Public inventory 2026-12-14.
+// Rebuild with scripts/live-lyon.py, join by operator identifier only.
+const lyonSites={"LPA0701": [45.764326, 4.831946, 751], "LPA0702": [45.764463, 4.837211, 756], "LPA0703": [45.76287, 4.85133, 435], "LPA0706": [45.749339, 4.828786, 855], "LPA0709": [45.760576, 4.828487, 856], "LPA0716": [45.758674, 4.862898, 686], "LPA0724": [45.75653, 4.83587, 639], "LPA0729": [45.767543, 4.832217, 497], "LPA0731": [45.76011, 4.83689, 693], "LPA0732": [45.75992, 4.83087, 348], "LPA0737": [45.76178, 4.84847, 759], "LPA0738": [45.78162, 4.83287, 317], "LPA0739": [45.76054, 4.8617, 1719], "LPA0740": [45.74617, 4.83638, 321], "LPA0746": [45.759798, 4.827721, 652], "LPA0749": [45.7841, 4.8501, 934], "LPA0750": [45.719753, 5.076918, 1948], "LPA0751": [45.75714, 4.84052, 304], "LPA0752": [45.76618, 4.87877, 357], "LPA0754": [45.729445, 4.822946, 802], "LPA0755": [45.7747, 4.833557, 409], "LPA0756": [45.767741, 4.841533, 661], "LPA0757": [45.784614, 4.851647, 15], "LPA0758": [45.785853, 4.856708, 1142], "LPA0759": [45.76308, 4.83654, 217], "LPA0764": [45.768522, 4.83773, 201], "LPA0768": [45.741054, 4.823733, 806], "LPA0772": [45.75958, 4.858517, 807], "LPA0773": [45.724848, 4.829207, 270], "LPA0774": [45.727888, 4.831583, 273], "LPA0776": [45.71669, 4.80804, 193], "LPA0777": [45.731699, 4.823836, 146]};
+
+export function normalizeRegional(city,r,now=Date.now()){
+ let id,name,location,updatedAt,capacity,n,open,closed;
+ if(city==='Lyon'){
+  id=r['Parking_schema:identifier'];
+  if(!Object.hasOwn(lyonSites,id))return null;
+  const [lat,lon,max]=lyonSites[id];
+  location={lat,lon};capacity=max;name=r['Parking_schema:name'];
+  updatedAt=r['dct:date'];n=r['mv:currentValue'];
+  open=r.ferme===false;closed=r.ferme===true;
+ }else if(city==='Rennes'){
+  id=r.idparc;name=r.nom;location=r.coordonnees;updatedAt=r.lastupdate;
+  capacity=r.capacitesoliste;n=r.jrdinfosoliste;
+  open=r.etatouverture==='OUVERT';closed=r.etatouverture==='FERME';
+ }else if(city==='Strasbourg'){
+  id=r.idsurfs;name=r.nom_parking;location=r.position;updatedAt=r.ts;
+  capacity=r.total;n=r.libre;
+  open=r.etat_descriptif==='Ouvert'&&r.etat===1;
+  closed=r.etat_descriptif==='Fermé';
+ }else return null;
+ if(typeof id!=='string'||!id.trim()||typeof name!=='string'||!name.trim())return null;
+ const t=typeof updatedAt==='string'&&/(Z|[+-]\d\d:\d\d)$/.test(updatedAt)?Date.parse(updatedAt):NaN;
+ const fresh=t<=now&&now-t<=900000;
+ const valid=Number.isSafeInteger(capacity)&&capacity>0&&Number.isSafeInteger(n)&&n>=0&&n<=capacity;
+ let status='unknown';
+ if(fresh&&closed)status='closed';
+ else if(fresh&&open&&valid)status=n===0?'full':'available';
+ return {id:city+':'+id,name,location,updatedAt:Number.isFinite(t)?updatedAt:null,status,
+  free:status==='available'||status==='full'?n:null,capacity:valid?capacity:null};
+}
+
+const regionalFeeds={
+ Lyon:'https://download.data.grandlyon.com/files/rdata/lpa_mobilite.donnees/parking_temps_reel.json',
+ Rennes:'https://data.rennesmetropole.fr/api/explore/v2.1/catalog/datasets/tco-parcsrelais-star-etat-tr/records?limit=100',
+ Strasbourg:'https://data.strasbourg.eu/api/explore/v2.1/catalog/datasets/occupation-parkings-temps-reel/records?limit=100'
+};
+export function loadRegional(city,fetcher=fetch){
+ return Promise.allSettled([(async()=>{
+  const response=await fetcher(regionalFeeds[city],{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:AbortSignal.timeout(10000)});
+  if(!response.ok)throw Error('HTTP '+response.status);
+  const doc=await response.json();
+  const raw=city==='Lyon'?doc:doc.results;
+  if(!Array.isArray(raw)||!raw.length||(city!=='Lyon'&&doc.total_count!==raw.length))throw Error('Flux incomplet');
+  const rows=raw.map(r=>normalizeRegional(city,r));
+  if(rows.some(r=>!r)||new Set(rows.map(r=>r.id)).size!==rows.length)throw Error('Identifiants ambigus');
+  return rows;
+ })()]);
+}

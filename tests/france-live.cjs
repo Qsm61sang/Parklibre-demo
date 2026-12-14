@@ -1,0 +1,43 @@
+'use strict';
+// Local fixtures only, frozen clock within the published Naolib tariff period.
+const {chromium,webkit}=require('playwright');
+const assert=require('node:assert/strict');
+async function run(engine){
+ const browser=await engine.launch(engine===chromium?{executablePath:process.env.CHROMIUM||'/usr/bin/chromium'}:{});
+ try{
+  const p=await browser.newPage({viewport:{width:320,height:568},hasTouch:true,isMobile:true,serviceWorkers:'block'});
+  p.setDefaultTimeout(7500);
+  const errors=[];
+  p.on('pageerror',err=>errors.push(err.message));
+  const now='2026-12-14T20:01:00Z';
+  await p.clock.setFixedTime(new Date(now));
+  await p.route('https://**/*',r=>r.abort());
+  await p.route('https://data.nantesmetropole.fr/**',r=>r.fulfill({json:{results:[
+   {grp_identifiant:1,grp_nom:'Feydeau',location:{lat:47.214075295,lon:-1.552558781}},
+   {grp_identifiant:888,grp_nom:'Sans tarif',location:{lat:47.2184,lon:-1.5536}}
+  ].map(x=>({...x,grp_horodatage:now,grp_statut:5,grp_disponible:4,grp_exploitation:10})).slice(0,r.request().url().includes('parcs-relais')?0:2)}}));
+  let loads=0;
+  await p.route('https://download.data.grandlyon.com/**',r=>{
+   loads++;
+   return r.fulfill({json:[{'Parking_schema:identifier':'LPA0776','Parking_schema:name':'Test Lyon','dct:date':now,ferme:false,'mv:currentValue':0}]});
+  });
+  await p.goto(process.env.BASE,{waitUntil:'domcontentloaded'});
+  await p.tap('#live-toggle');
+  await p.tap('#compare-button');
+  await p.selectOption('#compare-duration','60');
+  await p.selectOption('#live-sort','budget');
+  await p.waitForSelector('#live-list [data-choice]');
+  assert.equal(await p.locator('.live-card').count(),1);
+  assert.match(await p.innerText('#live-list'),/Feydeau.*1,60/s);
+  await p.tap('#compare-panel [data-map]');
+  await p.evaluate(()=>map.setView([45.758,4.835],13,{animate:false}));
+  await p.waitForFunction(()=>document.querySelector('#live-counts').textContent.includes('1 complet'));
+  assert.equal(await p.inputValue('#live-city'),'Lyon');
+  assert.equal(await p.inputValue('#live-sort'),'smart');
+  assert(await p.isDisabled('#live-best'));
+  assert.equal(loads,1);
+  assert.deepEqual(errors,[]);
+  console.log(engine.name(),'budget + changement de ville + complet OK');
+ }finally{await browser.close()}
+}
+(async()=>{for(const e of [chromium,webkit])await run(e)})().catch(err=>{console.error(err);process.exitCode=1});
