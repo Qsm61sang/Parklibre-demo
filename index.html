@@ -2,12 +2,12 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-yvaIhI49rsBKXguErolaf/RUSzqEYJ1GCYflqXD47G4HFJlBVpgx8U0VvNyuguSH'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-M/d2bzHmO3VzUch8Tgt+7l1j0HpLhgmZTnX0l4/WCglL2QNn/CGLDpVkQPlXOz40'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-ZTc4pJyDc8Y05kPAgV/En33Fm9UnD7WQoOY1JdLz8H8PRxwHQ08x4EzWwL/3Bhzg'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-M/d2bzHmO3VzUch8Tgt+7l1j0HpLhgmZTnX0l4/WCglL2QNn/CGLDpVkQPlXOz40'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="referrer" content="no-referrer">
-<title>ParkLibre V1.0 RC5</title>
+<title>ParkLibre V1.0 RC6</title>
 <link rel="icon" href="./favicon.ico" type="image/x-icon" sizes="64x64">
 <link rel="stylesheet" href="./vendor/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H">
 <link rel="stylesheet" href="./vendor/MarkerCluster.css" integrity="sha384-pmjIAcz2bAn0xukfxADbZIb3t8oRT9Sv0rvO+BR5Csr6Dhqq+nZs59P0pPKQJkEV">
@@ -294,7 +294,7 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
 <body>
 <div class="app">
 <header>
- <div class="top"><div><h1>Park<span>Libre</span></h1><p class="muted">Ne tourne plus en rond</p></div><span class="version">V1.0 RC5</span></div>
+ <div class="top"><div><h1>Park<span>Libre</span></h1><p class="muted">Ne tourne plus en rond</p></div><span class="version">V1.0 RC6</span></div>
  <div id="filter-home">
  <div id="choices">
  <div class="filters">
@@ -713,6 +713,51 @@ const parisOperators={
   ""
  ]
 };
+// Saemes, checked 14 December 2026. Never infer reopening from regular hours.
+const parisContinuous=new Set(['75101-P-008','75104-P-116','75105-P-084','75106-P-057','75107-P-042',
+ '75108-P-030','75108-P-031','75108-P-107','75115-P-021','75115-P-049','75116-P-022','75117-P-011']);
+const parisLimits=new Map([
+ ['75113-P-120',['7 h 15 – 22 h · 7 j/7','07:15','22:00']],
+ ['75112-P-047',['8 h – 19 h 30 · sauf dimanche et jours fériés','08:00','19:30']],
+ ['75117-P-072',['8 h – 22 h 45 · jours à vérifier','08:00','22:45']]
+]);
+function operatorKey(item){
+ if(!item.id?.startsWith('paris:')||item.source!=='Paris Data')return '';
+ const key=item.id.slice(6);
+ return parisOperators[key]?.[0]===item.name?key:'';
+}
+const lyonAccess=new Map([
+ ['lyon:gid:761','P+R Vaise 1 · accès réservé aux abonnés avec contrôle. Fermeture la nuit.'],
+ ['lyon:gid:5772','Verdun, Neuville-sur-Saône · la Métropole indique 45 min gratuites à l’horodateur puis un tarif par demi-heure. Vérifie sur place.'],
+ ['lyon:gid:6113','Vernaison · fermeture pour le marché mercredi et samedi matin. Durée limitée par horodateur.'],
+ ['lyon:gid:8059','Place Zoé Roche · fermeture pour le marché vendredi matin.'],
+ ['lyon:gid:8135','Place Carnot · fermeture pour le marché mercredi matin.']
+]);
+function closureNotice(item){
+ return item.id==='paris:75104-P-007';
+}
+function checkedHours(item,at=Date.now()){
+ if(closureNotice(item))return 'Réouverture à confirmer';
+ const key=operatorKey(item);
+ if(!key)return '';
+ if(item.staleAt||item.favoriteStatus||at>=reviewEnd||at<Date.parse('2026-12-14T00:00:00Z'))
+  return parisLimits.has(key)?'Horaires à revérifier':'';
+ return parisLimits.get(key)?.[0]||(parisContinuous.has(key)?'24 h/24, 7 j/7':'');
+}
+function suitableStay(item,stay,arrival,minutes){
+ if(closureNotice(item))return false;
+ const key=operatorKey(item),limit=parisLimits.get(key);
+ if(!limit)return true;
+ const [,from,to]=limit;
+ const [h,m]=(arrival||from).split(':').map(Number);
+ const [endH,endM]=to.split(':').map(Number);
+ if((arrival&&arrival<from)||h*60+m+minutes>endH*60+endM)return false;
+ if(key==='75112-P-047'&&stay){
+  const day=parisWallTime(stay.start).slice(0,10);
+  if(stay.holiday||new Date(day+'T12:00Z').getUTCDay()===0)return false;
+ }
+ return true;
+}
 function parisOperator(item){
  if(!item.id?.startsWith('paris:')||item.excluded)return;
  const entry=parisOperators[item.id.slice(6)];
@@ -735,7 +780,7 @@ function showParisChecks(){
  if(!matches.length)list.textContent='Aucune fiche reliée dans cette zone. Vérifie le chargement de la carte.';
  for(const {item,link,d} of matches){
   const card=document.createElement('article');
-  const open=button(item.name+' · '+displayDistance(d)+' ›',()=>{dialog.close();parkingDetails(item,origin)});
+  const open=button(item.name+(closureNotice(item)?' · fermeture signalée':'')+' · '+displayDistance(d)+' ›',()=>{dialog.close();parkingDetails(item,origin)});
   card.append(open,link);
   list.append(card);
  }
@@ -769,7 +814,7 @@ function parkingDetails(item,origin){
  distance.textContent = distanceLabel(item,sheetOrigin)+' · '+originLabel();
  const facts = document.createElement('dl');
  for(const [label,value] of [
-  ['Horaires',reviewedOperator(item)?.[2] || readableHours(item.hours)],
+  ['Horaires',checkedHours(item)||reviewedOperator(item)?.[2] || readableHours(item.hours)],
   ...(item.closingInformation ? [['Fermeture (source)',item.closingInformation]] : []),
   ['Capacité totale',item.capacity],['Places PMR',item.accessibleSpaces??(item.pmr?'Signalées, nombre inconnu':missing)],
   ...(item.maxStay ? [['Durée maximale renseignée',item.maxStay]] : []),
@@ -894,7 +939,19 @@ function parkingDetails(item,origin){
   favorite.setAttribute('aria-pressed',String(saved));
  }
  updateFavoriteButton();
+ if(closureNotice(item)){
+  note.className='rate-deadline';
+  note.textContent='Saemes a signalé une fermeture temporaire pour raisons techniques le 14/12/2026 (date de consultation). Vérifie la réouverture auprès de Saemes.';
+ }else if(checkedHours(item)&&checkedHours(item)!=='Horaires à revérifier'){
+  note.textContent+=' Horaires habituels Saemes consultés le 14/12/2026.';
+ }
  body.append(distance,facts,note);
+ if(lyonAccess.has(item.id)&&Date.now()<reviewEnd&&!item.staleAt&&!item.favoriteStatus){
+  const alert=document.createElement('p');
+  alert.className='rate-deadline';
+  alert.textContent=lyonAccess.get(item.id)+' Métropole de Lyon · 14/12/2026.';
+  body.append(alert);
+ }
  const deadline=Math.min(operator?reviewEnd:Infinity,Date.parse(item.tariffExpiry)||Infinity);
  if(deadline>Date.now()&&deadline-Date.now()<=30*86400000&&(operator||item.prices||item.referenceRates||item.officialQuotes||item.rates)){
   const warning=document.createElement('p');
@@ -921,7 +978,7 @@ function parkingDetails(item,origin){
     (entry.mode==='vehicle' ? ' · Véhicules' : entry.mode==='foot' ? ' · Piétons' : ' · Mode à vérifier') +
     (entry.restricted ? ' · Accès restreint' : '')+
     (entry.locationUnverified ? ' · Point d’accès éloigné, à vérifier' : '');
-   if(entry.mode==='vehicle' && !entry.restricted && !entry.locationUnverified && entry.coords?.every(Number.isFinite)){
+   if(!closureNotice(item) && entry.mode==='vehicle' && !entry.restricted && !entry.locationUnverified && entry.coords?.every(Number.isFinite)){
     const route = document.createElement('a');
     route.href = routeLinks(entry.coords)[1][1].href;
     route.target = '_blank';
@@ -937,7 +994,7 @@ function parkingDetails(item,origin){
  const destination=accesses.find(entry=>entry.mode==='vehicle' && !entry.restricted && !entry.locationUnverified && entry.coords?.every(Number.isFinite))?.coords || item.coords;
  const providers=routeLinks(destination);
  if(!/iPhone|iPad|Macintosh/.test(navigator.userAgent))providers.reverse();
- for(const [label,url] of providers){
+ for(const [label,url] of closureNotice(item)?[]:providers){
   const link = document.createElement('a');
   link.href = url.href;
   link.target = '_blank';
@@ -966,7 +1023,7 @@ function marker(item){
  const size = isStreet ? 23 : 29;
  const icon = L.divIcon({
   className:'parking-pin '+(item.fee || 'unknown')+(isStreet ? ' street-pin' : ''),
-  html:symbols[item.fee] || '?',iconSize:[size,size]
+  html:closureNotice(item)?'!':symbols[item.fee] || '?',iconSize:[size,size]
  });
  const title = item.name+' · '+tariffLabel(item)+
   (item.possibleDuplicate ? ' · doublon possible' : '');
@@ -1285,10 +1342,14 @@ function reviewedOperator(item,now=Date.now()){
     now<Date.parse('2026-12-14T00:00:00Z') || now>=reviewEnd) return;
  if(naolibNightSites.get(item.id)===item.name && naolibNightSites.has(item.id))
   return ['Naolib · nuit de 19 h à 8 h, plafond de 3,80 € sous conditions.','https://naolib.fr/fr/tarifs/stationnement'];
+ const key=operatorKey(item);
+ if(key==='75113-P-120'||key==='75115-P-049')return ['Saemes · voiture TTC au 01/01/2026, hors réservation et forfaits spéciaux','https://www.saemes.fr/fr/parking/parking-'+parisOperators[key][1]];
  return operatorNotes.get(item.id);
 }
 function visibleTariff(item){
  item=PARKLIBRE_DATA.schedule(item);
+ if(closureNotice(item))return {...item,hours:'',fee:'',rates:undefined,prices:undefined,
+  referenceRates:undefined,officialQuotes:undefined,tariffState:'unchecked'};
  if(item.favoriteStatus || item.staleAt) return {...item,referenceRates:undefined,fee:'',prices:undefined,
   rates:undefined,officialQuotes:undefined,tariffState:item.tariffState==='conflict' ? 'conflict' : 'unchecked'};
  // Do not restore superseded catalogue rates when operator notes expire.
@@ -1298,7 +1359,9 @@ function visibleTariff(item){
  }
  if(item.source==='Paris Data' && reviewedOperator(item)){
   const prices=item.id==='paris:75106-P-057' ? {60:5.4,180:16.2,1440:48.6} :
-   item.id==='paris:75108-P-107' ? {60:5.5,180:16.5,1440:49.5} : null;
+   item.id==='paris:75108-P-107' ? {60:5.5,180:16.5,1440:49.5} :
+   operatorKey(item)==='75113-P-120'?{60:3.8,180:11.4,1440:34.2}:
+   operatorKey(item)==='75115-P-049'?{60:5,180:15,1440:55}:null;
   if(prices) item={...item,prices,tariffState:undefined,fee:'paid',confirmedFree:false,
    officialQuotes:undefined,tariffExpiry:'2026-12-31T23:00:00Z',
    rates:'SAEMES · 1 h '+euros.format(prices[60])+' · 3 h '+euros.format(prices[180])+' · 24 h '+euros.format(prices[1440])};
@@ -1307,6 +1370,7 @@ function visibleTariff(item){
 }
 
 function tariffLabel(item){
+ if(closureNotice(item))return 'Fermeture signalée';
  const view=visibleTariff(item);
  if(view.referenceRates) return 'Montants publiés à vérifier';
  return feeLabels[view.fee] || PARKLIBRE_DATA.indications[view.tariffState] || 'Tarif non renseigné';
@@ -1919,7 +1983,7 @@ function nearest(focus = true){
   return;
  }
  const origin = routeOrigin();
- const items = [...parkings,...streets].filter(matchesFilters).map(item=>({item,distance:map.distance(origin,item.coords)}))
+ const items = [...parkings,...streets].filter(item=>!closureNotice(item)&&item.id!=='lyon:gid:761'&&matchesFilters(item)).map(item=>({item,distance:map.distance(origin,item.coords)}))
   .sort((a,b)=>a.distance-b.distance).slice(0,5);
  byId('nearestOrigin').textContent = originLabel()+' Parmi les résultats chargés autour de la carte.';
  const list = byId('nearest');
@@ -2221,10 +2285,12 @@ function renderComparison(){
   stay.clockChange && 'Changement d’heure pendant le séjour.',
   'Vérifie les règles locales.'].filter(Boolean).join(' ') : '';
  const special=stay?.holiday || stay?.clockChange;
- const selected = [...parkings,...streets].filter(matchesFilters).map(item=>{
+ const candidates=[...parkings,...streets].filter(matchesFilters);
+ const selected = candidates.filter(item=>suitableStay(item,stay,arrival,duration)).map(item=>{
   const view=visibleTariff(item);
   return stay ? PARKLIBRE_DATA.display(view,stay.end) : view;
  });
+ if(selected.length<candidates.length)status.textContent+=' '+(candidates.length-selected.length)+' hors comparaison · fermeture signalée ou séjour hors horaires.';
  const references=item=>item.referenceRates?.[duration] &&
   (!item.id.startsWith('rochelle:') || !arrival || (!special && insideDayBand(arrival,duration,8,20)));
  const estimates=new Map(),nightRates=new Map();
@@ -2240,7 +2306,7 @@ function renderComparison(){
  byId('compare-origin').textContent=originLabel();
  const ranked = selected.flatMap(item=>{
   const price = comparablePrice(item,duration);
-  return price === null ? [] : [{item,price,distance:map.distance(origin,item.coords),hours:special ? 'schedule' : comparisonHours(item.hours)}];
+  return price === null ? [] : [{item,price,distance:map.distance(origin,item.coords),hours:special ? 'schedule' : comparisonHours(checkedHours(item,stay?.end)||item.hours)}];
   }).sort((a,b)=>nearestFirst ? a.distance-b.distance || a.price-b.price :
   a.price-b.price || a.distance-b.distance);
  const results = byId('comparison-results');
@@ -2262,7 +2328,7 @@ function renderComparison(){
   }
   for(const {item,price,distance,hours} of group){
    const note = {'days-unknown':'24 h/24, jours non renseignés',schedule:'horaires à vérifier',unknown:'horaires non renseignés'}[hours];
-   const suffix = [note,hours==='schedule' && readableHours(item.hours),item.possibleDuplicate ? 'doublon possible' : ''].filter(Boolean).join(' · ');
+   const suffix = [note,hours==='schedule' && (checkedHours(item,stay?.end)||readableHours(item.hours)),item.possibleDuplicate ? 'doublon possible' : ''].filter(Boolean).join(' · ');
    const row=button('',()=>{
     showView('map',false);
     map.setView(item.coords,17);
@@ -2469,6 +2535,6 @@ if('serviceWorker' in navigator && !loadedFromOfflineShell){
 }
 
 </script>
-<script type="module" src="./parklibre-live-start.mjs?v=100rc5"></script>
+<script type="module" src="./parklibre-live-start.mjs?v=100rc6"></script>
 </body>
 </html>
