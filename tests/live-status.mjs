@@ -159,7 +159,7 @@ test('Poitiers · une date postérieure à la publication reste exclue même apr
  assert.equal(read({taux_doccupation:5}).free,null);
  assert.equal(read({_geopoint:null}),null);
 });
-import {scoreEntries} from '../parklibre-live.mjs';
+import {scoreEntries,walkMinutes} from '../parklibre-live.mjs';
 test('RC5 · scores identiques avec ex æquo, valeurs inconnues et filtres',()=>{
  for(const usePrice of [false,true]){
   const list=Array.from({length:160},(_,i)=>({d:i%19,price:i%7?i%5:null,p:{free:i%7?i%11:null,status:i%7?'available':'unknown'}}));
@@ -187,4 +187,24 @@ for(const [label,patch,status,free=null] of [
  const p=normalizeRegional('Orléans',{...orleans,...patch},now);
  assert.equal(p.status,status);
  assert.equal(p.free,free);
+});
+
+test('Marche · minutes arrondies au supérieur, distances invalides exclues',()=>{
+ assert.deepEqual([0,75,76,250,500,1000,2000,-1,NaN].map(walkMinutes),[0,1,2,4,7,14,27,null,null]);
+});
+test('Marche · double le rang de distance sans compter les sites inconnus',()=>{
+ const rows=[{d:150,p:{free:1,status:'available'}},{d:300,p:{free:20,status:'available'}},{d:10,p:{free:null,status:'unknown'}}];
+ scoreEntries(rows,false);
+ assert.equal(rows[0].score,rows[1].score);
+ scoreEntries(rows,false,true);
+ assert.deepEqual(rows.slice(0,2).map(x=>x.score),[1,2]);
+});
+test('Aix · séparer les communes et exclure les comptages provisoires',async()=>{
+ const stamp=new Date(Math.floor(Date.now()/1000)*1000-1000);
+ const m={nom:'Test',tempsreel:'True',datemajpy:new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Paris',dateStyle:'short',timeStyle:'medium'}).format(stamp),voitureplacescapacite:10,voitureplacesdisponibles:3,voitureplacesoccupees:'7',pointgeo:{lat:43.53,lon:5.45}};
+ const [result]=await loadRegional('Aix-en-Provence',async url=>({ok:true,json:async()=>url.includes('records?')?
+  {total_count:2,results:['MARSEILLE','AIX EN PROVENCE'].map(commune=>({...m,commune}))}:{metas:{default:{data_processed:stamp.toISOString()}}}}));
+ assert.equal(result.value.length,1);
+ assert.equal(result.value[0].free,null);
+ assert.notEqual(result.value[0].status,'available');
 });

@@ -12,7 +12,7 @@ const assert=require('node:assert/strict');
    await p.goto(process.env.BASE,{waitUntil:'domcontentloaded'});
    await p.waitForFunction(()=>navigator.serviceWorker.controller);
    const city=p.locator('#live-city');
-   for(const name of process.env.ORLEANS_ONLY?['Orléans']:['Orléans','Lille','Marseille','La Rochelle','Poitiers','Grenoble','Lyon','Rennes','Strasbourg','Bordeaux','Nantes']){
+   for(const name of process.env.AIX_ONLY?['Aix-en-Provence']:process.env.ORLEANS_ONLY?['Orléans']:['Aix-en-Provence','Orléans','Lille','Marseille','La Rochelle','Poitiers','Grenoble','Lyon','Rennes','Strasbourg','Bordeaux','Nantes']){
     await city.selectOption(name);
     if(name==='Rennes'&&process.env.RENNES_QUOTA){
      await p.locator('#live-state').filter({hasText:'Quota du fournisseur'}).waitFor();
@@ -26,6 +26,7 @@ const assert=require('node:assert/strict');
     await p.locator('#compare-button').tap();
     const card=p.locator('.live-card').first();
     await card.waitFor();
+    if(name==='Aix-en-Provence'){assert(await p.isDisabled('#live-best'));assert.equal(await p.locator('#live-list [data-choice]').count(),0)}
     assert((await p.locator('#live-compare summary').innerText()).includes(name));
     assert.equal(await p.locator('#live-sort option[value=price]').evaluate(el=>el.disabled),name!=='Nantes');
     if(await p.locator('.live-card a').count()){

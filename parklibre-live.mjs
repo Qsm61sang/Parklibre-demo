@@ -115,7 +115,7 @@ export function normalizeRegional(city,r,now=Date.now(),processed=NaN){
   id=f.id;name=f.nom;location={lat:f.latitude,lon:f.longitude};updatedAt=f.dtdate;
   capacity=f.nbr_total;n=f.nbr_libre;
   open=f.etat==='OUVERT'||f.etat==='LIBRE';closed=f.etat==='FERME';
- }else if(city==='Marseille'){
+ }else if(Object.hasOwn(ampCities,city)){
   name=r.nom;location=r.pointgeo;
   id=name+'@'+location?.lat+','+location?.lon;
   updatedAt=ampDate(r.datemajpy,processed);
@@ -144,18 +144,20 @@ export function normalizeRegional(city,r,now=Date.now(),processed=NaN){
  const valid=Number.isSafeInteger(capacity)&&capacity>0&&Number.isSafeInteger(n)&&n>=0&&n<=capacity;
  let status='unknown';
  if(fresh&&closed)status='closed';
- else if(fresh&&open&&valid)status=city==='Marseille'?'reported':n===0?'full':'available';
+ else if(fresh&&open&&valid)status=Object.hasOwn(ampCities,city)?'reported':n===0?'full':'available';
  if(city==='Lille'&&status==='full'&&r.properties.etat==='LIBRE')status='unknown';
  return {id:city+':'+id,name,location,reported:status==='reported'?n:null,updatedAt:Number.isFinite(t)?updatedAt:null,status,
   free:status==='available'||status==='full'?n:null,capacity:valid?capacity:null};
 }
 
+const ampCities={Marseille:'MARSEILLE','Aix-en-Provence':'AIX EN PROVENCE'};
 const ampBase='https://data.ampmetropole.fr/api/explore/v2.1/catalog/datasets/disponibilites-des-places-de-parkings';
 const regionalFeeds={
  Orléans:'https://data.orleans-metropole.fr/api/explore/v2.1/catalog/datasets/om-mobilite-parcs-stationnement/records?limit=100',
  'La Rochelle':'./larochelle.json',
  Poitiers:'https://data.grandpoitiers.fr/data-fair/api/v1/datasets/mobilites-stationnement-des-parkings-en-temps-reel/lines?size=100',
  Grenoble:'https://data.mobilites-m.fr/api/dyn/parking/json',
+ 'Aix-en-Provence':ampBase+'/records?limit=100',
  Marseille:ampBase+'/records?limit=100',
  Lille:'https://data.lillemetropole.fr/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=mel_mobilite_et_transport:parking&outputFormat=application/json&srsName=EPSG:4326',
  Lyon:'https://download.data.grandlyon.com/files/rdata/lpa_mobilite.donnees/parking_temps_reel.json',
@@ -192,10 +194,11 @@ async function verifyRegionalResponse(city,response){
 }
 export function loadRegional(city,fetcher=fetch){
  return Promise.allSettled([(async()=>{
-  const until=pausedUntil(city);
+  const quotaCity=Object.hasOwn(ampCities,city)?'Marseille':city;
+  const until=pausedUntil(quotaCity);
   if(until>Date.now())throw quotaError(until);
   const response=await fetcher(regionalFeeds[city],{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:AbortSignal.timeout(10000)});
-  await verifyRegionalResponse(city,response);
+  await verifyRegionalResponse(quotaCity,response);
   const doc=await response.json();
   if(city==='Grenoble'){
    const now=Date.now();
@@ -207,15 +210,15 @@ export function loadRegional(city,fetcher=fetch){
    return sites;
   }
   let processed=NaN;
-  if(city==='Marseille'){
+  if(Object.hasOwn(ampCities,city)){
    const meta=await fetcher(ampBase,{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:AbortSignal.timeout(8000)});
-   await verifyRegionalResponse(city,meta);
+   await verifyRegionalResponse(quotaCity,meta);
    processed=Date.parse((await meta.json()).metas?.default?.data_processed);
   }
   const raw=city==='Lyon'?doc:city==='Lille'?doc.features:doc.results;
   const total=city==='Lille'?doc.numberMatched:city==='Poitiers'?doc.total:doc.total_count;
   if(!Array.isArray(raw)||!raw.length||(city!=='Lyon'&&total!==raw.length))throw Error('Flux incomplet');
-  const rows=raw.filter(r=>!r||city!=='Marseille'||r.commune==='MARSEILLE').map(r=>r&&normalizeRegional(city,r,Date.now(),processed));
+  const rows=raw.filter(r=>!r||!Object.hasOwn(ampCities,city)||r.commune===ampCities[city]).map(r=>r&&normalizeRegional(city,r,Date.now(),processed));
   const counts=new Map();
   for(const r of rows)if(r)counts.set(r.id,(counts.get(r.id)||0)+1);
   const unique=rows.filter(r=>r&&counts.get(r.id)===1);
@@ -226,7 +229,11 @@ export function loadRegional(city,fetcher=fetch){
 }
 
 // Competition ranks. Only available sites contribute to each rank.
-export function scoreEntries(entries,usePrice){
+// Straight-line proxy at 4.5 km/h, not a pedestrian route.
+export function walkMinutes(meters){
+ return Number.isFinite(meters)&&meters>=0?Math.ceil(meters/75):null;
+}
+export function scoreEntries(entries,usePrice,preferWalking=false){
  for(const a of entries)a.score=0;
  const metrics=[a=>a.d,a=>-a.p.free];
  if(usePrice)metrics.push(a=>Number(a.price));
@@ -236,7 +243,7 @@ export function scoreEntries(entries,usePrice){
   for(const a of sorted){
    const value=metric(a);
    if(value!==previous){rank=seen;previous=value}
-   a.score+=rank;
+   a.score+=rank*(preferWalking&&metric===metrics[0]?2:1);
    if(a.p.status==='available')seen++;
   }
  }
