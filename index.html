@@ -2,12 +2,12 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-DhtbNI/CLKMlXTv3vR3aWTU3LPm+Aopqr4gPc8LRPvFRQvovVa8gREY6s6SXgq45'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-8Iyj0ysnDeeUpzWb/i+41Qng84yiEw3i/EFVPqRvtiJTqRMusdcb+YZjHUbdr+MI'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-WoDl6QV6lKl7W6IiAqIhVrAYHReL8vgJ/SKbObY2hq8HbmdxAGyP1NA83PK8v3GR'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-8Iyj0ysnDeeUpzWb/i+41Qng84yiEw3i/EFVPqRvtiJTqRMusdcb+YZjHUbdr+MI'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="referrer" content="no-referrer">
-<title>ParkLibre V0.9.7 BÊTA</title>
+<title>ParkLibre V0.9.7.1 BÊTA</title>
 <link rel="icon" href="./favicon.ico" type="image/x-icon" sizes="64x64">
 <link rel="stylesheet" href="./vendor/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H">
 <link rel="stylesheet" href="./vendor/MarkerCluster.css" integrity="sha384-pmjIAcz2bAn0xukfxADbZIb3t8oRT9Sv0rvO+BR5Csr6Dhqq+nZs59P0pPKQJkEV">
@@ -280,7 +280,7 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
 <body>
 <div class="app">
 <header>
- <div class="top"><div><h1>Park<span>Libre</span></h1><p class="muted">Ne tourne plus en rond</p></div><span class="version">V0.9.7 BÊTA</span></div>
+ <div class="top"><div><h1>Park<span>Libre</span></h1><p class="muted">Ne tourne plus en rond</p></div><span class="version">V0.9.7.1 BÊTA</span></div>
  <div id="filter-home">
  <div id="choices">
  <div class="filters">
@@ -1111,9 +1111,10 @@ const operatorNotes=new Map(Object.entries({
   "https://parking-angers.fr/parking-leclerc-en-enclos/"
  ]
 }));
+const reviewEnd=Date.parse('2027-01-01T00:00:00+01:00');
 function reviewedOperator(item,now=Date.now()){
  if(item.favoriteStatus || item.staleAt || ['conflict','disputed'].includes(item.tariffState) ||
-    now<Date.parse('2026-12-14T00:00:00Z') || now>=Date.parse('2026-12-31T23:00:00Z')) return;
+    now<Date.parse('2026-12-14T00:00:00Z') || now>=reviewEnd) return;
  if(naolibNightSites.get(item.id)===item.name && naolibNightSites.has(item.id))
   return ['Naolib · nuit de 19 h à 8 h, plafond de 3,80 € sous conditions.','https://naolib.fr/fr/tarifs/stationnement'];
  return operatorNotes.get(item.id);
@@ -2187,13 +2188,21 @@ byId('compare-arrival').addEventListener('input',renderComparison);
 byId('compare-sort').addEventListener('change',renderComparison);
 const compact=matchMedia('(max-width:1100px), (max-height:520px)');
 const filterSheet=byId('filter-sheet');
+// WebKit can deliver the media query change after the first tap on rotation.
+const filterChoices=byId('choices');
 function placeFilters(){
- if(!compact.matches) filterSheet.close();
- byId(compact.matches ? 'filter-body' : 'filter-home').append(byId('choices'));
+ const mobile=compact.matches;
+ const host=byId(mobile ? 'filter-body' : 'filter-home');
+ if(!mobile && filterSheet.open) filterSheet.close();
+ if(filterChoices.parentElement!==host) host.append(filterChoices);
 }
 compact.addEventListener('change',placeFilters);
 placeFilters();
-byId('open-filters').onclick=()=>filterSheet.showModal();
+window.addEventListener('resize',placeFilters);
+byId('open-filters').onclick=()=>{
+ placeFilters();
+ if(compact.matches && !filterSheet.open) filterSheet.showModal();
+};
 byId('close-filters').onclick=()=>filterSheet.close();
 byId('apply-filters').onclick=()=>{
  filterSheet.close();
@@ -2221,6 +2230,21 @@ byId('refresh-area').addEventListener('click',refresh);
 
 filter('all');
 filterFee('all');
+// Recheck open views after sleep and at the earliest deadline, including
+// operator notes without a catalogue expiry. Never renew a grid on a timer.
+let reviewTimer;
+function reviewOpenViews(){
+ clearTimeout(reviewTimer);
+ const now=Date.now();
+ if(sheet.open && selectedParking) parkingDetails(selectedParking,sheetOrigin);
+ if(activeView==='compare') renderComparison();
+ if(activeView==='favorites') renderFavorites();
+ const deadlines=[reviewEnd,...[...favorites,selectedParking].map(x=>Date.parse(x?.tariffExpiry))];
+ const next=Math.min(...deadlines.filter(t=>t>now));
+ if(Number.isFinite(next)) reviewTimer=setTimeout(reviewOpenViews,Math.min(2147483647,next-now+1));
+}
+window.addEventListener('pageshow',reviewOpenViews);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)reviewOpenViews()});
 const savedView=readView();
 if(offline && lastValidAreas.size){
  restoredView=savedView;
@@ -2243,6 +2267,6 @@ if('serviceWorker' in navigator && !loadedFromOfflineShell){
 }
 
 </script>
-<script type="module" src="./parklibre-live-start.mjs?v=097"></script>
+<script type="module" src="./parklibre-live-start.mjs?v=0971"></script>
 </body>
 </html>

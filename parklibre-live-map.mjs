@@ -1,10 +1,10 @@
-import {nightSites} from './live-rates.mjs?v=097';
+import {nightSites} from './live-rates.mjs?v=0971';
 const sites=nightSites();
 const age=t=>{
  const minutes=Math.floor((Date.now()-t)/60000);
  return !Number.isFinite(minutes)||minutes<0?'Heure inconnue':minutes===0?'À l’instant':'Il y a '+minutes+' min';
 };
-import {loadNantes,loadBordeaux} from './parklibre-live.mjs?v=097';
+import {loadNantes,loadBordeaux} from './parklibre-live.mjs?v=0971';
 
 
 const date=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',dateStyle:'short',timeStyle:'short'});
@@ -168,7 +168,9 @@ export function attachLive(map,L,base){
   return naolibNight(site,minutes,arrival,stay)?.price??null;
  }
  const effia='https://www.effia.com/parking/parking-bordeaux-bassins-flot-effia';
- const isBassins=p=>p.id==='bordeaux:663'&&p.operatorUrl===effia&&p.name==='Bassins A Flots'&&/^1 quai Armand Lalande/i.test(p.address);
+ const gridEnd=Date.parse('2027-01-01T00:00:00+01:00');
+ const reviewed=()=>Date.now()>=Date.parse('2026-12-14T00:00:00Z')&&Date.now()<gridEnd;
+ const isBassins=p=>reviewed()&&p.id==='bordeaux:663'&&p.operatorUrl===effia&&p.name==='Bassins A Flots'&&/^1 quai Armand Lalande/i.test(p.address);
  // METPARK vehicle conditions checked on the operator's individual pages, 14 Dec 2026.
  const operators={
   'bordeaux:220':['Centre Commercial Meriadeck','centre-commercial-meriadeck','1,80','0,80','2 h',
@@ -178,7 +180,7 @@ export function attachLive(map,L,base){
  };
  function operator(p){
   const entry=operators[p.id];
-  return entry&&entry[0]===p.name&&p.operatorUrl?.startsWith('https://www.mtpk.fr/')?entry:null;
+  return reviewed()&&entry&&entry[0]===p.name&&p.operatorUrl?.startsWith('https://www.mtpk.fr/')?entry:null;
  }
  function operatorFacts(p,facts,expanded){
   const [,slug,height,rate,limit,conditions]=operator(p);
@@ -294,7 +296,7 @@ export function attachLive(map,L,base){
  function render(){
   clearTimeout(expiry);
   const now=Date.now();
-  let next=Infinity,latest=-Infinity;
+  let next=reviewed()&&gridEnd-now<900001?gridEnd:Infinity,latest=-Infinity;
   const totals={available:0,full:0,limited:0,unknown:0};
   const ids=new Set(rows.map(p=>p.id));
   for(const [id,pin] of pins){
@@ -394,6 +396,7 @@ export function attachLive(map,L,base){
   }
  };
  window.addEventListener('offline',()=>{if(active){generation++;clear('Hors ligne')}});
+ window.addEventListener('pageshow',()=>{if(active&&rows.length)render()});
  window.addEventListener('online',()=>{if(active)refresh()});
  document.addEventListener('visibilitychange',()=>{if(active&&!document.hidden&&rows.length)render()});
 }
