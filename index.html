@@ -2,12 +2,12 @@
 <html lang="fr" data-packed="true">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-3hB1MLvvH58AxgJfSw2KYBpBk4rOT6vYMzPNHjpoiJBMk6/hWvuGElpAtmPRmH96'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-P7dS11MT3jSdTCrd9IVK0OM/B40U2Hjjcf32J/QCAk+uf7s8wHTvWPnzt3zIYqwT'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.nantesmetropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-1CrBJpK4S4p+Kyr7zU8pk32K0EzBB7yfw27AR+CsMJrI18vJfnY1APoVSGDx5+A9'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-U3MBuCCxCRMLj6/t2eu3xsEOCXyrW0B7qpMl5NT1onB6KJUXiW1msQLwQ5TCgazq'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.nantesmetropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="referrer" content="no-referrer">
-<title>ParkLibre V0.9.1 BÊTA</title>
+<title>ParkLibre V0.9.2 BÊTA</title>
 <link rel="icon" href="./favicon.ico" type="image/x-icon" sizes="64x64">
 <link rel="stylesheet" href="./vendor/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H">
 <link rel="stylesheet" href="./vendor/MarkerCluster.css" integrity="sha384-pmjIAcz2bAn0xukfxADbZIb3t8oRT9Sv0rvO+BR5Csr6Dhqq+nZs59P0pPKQJkEV">
@@ -219,12 +219,24 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
 #live-list{max-height:38dvh;overflow:auto}
 #live-list small{display:block;color:#d2deed}
 @media(max-height:450px){#live-info{font-size:12px;line-height:1.25}.live-on{max-height:24dvh!important}}
+.live-pin.group{line-height:1.05;text-align:center;padding:3px;font-size:12px}
+.live-pin.group b{color:#8effcb;font-size:14px}
+#live-tools{display:flex;gap:4px;flex-wrap:wrap}
+#live-tools button{font-size:12px;padding:4px 8px;min-height:36px;border-radius:12px}
+#live-tools button[aria-pressed=true]{background:var(--green);color:var(--bg)}
+#live-info{line-height:1.22}
+#live-compare[open] summary{padding:0}
+#live-origin{font-size:.8rem;margin:5px 0}
+#live-list button:first-child[data-choice]{border:1px solid var(--green)}
+#live-sort{max-width:100%}
+.live-on{max-height:28dvh}
+@media(max-height:450px){.live-on{max-height:32dvh!important}#live-tools{float:right}#live-tools button{padding:3px 5px}}
 </style>
 </head>
 <body>
 <div class="app">
 <header>
- <div class="top"><div><h1>Park<span>Libre</span></h1><p class="muted">Ne tourne plus en rond</p></div><span class="version">V0.9.1 BÊTA</span></div>
+ <div class="top"><div><h1>Park<span>Libre</span></h1><p class="muted">Ne tourne plus en rond</p></div><span class="version">V0.9.2 BÊTA</span></div>
  <div id="filter-home">
  <div id="choices">
  <div class="filters">
@@ -257,7 +269,7 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
  </div>
  </div>
  <div class="map-status" tabindex="0" aria-label="État des données">
-  <div id="live-info" hidden><strong id="live-state" role="status"></strong><div id="live-counts"></div><small id="live-time"></small></div>
+  <div id="live-info" hidden><div id="live-tools"><button id="live-only" aria-pressed="false">Disponibles uniquement</button><button id="live-near">Plus proche</button></div><strong id="live-state" role="status"></strong><div id="live-counts"></div><small id="live-time"></small></div>
   <div class="count-line"><span><span id="parkingCount">—</span> parkings</span><span><span id="streetCount">—</span> zones en rue</span></div>
   <p class="status-line" id="parkingStatus" role="status">Chargement…</p>
   <p class="status-line" id="status" role="status"></p>
@@ -304,13 +316,13 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
  </section>
  <section class="view-panel" id="compare-panel" aria-labelledby="compare-title" hidden>
   <div class="panel-heading"><h2 id="compare-title" tabindex="-1">Comparateur de prix</h2><button class="icon-button" data-map aria-label="Retour à la carte">×</button></div>
-  <details id="live-compare" hidden><summary>Live Nantes · maintenant</summary><p class="muted" id="live-origin"></p><label>Trier par <select id="live-sort"><option value="free">Places libres</option><option value="distance">Distance</option></select></label><div class="results" id="live-list"></div></details>
+  <details id="live-compare" hidden><summary>Live Nantes · maintenant</summary><p class="muted" id="live-origin"></p><label>Trier par <select id="live-sort"><option value="smart">Compromis</option><option value="free">Places libres</option><option value="distance">Distance</option><option value="price">Prix vérifié</option></select></label><div class="results" id="live-list"></div></details>
   <label class="compare-duration">Durée <select id="compare-duration"></select></label>
   <label class="compare-duration">Trier par <select id="compare-sort"><option value="price">Prix croissant</option><option value="distance">Distance</option></select></label>
   <label class="compare-duration">Arrivée locale <input type="time" id="compare-arrival" aria-describedby="arrival-help"></label>
   <label class="compare-duration">Date facultative <input type="date" id="compare-date" min="2026-01-01" max="2027-12-31"></label>
   <p id="stay-status" class="muted" role="status"></p>
-  <p id="arrival-help" class="muted">Date et heure locales pour la nuit à Lyon et les jours fériés nationaux. Aucun calcul si le séjour traverse deux plages tarifaires LPA. Vérifie les forfaits spéciaux.</p>
+  <p id="arrival-help" class="muted">Heure locale du parking. Vérifie les forfaits et les jours fériés.</p>
   <p id="compare-origin" class="muted"></p>
   <p class="muted">Tarifs publiés pour la durée choisie. Le classement sépare les ouvertures confirmées 7 j/7 des horaires à vérifier.</p>
   <p id="compare-data-status" class="status-line" role="status"></p>
@@ -1780,6 +1792,7 @@ function comparisonHours(value){
 }
 
 function renderComparison(){
+ byId("arrival-help").textContent=currentSector().endsWith(":lyon")?"Lyon · Aucun calcul entre deux plages tarifaires LPA. Vérifie les forfaits et jours fériés.":"Heure locale du parking. Vérifie les forfaits et jours fériés.";
  const duration = Number(byId('compare-duration').value);
  const origin = gpsCoords || map.getCenter();
  const arrival=byId('compare-arrival').value;
