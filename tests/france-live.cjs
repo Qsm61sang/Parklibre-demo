@@ -31,10 +31,13 @@ async function run(engine){
   await p.waitForSelector('#live-list [data-choice]');
   assert.match(await p.locator('.live-card').first().innerText(),/Feydeau/);
   assert.match(await p.innerText('#live-origin'),/Destination test/);
+  assert.equal(await p.innerText("#live-balance"),"2 parkings avec places · 1 tarif vérifié");
   await p.selectOption('#live-radius','250');
   assert.equal(await p.locator('.live-card').count(),1);
+  assert.equal(await p.innerText("#live-balance"),"1 parking avec places · 1 tarif vérifié");
   await p.tap('#destination-clear');
   assert.equal(await p.locator('.live-card').count(),1);
+  assert.equal(await p.innerText("#live-balance"),"1 parking avec places · 0 tarifs vérifiés");
   await p.selectOption('#live-sort','price');
   assert(await p.isDisabled('#live-best'));
   await p.selectOption('#live-radius','0');

@@ -1,11 +1,11 @@
-import {scoreEntries} from './parklibre-live.mjs?v=100rc6';
-import {nightSites} from './live-rates.mjs?v=100rc6';
+import {scoreEntries} from './parklibre-live.mjs?v=100rc7';
+import {nightSites} from './live-rates.mjs?v=100rc7';
 const sites=nightSites();
 const age=t=>{
  const minutes=Math.floor((Date.now()-t)/60000);
  return !Number.isFinite(minutes)||minutes<0?'Heure inconnue':minutes===0?'À l’instant':'Il y a '+minutes+' min';
 };
-import {loadNantes,loadBordeaux,loadRegional} from './parklibre-live.mjs?v=100rc6';
+import {loadNantes,loadBordeaux,loadRegional} from './parklibre-live.mjs?v=100rc7';
 
 
 const date=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',dateStyle:'short',timeStyle:'short'});
@@ -345,6 +345,7 @@ export function attachLive(map,L,base){
   if(!compare.open||get('compare-panel').hidden)return;
   entries.sort((a,b)=>Number(b.p.status==='available')-Number(a.p.status==='available')||
    ordered(a,b));
+  get('live-balance').textContent=available.length+' parking'+(available.length===1?'':'s')+' avec places · '+pricedCount+' tarif'+(pricedCount===1?' vérifié':'s vérifiés');
   const first=entries[0];
   const note=budget?'Disponibles avec prix vérifié uniquement · distance, places et prix.':mode==='smart'?(usePrice?'Classement selon la distance, les places et le prix.':'Classement selon la distance et les places libres.'):
    mode==='price'?'Seuls les tarifs vérifiés sont comparés.':'Les parkings disponibles apparaissent en premier.';

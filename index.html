@@ -2,12 +2,12 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-ZTc4pJyDc8Y05kPAgV/En33Fm9UnD7WQoOY1JdLz8H8PRxwHQ08x4EzWwL/3Bhzg'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-M/d2bzHmO3VzUch8Tgt+7l1j0HpLhgmZTnX0l4/WCglL2QNn/CGLDpVkQPlXOz40'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-x+OJ4P/UikOQbjRT1a0VPq70lDke96GBJPTqd1W/eYTxdm2gTVFd/Xbv++nPMsxJ'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-DRwFHNOpWixGzPDw7vdT3JdXjdM2YPfvZK3aHlkW5YjtEqWt1QXIYEOQ96HeM9bl'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="referrer" content="no-referrer">
-<title>ParkLibre V1.0 RC6</title>
+<title>ParkLibre V1.0 RC7</title>
 <link rel="icon" href="./favicon.ico" type="image/x-icon" sizes="64x64">
 <link rel="stylesheet" href="./vendor/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H">
 <link rel="stylesheet" href="./vendor/MarkerCluster.css" integrity="sha384-pmjIAcz2bAn0xukfxADbZIb3t8oRT9Sv0rvO+BR5Csr6Dhqq+nZs59P0pPKQJkEV">
@@ -289,12 +289,35 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
 #live-best:disabled{background:var(--surface);color:var(--muted)}
 #live-info #live-key{margin-left:6px;min-height:26px}
 @media(max-height:450px){#live-tools{float:right;max-width:52%}#live-tools button{font-size:11px}}
+/* Keep grouped static sites visually distinct from availability counts. */
+#map .marker-cluster{background:#e8f0fcaa;border-radius:15px;box-shadow:0 2px 6px #10182742}
+#map .marker-cluster div{background:#243d64;color:white;border:1px solid #fff;border-radius:11px;display:grid;place-items:center}
+#map .marker-cluster span{font:700 13px system-ui}
+#map .marker-cluster span:after{content:'×';font-size:10px;margin-left:1px}
+#search-modes{display:flex;gap:4px;background:#0c1423;padding:4px;border-radius:15px;margin-bottom:10px}
+#search-modes button{flex:1;background:transparent;font-size:14px;padding:6px;min-height:44px;color:#c1cee0}
+#search-modes [aria-pressed=true]{background:#20364c;color:#73f2bc;box-shadow:inset 0 0 0 1px #41637b}
+#suggestions button{display:grid;gap:4px;border-radius:14px;padding:11px 14px}
+#suggestions small,.trip-summary small{display:block;color:var(--muted);font-size:.82rem;font-weight:500;line-height:1.35}
+#suggestions button:focus-visible,#search-modes button:focus-visible{outline:2px solid var(--green);outline-offset:-2px}
+.trip-summary{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:10px 0;padding:10px 12px;border-radius:14px;background:#122e33;border:1px solid #245257}
+.trip-summary strong{font-size:1.04rem;color:#82f2c5}
+.trip-summary small{flex:1 1 124px;color:#d0dde9}
+.trip-summary.blocked{background:#40252e;border-color:#80505b}
+.trip-summary.blocked strong{color:#ffb5bd}
+.sheet-content dl div{border-radius:13px;border:1px solid var(--line);padding:10px}
+.sheet-content dt{font-size:.82rem}
+#live-compare label{display:flex;justify-content:space-between;align-items:center;gap:4px;margin:6px 0;font-size:.88rem}
+#live-compare label select{max-width:68%;min-width:0}
+#live-balance{display:block;font-size:.86rem;color:#a6f7ce;font-weight:650;margin:10px 0 6px}
+#comparison-results .quote strong{color:#83f1bf;white-space:nowrap}
+#comparison-results .quote{border-radius:14px;border:1px solid var(--line);padding:12px}
 </style>
 </head>
 <body>
 <div class="app">
 <header>
- <div class="top"><div><h1>Park<span>Libre</span></h1><p class="muted">Ne tourne plus en rond</p></div><span class="version">V1.0 RC6</span></div>
+ <div class="top"><div><h1>Park<span>Libre</span></h1><p class="muted">Ne tourne plus en rond</p></div><span class="version">V1.0 RC7</span></div>
  <div id="filter-home">
  <div id="choices">
  <div class="filters">
@@ -335,9 +358,10 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
   <p class="status-line" id="basemapStatus" role="status"></p>
  </div>
  <section class="view-panel" id="search-panel" aria-labelledby="search-title" hidden>
-  <div class="panel-heading"><h2 id="search-title">Rechercher une adresse</h2><button class="icon-button" data-map aria-label="Retour à la carte">×</button></div>
-  <form id="search" role="search">
-   <input id="address" aria-label="Ville ou adresse" placeholder="Ville ou adresse" autocomplete="off" required>
+  <div class="panel-heading"><h2 id="search-title">Recherche</h2><button class="icon-button" data-map aria-label="Retour à la carte">×</button></div>
+  <div id="search-modes" role="group" aria-label="Type de recherche"><button id="find-address" aria-pressed="true">Adresse</button><button id="find-parking" aria-pressed="false">Parking</button></div>
+  <form id="search"  role="search">
+   <input id="address" type="search" enterkeyhint="search" aria-label="Ville ou adresse" placeholder="Ville ou adresse" autocomplete="off" required>
    <button class="primary" type="submit">Rechercher</button>
   </form>
   <p class="status-line" id="searchStatus" role="status"></p>
@@ -375,7 +399,7 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
  <section class="view-panel" id="compare-panel" aria-labelledby="compare-title" hidden>
   <div class="panel-heading"><h2 id="compare-title" tabindex="-1">Comparer les parkings</h2><button class="icon-button" data-map aria-label="Retour à la carte">×</button></div>
   <button id="destination-clear" class="secondary" hidden>Ne plus utiliser la destination</button>
-  <details id="live-compare"  hidden><summary>Live Nantes · maintenant</summary><p class="muted" id="live-origin"></p><label>Trier par <select id="live-sort"><option value="smart">Compromis</option><option value="budget">Compromis avec prix</option><option value="free">Le plus de places</option><option value="distance">Le plus proche</option><option value="price">Le moins cher vérifié</option></select></label> <label>Rayon <select id="live-radius"><option value="0">Sans limite</option><option value="250">250 m</option><option value="500">500 m</option><option value="1000">1 km</option><option value="2000">2 km</option></select></label><div class="results" id="live-list"></div></details>
+  <details id="live-compare"  hidden><summary>Live Nantes · maintenant</summary><p class="muted" id="live-origin"></p><label>Trier par <select id="live-sort"><option value="smart">Compromis</option><option value="budget">Compromis avec prix</option><option value="free">Le plus de places</option><option value="distance">Le plus proche</option><option value="price">Le moins cher vérifié</option></select></label> <label>Rayon <select id="live-radius"><option value="0">Sans limite</option><option value="250">250 m</option><option value="500">500 m</option><option value="1000">1 km</option><option value="2000">2 km</option></select></label><span id="live-balance"></span><div class="results" id="live-list"></div></details>
   <label class="compare-duration">Durée <select id="compare-duration"></select></label>
   <label class="compare-duration">Trier par <select id="compare-sort"><option value="price">Prix croissant</option><option value="distance">Distance</option></select></label>
   <label class="compare-duration">Arrivée locale <input type="time" id="compare-arrival" aria-describedby="arrival-help"></label>
@@ -474,7 +498,7 @@ satMode = !satMode;
 }
 
 const markerLayer = (typeof L.markerClusterGroup === 'function'
- ? L.markerClusterGroup({maxClusterRadius:45,showCoverageOnHover:false})
+ ? L.markerClusterGroup({maxClusterRadius:z=>z<14?62:z<16?50:38,showCoverageOnHover:false})
  : L.layerGroup()).addTo(map);
 
 const api = 'https://opendata.paris.fr/api/explore/v2.1/catalog/datasets/';
@@ -945,7 +969,19 @@ function parkingDetails(item,origin){
  }else if(checkedHours(item)&&checkedHours(item)!=='Horaires à revérifier'){
   note.textContent+=' Horaires habituels Saemes consultés le 14/12/2026.';
  }
- body.append(distance,facts,note);
+ const summaryBox=document.createElement('div');
+ summaryBox.className='trip-summary';
+ const cost=document.createElement('strong');
+ const availability=document.createElement('small');
+ const hourPrice=comparablePrice(item,60);
+ cost.textContent=hourPrice>0?'1 h · '+euros.format(hourPrice):tariffLabel(item);
+ availability.textContent='Places libres · inconnues';
+ if(closureNotice(item)){
+  summaryBox.classList.add('blocked');
+  availability.textContent='Réouverture à confirmer';
+ }
+ summaryBox.append(cost,availability);
+ body.append(distance,summaryBox,facts,note);
  if(lyonAccess.has(item.id)&&Date.now()<reviewEnd&&!item.staleAt&&!item.favoriteStatus){
   const alert=document.createElement('p');
   alert.className='rate-deadline';
@@ -1859,6 +1895,7 @@ function showView(view,focus = true){
  if(view === 'settings') announce('roads-status',roadDescription(readRoads()));
  if(view === 'favorites') renderFavorites();
  if(view === 'search'){
+  searchMode(false);
   byId('suggestions').replaceChildren();
   announce('searchStatus','');
   renderHistory();
@@ -2092,7 +2129,14 @@ async function searchAddress(query,selectFirst,generation){
    selectAddress(entries[0]);
    return;
   }
-  for(const entry of entries) results.append(button(entry.label,()=>selectAddress(entry)));
+  for(const entry of entries){
+   const suggestion=button(entry.label,()=>selectAddress(entry));
+   const hint=document.createElement('small');
+   const type=({municipality:'Commune',street:'Rue',housenumber:'Adresse',locality:'Lieu-dit'})[entry.type]||'Adresse';
+   hint.textContent=[type,entry.postcode&&!entry.label.includes(entry.postcode)&&entry.postcode].filter(Boolean).join(' · ');
+   suggestion.append(hint);
+   results.append(suggestion);
+  }
   announce('searchStatus',entries.length === 1 ? '1 suggestion.' : entries.length+' suggestions.');
  }catch(error){
   if(generation === searchGeneration) announce('searchStatus','Géoplateforme IGN indisponible ('+failureReason(error)+').');
@@ -2101,7 +2145,57 @@ async function searchAddress(query,selectFirst,generation){
  }
 }
 
+let parkingSearch=false;
+function localSuggestions(){
+ const results=byId('suggestions');
+ results.replaceChildren();
+ const words=normalized(address.value).split(/[^a-z0-9]+/).filter(Boolean);
+ const origin=routeOrigin();
+ const matches=parkings.filter(p=>p.name&&words.every(w=>normalized(p.name).includes(w)))
+  .map(item=>({item,d:map.distance(origin,item.coords)})).sort((a,b)=>a.d-b.d);
+ announce('searchStatus',matches.length?'Parkings chargés · '+originLabel():'Aucun parking trouvé dans la zone chargée.');
+ for(const {item,d} of matches.slice(0,8)){
+  const pick=button(item.name,()=>{
+   showView('map',false);
+   map.setView(item.coords,17,{animate:false});
+   parkingDetails(item,origin);
+  });
+  const hint=document.createElement('small');
+  hint.textContent=displayDistance(d)+' · '+tariffLabel(item);
+  pick.append(hint);results.append(pick);
+ }
+}
+function searchMode(local){
+ if(local===parkingSearch)return;
+ cancelSearch();
+ parkingSearch=local;
+ byId('find-address').setAttribute('aria-pressed',String(!local));
+ byId('find-parking').setAttribute('aria-pressed',String(local));
+ address.value='';
+ address.placeholder=local?'Nom du parking':'Ville ou adresse';
+ address.setAttribute('aria-label',address.placeholder);
+ byId('suggestions').setAttribute('aria-label',local?'Parkings de la zone':'Suggestions d’adresse');
+ byId('suggestions').replaceChildren();
+ byId('history').hidden=byId('history').previousElementSibling.hidden=local;
+ announce('searchStatus','');
+ if(local)localSuggestions();
+ address.focus();
+}
+byId('find-parking').onclick=()=>searchMode(true);
+byId('find-address').onclick=()=>searchMode(false);
+address.addEventListener('keydown',e=>{
+ if(e.key==='ArrowDown'&&byId('suggestions').firstElementChild){
+  e.preventDefault();byId('suggestions').firstElementChild.focus();
+ }
+});
+byId('suggestions').addEventListener('keydown',e=>{
+ if(!['ArrowUp','ArrowDown'].includes(e.key))return;
+ e.preventDefault();
+ const node=e.target.closest('button');
+ if(node)(e.key==='ArrowUp'?node.previousElementSibling||address:node.nextElementSibling||node).focus();
+});
 address.addEventListener('input',()=>{
+ if(parkingSearch)return localSuggestions();
  const generation = cancelSearch();
  byId('suggestions').replaceChildren();
  const query = address.value.trim();
@@ -2112,6 +2206,11 @@ address.addEventListener('input',()=>{
 byId('search').addEventListener('submit',event=>{
  event.preventDefault();
  const query = address.value.trim();
+ if(parkingSearch){
+  localSuggestions();
+  if(query)byId('suggestions').firstElementChild?.click();
+  return;
+ }
  if(query) searchAddress(query,true,cancelSearch());
 });
 
@@ -2535,6 +2634,6 @@ if('serviceWorker' in navigator && !loadedFromOfflineShell){
 }
 
 </script>
-<script type="module" src="./parklibre-live-start.mjs?v=100rc6"></script>
+<script type="module" src="./parklibre-live-start.mjs?v=100rc7"></script>
 </body>
 </html>
