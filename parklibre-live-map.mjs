@@ -1,10 +1,10 @@
-import {nightSites} from './live-rates.mjs';
+import {nightSites} from './live-rates.mjs?v=096';
 const sites=nightSites();
 const age=t=>{
  const minutes=Math.floor((Date.now()-t)/60000);
  return !Number.isFinite(minutes)||minutes<0?'Heure inconnue':minutes===0?'À l’instant':'Il y a '+minutes+' min';
 };
-import {loadNantes,loadBordeaux} from './parklibre-live.mjs';
+import {loadNantes,loadBordeaux} from './parklibre-live.mjs?v=096';
 
 
 const date=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',dateStyle:'short',timeStyle:'short'});
@@ -58,7 +58,7 @@ export function attachLive(map,L,base){
  };
  control.addTo(map);
 
- const only=get('live-only'),near=get('live-near');
+ const only=get('live-only'),near=get('live-near'),best=get('live-best');
  get('live-key').onclick=()=>get('legend-sheet').showModal();
  let frame=0;
  function arrange(){
@@ -79,8 +79,9 @@ export function attachLive(map,L,base){
     .filter(({r})=>r.left+r.width/2>=box.left&&r.right-r.width/2<=box.right&&r.top+r.height/2>=box.top&&r.bottom-r.height/2<=box.bottom);
    const inside=new Set(positions.map(item=>item.node));
    for(const node of nodes)if(!inside.has(node))node.style.visibility='hidden';
-   const fits=(x,y,w,h)=>x>=box.left+4&&y>=box.top+4&&x+w<=box.right-4&&y+h<=box.bottom-4&&
-    obstacles.every(o=>x>=o.right+3||y>=o.bottom+3||x+w<=o.left-3||y+h<=o.top-3);
+   const fits=(x,y,w,h,blocks=obstacles)=>x>=box.left+4&&y>=box.top+4&&x+w<=box.right-4&&y+h<=box.bottom-4&&
+    blocks.every(o=>x>=o.right+3||y>=o.bottom+3||x+w<=o.left-3||y+h<=o.top-3);
+   const controls=obstacles.slice();
    positions.sort((a,b)=>Number(b.node===target)-Number(a.node===target)||
     Number(fits(a.r.left,a.r.top,a.r.width,a.r.height))-Number(fits(b.r.left,b.r.top,b.r.width,b.r.height)));
    for(const {node,r} of positions){
@@ -91,6 +92,13 @@ export function attachLive(map,L,base){
      for(let i=-108;i<=108;i+=6)for(let j=-108;j<=108;j+=6){
       const cost=i*i+j*j;
       if(cost<min&&fits(left+i,top+j,w,h)){min=cost;dx=i;dy=j}
+     }
+    }
+    // In a dense area prioritise access to the controls even if two pins touch.
+    if(!fits(left+dx,top+dy,w,h,controls)){
+     let min=Infinity;
+     for(let i=-120;i<=120;i+=4)for(let j=-120;j<=120;j+=4){
+      if(i*i+j*j<min&&fits(left+i,top+j,w,h,controls)){min=i*i+j*j;dx=i;dy=j}
      }
     }
     obstacles.push({left:left+dx,top:top+dy,right:left+dx+w,bottom:top+dy+h});
@@ -111,6 +119,10 @@ export function attachLive(map,L,base){
    node.style.visibility='';node.style.translate='none';node.classList.remove('shifted');
   }
  });
+ // Leaflet may replace cluster icons after moveend. Observe child changes only,
+ // not our own style writes, and batch all measurements in one animation frame.
+ const markerObserver=new MutationObserver(arrange);
+ const controlsObserver=new ResizeObserver(arrange);
  map.on('zoomend resize moveend',()=>{if(active)ranking()});
  layer.on('spiderfied unspiderfied',arrange);
  const filtered=()=>only.getAttribute('aria-pressed')==='true';
@@ -127,6 +139,11 @@ export function attachLive(map,L,base){
  near.onclick=()=>{
   const best=rows.filter(p=>p.status==='available'&&Date.now()-p.time<=900000).sort((a,b)=>distance(a)-distance(b))[0];
   if(best)locate(best);
+ };
+ best.onclick=()=>{
+  const choice=rows.find(p=>p.id===bestId);
+  if(choice?.status==='available'&&Date.now()-choice.time<=900000)locate(choice);
+  else render();
  };
  const duration=get('compare-duration');
  const detail=get('live-sheet'),body=get('live-detail');
@@ -229,6 +246,7 @@ export function attachLive(map,L,base){
    a.score=available.reduce((s,b)=>s+Number(b.d<a.d)+Number(b.p.free>a.p.free)+Number(usePrice&&b.price<a.price),0);
   }
   bestId=available.sort((a,b)=>a.score-b.score||a.d-b.d)[0]?.p.id;
+  best.disabled=!bestId;
   arrange();
   if(!compare.open||get('compare-panel').hidden)return;
   const mode=sort.value;
@@ -318,7 +336,7 @@ export function attachLive(map,L,base){
    ['#64edb5',totals.available+' disponibles'],['#ff939e',totals.full+' complet'+(totals.full===1?'':'s')],
    ['#ffd493','! '+totals.limited+' limités/fermés'],['#d7e1ef','? '+totals.unknown+' inconnu'+(totals.unknown===1?'':'s')]
   ].map(([color,text])=>{const span=element('span',text);span.style.color=color;return span}));
-  time.textContent=(latest>0?'Dernier · '+age(latest):'Aucun relevé récent');
+  time.textContent=latest>0?'Dernier relevé · '+age(latest):'Aucun relevé récent';
   ranking();
  }
  function clear(message){
@@ -367,8 +385,11 @@ export function attachLive(map,L,base){
   info.parentNode.classList.toggle('live-on',active);
   if(active){
    near.disabled=true;base.remove();layer.addTo(map);
+   markerObserver.observe(map.getPane('markerPane'),{childList:true});
+   for(const el of [map.getContainer(),...document.querySelectorAll('.toolbar,.live-control,.leaflet-control-zoom')])controlsObserver.observe(el);
    startCity();
   }else{
+   markerObserver.disconnect();controlsObserver.disconnect();
    generation++;clearInterval(timer);clear('');layer.remove();base.addTo(map);compare.open=false;
   }
  };
