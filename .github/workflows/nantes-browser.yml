@@ -63,7 +63,7 @@ jobs:
             await cached.goto('http://127.0.0.1:8765/',{waitUntil:'domcontentloaded'});
             await cached.evaluate(async()=>{await navigator.serviceWorker.ready;});
             await cached.waitForFunction(()=>!!navigator.serviceWorker.controller,{},{timeout:30000});
-            const modules=await cached.evaluate(async()=>Promise.all(['parklibre-live.mjs','parklibre-live-map.mjs','parklibre-live-start.mjs'].map(async p=>!!(await caches.match(new URL(p,location.href))))));
+            const modules=await cached.evaluate(async()=>Promise.all(['parklibre-live.mjs?v=096','parklibre-live-map.mjs?v=096','parklibre-live-start.mjs?v=096'].map(async p=>!!(await caches.match(new URL(p,location.href))))));
             assert(modules.every(Boolean),'missing offline modules');
             await cached.context().setOffline(true);
             await cached.reload({waitUntil:'domcontentloaded'});

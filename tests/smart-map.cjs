@@ -16,18 +16,24 @@ const assert=require('node:assert/strict');
    await p.locator('#live-key').tap();
    await p.locator('#legend-sheet button').tap();
    await p.locator('#legend-sheet').waitFor({state:'hidden'});
-   for(const width of [320,390,430]){
+   for(const [width,zoom,lat,lng] of [[320,12,44.8378,-.5792],[390,14,44.846,-.571],[390,15,44.845,-.574],[390,14,44.846,-.571],[430,12,44.8378,-.5792]]){
+    await p.evaluate(([lat,lng,z])=>map.setView([lat,lng],z,{animate:false}),[lat,lng,zoom]);
     await p.setViewportSize({width,height:width===320?568:705});
     await p.waitForTimeout(500);
+    if(process.env.SHOTS&&width===390)await p.screenshot({path:'/tmp/quinconces'+zoom+engine.name()+'.png'});
     const metrics=await p.evaluate(()=>{
      const box=document.querySelector('#map').getBoundingClientRect();
      const bars=[...document.querySelectorAll('.toolbar,.live-control,.leaflet-control-zoom')].map(e=>e.getBoundingClientRect());
      const pins=[...document.querySelectorAll('.live-pin')].map(e=>e.getBoundingClientRect()).filter(r=>r.x+r.width/2>=box.x&&r.right-r.width/2<=box.right&&r.y+r.height/2>=box.y&&r.bottom-r.height/2<=box.bottom);
      return {pins:pins.length,clipped:pins.filter(r=>r.x<0||r.right>box.right||r.y<box.y||r.bottom>box.bottom).length,blocked:pins.filter(r=>bars.some(o=>r.left<o.right&&r.right>o.left&&r.top<o.bottom&&r.bottom>o.top)).length};
     });
-    console.log(engine.name(),width,metrics);
+    console.log(engine.name(),width,zoom,metrics);
     assert(metrics.pins>0&&metrics.clipped===0&&metrics.blocked===0);
    }
+   await p.locator('#live-best').tap();
+   await p.locator('#live-sheet[open]').waitFor();
+   assert(await p.locator('#live-detail .go').isVisible());
+   await p.locator('#live-close').tap();
    for(const name of ['Centre Commercial Meriadeck','Porte De Bordeaux','Victoire']){
     await p.locator('#compare-button').tap();
     await p.locator('#live-list button').filter({hasText:name}).first().tap();
