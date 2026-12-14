@@ -1,4 +1,6 @@
 """Small, read-only catalogue checks for V0.8 pushes. Never publish from a response."""
+import gzip
+import io
 import json
 import os
 from pathlib import Path
@@ -9,12 +11,21 @@ ROOT=Path(__file__).resolve().parents[1]
 BORDEAUX='https://datahub.bordeaux-metropole.fr/api/explore/v2.1/catalog/datasets?where=search%28%22parkings%20tarifs%22%29&limit=100'
 
 
+def decode_export(raw):
+    if raw.startswith(b'\x1f\x8b'):
+        with gzip.GzipFile(fileobj=io.BytesIO(raw)) as stream:
+            raw=stream.read(8_000_001)
+        if len(raw)>8_000_000:
+            raise ValueError('export décompressé trop volumineux')
+    return json.loads(raw)
+
+
 def fetch(url):
     with urlopen(url,timeout=12) as response:
         raw=response.read(2_000_001)
         if len(raw)>2_000_000 or not response.url.startswith('https:'):
             raise ValueError('réponse inattendue')
-        return json.loads(raw)
+        return decode_export(raw)
 
 
 def bordeaux(doc):

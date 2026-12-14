@@ -7,6 +7,18 @@ from price_guard import compare, digest, records
 
 
 class Guard(unittest.TestCase):
+    def test_compressed(self):
+        import gzip
+        from tariff_watch import decode_export
+        self.assertEqual(decode_export(gzip.compress(b'[1]')),[1])
+        with self.assertRaises(ValueError):
+            decode_export(gzip.compress(b' '*8_000_001))
+
+    def test_periods(self):
+        item={'name':'Test','rates':'Jour · 1 h · 1.70 €'}
+        for k in ('nuit_1h','2h'):
+            self.assertEqual(compare('nantes',item,[{'nom_parking':'Test',k:1.7}]),'grille à contrôler')
+
     def test_hash(self):
         rows=[{'id':2,'tarif_1h':4},{'id':1}]
         self.assertEqual(digest(rows),digest(rows[::-1]))

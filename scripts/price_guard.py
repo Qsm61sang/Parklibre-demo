@@ -3,6 +3,7 @@ from collections import Counter
 from datetime import datetime, timedelta, timezone
 from hashlib import sha256
 import json
+import os
 import re
 import sys
 import unicodedata
@@ -78,10 +79,19 @@ def compare(city, item, source):
     r = matches[0]
     if city == 'nantes':
         keys = ['10min','20min','30min','40min','50min','1h','1h30','2h','2h30','3h','11h']
-        amounts = [r.get(k) for k in keys+['nuit_'+k for k in keys[:9]]+['nuit_3h_et']]
-        expected = [v for v in amounts if isinstance(v,(int,float))]
-        actual = [float(v) for v in re.findall(r'· ([0-9.]+) €', item.get('rates',''))]
-        return 'montants concordants' if actual and len(actual)==len(expected) and all(abs(x-y)<1e-8 for x,y in zip(actual,expected)) else 'grille à contrôler'
+        labels = ['10 min','20 min','30 min','40 min','50 min','1 h','1 h 30','2 h','2 h 30','3 h','11 h']
+        fields = dict(zip(keys+['nuit_'+k for k in keys[:9]]+['nuit_3h_et'],
+                          ['Jour · '+v for v in labels]+['Nuit · '+v for v in labels[:9]+['3 h et plus']]))
+        expected = {label:r[k] for k,label in fields.items() if r.get(k) is not None}
+        actual = {}
+        for line in item.get('rates','').splitlines():
+            match = re.fullmatch(r'(.+) · ([0-9]+[.][0-9]{2}) €',line)
+            if not match or match[1] in actual:
+                return 'grille à contrôler'
+            actual[match[1]] = float(match[2])
+        same = actual and actual.keys()==expected.keys() and all(
+            type(v) in (float,int) and abs(actual[k]-v)<1e-8 for k,v in expected.items())
+        return 'montants concordants' if same else 'grille à contrôler'
     prefix = 'tarif_' if city == 'paris' else 'exemple_tarif_horaire_'
     pairs = [(values[str(h*60)],r.get(prefix+str(h)+'h')) for h in (1,2,3,4,24) if str(h*60) in values]
     if not pairs:
@@ -91,7 +101,7 @@ def compare(city, item, source):
     return 'durées communes concordantes'
 
 
-def main():
+def main(report=False):
     baseline = json.loads(BASELINE.read_text())
     issues = []
     for city, warning in check():
@@ -107,8 +117,11 @@ def main():
             sources[city] = rows
         except Exception as exc:
             issues.append(city+' : '+type(exc).__name__)
+    failed = bool(issues)
     now = datetime.now(timezone.utc)
     counts = Counter()
+    summary = Counter()
+    details = []
     for city,row in inventory():
         end = datetime.fromisoformat(row['tariffExpiry'].replace('Z','+00:00'))
         if now < end <= now+timedelta(days=30):
@@ -117,20 +130,40 @@ def main():
                 status = compare(city,row,sources[city]) if city in sources else 'revue manuelle'
             except (TypeError,KeyError,ValueError):
                 status = 'format à contrôler'
+            if status not in ('conflit','montants concordants','durées communes concordantes','revue manuelle'):
+                failed = True
+                issues.append(row['id']+' · '+status)
+            summary[city,status] += 1
+            details.append((end.astimezone(timezone.utc).isoformat(),city,row['id'],status))
             print(end.isoformat(),city,row['id'],status)
         if now-timedelta(days=7) < end <= now:
             issues.append('échu '+row['id'])
     for filename, variable in [('index.html','reviewEnd'),('parklibre-live-map.mjs','gridEnd')]:
         match = re.search(r"const "+variable+r"=Date.parse\('([^']+)'\)", (ROOT/filename).read_text())
         if not match:
+            failed = True
             issues.append(filename+' : date de revue introuvable')
         elif datetime.fromisoformat(match[1]) <= now+timedelta(days=30):
             issues.append(filename+' : revoir les notices avant '+match[1])
     for warning in issues:
         print('::warning::'+warning)
     print('Échéances à 30 jours',dict(counts))
+    lines = ['## Contrôle tarifaire du '+now.date().isoformat()+' UTC',
+             '', 'Échéances à 30 jours. Aucune reconduction automatique.', '',
+             '| Ville | Contrôle | Fiches |','|---|---|---:|']
+    for (city,status),n in sorted(summary.items()):
+        lines.append(f'| {city} | {status} | {n} |')
+    lines.extend(['','### Alertes','']+['- '+v for v in issues])
+    lines.extend(['','### Détail par identifiant','','| Échéance UTC | Ville | ID | Contrôle |','|---|---|---|---|'])
+    lines.extend('| '+' | '.join(row)+' |' for row in sorted(details))
+    if os.getenv('GITHUB_STEP_SUMMARY'):
+        with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as out:
+            out.write('\n'.join(lines)+'\n')
+    if report:
+        # Planned reviews are expected. Source errors and export drift require attention.
+        return int(failed)
     return int(bool(issues or counts))
 
 
 if __name__ == '__main__':
-    sys.exit(main())
+    sys.exit(main(report='--report' in sys.argv))
