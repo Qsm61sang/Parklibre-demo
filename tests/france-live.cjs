@@ -22,9 +22,16 @@ async function run(engine){
    return r.fulfill({json:[{'Parking_schema:identifier':'LPA0776','Parking_schema:name':'Test Lyon','dct:date':now,ferme:false,'mv:currentValue':0}]});
   });
   await p.goto(process.env.BASE,{waitUntil:'domcontentloaded'});
+  await p.evaluate(()=>{gpsCoords=[47.2184,-1.5536];selectAddress({label:'Destination test',coords:[47.214075295,-1.552558781]})});
   await p.tap('#live-toggle');
   await p.tap('#compare-button');
   await p.selectOption('#compare-duration','60');
+  await p.selectOption('#live-sort','distance');
+  await p.waitForSelector('#live-list [data-choice]');
+  assert.match(await p.locator('.live-card').first().innerText(),/Feydeau/);
+  assert.match(await p.innerText('#live-origin'),/Destination test/);
+  await p.tap('#destination-clear');
+  assert.match(await p.locator('.live-card').first().innerText(),/Sans tarif/);
   await p.selectOption('#live-sort','budget');
   await p.waitForSelector('#live-list [data-choice]');
   assert.equal(await p.locator('.live-card').count(),1);

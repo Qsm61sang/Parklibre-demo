@@ -59,9 +59,31 @@ export function loadBordeaux(fetcher=fetch){
 // Rebuild with scripts/live-lyon.py, join by operator identifier only.
 const lyonSites={"LPA0701": [45.764326, 4.831946, 751], "LPA0702": [45.764463, 4.837211, 756], "LPA0703": [45.76287, 4.85133, 435], "LPA0706": [45.749339, 4.828786, 855], "LPA0709": [45.760576, 4.828487, 856], "LPA0716": [45.758674, 4.862898, 686], "LPA0724": [45.75653, 4.83587, 639], "LPA0729": [45.767543, 4.832217, 497], "LPA0731": [45.76011, 4.83689, 693], "LPA0732": [45.75992, 4.83087, 348], "LPA0737": [45.76178, 4.84847, 759], "LPA0738": [45.78162, 4.83287, 317], "LPA0739": [45.76054, 4.8617, 1719], "LPA0740": [45.74617, 4.83638, 321], "LPA0746": [45.759798, 4.827721, 652], "LPA0749": [45.7841, 4.8501, 934], "LPA0750": [45.719753, 5.076918, 1948], "LPA0751": [45.75714, 4.84052, 304], "LPA0752": [45.76618, 4.87877, 357], "LPA0754": [45.729445, 4.822946, 802], "LPA0755": [45.7747, 4.833557, 409], "LPA0756": [45.767741, 4.841533, 661], "LPA0757": [45.784614, 4.851647, 15], "LPA0758": [45.785853, 4.856708, 1142], "LPA0759": [45.76308, 4.83654, 217], "LPA0764": [45.768522, 4.83773, 201], "LPA0768": [45.741054, 4.823733, 806], "LPA0772": [45.75958, 4.858517, 807], "LPA0773": [45.724848, 4.829207, 270], "LPA0774": [45.727888, 4.831583, 273], "LPA0776": [45.71669, 4.80804, 193], "LPA0777": [45.731699, 4.823836, 146]};
 
-export function normalizeRegional(city,r,now=Date.now()){
+// AMP supplies an unzoned batch timestamp. Require a unique Paris wall time
+// corroborated by the publisher's UTC processing timestamp, never receipt time.
+function ampDate(value,processed){
+ if(!/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(value)||!Number.isFinite(processed))return null;
+ const utc=Date.parse(value.replace(' ','T')+'Z');
+ if(!Number.isFinite(utc))return null;
+ const fmt=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Paris',dateStyle:'short',timeStyle:'medium'});
+ const matches=[utc-3600000,utc-7200000].filter(t=>fmt.format(t)===value);
+ return matches.length===1&&Math.abs(matches[0]-processed)<=300000?new Date(matches[0]).toISOString():null;
+}
+export function normalizeRegional(city,r,now=Date.now(),processed=NaN){
  let id,name,location,updatedAt,capacity,n,open,closed;
- if(city==='Lyon'){
+ if(city==='Lille'){
+  const f=r.properties;
+  if(!f)return null;
+  id=f.id;name=f.nom;location={lat:f.latitude,lon:f.longitude};updatedAt=f.dtdate;
+  capacity=f.nbr_total;n=f.nbr_libre;
+  open=f.etat==='OUVERT'||f.etat==='LIBRE';closed=f.etat==='FERME';
+ }else if(city==='Marseille'){
+  name=r.nom;location=r.pointgeo;
+  id=name+'@'+location?.lat+','+location?.lon;
+  updatedAt=ampDate(r.datemajpy,processed);
+  capacity=r.voitureplacescapacite;n=r.voitureplacesdisponibles;
+  open=r.tempsreel==='True'&&/^\d+$/.test(r.voitureplacesoccupees)&&Number(r.voitureplacesoccupees)+n===capacity;
+ }else if(city==='Lyon'){
   id=r['Parking_schema:identifier'];
   if(!Object.hasOwn(lyonSites,id))return null;
   const [lat,lon,max]=lyonSites[id];
@@ -84,24 +106,47 @@ export function normalizeRegional(city,r,now=Date.now()){
  const valid=Number.isSafeInteger(capacity)&&capacity>0&&Number.isSafeInteger(n)&&n>=0&&n<=capacity;
  let status='unknown';
  if(fresh&&closed)status='closed';
- else if(fresh&&open&&valid)status=n===0?'full':'available';
- return {id:city+':'+id,name,location,updatedAt:Number.isFinite(t)?updatedAt:null,status,
+ else if(fresh&&open&&valid)status=city==='Marseille'?'reported':n===0?'full':'available';
+ if(city==='Lille'&&status==='full'&&r.properties.etat==='LIBRE')status='unknown';
+ return {id:city+':'+id,name,location,reported:status==='reported'?n:null,updatedAt:Number.isFinite(t)?updatedAt:null,status,
   free:status==='available'||status==='full'?n:null,capacity:valid?capacity:null};
 }
 
+const ampBase='https://data.ampmetropole.fr/api/explore/v2.1/catalog/datasets/disponibilites-des-places-de-parkings';
 const regionalFeeds={
+ Marseille:ampBase+'/records?limit=100',
+ Lille:'https://data.lillemetropole.fr/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=mel_mobilite_et_transport:parking&outputFormat=application/json&srsName=EPSG:4326',
  Lyon:'https://download.data.grandlyon.com/files/rdata/lpa_mobilite.donnees/parking_temps_reel.json',
  Rennes:'https://data.rennesmetropole.fr/api/explore/v2.1/catalog/datasets/tco-parcsrelais-star-etat-tr/records?limit=100',
  Strasbourg:'https://data.strasbourg.eu/api/explore/v2.1/catalog/datasets/occupation-parkings-temps-reel/records?limit=100'
 };
+const regionalPause=new Map();
+async function verifyRegionalResponse(city,response){
+ if(response.status===429){
+  const limit=await response.json().catch(()=>({}));
+  const reset=Date.parse(limit?.reset_time);
+  const now=Date.now();
+  regionalPause.set(city,reset>now&&reset<=now+86400000?reset:now+900000);
+  throw Error('quota');
+ }
+ if(!response.ok)throw Error('HTTP '+response.status);
+}
 export function loadRegional(city,fetcher=fetch){
  return Promise.allSettled([(async()=>{
+  if(regionalPause.get(city)>Date.now())throw Error('quota');
   const response=await fetcher(regionalFeeds[city],{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:AbortSignal.timeout(10000)});
-  if(!response.ok)throw Error('HTTP '+response.status);
+  await verifyRegionalResponse(city,response);
   const doc=await response.json();
-  const raw=city==='Lyon'?doc:doc.results;
-  if(!Array.isArray(raw)||!raw.length||(city!=='Lyon'&&doc.total_count!==raw.length))throw Error('Flux incomplet');
-  const rows=raw.map(r=>normalizeRegional(city,r));
+  let processed=NaN;
+  if(city==='Marseille'){
+   const meta=await fetcher(ampBase,{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:AbortSignal.timeout(8000)});
+   await verifyRegionalResponse(city,meta);
+   processed=Date.parse((await meta.json()).metas?.default?.data_processed);
+  }
+  const raw=city==='Lyon'?doc:city==='Lille'?doc.features:doc.results;
+  const total=city==='Lille'?doc.numberMatched:doc.total_count;
+  if(!Array.isArray(raw)||!raw.length||(city!=='Lyon'&&total!==raw.length))throw Error('Flux incomplet');
+  const rows=raw.filter(r=>city!=='Marseille'||r.commune==='MARSEILLE').map(r=>normalizeRegional(city,r,Date.now(),processed));
   if(rows.some(r=>!r)||new Set(rows.map(r=>r.id)).size!==rows.length)throw Error('Identifiants ambigus');
   return rows;
  })()]);

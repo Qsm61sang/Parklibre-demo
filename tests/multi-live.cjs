@@ -6,13 +6,20 @@ const assert=require('node:assert/strict');
   try{
    const p=await browser.newPage({viewport:{width:320,height:568},hasTouch:true,isMobile:true});
    const errors=[];
+   if(process.env.RENNES_QUOTA)await p.route('https://data.rennesmetropole.fr/**',route=>route.fulfill({status:429,json:{}}));
    p.on('pageerror',e=>errors.push(e.message));
    p.setDefaultTimeout(20000);
    await p.goto(process.env.BASE,{waitUntil:'domcontentloaded'});
    await p.waitForFunction(()=>navigator.serviceWorker.controller);
    const city=p.locator('#live-city');
-   for(const name of ['Lyon','Rennes','Strasbourg','Bordeaux','Nantes']){
+   for(const name of ['Lille','Marseille','Lyon','Rennes','Strasbourg','Bordeaux','Nantes']){
     await city.selectOption(name);
+    if(name==='Rennes'&&process.env.RENNES_QUOTA){
+     await p.locator('#live-state').filter({hasText:'Quota du fournisseur'}).waitFor();
+     assert(await p.isDisabled('#live-best'));
+     console.log(engine.name(),'Rennes 429 simulé OK');
+     continue;
+    }
     await p.locator('#live-state').filter({hasText:'relevés'}).waitFor();
     console.log(engine.name(),await p.locator('#live-info').innerText());
     await p.locator('#compare-button').tap();

@@ -2,12 +2,12 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-s9JgYLrC8tSHlQuS19bed+09DyemRB1ZZZaq892R0L6F7OP1vtX5Si/RKAnnW3ZP'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-ityb9lmJlY7M1YncWBr1R7OyDkUyqf0EIHPoF+vTOX1CmFj6HgZIjgg7VJ3f6/es'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-njGhar2itk846MJBcs6YFCB/5n40j13RTQM7cj7uDGuYq+b8XuaGvhMs0L02mkKC'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-ityb9lmJlY7M1YncWBr1R7OyDkUyqf0EIHPoF+vTOX1CmFj6HgZIjgg7VJ3f6/es'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="referrer" content="no-referrer">
-<title>ParkLibre V0.9.8 BÊTA</title>
+<title>ParkLibre V0.9.9 BÊTA</title>
 <link rel="icon" href="./favicon.ico" type="image/x-icon" sizes="64x64">
 <link rel="stylesheet" href="./vendor/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H">
 <link rel="stylesheet" href="./vendor/MarkerCluster.css" integrity="sha384-pmjIAcz2bAn0xukfxADbZIb3t8oRT9Sv0rvO+BR5Csr6Dhqq+nZs59P0pPKQJkEV">
@@ -280,7 +280,7 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
 <body>
 <div class="app">
 <header>
- <div class="top"><div><h1>Park<span>Libre</span></h1><p class="muted">Ne tourne plus en rond</p></div><span class="version">V0.9.8 BÊTA</span></div>
+ <div class="top"><div><h1>Park<span>Libre</span></h1><p class="muted">Ne tourne plus en rond</p></div><span class="version">V0.9.9 BÊTA</span></div>
  <div id="filter-home">
  <div id="choices">
  <div class="filters">
@@ -360,7 +360,8 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
  </section>
  <section class="view-panel" id="compare-panel" aria-labelledby="compare-title" hidden>
   <div class="panel-heading"><h2 id="compare-title" tabindex="-1">Comparer les parkings</h2><button class="icon-button" data-map aria-label="Retour à la carte">×</button></div>
-  <details id="live-compare" hidden><summary>Live Nantes · maintenant</summary><p class="muted" id="live-origin"></p><label>Trier par <select id="live-sort"><option value="smart">Compromis</option><option value="budget">Compromis avec prix</option><option value="free">Le plus de places</option><option value="distance">Le plus proche</option><option value="price">Le moins cher vérifié</option></select></label><div class="results" id="live-list"></div></details>
+  <button id="destination-clear" class="secondary" hidden>Ne plus utiliser la destination</button>
+  <details id="live-compare"  hidden><summary>Live Nantes · maintenant</summary><p class="muted" id="live-origin"></p><label>Trier par <select id="live-sort"><option value="smart">Compromis</option><option value="budget">Compromis avec prix</option><option value="free">Le plus de places</option><option value="distance">Le plus proche</option><option value="price">Le moins cher vérifié</option></select></label><div class="results" id="live-list"></div></details>
   <label class="compare-duration">Durée <select id="compare-duration"></select></label>
   <label class="compare-duration">Trier par <select id="compare-sort"><option value="price">Prix croissant</option><option value="distance">Distance</option></select></label>
   <label class="compare-duration">Arrivée locale <input type="time" id="compare-arrival" aria-describedby="arrival-help"></label>
@@ -575,12 +576,22 @@ function announce(id,message,loading = false){
  el.classList.toggle('loading',loading);
 }
 
+// Memory only. Explicit GPS use or moving outside the destination area resets it.
+let destination;
+function routeOrigin(fallback){
+ return destination?.coords || gpsCoords || fallback || map.getCenter();
+}
+function resetDestination(){
+ destination=undefined;
+ byId('destination-clear').hidden=true;
+}
 let sheetOrigin;
 function distanceLabel(item,origin){
- return displayDistance(map.distance(gpsCoords || origin || map.getCenter(),item.coords));
+ return displayDistance(map.distance(routeOrigin(origin),item.coords));
 }
 
 function originLabel(){
+ if(destination)return 'À vol d’oiseau depuis '+destination.label+'.';
  if(!gpsCoords) return 'À vol d’oiseau depuis le centre de la carte.';
  return 'À vol d’oiseau depuis ta position GPS.'+(gpsAccuracy ? ' Précision estimée à '+gpsAccuracy+' m.' : '');
 }
@@ -1589,6 +1600,7 @@ async function checkOfflineShellConnection(){
 }
 
 map.on('moveend',()=>{
+ if(destination && map.distance(destination.coords,map.getCenter())>20000)resetDestination();
  if(restoredView && (currentSector()!==restoredView.sector ||
    map.distance(map.getCenter(),restoredView.sector.split(':')[0].split(',').map(Number))>8)) restoredView=undefined;
  updateSheetDistance();
@@ -1704,6 +1716,7 @@ function locate(){
  announce('gpsStatus','Recherche de ta position…',true);
  navigator.geolocation.getCurrentPosition(position=>{
   if(id !== gpsRequest) return;
+  resetDestination();
   gpsCoords = [position.coords.latitude,position.coords.longitude];
   gpsAccuracy=Number.isFinite(position.coords.accuracy) && position.coords.accuracy>0 ? Math.ceil(position.coords.accuracy) : undefined;
   positionMarker?.remove();
@@ -1740,7 +1753,7 @@ byId('forget-gps').addEventListener('click',()=>{
 
 function nearest(focus = true){
  showView('nearest',focus);
- if(focus && gpsCoords && (map.distance(gpsCoords,map.getCenter())>100 || map.getZoom()<15)){
+ if(focus && !destination && gpsCoords && (map.distance(gpsCoords,map.getCenter())>100 || map.getZoom()<15)){
   map.setView(gpsCoords.map(v=>Number(v.toFixed(3))),17,{animate:false});
   clearTimeout(areaTimer);
   loadCurrentArea(refreshPending);
@@ -1748,7 +1761,7 @@ function nearest(focus = true){
   byId('nearestOrigin').textContent='Recherche autour de ta position GPS…';
   return;
  }
- const origin = gpsCoords || map.getCenter();
+ const origin = routeOrigin();
  const items = [...parkings,...streets].filter(matchesFilters).map(item=>({item,distance:map.distance(origin,item.coords)}))
   .sort((a,b)=>a.distance-b.distance).slice(0,5);
  byId('nearestOrigin').textContent = originLabel()+' Parmi les résultats chargés autour de la carte.';
@@ -1764,6 +1777,11 @@ function nearest(focus = true){
  }
 }
 
+byId('destination-clear').onclick=()=>{
+ resetDestination();
+ renderComparison();
+ window.dispatchEvent(new Event('parking-origin'));
+};
 const address = byId('address');
 const suggestionCache = new Map();
 let searchTimer;
@@ -1792,6 +1810,8 @@ function selectAddress(item){
  announce('searchStatus','');
  address.value = item.label;
  showView('map',false);
+ destination={coords:item.coords.slice(),label:item.label};
+ byId('destination-clear').hidden=false;
  focusDestination(item.coords);
  if(!saved) announce('gpsStatus','Historique enregistré pour cette session uniquement.');
 }
@@ -2029,7 +2049,7 @@ function comparisonHours(value){
 function renderComparison(){
  byId("arrival-help").textContent=currentSector().endsWith(":lyon")?"Lyon · Aucun calcul entre deux plages tarifaires LPA. Vérifie les forfaits et jours fériés.":"Heure locale du parking. Vérifie les forfaits et jours fériés.";
  const duration = Number(byId('compare-duration').value);
- const origin = gpsCoords || map.getCenter();
+ const origin = routeOrigin();
  const arrival=byId('compare-arrival').value;
  const stay=plannedStay(byId('compare-date').value,arrival,duration);
  const status=byId('stay-status');
@@ -2291,6 +2311,6 @@ if('serviceWorker' in navigator && !loadedFromOfflineShell){
 }
 
 </script>
-<script type="module" src="./parklibre-live-start.mjs?v=098"></script>
+<script type="module" src="./parklibre-live-start.mjs?v=099"></script>
 </body>
 </html>

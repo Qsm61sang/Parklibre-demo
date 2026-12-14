@@ -75,3 +75,26 @@ test('Lyon · un doublon ou une identité inconnue invalide le lot',async()=>{
   assert.equal(result.status,'rejected');
  }
 });
+test('Lille · date future exclue et fermeture prioritaire',()=>{
+ const f={id:'A',nom:'Test',etat:'OUVERT',nbr_libre:2,nbr_total:4,dtdate:date};
+ const read=fields=>normalizeRegional('Lille',{properties:{...f,...fields}},now);
+ assert.equal(read({}).free,2);
+ assert.equal(read({dtdate:new Date(now+1000).toISOString()}).free,null);
+ assert.equal(read({etat:'FERME'}).status,'closed');
+});
+test('Marseille · aucun comptage incertain ne devient une disponibilité',()=>{
+ const t=Date.parse('2026-12-14T11:00:00Z');
+ const m={nom:'Test',tempsreel:'True',datemajpy:'2026-12-14 12:00:00',voitureplacescapacite:10,voitureplacesdisponibles:3,voitureplacesoccupees:'7'};
+ const read=(fields,stamp=t)=>normalizeRegional('Marseille',{...m,...fields},t,stamp);
+ assert.equal(read({}).reported,3);
+ assert.equal(read({}).free,null);
+ assert.equal(read({},t-310000).status,'unknown');
+ assert.equal(read({tempsreel:'False'}).reported,null);
+ assert.equal(read({voitureplacesoccupees:'0'}).reported,null);
+});
+test('Quota · aucun deuxième appel pendant la pause',async()=>{
+ let count=0;
+ const fail=async()=>{count++;return {status:429,json:async()=>({})}};
+ for(let i=0;i<2;i++)assert.equal((await loadRegional('Rennes',fail))[0].reason.message,'quota');
+ assert.equal(count,1);
+});
