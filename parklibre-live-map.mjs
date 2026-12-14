@@ -1,10 +1,10 @@
-import {nightSites} from './live-rates.mjs?v=100rc3a';
+import {nightSites} from './live-rates.mjs?v=100rc3p';
 const sites=nightSites();
 const age=t=>{
  const minutes=Math.floor((Date.now()-t)/60000);
  return !Number.isFinite(minutes)||minutes<0?'Heure inconnue':minutes===0?'À l’instant':'Il y a '+minutes+' min';
 };
-import {loadNantes,loadBordeaux,loadRegional} from './parklibre-live.mjs?v=100rc3a';
+import {loadNantes,loadBordeaux,loadRegional} from './parklibre-live.mjs?v=100rc3p';
 
 
 const date=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',dateStyle:'short',timeStyle:'short'});
@@ -61,9 +61,15 @@ export function attachLive(map,L,base){
   if(active)startCity(true);
  }
  suggestCity();map.on('moveend',suggestCity);
+ const parisArea=()=>!city.value&&map.distance(map.getCenter(),[48.8566,2.3522])<9500;
  function updateShortcut(){
   if(active)return;
-  toggle.disabled=!city.value;
+  toggle.disabled=!city.value&&!parisArea();
+  if(parisArea()){
+   toggle.textContent='Vérifier à Paris';
+   toggle.title='Consulter les exploitants · disponibilité inconnue';
+   return;
+  }
   if(!city.value){
    toggle.textContent='Pas de direct ici';
    toggle.title='Choisis une autre ville pour voir les disponibilités';
@@ -475,6 +481,7 @@ export function attachLive(map,L,base){
  }
  city.onchange=()=>{if(!city.value)return;resetDestination();updateShortcut();if(active)startCity();else toggle.click()};
  toggle.onclick=()=>{
+  if(!active&&parisArea()){showParisChecks();return}
   active=!active;
   toggle.setAttribute('aria-pressed',String(active));
   toggle.textContent=active?'Quitter le direct':'Temps réel';

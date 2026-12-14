@@ -2,12 +2,12 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-hCgrVURPUWWbzpX5qxq7oCRY3MwcSN1gNqAlCODE0wqf6QT6FZDFonJAVxSIF9FQ'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-xDxjciTjTaT2yDMTmdhWno4crsfDqSF57o7l8BnWP3jlcCwvJ9ZEru7bYBJaM5wd'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-hjdj36yk1OPpJnrh4cufhlufwH3xDfvcry4ZFpGscjLbPFHIE3t4ldAtcCOHQU/O'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-wEEzjslf04PTL5bxOZHQzL7HMg8zRUttqzMbAwWxLgZdu1NccMBJGS9l5u9pGckZ'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="referrer" content="no-referrer">
-<title>ParkLibre V1.0 RC3a</title>
+<title>ParkLibre V1.0 RC3p</title>
 <link rel="icon" href="./favicon.ico" type="image/x-icon" sizes="64x64">
 <link rel="stylesheet" href="./vendor/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H">
 <link rel="stylesheet" href="./vendor/MarkerCluster.css" integrity="sha384-pmjIAcz2bAn0xukfxADbZIb3t8oRT9Sv0rvO+BR5Csr6Dhqq+nZs59P0pPKQJkEV">
@@ -269,6 +269,13 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
 .live-pin.shifted{isolation:isolate}
 #live-info #live-key{border:0;background:transparent;color:var(--green);padding:0 5px;min-height:24px;font-size:12px;text-decoration:underline}
 #live-time{display:inline}
+#paris-check{padding:0 14px max(16px,env(safe-area-inset-bottom));overflow:auto;overscroll-behavior:contain}
+#paris-check header{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;background:var(--panel);padding:10px 0}
+#paris-check h2{font-size:1.12rem;margin:0}
+#paris-check p{font-size:.92rem;margin:8px 0;overflow-wrap:anywhere}
+#paris-options article{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;margin:9px 0;display:grid;gap:6px}
+#paris-options button{text-align:left;padding:0;background:transparent;color:white;overflow-wrap:anywhere}
+.paris-operator{display:flex;align-items:center;justify-content:center;min-height:44px;background:#113a38;color:#8ef1c7;border-radius:12px;font-weight:650;padding:7px;text-decoration:none}
 #legend-sheet{padding:16px 18px max(16px,env(safe-area-inset-bottom))}
 #legend-sheet p{margin:8px 0}
 #legend-sheet button{width:100%}
@@ -286,7 +293,7 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
 <body>
 <div class="app">
 <header>
- <div class="top"><div><h1>Park<span>Libre</span></h1><p class="muted">Ne tourne plus en rond</p></div><span class="version">V1.0 RC3a</span></div>
+ <div class="top"><div><h1>Park<span>Libre</span></h1><p class="muted">Ne tourne plus en rond</p></div><span class="version">V1.0 RC3p</span></div>
  <div id="filter-home">
  <div id="choices">
  <div class="filters">
@@ -392,7 +399,10 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
  <div id="filter-body"></div>
  <button class="primary" id="apply-filters">Voir la carte</button>
 </dialog>
-<dialog id="legend-sheet" aria-labelledby="legend-title"><h2 id="legend-title">Lire la carte</h2><p>★ Meilleur compromis parmi les parkings disponibles. Un groupe étoilé contient ce parking.</p><p><b>P</b> indique le nombre de parkings regroupés. Le nombre en dessous additionne les places libres signalées.</p><p><b>≥</b> indique une somme partielle. Certains parkings du groupe ne donnent aucun comptage utilisable.</p><p>Vert · places signalées libres<br>0 · complet<br>! · accès limité, fermeture ou seuil de saturation<br>? · disponibilité inconnue ou périmée</p><p>Au-delà de 15 minutes ou en cas de date future, la disponibilité est inconnue. À Rennes, seules les places solistes des parcs relais STAR sont comptées. Les relevés ne garantissent pas une place à votre arrivée.</p><form method="dialog"><button class="primary">Fermer</button></form></dialog>
+<dialog id="paris-check" aria-labelledby="paris-title"><header><h2 id="paris-title">Paris · vérifier les places</h2><button class="icon-button" aria-label="Fermer" id="paris-close">×</button></header>
+<p>Disponibilités inconnues dans ParkLibre. Consulte la fiche de l’exploitant avant de partir. Le compteur peut être absent.</p>
+<p class="muted" id="paris-origin"></p><div id="paris-options"></div></dialog>
+<dialog id="legend-sheet"  aria-labelledby="legend-title"><h2 id="legend-title">Lire la carte</h2><p>★ Meilleur compromis parmi les parkings disponibles. Un groupe étoilé contient ce parking.</p><p><b>P</b> indique le nombre de parkings regroupés. Le nombre en dessous additionne les places libres signalées.</p><p><b>≥</b> indique une somme partielle. Certains parkings du groupe ne donnent aucun comptage utilisable.</p><p>Vert · places signalées libres<br>0 · complet<br>! · accès limité, fermeture ou seuil de saturation<br>? · disponibilité inconnue ou périmée</p><p>Au-delà de 15 minutes ou en cas de date future, la disponibilité est inconnue. À Rennes, seules les places solistes des parcs relais STAR sont comptées. Les relevés ne garantissent pas une place à votre arrivée.</p><form method="dialog"><button class="primary">Fermer</button></form></dialog>
 <dialog id="live-sheet" aria-labelledby="live-name"><header><h2 id="live-name"></h2><button class="icon-button" id="live-close" aria-label="Fermer la fiche">×</button></header><div id="live-detail"></div></dialog>
 <dialog id="parking-sheet" aria-labelledby="sheet-title"><article class="sheet" id="sheet-content"></article></dialog>
 <script src="./vendor/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH"></script>
@@ -602,6 +612,135 @@ function originLabel(){
  return 'À vol d’oiseau depuis ta position GPS.'+(gpsAccuracy ? ' Précision estimée à '+gpsAccuracy+' m.' : '');
 }
 
+// Paris Data · stationnement-en-ouvrage. Operator pages checked 2026-12-14.
+// These links do not establish availability or change ranking.
+const parisOperators={
+ "75112-P-101": [
+  "MEDITERRANEE",
+  "mediterranee-gare-de-lyon"
+ ],
+ "75112-P-129": [
+  "BERCY SEINE VEHICULES LEGERS",
+  "bercy-seine"
+ ],
+ "75116-P-162": [
+  "JEAN BOUIN",
+  "jean-bouin"
+ ],
+ "75108-P-107": [
+  "CHAMPS ELYSEES",
+  "champs-elysees"
+ ],
+ "75117-P-011": [
+  "CARNOT",
+  "carnot"
+ ],
+ "75117-P-035": [
+  "PORTE DE CHAMPERRET",
+  "porte-de-champerret"
+ ],
+ "75113-P-120": [
+  "CHARLETY COUBERTIN",
+  "charlety-coubertin"
+ ],
+ "75101-P-008": [
+  "LES HALLES ST EUSTACHE",
+  "les-halles-st-eustache"
+ ],
+ "75106-P-057": [
+  "SAINT SULPICE",
+  "saint-sulpice"
+ ],
+ "75105-P-084": [
+  "MAUBERT COLLEGE DES BERNARDINS",
+  "maubert-college-des-bernardins"
+ ],
+ "75104-P-007": [
+  "HOTEL DE VILLE",
+  "hotel-de-ville"
+ ],
+ "75117-P-072": [
+  "MAIRIE DU 17 EME",
+  "mairie-du-17eme"
+ ],
+ "75115-P-049": [
+  "PORTE DE VERSAILLES",
+  "porte-de-versailles"
+ ],
+ "75116-P-022": [
+  "PORTE D AUTEUIL",
+  "porte-dauteuil"
+ ],
+ "75104-P-116": [
+  "RIVOLI SEBASTOPOL",
+  "rivoli-sebastopol"
+ ],
+ "75108-P-030": [
+  "MADELEINE TRONCHET",
+  "madeleine-tronchet"
+ ],
+ "75112-P-047": [
+  "REUILLY DIDEROT",
+  "reuilly-diderot"
+ ],
+ "75105-P-077": [
+  "LAGRANGE MAUBERT",
+  "lagrange-maubert"
+ ],
+ "75108-P-014": [
+  "SAINT AUGUSTIN",
+  "st-augustin-bergson"
+ ],
+ "75108-P-031": [
+  "HAUSSMANN BERRI",
+  "haussmann-berri"
+ ],
+ "75107-P-042": [
+  "BAC MONTALEMBERT",
+  "bac-montalembert"
+ ],
+ "75108-P-020": [
+  "GEORGE V",
+  "george-v"
+ ],
+ "75115-P-021": [
+  "MAIRIE DU 15 EME LECOURBE",
+  "mairie-du-15eme-lecourbe"
+ ],
+ "75104-P-124": [
+  "BAUDOYER",
+  ""
+ ]
+};
+function parisOperator(item){
+ if(!item.id?.startsWith('paris:')||item.excluded)return;
+ const entry=parisOperators[item.id.slice(6)];
+ if(!Array.isArray(entry)||entry[0]!==item.name)return;
+ const link=document.createElement('a');
+ link.className='paris-operator';
+ link.href=entry[1]?'https://www.saemes.fr/fr/parking/parking-'+entry[1]:'https://realpark.fr/parking/baudoyer.html';
+ link.textContent=entry[1]?'Consulter Saemes ↗':'Consulter Realpark ↗';
+ link.target='_blank';link.rel='noopener noreferrer';
+ link.setAttribute('aria-label',link.textContent+' · '+item.name);
+ return link;
+}
+function showParisChecks(){
+ const dialog=byId('paris-check'),list=byId('paris-options');
+ const origin=routeOrigin();
+ const matches=parkings.map(item=>({item,link:parisOperator(item)})).filter(x=>x.link)
+  .map(x=>({...x,d:map.distance(origin,x.item.coords)})).sort((a,b)=>a.d-b.d);
+ byId('paris-origin').textContent=matches.length+' fiches exploitants · '+originLabel();
+ list.replaceChildren();
+ if(!matches.length)list.textContent='Aucune fiche reliée dans cette zone. Vérifie le chargement de la carte.';
+ for(const {item,link,d} of matches){
+  const card=document.createElement('article');
+  const open=button(item.name+' · '+displayDistance(d)+' ›',()=>{dialog.close();parkingDetails(item,origin)});
+  card.append(open,link);
+  list.append(card);
+ }
+ byId('paris-close').onclick=()=>dialog.close();
+ dialog.showModal();dialog.scrollTop=0;
+}
 function parkingDetails(item,origin){
  sheetOrigin=origin || (sheet.open && selectedParking?.id===item.id ? sheetOrigin : map.getCenter());
  item=visibleTariff(item);
@@ -681,10 +820,9 @@ function parkingDetails(item,origin){
  link.textContent = item.source || (item.id?.startsWith('paris:') ? 'Paris Data' : 'OpenStreetMap');
  const antibes=item.id?.startsWith('antibes:');
  provenance.append(antibes ? 'Source : ' : 'Source · ',link);
- if(item.id==='paris:75105-P-077' || item.id==='paris:75106-P-057' || item.id.startsWith('naolib:')){
+ if(item.id.startsWith('naolib:')){
   const operator=link.cloneNode();
-  operator.href=item.id.startsWith('naolib:') ? 'https://naolib.fr/fr/tarifs/stationnement' :
-   'https://www.saemes.fr/fr/parking/parking-'+(item.id==='paris:75105-P-077' ? 'lagrange-maubert' : 'saint-sulpice');
+  operator.href='https://naolib.fr/fr/tarifs/stationnement';
   operator.textContent='Vérifier auprès de l’exploitant';
   provenance.append(' · ',operator);
  }
@@ -755,7 +893,10 @@ function parkingDetails(item,origin){
   favorite.setAttribute('aria-pressed',String(saved));
  }
  updateFavoriteButton();
- body.append(distance,facts,note,provenance,favorite,feedback,tariffs);
+ body.append(distance,facts,note);
+ const check=parisOperator(item);
+ if(check)body.append(check);
+ body.append(provenance,favorite,feedback,tariffs);
 
  const routes = document.createElement('div');
  routes.className = 'routes';
@@ -2320,6 +2461,6 @@ if('serviceWorker' in navigator && !loadedFromOfflineShell){
 }
 
 </script>
-<script type="module" src="./parklibre-live-start.mjs?v=100rc3a"></script>
+<script type="module" src="./parklibre-live-start.mjs?v=100rc3p"></script>
 </body>
 </html>

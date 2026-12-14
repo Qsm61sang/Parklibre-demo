@@ -22,7 +22,7 @@ async function run(engine){
  await page.goto(process.env.BASE||'http://127.0.0.1:8797/',{waitUntil:'domcontentloaded'});
  const toggle=page.locator('#live-toggle');
  assert.equal(await page.inputValue('#live-city'),'');
- assert(await toggle.isDisabled());
+ assert.equal(await toggle.innerText(),'Vérifier à Paris');
  await page.selectOption('#live-city','Nantes');
  await page.locator('#live-state').filter({hasText:'relevés'}).waitFor();
  await page.waitForTimeout(600);
