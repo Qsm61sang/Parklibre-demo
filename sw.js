@@ -2,10 +2,10 @@
 
 const scope = new URL(self.registration.scope);
 const cachePrefix = 'parklibre-shell:'+scope.pathname+':';
-const cacheName = cachePrefix+'v091-premium-1';
+const cacheName = cachePrefix+'v092-smart-1';
 const shell = [
  './','./index.html','./favicon.ico','./data-policy.js','./parking-model.js','./static-data.js','./offline-map.js',
- './parklibre-live.mjs','./parklibre-live-map.mjs','./parklibre-live-start.mjs',
+ './live-rates.mjs','./parklibre-live.mjs','./parklibre-live-map.mjs','./parklibre-live-start.mjs',
  './sources.html','./vendor/leaflet.js','./vendor/leaflet.css','./vendor/leaflet.markercluster.js',
  './vendor/MarkerCluster.css','./vendor/MarkerCluster.Default.css',
  './vendor/images/layers.png','./vendor/images/layers-2x.png','./vendor/images/marker-icon.png',
@@ -39,7 +39,7 @@ async function offlineDocument(cache){
  const liveTag='<script type="module" src="./parklibre-live-start.mjs"></script>';
  if(!html.includes(liveTag)) throw new Error('Entrée Live absente');
  const liveParts=[];
- for(const file of ['./parklibre-live.mjs','./parklibre-live-map.mjs','./parklibre-live-start.mjs']){
+ for(const file of ['./live-rates.mjs','./parklibre-live.mjs','./parklibre-live-map.mjs','./parklibre-live-start.mjs']){
   const asset=await cache.match(new URL(file,scope));
   if(!asset) throw new Error('Module Live absent');
   liveParts.push((await asset.text()).replace(/^import .*;\r?\n/gm,'').replace(/^export (?=(async )?function )/gm,''));

@@ -1,0 +1,25 @@
+# Smart Live 0.9.2 — démonstration
+
+## Nantes
+
+L'indicateur P compte les parkings. La seconde ligne additionne uniquement les places des relevés exploitables. ≥ indique un total partiel et ? une absence de comptage utilisable. Le minimum concerne les relevés reçus à des instants différents. Il ne garantit aucune place à l'arrivée.
+
+Le bouton Plus proche utilise la position GPS déjà accordée ou le centre de la carte. La distance est mesurée à vol d'oiseau. Les disponibilités sont celles du moment, indépendantes des champs de planification.
+
+Le mode Compromis classe les parkings disponibles par somme des rangs sur chaque critère, ce qui donne le même ordre que la moyenne. Les distances courtes et les grands nombres de places sont préférés. Le prix le plus bas entre dans la comparaison seulement si tous les parkings disponibles ont un prix vérifié. Le mode Prix vérifié permet de privilégier les tarifs connus. Les égalités sont départagées par la distance.
+
+La commande python scripts/live-rates.py extrait uniquement les grilles nocturnes retenues des lots Naolib. Le rapprochement impose le flux public, un identifiant explicitement associé, le même nom normalisé et moins d'un mètre entre les coordonnées. Les identifiants figurent dans le script. Les tarifs sont conditionnés par naolibNight pour la prochaine minute et la durée sélectionnée. L'échéance reste le 1er janvier 2027, heure de Paris. Les associations ambiguës sont exclues.
+
+[Tarifs Naolib](https://www.data.gouv.fr/datasets/tarifs-horaires-des-parkings-publics-et-parkings-relais-naolib-de-nantes-metropole) · [Flux Nantes Métropole](https://data.nantesmetropole.fr/explore/dataset/244400404_parkings-publics-nantes-disponibilites/)
+
+## Recherche du 14 décembre 2026
+
+Aucune des sources ci-dessous n'est interrogée par l'application.
+
+- [Bordeaux](https://datahub.bordeaux-metropole.fr/api/explore/v2.1/catalog/datasets/st_park_p/records?limit=100) — Licence Ouverte. 100 fiches. Contrôler que mdate date bien la mesure de libres et vérifier les valeurs de connecte.
+- [Strasbourg](https://data.strasbourg.eu/api/explore/v2.1/catalog/datasets/occupation-parkings-temps-reel/records?limit=100) — Licence Ouverte Etalab. 36 lignes. Exemple de ts postérieur à l'heure UTC de collecte. Vérifier le fuseau sans corriger arbitrairement l'heure.
+- [Rennes](https://data.rennesmetropole.fr/api/explore/v2.1/catalog/datasets/export-api-parking-citedia/records?limit=30) — ODbL. 10 lignes avec free, sans horodatage individuel observé.
+- [Montpellier](https://data.montpellier3m.fr/dataset/disponibilite-des-places-dans-les-parkings-de-montpellier-mediterranee-metropole) — ODbL. API temps réel et historique annoncés. Accès direct sans clé à confirmer.
+- [Lille](https://data.lillemetropole.fr/geoserver/ogc/features/v1/collections/dsp_ilevia:parking_relais/items?f=application%2Fgeo%2Bjson&limit=100) — 12 parcs relais. Tous les nb_places_dispo étaient nuls au sens JSON. Licence à confirmer.
+- [Toulouse](https://data.toulouse-metropole.fr/api/explore/v2.1/catalog/datasets/parcs-de-stationnement/records?limit=100) — 23 fiches d'inventaire. Aucun compteur de disponibilité identifié dans ce lot.
+- [Paris](https://opendata.paris.fr/explore/dataset/stationnement-en-ouvrage/) — aucun flux de comptage validé dans les résultats consultés du catalogue Paris Data et de data.gouv.fr.

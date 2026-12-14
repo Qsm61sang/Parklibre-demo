@@ -38,8 +38,25 @@ async function run(engine){
   assert(sizes[1]<=1);
  }
  await page.setViewportSize({width:320,height:568});
+ if(!process.env.REAL){
+  assert(await page.locator('.live-pin.group b').count());
+  await page.locator('#live-only').tap();
+  assert.equal(await page.locator('#live-only').getAttribute('aria-pressed'),'true');
+  await page.locator('#compare-button').tap();
+  await page.waitForFunction(()=>document.querySelector('#live-list button'));
+  const visible=await page.locator('#live-list button').allTextContents();
+  assert(visible.length&&visible.every(row=>row.includes('places libres')));
+  await page.locator('#compare-panel [data-map]').tap();
+  await page.locator('#live-only').tap();
+  await page.locator('#live-near').tap();
+  await page.locator('.leaflet-popup-content').waitFor();
+  assert.match(await page.locator('.leaflet-popup-content').innerText(),/9 places libres/);
+ }
  await page.locator('#compare-button').tap();
- await page.locator('#live-compare summary').tap();
+ assert(await page.locator('#live-compare').evaluate(x=>x.open));
+ await page.selectOption('#live-sort','price');
+ console.log('price',await page.locator('#live-list button').first().innerText());
+ await page.selectOption('#live-sort','free');
  const buttons=page.locator('#live-list button');
  await buttons.first().waitFor();
  if(!process.env.REAL){
