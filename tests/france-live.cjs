@@ -76,11 +76,13 @@ async function run(engine){
   assert.equal(await p.inputValue('#live-sort'),'smart');
   assert(await p.isDisabled('#live-best'));
   assert.equal(loads,1);
-  await p.selectOption('#live-city','Lille');
-  await p.waitForFunction(()=>document.querySelector('#live-state').textContent.includes('28 parkings · flux indisponible'));
-  assert.match(await p.innerText('#live-counts'),/28 inconnus/);
-  assert(await p.isDisabled('#live-best'));
-  assert(await p.isDisabled('#live-near'));
+  for(const [city,count] of [['Lille',29],['Poitiers',7],['Strasbourg',36]]){
+   await p.selectOption('#live-city',city);
+   await p.waitForFunction(n=>document.querySelector('#live-state').textContent===n+' parkings · flux indisponible',count);
+   assert((await p.innerText('#live-counts')).includes(count+' inconnus'));
+   assert(await p.isDisabled('#live-best'));
+   assert(await p.isDisabled('#live-near'));
+  }
   assert.deepEqual(errors,[]);
   console.log(engine.name(),'budget + changement de ville + complet OK');
  }finally{await browser.close()}

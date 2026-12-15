@@ -247,7 +247,7 @@ test('MEL · une réponse réduite ne restaure aucun ancien comptage',async()=>{
  const properties={id:'LIL0001',nom:'République',dtdate:date,etat:'OUVERT',nbr_libre:2,nbr_total:4,latitude:50.63,longitude:3.06};
  const doc={timeStamp:new Date(now-60000).toISOString(),numberMatched:1,features:[{properties}]};
  const [batch]=await loadRegional('Lille',async()=>({ok:true,json:async()=>doc}));
- assert.equal(batch.value.filter(p=>p.inventoryOnly).length,27);
+ assert.equal(batch.value.filter(p=>p.inventoryOnly).length,28);
  assert(batch.value.every(p=>p.free===null&&p.status==='unknown'));
  assert(batch.value[0].invalidClock);
  assert.equal(batch.value[0].publicationTime,Date.parse(doc.timeStamp));
@@ -267,4 +267,23 @@ test('Poitiers · distinguer un lieu absent de la carte d’un parking complet',
  assert.deepEqual(batch.value.unlocated,['B']);
  assert.equal(batch.value.length,1);
  assert.equal(batch.value[0].free,2);
+});
+
+import {siteInventory} from '../parklibre-live.mjs';
+test('RC36 · aucun comptage dans les emplacements de secours',()=>{
+ for(const [city,n] of [['Lille',29],['Poitiers',7],['Strasbourg',36]]){
+  const sites=siteInventory(city);
+  assert.equal(new Set(sites.map(s=>s.id)).size,n);
+  assert(sites.every(s=>s.inventoryOnly&&s.status==='unknown'&&s.free===null&&s.updatedAt===null));
+ }
+ assert.deepEqual(siteInventory('Lyon'),[]);
+});
+test('Strasbourg · ne pas réactiver un relevé postérieur à sa réponse HTTP',async()=>{
+ const row={idsurfs:'X',nom_parking:'Test',etat:1,etat_descriptif:'Ouvert',ts:new Date(Date.now()-60000).toISOString(),libre:5,total:10,taux_occup:0.5};
+ const read=async offset=>{
+  const [batch]=await loadRegional('Strasbourg',async()=>({ok:true,headers:new Headers({Date:new Date(Date.parse(row.ts)+offset).toUTCString()}),json:async()=>({total_count:1,results:[row]})}));
+  return batch.value[0];
+ };
+ assert.equal((await read(-10000)).free,null);
+ assert.equal((await read(10000)).free,5);
 });
