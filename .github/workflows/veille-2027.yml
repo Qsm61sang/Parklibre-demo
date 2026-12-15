@@ -15,8 +15,8 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          # Référence RC29 et contrôles validés. Actualiser après revue des nouvelles grilles.
-          ref: 3f365c7ca591556bca4f20a185305ce8398703b0
+          # Référence RC37 (14 durées Paris) et contrôles validés. Actualiser après revue des nouvelles grilles.
+          ref: 8fe91acc4e6618095fd6795db983b964c33613fb
           persist-credentials: false
       - run: python3 tests/price_guard_test.py
       - run: python3 scripts/price_guard.py --report
