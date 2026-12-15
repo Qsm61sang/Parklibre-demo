@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-srba3QhfUEUtkROsXbOSxuscLFFvO/zD/uw6PsAEM66ew3nEw0TgE4aaTeBYTUIJ'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-KYUAKwof3dVLWFbu+n/KqdiEeq8QjE86gF7RqHJvg7S/i7MJ2RNg9K2IAgGEmzRA'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-Qxx16xkUMnj3foIrcCXWpXb9BV33qtVOCkIIY2S3v6J6BWyoIfSQxU+shj39RFua'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-KYUAKwof3dVLWFbu+n/KqdiEeq8QjE86gF7RqHJvg7S/i7MJ2RNg9K2IAgGEmzRA'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="./park-180.png">
 <meta name="apple-mobile-web-app-title" content="ParkLibre">
 <meta name="mobile-web-app-capable" content="yes">
-<title>ParkLibre V1.0 RC30</title>
+<title>ParkLibre V1.0 RC31</title>
 <link rel="icon" href="./favicon.ico" type="image/x-icon" sizes="64x64">
 <link rel="stylesheet" href="./vendor/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H">
 <link rel="stylesheet" href="./vendor/MarkerCluster.css" integrity="sha384-pmjIAcz2bAn0xukfxADbZIb3t8oRT9Sv0rvO+BR5Csr6Dhqq+nZs59P0pPKQJkEV">
@@ -372,7 +372,7 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
 <body>
 <div class="app">
 <header>
- <div class="top"><div><h1>Park<span>Libre</span></h1><p class="muted">Ne tourne plus en rond</p></div><button id="car-open" aria-label="Ma voiture">Ma voiture</button><span class="version">V1.0 RC30</span></div>
+ <div class="top"><div><h1>Park<span>Libre</span></h1><p class="muted">Ne tourne plus en rond</p></div><button id="car-open" aria-label="Ma voiture">Ma voiture</button><span class="version">V1.0 RC31</span></div>
  <div id="filter-home">
  <div id="choices">
  <div class="filters">
@@ -434,7 +434,7 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
  </section>
  <section class="view-panel" id="settings-panel" aria-labelledby="settings-title" hidden>
   <div class="panel-heading"><h2 id="settings-title" tabindex="-1">Réglages</h2><button class="icon-button" data-map aria-label="Retour à la carte">×</button></div>
-  <details id="install-guide"><summary>Installer ParkLibre · RC30</summary>
+  <details id="install-guide"><summary>Installer ParkLibre · RC31</summary>
    <p>Sur iPhone, ouvre le site dans Safari puis choisis Partager et Sur l’écran d’accueil. Active le mode app web si proposé.</p>
    <p>Sur Android, ouvre le menu de Chrome puis Installer l’application ou Ajouter à l’écran d’accueil.</p>
    <p class="muted">Démo temporaire. Une installation peut avoir son propre stockage. Vérifie tes favoris et ta voiture avant de fermer le navigateur.</p>
@@ -750,6 +750,11 @@ rememberHistory.addEventListener('change',()=>{
 });
 window.addEventListener('storage',event=>{
  if(event.key===preferenceKey || event.key===null) rememberHistory.checked=event.newValue==='true';
+ if(event.key===storageKeys.favorites || event.key===null){
+  favorites=readLocal('favorites');
+  renderFavorites();
+  if(sheet.open && selectedParking)updateFavoriteButton(byId('sheet-favorite'),selectedParking);
+ }
  if(event.key===storageKeys.history || event.key===null){
   historyItems=readLocal('history');
   renderHistory();
@@ -1034,6 +1039,11 @@ function tariffReview(item){
  }
  return PARKLIBRE_DATA.indications[item.tariffState];
 }
+function updateFavoriteButton(favorite,item){
+  const saved = favorites.some(p=>p.id === item.id);
+  favorite.textContent = saved ? '★ Favori enregistré' : '☆ Ajouter aux favoris';
+  favorite.setAttribute('aria-pressed',String(saved));
+ }
 function parkingDetails(item,origin,quote){
  sheetQuote=quote;
  sheetOrigin=origin || (sheet.open && selectedParking?.id===item.id ? sheetOrigin : map.getCenter());
@@ -1178,15 +1188,11 @@ function parkingDetails(item,origin,quote){
   const saved = favorites.some(p=>p.id === item.id);
   favorites = saved ? favorites.filter(p=>p.id !== item.id) : [...favorites,favoriteSnapshot(item)];
   feedback.textContent = writeLocal('favorites',favorites) ? '' : 'Stockage indisponible. Modification valable pour cette session.';
-  updateFavoriteButton();
+  updateFavoriteButton(favorite,item);
   renderFavorites();
  });
- function updateFavoriteButton(){
-  const saved = favorites.some(p=>p.id === item.id);
-  favorite.textContent = saved ? '★ Favori enregistré' : '☆ Ajouter aux favoris';
-  favorite.setAttribute('aria-pressed',String(saved));
- }
- updateFavoriteButton();
+ favorite.id='sheet-favorite';
+ updateFavoriteButton(favorite,item);
  if(closureNotice(item)){
   note.className='rate-deadline';
   note.textContent='Saemes a signalé une fermeture temporaire pour raisons techniques le 14/12/2026 (date de consultation). Vérifie la réouverture auprès de Saemes.';
@@ -1480,6 +1486,12 @@ async function fetchJSON(url,signal,timeout = 9500,expectOverpass = false,gunzip
   const options = {signal:attempt.signal,headers:{Accept:'application/json'}};
   if(new URL(url).hostname === 'ovp.dresel.systems') options.referrerPolicy = 'strict-origin';
   const endpoint = new URL(url);
+  // Keep search strings and area queries out of the browser HTTP cache.
+  if(endpoint.origin!==location.origin){
+   options.credentials='omit';
+   options.cache='no-store';
+   options.referrerPolicy??='no-referrer';
+  }
   const retryKey = endpoint.hostname === 'ovp.dresel.systems' || endpoint.hostname.startsWith('overpass')
    ? '' : endpoint.hostname+endpoint.pathname;
   if((sourceRetryAt.get(retryKey) || 0)>Date.now()) throw new Error('pause avant réessai');
@@ -3184,6 +3196,6 @@ if('serviceWorker' in navigator && !loadedFromOfflineShell){
 }
 
 </script>
-<script type="module" src="./parklibre-live-start.mjs?v=100rc30"></script>
+<script type="module" src="./parklibre-live-start.mjs?v=100rc31"></script>
 </body>
 </html>
