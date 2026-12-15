@@ -11,15 +11,32 @@ function timestamp(value){
 }
 function fields(line){
  const values=[];
- // Prefix a comma so an empty first column always consumes input.
- line=','+line;
- const field=/,(?:"((?:[^"]|"")*)"|([^",]*))(?=,|$)/y;
- while(field.lastIndex<line.length){
-  const m=field.exec(line);
-  if(!m)throw Error('CSV invalide');
-  values.push((m[1]??m[2]).replaceAll('""','"').trim());
+ let i=0;
+ for(;;){
+  let value='';
+  if(line[i]==='"'){
+   i++;
+   while(true){
+    const end=line.indexOf('"',i);
+    if(end<0)throw Error('Guillemet manquant');
+    value+=line.slice(i,end);
+    i=end+1;
+    if(line[i]!=='"')break;
+    value+='"';
+    i++;
+   }
+  }else{
+   const begin=i;
+   while(i<line.length&&line[i]!==','){
+    if(line[i]==='"')throw Error('Champ invalide');
+    i++;
+   }
+   value=line.slice(begin,i);
+  }
+  values.push(value.trim());
+  if(i===line.length)return values;
+  if(line[i++]!==',')throw Error('Séparateur invalide');
  }
- return values;
 }
 const headers={'Cache-Control':'no-store'};
 export async function onRequestGet(){
@@ -35,6 +52,8 @@ export async function onRequestGet(){
   stage='format';
   if(csv.trimStart().startsWith('<')){stage='html';throw Error()}
   const lines=csv.trim().split(/\r?\n/);
+  if(!lines[0].includes(',')){stage='separator';throw Error()}
+  stage='header-quoting';
   const keys=fields(lines.shift());
   stage='header';
   if(new Set(keys).size!==keys.length||!['id','nom','ylat','xlong','date_comptage','nb_places','nb_places_disponibles'].every(k=>keys.includes(k)))throw Error();
@@ -48,12 +67,12 @@ export async function onRequestGet(){
    const r=Object.fromEntries(keys.map((k,i)=>[k,values[i]]));
    const {id,nom:name}=r;
    if(!/^17300-P-\d+$/.test(id)||!name||/camping/i.test(name))continue;
-   stage="duplicate";
+   stage='duplicate';
    if(seen.has(id))throw Error();
    seen.add(id);
    const lat=Number(r.ylat),lon=Number(r.xlong);
    if(!(lat>46.10&&lat<46.22&&lon> -1.25&&lon< -1.06))continue;
-   stage="clock";
+   stage='clock';
    const time=timestamp(r.date_comptage);
    const capacity=Number(r.nb_places),free=Number(r.nb_places_disponibles);
    const valid=time<=now&&/^\d+$/.test(r.nb_places_disponibles)&&/^\d+$/.test(r.nb_places)&&
