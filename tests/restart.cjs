@@ -55,6 +55,73 @@ async function run(engine){
   const saved=await p.evaluate(()=>readCar());
   assert.equal(saved.minutes,30);
   await p.waitForTimeout(1200);
+  if(process.env.CLEAR_MAP){
+   const b=await ctx.newPage();
+   await b.goto(url,{waitUntil:'domcontentloaded'});
+   await b.waitForFunction(()=>parkingsLoaded&&!activeLoad);
+   const errors=[];
+   for(const page of [p,b])page.on('pageerror',err=>errors.push(err.message));
+   const snapshot=()=>[storageKeys.favorites,storageKeys.history,carKey].map(k=>localStorage.getItem(k));
+   const empty=async()=>!Object.keys(localStorage).some(k=>k===areaStorageKey||k===roadStore||k.startsWith(sectorPrefix))&&
+    !sessionStorage.getItem(viewKey)&&!lastValidAreas.size&&!parkings.length&&!streets.length&&
+    !(await caches.has(tileRecoveryCache));
+   const tiles=await p.evaluate(async()=>{
+    await Promise.allSettled([...tileWrites]);
+    writeLocal('favorites',[favoriteSnapshot(parkings[0])]);
+    writeLocal('history',[{label:'Paris',coords:[48.85,2.35]}]);
+    localStorage.setItem(roadStore,'{}');
+    localStorage.setItem(areaStorageKey,'[]');
+    if(!sectorRecords().length)throw Error('Secteur de départ absent');
+    return (await (await openTileRecovery()).keys()).length;
+   });
+   assert(tiles>0);
+   const kept=await p.evaluate(snapshot);
+   assert(kept.every(Boolean));
+   await p.evaluate(()=>{
+    // Suspend a road download until the other tab clears the map.
+    window.originalFetch=fetch;
+    window.fetch=(url,options)=>String(url).includes('/wfs/')?new Promise(resolve=>{
+     window.finishRoad=()=>resolve(Response.json({features:[{geometry:{type:'LineString',coordinates:[[2,48],[2.1,48]]}}]}));
+    }):originalFetch(url,options);
+    downloadRoads();
+   });
+   await p.waitForFunction(()=>!!window.finishRoad);
+   await b.click('[data-view=settings]');
+   await b.click('#map-cleanup summary');
+   await b.click('#clear-map-data');
+   await b.waitForFunction(()=>byId('map-cleanup-status').textContent.includes('effacées'),null,{timeout:6000});
+   await p.waitForFunction(()=>!lastValidAreas.size);
+   await p.evaluate(()=>{finishRoad();window.fetch=originalFetch});
+   await p.waitForFunction(()=>!byId('delete-roads').disabled);
+   for(const page of [p,b]){
+    assert(await page.evaluate(empty));
+    assert.deepEqual(await page.evaluate(snapshot),kept);
+   }
+   await b.evaluate(()=>refresh());
+   await b.waitForFunction(()=>parkingsLoaded&&!activeLoad);
+   await b.evaluate(()=>{
+    window.realDelete=CacheStorage.prototype.delete;
+    CacheStorage.prototype.delete=async()=>{throw Error('Storage unavailable')};
+   });
+   await b.click('#clear-map-data');
+   await b.waitForFunction(()=>byId('map-cleanup-status').textContent.includes('incomplet'),null,{timeout:5000});
+   await b.evaluate(()=>{CacheStorage.prototype.delete=window.realDelete});
+   await b.click('#clear-map-data');
+   await b.waitForFunction(()=>byId('map-cleanup-status').textContent.includes('effacées'));
+   await b.waitForFunction(empty);
+   assert.deepEqual(errors,[]);
+   console.log(engine.name(),tiles,'fichiers effacés, deux onglets et rechargement OK');
+   await ctx.close();
+   await new Promise(resolve=>{server.close(resolve);server.closeAllConnections()});
+   ctx=await open();
+   const q=await ctx.newPage();
+   await q.goto(url,{waitUntil:'domcontentloaded',timeout:12000});
+   assert(await q.evaluate(()=>offline));
+   assert(await q.evaluate(empty));
+   assert.deepEqual(await q.evaluate(snapshot),kept);
+   console.log(engine.name(),'réouverture hors ligne sans secteur, données personnelles conservées');
+   return;
+  }
   if(process.env.ANGERS)console.log('boundary in memory / disk',await p.evaluate(()=>{
    const disk=JSON.parse(localStorage.getItem(sectorPrefix+currentSector()));
    return [sectorView(currentSector()),new Map(disk.entries).get('osm').view]
