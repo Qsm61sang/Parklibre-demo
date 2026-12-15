@@ -15,9 +15,12 @@ function readRoads(){
  }catch{}
 }
 
+let roadDownload;
 async function downloadRoads(){
  const action=byId('save-roads');
- if(action.disabled) return;
+ if(action.disabled||cleaningMap) return;
+ roadDownload=new AbortController();
+ const {signal}=roadDownload;
  const [lat,lon]=areaCenter(map.getCenter());
  const box=[lon-.012,lat-.008,lon+.012,lat+.008].map(v=>v.toFixed(4));
  const params=new URLSearchParams({
@@ -29,7 +32,7 @@ async function downloadRoads(){
  byId('delete-roads').disabled=true;
  announce('roads-status','Téléchargement du plan IGN…',true);
  try{
-  const data=await fetchJSON('https://data.geopf.fr/wfs/ows?'+params,new AbortController().signal,15000);
+  const data=await fetchJSON('https://data.geopf.fr/wfs/ows?'+params,signal,15000);
   const lines=data.features.flatMap(({geometry,properties})=>{
    if(geometry?.type!=='LineString' || geometry.coordinates.length<2 ||
     !geometry.coordinates.every(([x,y])=>Number.isFinite(x) && Number.isFinite(y) &&
@@ -40,11 +43,12 @@ async function downloadRoads(){
   if(!lines.length) throw new Error('aucune voie dans ce secteur');
   const partial=Number(data.numberMatched)>lines.length || data.features.length!==lines.length;
   const saved={time:Date.now(),center:[lat,lon],lines,partial};
+  if(signal.aborted||mapReset!==readMapReset())return;
   localStorage.setItem(roadStore,JSON.stringify(saved));
   announce('roads-status',roadDescription(saved));
   if(offline) showRoads();
  }catch(error){
-  announce('roads-status','Plan non enregistré · '+failureReason(error)+'.');
+  if(!signal.aborted)announce('roads-status','Plan non enregistré · '+failureReason(error)+'.');
  }finally{
   action.disabled=offline;
   byId('delete-roads').disabled=false;
@@ -63,6 +67,7 @@ function hideRoads(){
  clearTimeout(roadTimer);
  if(roads.ign) map.attributionControl.removeAttribution(ignCredit);
  roads.ign=false;
+ roads.lines=[];
  roads.remove().clearLayers();
  map.off('moveend',labelRoads);
  byId('map').classList.remove('local-plan');

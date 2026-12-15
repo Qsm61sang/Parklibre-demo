@@ -90,7 +90,7 @@ async function recoverableTile(hash,signal,compressed,batch){
   data=await fetchJSON(url,signal);
   body=await verifiedBody(data,hash);
  }
- if(body && storage){
+ if(body && storage && !signal.aborted && !cleaningMap && mapReset===readMapReset()){
   const pending=storage.put(url,new Response(body)).catch(()=>{});
   tileWrites.add(pending);
   void pending.finally(()=>tileWrites.delete(pending));
@@ -109,16 +109,32 @@ async function trimTileRecovery(){
 }
 
 async function loadStaticArea(city,center,includeStreets,signal){
- const manifest = await loadStaticManifest(signal);
- const region = manifest.cities[city];
- if(!region?.tiles) throw new Error('Secteur ParkLibre indisponible');
  const [lat,lon] = center;
  const keys=PARKLIBRE_DATA.cells([lat-.035,lon-.054,lat+.035,lon+.054]).map(key=>'parking:'+key);
  if(includeStreets) keys.push(...PARKLIBRE_DATA.cells([lat-.012,lon-.018,lat+.012,lon+.018],.01).map(key=>'street:'+key));
+ // A one-shot hint, never a substitute for the manifest on refresh.
+ const hint=document.querySelector('meta[name="initial-sector"]');
+ let manifest;
+ if(hint){
+  hint.remove();
+  if(city==='paris' && includeStreets && !document.documentElement.hasAttribute('data-offline')){
+   try{
+    const {version,tiles}=JSON.parse(hint.content);
+    if(/^[a-f0-9]{20}$/.test(version) && Object.keys(tiles).length===keys.length &&
+       keys.every(key=>tiles[key]===null || /^[a-f0-9]{20}$/.test(tiles[key]))){
+     const initialTiles=[...new Set(Object.values(tiles).filter(Boolean))];
+     if(initialTiles.length)manifest={version,initialTiles,gzipTiles:true,cities:{paris:{tiles}}};
+    }
+   }catch{ /* The regular index remains authoritative. */ }
+  }
+ }
+ manifest ??= await loadStaticManifest(signal);
+ const region=manifest.cities[city];
+ if(!region?.tiles) throw new Error('Secteur ParkLibre indisponible');
  const hashes=new Map();
  for(const key of keys){
   const hash=region.tiles[key];
-  if(hash!==undefined) hashes.set(hash,key.split(':')[0]);
+  if(hash!=null) hashes.set(hash,key.split(':')[0]);
  }
  const scheduled=[...hashes.keys()];
  // Only request the bundle on a cold start, after checking local copies.
@@ -132,7 +148,7 @@ async function loadStaticArea(city,center,includeStreets,signal){
   if(!/^[a-f0-9]{20}$/.test(hash)) throw new Error('Référence de lot ParkLibre invalide');
   return cached('tile:'+hash,()=>recoverableTile(hash,signal,manifest.gzipTiles===true,batch),signal,3600000);
  }));
- void Promise.allSettled([...tileWrites]).then(trimTileRecovery);
+ void Promise.allSettled([...tileWrites]).then(()=>{if(!signal.aborted) return trimTileRecovery()});
  if(signal.aborted) throw signal.reason;
  const successful=tiles.filter(tile=>tile.status==='fulfilled');
  const missing=tiles.length-successful.length;

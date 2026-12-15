@@ -2,10 +2,10 @@
 
 const scope = new URL(self.registration.scope);
 const cachePrefix = 'parklibre-shell:'+scope.pathname+':';
-const cacheName = cachePrefix+'v100-rc15-3';
+const cacheName = cachePrefix+'v100-stable-1';
 const shell = [
  './','./index.html','./favicon.ico','./app.webmanifest','./park-180.png','./park-192.png','./park-512.png','./park-mask.png','./data-policy.js','./parking-model.js','./static-data.js','./offline-map.js',
- './live-rates.mjs?v=100rc15','./parklibre-live.mjs?v=100rc15','./parklibre-live-map.mjs?v=100rc15','./parklibre-live-start.mjs?v=100rc15',
+ './live-rates.mjs?v=100stable','./parklibre-live.mjs?v=100stable','./parklibre-live-map.mjs?v=100stable','./parklibre-live-start.mjs?v=100stable',
  './data/angers-osm.json','./data/regions/angers.json','./sources.html','./vendor/leaflet.js','./vendor/leaflet.css','./vendor/leaflet.markercluster.js',
  './vendor/MarkerCluster.css','./vendor/MarkerCluster.Default.css',
  './vendor/images/layers.png','./vendor/images/layers-2x.png','./vendor/images/marker-icon.png',
@@ -36,10 +36,10 @@ async function offlineDocument(cache){
   html=html.replace(type+"-src 'self'",type+"-src 'self' '"+hash+"'")
    .replace(tag,()=>'<'+type+'>'+code+'</'+type+'>');
  }
- const liveTag='<script type="module" src="./parklibre-live-start.mjs?v=100rc15"></script>';
+ const liveTag='<script type="module" src="./parklibre-live-start.mjs?v=100stable"></script>';
  if(!html.includes(liveTag)) throw new Error('Entrée Live absente');
  const liveParts=[];
- for(const file of ['./live-rates.mjs?v=100rc15','./parklibre-live.mjs?v=100rc15','./parklibre-live-map.mjs?v=100rc15','./parklibre-live-start.mjs?v=100rc15']){
+ for(const file of ['./live-rates.mjs?v=100stable','./parklibre-live.mjs?v=100stable','./parklibre-live-map.mjs?v=100stable','./parklibre-live-start.mjs?v=100stable']){
   const asset=await cache.match(new URL(file,scope));
   if(!asset) throw new Error('Module Live absent');
   liveParts.push((await asset.text()).replace(/^import .*;\r?\n/gm,'').replace(/^export (?=(async )?function )/gm,''));
@@ -50,7 +50,10 @@ async function offlineDocument(cache){
  html=html.replace("script-src 'self'","script-src 'self' '"+liveHash+"'").replace(liveTag,()=>'<script>'+liveCode+'</script>');
  if(html.includes('<script src=') || html.includes('<link rel="stylesheet"')) throw new Error('Dépendance non intégrée');
  return new Response(html.replace('<html lang="fr"','<html lang="fr" data-offline'),{
-  headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Server-Timing':'parklibre-offline-shell'}
+  headers:{'Content-Security-Policy':"frame-ancestors 'none'",'X-Frame-Options':'DENY',
+   'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer',
+   'Permissions-Policy':'camera=(), microphone=(), geolocation=(self)',
+   'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Server-Timing':'parklibre-offline-shell'}
  });
 }
 self.addEventListener('install',event=>{
