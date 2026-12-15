@@ -22,5 +22,16 @@ try{
  }
  assert.equal((await run(row+'1\n'+row+'2')).status,503);
  assert.equal((await run('<html>')).status,503);
+ const quoted=row.replace('Test, parking','Test ""Nord"", parking');
+ const parsed=await (await run('\r\n'+quoted+'3\r\n')).json();
+ assert.equal(parsed.results[0].name,'Test "Nord", parking');
+ assert.equal(parsed.results[0].free,3);
+ for(const malformed of [row+'2,extra',row.replace('Test, parking"', 'Test, parking')+'2',row.replace('"Test, parking"','Test"Nord')+'2']){
+  assert.equal((await run(malformed)).status,503);
+ }
+ for(const body of [header.replace('date_comptage','id')+row+'2',header.replace('nb_places,','autre,')+row+'2','<html>Erreur</html>']){
+  globalThis.fetch=async()=>new Response(body);
+  assert.equal((await onRequestGet()).status,503);
+ }
  console.log('CSV OK');
 }finally{globalThis.fetch=original}
