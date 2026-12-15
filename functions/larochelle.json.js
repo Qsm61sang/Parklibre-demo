@@ -1,0 +1,56 @@
+// Cloudflare Pages · La Rochelle, Licence Ouverte. No incoming headers or query forwarded.
+const source='https://opendata.agglo-larochelle.fr/sites/default/files/dataset/5ab/f904f-38c3-4fae-b510-49ce1a60f7bd/od_parking_dispo.csv';
+const paris=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Paris',dateStyle:'short',timeStyle:'medium'});
+function timestamp(value){
+ const local=value.split('.')[0];
+ if(!/^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d(?:\.\d+)?$/.test(value))return NaN;
+ const utc=Date.parse(local.replace(' ','T')+'Z');
+ if(!Number.isFinite(utc))return NaN;
+ const matches=[utc-3600000,utc-7200000].filter(t=>paris.format(t)===local);
+ return matches.length===1?matches[0]:NaN;
+}
+function fields(line){
+ const values=[];
+ // Prefix a comma so an empty first column always consumes input.
+ line=','+line;
+ const field=/,(?:"((?:[^"]|"")*)"|([^",]*))(?=,|$)/y;
+ while(field.lastIndex<line.length){
+  const m=field.exec(line);
+  if(!m)throw Error('CSV invalide');
+  values.push((m[1]??m[2]).replaceAll('""','"').trim());
+ }
+ return values;
+}
+const headers={'Cache-Control':'no-store'};
+export async function onRequestGet(){
+ try{
+  const res=await fetch(source,{redirect:'error',signal:AbortSignal.timeout(7500),cf:{cacheTtl:60,cacheEverything:true}});
+  if(!res.ok||Number(res.headers.get('content-length'))>100000)throw Error();
+  const csv=await res.text();
+  if(csv.length>100000)throw Error();
+  const lines=csv.trim().split(/\r?\n/);
+  const keys=fields(lines.shift());
+  const results=[],seen=new Set(),now=Date.now();
+  for(const line of lines){
+   const values=fields(line);
+   if(values.length!==keys.length)throw Error();
+   const r=Object.fromEntries(keys.map((k,i)=>[k,values[i]]));
+   const {id,nom:name}=r;
+   if(!/^17300-P-\d+$/.test(id)||!name||/camping/i.test(name))continue;
+   if(seen.has(id))throw Error();
+   seen.add(id);
+   const lat=Number(r.ylat),lon=Number(r.xlong);
+   if(!(lat>46.10&&lat<46.22&&lon> -1.25&&lon< -1.06))continue;
+   const time=timestamp(r.date_comptage);
+   const capacity=Number(r.nb_places),free=Number(r.nb_places_disponibles);
+   const valid=time<=now&&/^\d+$/.test(r.nb_places_disponibles)&&/^\d+$/.test(r.nb_places)&&
+    Number.isSafeInteger(capacity)&&capacity>0&&free<=capacity;
+   results.push({id,name,location:{lat,lon},updatedAt:time<=now?new Date(time).toISOString():null,
+    capacity:valid?capacity:null,free:valid?free:null});
+  }
+  if(!results.length)throw Error();
+  return Response.json({results,total_count:results.length},{headers});
+ }catch{
+  return Response.json({error:'Source indisponible'},{status:503,headers});
+ }
+}
