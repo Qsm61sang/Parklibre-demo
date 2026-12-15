@@ -1,17 +1,18 @@
-import {scoreEntries,walkMinutes} from './parklibre-live.mjs?v=100rc29';
-import {nightSites} from './live-rates.mjs?v=100rc29';
+import {scoreEntries,walkMinutes} from './parklibre-live.mjs?v=100rc30';
+import {nightSites} from './live-rates.mjs?v=100rc30';
 const sites=nightSites();
 const age=t=>{
  const minutes=Math.floor((Date.now()-t)/60000);
  return !Number.isFinite(minutes)||minutes<0?'Heure inconnue':minutes===0?'À l’instant':'Il y a '+minutes+' min';
 };
-import {lilleInventory,loadNantes,loadBordeaux,loadRegional,orleansTowns} from './parklibre-live.mjs?v=100rc29';
+import {lilleInventory,loadNantes,loadBordeaux,loadRegional,orleansTowns} from './parklibre-live.mjs?v=100rc30';
 
 
 const date=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',dateStyle:'short',timeStyle:'short'});
 const labels={reported:'Comptage à confirmer',full:'Complet',threshold:'Seuil de saturation atteint',closed:'Fermé',restricted:'Accès restreint',uncounted:'Sans comptage',unknown:'Disponibilité inconnue'};
 const label=p=>p.time>Date.now()?'Heure future · disponibilité inconnue':p.invalidClock?'Horodatage incohérent · disponibilité inconnue':p.status==='reported'?'Annonce à vérifier · '+p.reported+' places libres':p.status==='available'?p.free+(p.free===1?' place libre':' places libres'):labels[p.status];
 const kind=p=>p.status==='reported'?'unknown':['restricted','closed','threshold'].includes(p.status)?'limited':p.status;
+const afterPublication=p=>Number.isFinite(p.publicationTime)&&p.time>p.publicationTime;
 const stamp=p=>Number.isFinite(p.time)?date.format(p.time)+' · Paris':'Heure inconnue';
 function element(tag,text){
  const node=document.createElement(tag);
@@ -274,6 +275,7 @@ export function attachLive(map,L,base){
   const status=element('strong',fresh||p.time>Date.now()?label(p):labels.unknown);
   status.className=p.status==='available'&&fresh?'open':p.status;
   const when=element('small',(city.value==='Rennes Citédia'?'Publication du lot · ':city.value==='Bordeaux'?'Fiche modifiée · ':'')+age(p.time)+' · '+stamp(p)+(p.time<Date.now()-900000?' · Relevé expiré':''));
+  if(afterPublication(p))when.textContent='Heure du relevé postérieure à la publication du lot. Comptage écarté.';
   if(p.inventoryOnly)when.textContent='Emplacement MEL du 15/12/2026 · absent du flux actuel.';
   body.replaceChildren(status,when);
   const ref=focus?.id===id?focus:null;
@@ -419,7 +421,7 @@ export function attachLive(map,L,base){
     if(badges.length)button.append(element('strong',badges.join(' · ')));
    }
    button.append(p.name,element(p.status==='available'?'em':'span',(p.status==='available'?'':' · ')+label(p)),
-    element('small',(route?walkLabel(route):displayDistance(d)+' · '+walk(d))+(city.value==='Rennes Citédia'?' · Lot publié · ':' · ')+age(p.time)),
+    element('small',(route?walkLabel(route):displayDistance(d)+' · '+walk(d))+(city.value==='Rennes Citédia'?' · Lot publié · ':' · ')+(afterPublication(p)?'Heure incohérente':age(p.time))),
     element('small',(operator(p)||isBassins(p))&&Date.now()>=priceCutoff()?expiryNotice:operator(p)?'Tarifs METPARK sur la fiche':isBassins(p)?'Grille EFFIA sur la fiche':price===null?'Tarif non vérifié':euros.format(price)+' · nuit Naolib'));
    button.onclick=()=>locate(p);
    card.append(button);
@@ -479,16 +481,18 @@ export function attachLive(map,L,base){
   const future=rows.filter(p=>p.time>now||p.invalidClock).length;
   const staticCount=rows.filter(p=>p.inventoryOnly).length;
   const measured=rows.length-staticCount;
+  const clockMismatch=rows.filter(afterPublication).length;
   const feedLabel=future===measured?'horodatages incohérents':cities[city.value]?.provisional?'en vérification':'flux reçu';
   state.textContent=(staticCount?rows.length+' parkings · ':'')+measured+(measured===1?' relevé · ':' relevés · ')+(partial?'flux partiel':feedLabel);
   if(!measured)state.textContent=staticCount+' parkings · flux indisponible';
+  if(measured&&clockMismatch===measured)state.textContent=measured+(measured===1?' relevé · ':' relevés · ')+'horaires incohérents';
   counts.replaceChildren(...[
    ['#64edb5',totals.available+' disponible'+(totals.available===1?'':'s')],['#ff939e',totals.full+' complet'+(totals.full===1?'':'s')],
    ['#ffd493','! '+totals.limited+' limités/fermés'],['#d7e1ef','? '+totals.unknown+' inconnu'+(totals.unknown===1?'':'s')]
   ].map(([color,text])=>{const span=element('span',text);span.style.color=color;return span}));
   const old=rows.filter(p=>!p.invalidClock&&Number.isFinite(p.time)&&now-p.time>900000).length;
   const freshness=latest>0?(city.value==='Rennes Citédia'?'Publication du lot · ':'Dernier relevé · ')+age(latest):'Aucun relevé récent';
-  time.textContent=[freshness,old&&old+' expirés',future&&future+(future===1?' heure écartée':' heures écartées'),city.value==='La Rochelle'&&'Différé',city.value==='Grenoble'&&'Horaires à vérifier',city.value==='Rennes'&&'P+R · solistes',cities[city.value]?.provisional&&'À vérifier'].filter(Boolean).join(' · ');
+  time.textContent=[measured&&clockMismatch===measured?'Relevés postérieurs à leur publication':freshness,old&&old+' expirés',future&&clockMismatch!==measured&&future+(future===1?' heure écartée':' heures écartées'),city.value==='La Rochelle'&&'Différé',city.value==='Grenoble'&&'Horaires à vérifier',city.value==='Rennes'&&'P+R · solistes',cities[city.value]?.provisional&&'À vérifier'].filter(Boolean).join(' · ');
   get('live-diagnostics').textContent=[city.value,freshness,
    staticCount&&staticCount+' emplacements sans relevé',
    unlocated.length&&'Sans coordonnées : '+unlocated.join(', '),

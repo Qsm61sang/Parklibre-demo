@@ -299,7 +299,7 @@ export function normalizeRegional(city,r,now=Date.now(),processed=NaN){
  if(fresh&&closed)status='closed';
  else if(fresh&&open&&valid)status=(city==='Rennes Citédia'||Object.hasOwn(ampCities,city))?'reported':n===0?'full':'available';
  if(city==='Lille'&&status==='full'&&r.properties.etat==='LIBRE')status='unknown';
- return {id:city+':'+id,name,location,invalidClock:inconsistent||t>now,reported:status==='reported'?n:null,updatedAt:Number.isFinite(t)?updatedAt:null,status,
+ return {id:city+':'+id,name,location,publicationTime:city==='Lille'&&Number.isFinite(processed)?processed:null,invalidClock:inconsistent||t>now,reported:status==='reported'?n:null,updatedAt:Number.isFinite(t)?updatedAt:null,status,
   free:status==='available'||status==='full'?n:null,capacity:valid?capacity:null};
 }
 
