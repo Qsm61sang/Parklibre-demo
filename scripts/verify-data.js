@@ -15,9 +15,16 @@ const referenced=new Set();
 const quality=require('./quality.js');
 const asOf=process.argv[3] && process.argv[3]!=='--json' ? Date.parse(process.argv[3]) : Date.now();
 const report={version:manifest.version,asOf:new Date(asOf).toISOString(),cities:{}};
-function checkCutoff(item){
+const audit=process.argv.includes('--audit-expiry');
+if(audit)report.expiries=[];
+function checkCutoff(item,city){
  const cutoff=Date.parse(item.tariffExpiry);
  if(!Number.isFinite(cutoff) && item.tariffState!=='conflict') return;
+ if(audit && cutoff>asOf && cutoff<=asOf+90*86400000){
+  const before=policy.display(item,cutoff-1);
+  report.expiries.push({city,id:item.id,name:item.name,expiry:item.tariffExpiry,
+   state:before.tariffState||before.fee||'reference',source:item.sourceUrl});
+ }
  const hidden=policy.display(item,Number.isFinite(cutoff) ? cutoff : asOf);
  assert(!hidden.fee && !hidden.rates && !hidden.prices && !hidden.officialQuotes && !hidden.referenceRates,
   'Montant encore visible après échéance ou conflit '+item.id);
@@ -67,7 +74,7 @@ for(const [city,region] of Object.entries(manifest.cities)){
     assert(access.id);
     if(access.coords) assert(validCoords(access.coords));
    }
-   if(!seen.has(item.id)) checkCutoff(item);
+   if(!seen.has(item.id)) checkCutoff(item,city);
    seen.set(item.id,item);
   }
  }
@@ -105,7 +112,7 @@ for(const [city,cfg] of Object.entries(config)){
   assert(policy.contains(item.coords,cfg.box) && item.source===cfg.label && item.sourceUrl===cfg.link);
   assert(['caen','brieuc','loiret','tours','cannes','bayonne'].includes(city) ? item.pmrOnly && item.pmr && item.kind==='street' : item.kind==='parking');
   assert(!item.prices && !item.officialQuotes && !item.rates);
-  checkCutoff(item);
+  checkCutoff(item,city);
   if(item.referenceRates!==undefined) assert(policy.validReference(item));
   if(city==='antibes'){
    assert.equal(item.fee,'free');
@@ -120,7 +127,7 @@ for(const [city,stats] of Object.entries(report.cities)){
   console.error('::warning::'+city+' · '+date+' (Paris) · '+group.total+' échéances dont '+group.conflicts+' en conflit');
  }
 }
-if(process.argv.includes('--json')) console.log(JSON.stringify(report,null,2));
+if(audit||process.argv.includes('--json')) console.log(JSON.stringify(report,null,2));
 
 // Local snapshot only. No network request or publication during CI.
 if(process.env.GITHUB_STEP_SUMMARY){

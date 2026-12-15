@@ -1,0 +1,138 @@
+Échéance à Paris,Ville,Identifiant,Nom,État avant échéance,Source
+2027-01-01T00:00:00+01:00,bordeaux,bordeaux:224,Camille Jullian,reference,https://datahub.bordeaux-metropole.fr/explore/dataset/st_park_p/
+2027-01-01T00:00:00+01:00,bordeaux,bordeaux:245,Bord'Eau Village,reference,https://datahub.bordeaux-metropole.fr/explore/dataset/st_park_p/
+2027-01-01T00:00:00+01:00,bordeaux,bordeaux:246,Clemenceau,reference,https://datahub.bordeaux-metropole.fr/explore/dataset/st_park_p/
+2027-01-01T00:00:00+01:00,bordeaux,bordeaux:331,Ars - Belcier,reference,https://datahub.bordeaux-metropole.fr/explore/dataset/st_park_p/
+2027-01-01T00:00:00+01:00,bordeaux,bordeaux:743,Les Bassins,reference,https://datahub.bordeaux-metropole.fr/explore/dataset/st_park_p/
+2027-01-01T00:00:00+01:00,nantes,naolib-relay:1341,P+R Recteur Schmitt 1,conditional,https://www.data.gouv.fr/datasets/tarifs-horaires-des-parkings-publics-et-parkings-relais-naolib-de-nantes-metropole
+2027-01-01T00:00:00+01:00,nantes,naolib-relay:3189,P+R Le Cardo,conditional,https://www.data.gouv.fr/datasets/tarifs-horaires-des-parkings-publics-et-parkings-relais-naolib-de-nantes-metropole
+2027-01-01T00:00:00+01:00,nantes,naolib-relay:3190,P+R  François Mitterrand,conditional,https://www.data.gouv.fr/datasets/tarifs-horaires-des-parkings-publics-et-parkings-relais-naolib-de-nantes-metropole
+2027-01-01T00:00:00+01:00,nantes,naolib-relay:3192,P+R La Beaujoire,conditional,https://www.data.gouv.fr/datasets/tarifs-horaires-des-parkings-publics-et-parkings-relais-naolib-de-nantes-metropole
+2027-01-01T00:00:00+01:00,nantes,naolib-relay:3558,P+R Neustrie 1,conditional,https://www.data.gouv.fr/datasets/tarifs-horaires-des-parkings-publics-et-parkings-relais-naolib-de-nantes-metropole
+2027-01-01T00:00:00+01:00,nantes,naolib-relay:3584,P+R Orvault Morlière,conditional,https://www.data.gouv.fr/datasets/tarifs-horaires-des-parkings-publics-et-parkings-relais-naolib-de-nantes-metropole
+2027-01-01T00:00:00+01:00,nantes,naolib-relay:3628,P+R Gréneraie,conditional,https://www.data.gouv.fr/datasets/tarifs-horaires-des-parkings-publics-et-parkings-relais-naolib-de-nantes-metropole
+2027-01-01T00:00:00+01:00,nantes,naolib-relay:3629,P+R  Bourdonnières 1,conditional,https://www.data.gouv.fr/datasets/tarifs-horaires-des-parkings-publics-et-parkings-relais-naolib-de-nantes-metropole
+2027-01-01T00:00:00+01:00,nantes,naolib-relay:3776,P+R Marcel Paul,conditional,https://www.data.gouv.fr/datasets/tarifs-horaires-des-parkings-publics-et-parkings-relais-naolib-de-nantes-metropole
+2027-01-01T00:00:00+01:00,nantes,naolib-relay:4101,P+R Haluchère 1,conflict,https://www.data.gouv.fr/datasets/tarifs-horaires-des-parkings-publics-et-parkings-relais-naolib-de-nantes-metropole
+2027-01-01T00:00:00+01:00,nantes,naolib-relay:4310,P+R Neustrie 3,conditional,https://www.data.gouv.fr/datasets/tarifs-horaires-des-parkings-publics-et-parkings-relais-naolib-de-nantes-metropole
+2027-01-01T00:00:00+01:00,nantes,naolib-relay:4340,P+R Babinière,conditional,https://www.data.gouv.fr/datasets/tarifs-horaires-des-parkings-publics-et-parkings-relais-naolib-de-nantes-metropole
+2027-01-01T00:00:00+01:00,nantes,naolib-relay:4764,P+R Haluchère 2,conditional,https://www.data.gouv.fr/datasets/tarifs-horaires-des-parkings-publics-et-parkings-relais-naolib-de-nantes-metropole
+2027-01-01T00:00:00+01:00,nantes,naolib-relay:4914,P+R Prairie de Mauves,conditional,https://www.data.gouv.fr/datasets/tarifs-horaires-des-parkings-publics-et-parkings-relais-naolib-de-nantes-metropole
+2027-01-01T00:00:00+01:00,nantes,naolib-relay:5531,P+R Porte de Vertou 1,conditional,https://www.data.gouv.fr/datasets/tarifs-horaires-des-parkings-publics-et-parkings-relais-naolib-de-nantes-metropole
+2027-01-01T00:00:00+01:00,nantes,naolib-relay:5532,P+R Porte de Vertou 2,conditional,https://www.data.gouv.fr/datasets/tarifs-horaires-des-parkings-publics-et-parkings-relais-naolib-de-nantes-metropole
+2027-01-01T00:00:00+01:00,nantes,naolib-relay:6036,P+R Duguay Trouin,conditional,https://www.data.gouv.fr/datasets/tarifs-horaires-des-parkings-publics-et-parkings-relais-naolib-de-nantes-metropole
+2027-01-01T00:00:00+01:00,nantes,naolib-relay:6280,P+R Bas-Chantenay,conditional,https://www.data.gouv.fr/datasets/tarifs-horaires-des-parkings-publics-et-parkings-relais-naolib-de-nantes-metropole
+2027-01-01T00:00:00+01:00,nantes,naolib-relay:6315,P+R Estuaire,conditional,https://www.data.gouv.fr/datasets/tarifs-horaires-des-parkings-publics-et-parkings-relais-naolib-de-nantes-metropole
+2027-01-01T00:00:00+01:00,nantes,naolib-relay:6329,P+R Trentemoult-Sablières,conditional,https://www.data.gouv.fr/datasets/tarifs-horaires-des-parkings-publics-et-parkings-relais-naolib-de-nantes-metropole
+2027-01-01T00:00:00+01:00,nantes,naolib:1043,Parking Aristide Briand,paid,https://www.data.gouv.fr/datasets/tarifs-horaires-des-parkings-publics-et-parkings-relais-naolib-de-nantes-metropole
+2027-01-01T00:00:00+01:00,nantes,naolib:1044,Parking Cité des Congrès,paid,https://www.data.gouv.fr/datasets/tarifs-horaires-des-parkings-publics-et-parkings-relais-naolib-de-nantes-metropole
+2027-01-01T00:00:00+01:00,nantes,naolib:1046,Parking Talensac,paid,https://www.data.gouv.fr/datasets/tarifs-horaires-des-parkings-publics-et-parkings-relais-naolib-de-nantes-metropole
+2027-01-01T00:00:00+01:00,nantes,naolib:134,Parking Médiathèque,paid,https://www.data.gouv.fr/datasets/tarifs-horaires-des-parkings-publics-et-parkings-relais-naolib-de-nantes-metropole
+2027-01-01T00:00:00+01:00,nantes,naolib:280,Parking Gare Château,paid,https://www.data.gouv.fr/datasets/tarifs-horaires-des-parkings-publics-et-parkings-relais-naolib-de-nantes-metropole
+2027-01-01T00:00:00+01:00,nantes,naolib:284,Parking Decré-Bouffay,paid,https://www.data.gouv.fr/datasets/tarifs-horaires-des-parkings-publics-et-parkings-relais-naolib-de-nantes-metropole
+2027-01-01T00:00:00+01:00,nantes,naolib:288,Parking Graslin,paid,https://www.data.gouv.fr/datasets/tarifs-horaires-des-parkings-publics-et-parkings-relais-naolib-de-nantes-metropole
+2027-01-01T00:00:00+01:00,nantes,naolib:299,Parking Tour Bretagne,paid,https://www.data.gouv.fr/datasets/tarifs-horaires-des-parkings-publics-et-parkings-relais-naolib-de-nantes-metropole
+2027-01-01T00:00:00+01:00,nantes,naolib:3550,Parking Hôtel Dieu,paid,https://www.data.gouv.fr/datasets/tarifs-horaires-des-parkings-publics-et-parkings-relais-naolib-de-nantes-metropole
+2027-01-01T00:00:00+01:00,nantes,naolib:3555,Parking Gare Sud 3,paid,https://www.data.gouv.fr/datasets/tarifs-horaires-des-parkings-publics-et-parkings-relais-naolib-de-nantes-metropole
+2027-01-01T00:00:00+01:00,nantes,naolib:3650,Parking Bellamy,paid,https://www.data.gouv.fr/datasets/tarifs-horaires-des-parkings-publics-et-parkings-relais-naolib-de-nantes-metropole
+2027-01-01T00:00:00+01:00,nantes,naolib:3651,Parking CHU 1,paid,https://www.data.gouv.fr/datasets/tarifs-horaires-des-parkings-publics-et-parkings-relais-naolib-de-nantes-metropole
+2027-01-01T00:00:00+01:00,nantes,naolib:3652,Parking Cathédrale,paid,https://www.data.gouv.fr/datasets/tarifs-horaires-des-parkings-publics-et-parkings-relais-naolib-de-nantes-metropole
+2027-01-01T00:00:00+01:00,nantes,naolib:3951,Parking Les Machines,paid,https://www.data.gouv.fr/datasets/tarifs-horaires-des-parkings-publics-et-parkings-relais-naolib-de-nantes-metropole
+2027-01-01T00:00:00+01:00,nantes,naolib:3989,Parking Gare Sud 4,paid,https://www.data.gouv.fr/datasets/tarifs-horaires-des-parkings-publics-et-parkings-relais-naolib-de-nantes-metropole
+2027-01-01T00:00:00+01:00,nantes,naolib:4073,Parking Gloriette 2,paid,https://www.data.gouv.fr/datasets/tarifs-horaires-des-parkings-publics-et-parkings-relais-naolib-de-nantes-metropole
+2027-01-01T00:00:00+01:00,nantes,naolib:4319,Parking Les Fonderies,paid,https://www.data.gouv.fr/datasets/tarifs-horaires-des-parkings-publics-et-parkings-relais-naolib-de-nantes-metropole
+2027-01-01T00:00:00+01:00,nantes,naolib:4320,Parking Feydeau,paid,https://www.data.gouv.fr/datasets/tarifs-horaires-des-parkings-publics-et-parkings-relais-naolib-de-nantes-metropole
+2027-01-01T00:00:00+01:00,nantes,naolib:5022,Parking CHU 2,paid,https://www.data.gouv.fr/datasets/tarifs-horaires-des-parkings-publics-et-parkings-relais-naolib-de-nantes-metropole
+2027-01-01T00:00:00+01:00,nantes,naolib:5533,Parking Gare Sud 2,paid,https://www.data.gouv.fr/datasets/tarifs-horaires-des-parkings-publics-et-parkings-relais-naolib-de-nantes-metropole
+2027-01-01T00:00:00+01:00,nantes,naolib:5552,Parking Descartes,paid,https://www.data.gouv.fr/datasets/tarifs-horaires-des-parkings-publics-et-parkings-relais-naolib-de-nantes-metropole
+2027-01-01T00:00:00+01:00,nantes,naolib:5840,Parking Les Nefs,paid,https://www.data.gouv.fr/datasets/tarifs-horaires-des-parkings-publics-et-parkings-relais-naolib-de-nantes-metropole
+2027-01-01T00:00:00+01:00,nantes,naolib:677,Parking Commerce,paid,https://www.data.gouv.fr/datasets/tarifs-horaires-des-parkings-publics-et-parkings-relais-naolib-de-nantes-metropole
+2027-01-01T02:00:00+01:00,paris,paris:75101-P-006,VENDOME,paid,https://opendata.paris.fr/explore/dataset/stationnement-en-ouvrage/
+2027-01-01T02:00:00+01:00,paris,paris:75101-P-008,LES HALLES ST EUSTACHE,paid,https://opendata.paris.fr/explore/dataset/stationnement-en-ouvrage/
+2027-01-01T02:00:00+01:00,paris,paris:75101-P-041,HARLAY (PONT NEUF),paid,https://opendata.paris.fr/explore/dataset/stationnement-en-ouvrage/
+2027-01-01T02:00:00+01:00,paris,paris:75101-P-046,LOUVRE SAMARITAINE,paid,https://opendata.paris.fr/explore/dataset/stationnement-en-ouvrage/
+2027-01-01T02:00:00+01:00,paris,paris:75101-P-147,SEBASTOPOL,paid,https://opendata.paris.fr/explore/dataset/stationnement-en-ouvrage/
+2027-01-01T02:00:00+01:00,paris,paris:75104-P-007,HOTEL DE VILLE,paid,https://opendata.paris.fr/explore/dataset/stationnement-en-ouvrage/
+2027-01-01T02:00:00+01:00,paris,paris:75104-P-116,RIVOLI SEBASTOPOL,paid,https://opendata.paris.fr/explore/dataset/stationnement-en-ouvrage/
+2027-01-01T02:00:00+01:00,paris,paris:75105-P-050,SOUFFLOT,paid,https://opendata.paris.fr/explore/dataset/stationnement-en-ouvrage/
+2027-01-01T02:00:00+01:00,paris,paris:75105-P-077,LAGRANGE MAUBERT,disputed,https://opendata.paris.fr/explore/dataset/stationnement-en-ouvrage/
+2027-01-01T02:00:00+01:00,paris,paris:75105-P-084,MAUBERT COLLEGE DES BERNARDINS,paid,https://opendata.paris.fr/explore/dataset/stationnement-en-ouvrage/
+2027-01-01T02:00:00+01:00,paris,paris:75106-P-055,SAINT GERMAIN DES PRES,paid,https://opendata.paris.fr/explore/dataset/stationnement-en-ouvrage/
+2027-01-01T02:00:00+01:00,paris,paris:75106-P-139,SAINT MICHEL,paid,https://opendata.paris.fr/explore/dataset/stationnement-en-ouvrage/
+2027-01-01T02:00:00+01:00,paris,paris:75107-P-042,BAC MONTALEMBERT,paid,https://opendata.paris.fr/explore/dataset/stationnement-en-ouvrage/
+2027-01-01T02:00:00+01:00,paris,paris:75107-P-058,JOFFRE,paid,https://opendata.paris.fr/explore/dataset/stationnement-en-ouvrage/
+2027-01-01T02:00:00+01:00,paris,paris:75107-P-060,INVALIDES,paid,https://opendata.paris.fr/explore/dataset/stationnement-en-ouvrage/
+2027-01-01T02:00:00+01:00,paris,paris:75107-P-134,LA TOUR MAUBOURG ORSAY,paid,https://opendata.paris.fr/explore/dataset/stationnement-en-ouvrage/
+2027-01-01T02:00:00+01:00,paris,paris:75108-P-014,SAINT AUGUSTIN,paid,https://opendata.paris.fr/explore/dataset/stationnement-en-ouvrage/
+2027-01-01T02:00:00+01:00,paris,paris:75108-P-015,HOCHE,paid,https://opendata.paris.fr/explore/dataset/stationnement-en-ouvrage/
+2027-01-01T02:00:00+01:00,paris,paris:75108-P-030,MADELEINE TRONCHET,paid,https://opendata.paris.fr/explore/dataset/stationnement-en-ouvrage/
+2027-01-01T02:00:00+01:00,paris,paris:75108-P-031,HAUSSMANN BERRI,paid,https://opendata.paris.fr/explore/dataset/stationnement-en-ouvrage/
+2027-01-01T02:00:00+01:00,paris,paris:75108-P-061,ROND POINT DES CHAMPS ELYSEES,paid,https://opendata.paris.fr/explore/dataset/stationnement-en-ouvrage/
+2027-01-01T02:00:00+01:00,paris,paris:75108-P-109,ETOILE FRIEDLAND,paid,https://opendata.paris.fr/explore/dataset/stationnement-en-ouvrage/
+2027-01-01T02:00:00+01:00,paris,paris:75108-P-110,ALMA GEORGE V,paid,https://opendata.paris.fr/explore/dataset/stationnement-en-ouvrage/
+2027-01-01T02:00:00+01:00,paris,paris:75108-P-125,CHAMPS ELYSEES PIERRE CHARRON,paid,https://opendata.paris.fr/explore/dataset/stationnement-en-ouvrage/
+2027-01-01T02:00:00+01:00,paris,paris:75110-P-130,FRANZ LISZT,paid,https://opendata.paris.fr/explore/dataset/stationnement-en-ouvrage/
+2027-01-01T02:00:00+01:00,paris,paris:75110-P-131,EURONORD LARIBOISIERE,paid,https://opendata.paris.fr/explore/dataset/stationnement-en-ouvrage/
+2027-01-01T02:00:00+01:00,paris,paris:75112-P-047,REUILLY DIDEROT,paid,https://opendata.paris.fr/explore/dataset/stationnement-en-ouvrage/
+2027-01-01T02:00:00+01:00,paris,paris:75112-P-101,MEDITERRANEE,paid,https://opendata.paris.fr/explore/dataset/stationnement-en-ouvrage/
+2027-01-01T02:00:00+01:00,paris,paris:75112-P-103,FAUBOURG SAINT ANTOINE,paid,https://opendata.paris.fr/explore/dataset/stationnement-en-ouvrage/
+2027-01-01T02:00:00+01:00,paris,paris:75112-P-127,LYON DIDEROT,paid,https://opendata.paris.fr/explore/dataset/stationnement-en-ouvrage/
+2027-01-01T02:00:00+01:00,paris,paris:75112-P-129,BERCY SEINE VEHICULES LEGERS,paid,https://opendata.paris.fr/explore/dataset/stationnement-en-ouvrage/
+2027-01-01T02:00:00+01:00,paris,paris:75114-P-117,MAINE BASCH ALESIA,paid,https://opendata.paris.fr/explore/dataset/stationnement-en-ouvrage/
+2027-01-01T02:00:00+01:00,paris,paris:75115-P-021,MAIRIE DU 15 EME LECOURBE,paid,https://opendata.paris.fr/explore/dataset/stationnement-en-ouvrage/
+2027-01-01T02:00:00+01:00,paris,paris:75115-P-034,CITROEN CEVENNES,paid,https://opendata.paris.fr/explore/dataset/stationnement-en-ouvrage/
+2027-01-01T02:00:00+01:00,paris,paris:75116-P-022,PORTE D AUTEUIL,paid,https://opendata.paris.fr/explore/dataset/stationnement-en-ouvrage/
+2027-01-01T02:00:00+01:00,paris,paris:75116-P-043,PORTE DE SAINT CLOUD,paid,https://opendata.paris.fr/explore/dataset/stationnement-en-ouvrage/
+2027-01-01T02:00:00+01:00,paris,paris:75116-P-053,PLACE VICTOR HUGO,paid,https://opendata.paris.fr/explore/dataset/stationnement-en-ouvrage/
+2027-01-01T02:00:00+01:00,paris,paris:75116-P-059,VICTOR HUGO POMPE,paid,https://opendata.paris.fr/explore/dataset/stationnement-en-ouvrage/
+2027-01-01T02:00:00+01:00,paris,paris:75116-P-138,VERSAILLES REYNAUD,paid,https://opendata.paris.fr/explore/dataset/stationnement-en-ouvrage/
+2027-01-01T02:00:00+01:00,paris,paris:75116-P-140,MARCEAU ETOILE,paid,https://opendata.paris.fr/explore/dataset/stationnement-en-ouvrage/
+2027-01-01T02:00:00+01:00,paris,paris:75116-P-162,JEAN BOUIN,paid,https://opendata.paris.fr/explore/dataset/stationnement-en-ouvrage/
+2027-01-01T02:00:00+01:00,paris,paris:75117-P-011,CARNOT,paid,https://opendata.paris.fr/explore/dataset/stationnement-en-ouvrage/
+2027-01-01T02:00:00+01:00,paris,paris:75117-P-072,MAIRIE DU 17 EME,paid,https://opendata.paris.fr/explore/dataset/stationnement-en-ouvrage/
+2027-01-01T02:00:00+01:00,paris,paris:75117-P-112,MAC MAHON,paid,https://opendata.paris.fr/explore/dataset/stationnement-en-ouvrage/
+2027-01-01T02:00:00+01:00,paris,paris:75117-P-123,WAGRAM COURCELLES,paid,https://opendata.paris.fr/explore/dataset/stationnement-en-ouvrage/
+2027-01-05T01:00:00+01:00,paris,paris-street:44933,Stationnement en rue — Rue de Mouzaia,conflict,https://opendata.paris.fr/explore/dataset/stationnement-voie-publique-emplacements/
+2027-01-26T07:54:42.506000+01:00,antibes,antibes:2c8db0923358e941efc5,Martyrs de la Résistance,free,https://www.data.gouv.fr/datasets/parkings-gratuits-a-antibes-juan-les-pins
+2027-01-26T07:54:42.506000+01:00,antibes,antibes:50c95b22ec765a8e57a2,Fort Carré 1,free,https://www.data.gouv.fr/datasets/parkings-gratuits-a-antibes-juan-les-pins
+2027-01-26T07:54:42.506000+01:00,antibes,antibes:5f4220564348d65c7621,Jean Bunoz,free,https://www.data.gouv.fr/datasets/parkings-gratuits-a-antibes-juan-les-pins
+2027-01-26T07:54:42.506000+01:00,antibes,antibes:6a87f29858aa8bc11cf5,Bus Tram,free,https://www.data.gouv.fr/datasets/parkings-gratuits-a-antibes-juan-les-pins
+2027-01-26T07:54:42.506000+01:00,antibes,antibes:7e90b0df425481d8299a,Nation,free,https://www.data.gouv.fr/datasets/parkings-gratuits-a-antibes-juan-les-pins
+2027-01-26T07:54:42.506000+01:00,antibes,antibes:96c8450af6bb8b24064e,Tennis Jules Grec,free,https://www.data.gouv.fr/datasets/parkings-gratuits-a-antibes-juan-les-pins
+2027-01-26T07:54:42.506000+01:00,antibes,antibes:9d7ce85e4621fdb43af6,Azurarena,free,https://www.data.gouv.fr/datasets/parkings-gratuits-a-antibes-juan-les-pins
+2027-01-26T07:54:42.506000+01:00,antibes,antibes:9e18d3a303081fe67680,Associations,free,https://www.data.gouv.fr/datasets/parkings-gratuits-a-antibes-juan-les-pins
+2027-01-26T07:54:42.506000+01:00,antibes,antibes:becc49afe6b5efe771c0,Cerruti,free,https://www.data.gouv.fr/datasets/parkings-gratuits-a-antibes-juan-les-pins
+2027-01-26T07:54:42.506000+01:00,antibes,antibes:c2314e22124163de2f2a,Fort Carré 2,free,https://www.data.gouv.fr/datasets/parkings-gratuits-a-antibes-juan-les-pins
+2027-01-26T07:54:42.506000+01:00,antibes,antibes:cdb17022ad55702906bc,Val Claret,free,https://www.data.gouv.fr/datasets/parkings-gratuits-a-antibes-juan-les-pins
+2027-01-26T07:54:42.506000+01:00,antibes,antibes:dcda213bc2b919f60665,Prestinari,free,https://www.data.gouv.fr/datasets/parkings-gratuits-a-antibes-juan-les-pins
+2027-01-26T07:54:42.506000+01:00,antibes,antibes:e13d976e18c8afd5db4a,Sarrazine,free,https://www.data.gouv.fr/datasets/parkings-gratuits-a-antibes-juan-les-pins
+2027-01-27T01:00:00+01:00,lyon,lpa:LPA0737,Parking LPA Bonnel Servient,paid,https://www.data.gouv.fr/datasets/parkings-lyon-parc-auto-de-la-metropole-de-lyon-v2
+2027-01-27T01:00:00+01:00,paris,paris-street:21672,Stationnement en rue — Bd Pereire,conflict,https://opendata.paris.fr/explore/dataset/stationnement-voie-publique-emplacements/
+2027-01-28T01:00:00+01:00,lyon,lpa:LPA0701,Parking LPA Saint Antoine,paid,https://www.data.gouv.fr/datasets/parkings-lyon-parc-auto-de-la-metropole-de-lyon-v2
+2027-01-28T01:00:00+01:00,lyon,lpa:LPA0702,Parking LPA Cordeliers,paid,https://www.data.gouv.fr/datasets/parkings-lyon-parc-auto-de-la-metropole-de-lyon-v2
+2027-01-28T01:00:00+01:00,lyon,lpa:LPA0703,Parking LPA Les Halles,paid,https://www.data.gouv.fr/datasets/parkings-lyon-parc-auto-de-la-metropole-de-lyon-v2
+2027-01-28T01:00:00+01:00,lyon,lpa:LPA0706,Parking LPA Perrache,paid,https://www.data.gouv.fr/datasets/parkings-lyon-parc-auto-de-la-metropole-de-lyon-v2
+2027-01-28T01:00:00+01:00,lyon,lpa:LPA0709,Parking LPA Saint Jean,paid,https://www.data.gouv.fr/datasets/parkings-lyon-parc-auto-de-la-metropole-de-lyon-v2
+2027-01-28T01:00:00+01:00,lyon,lpa:LPA0716,Parking LPA Galaxie P3,paid,https://www.data.gouv.fr/datasets/parkings-lyon-parc-auto-de-la-metropole-de-lyon-v2
+2027-01-28T01:00:00+01:00,lyon,lpa:LPA0724,Parking LPA Antonin Poncet,paid,https://www.data.gouv.fr/datasets/parkings-lyon-parc-auto-de-la-metropole-de-lyon-v2
+2027-01-28T01:00:00+01:00,lyon,lpa:LPA0729,Parking LPA Terreaux,paid,https://www.data.gouv.fr/datasets/parkings-lyon-parc-auto-de-la-metropole-de-lyon-v2
+2027-01-28T01:00:00+01:00,lyon,lpa:LPA0731,Parking LPA République,paid,https://www.data.gouv.fr/datasets/parkings-lyon-parc-auto-de-la-metropole-de-lyon-v2
+2027-01-28T01:00:00+01:00,lyon,lpa:LPA0732,Parking LPA Célestins,paid,https://www.data.gouv.fr/datasets/parkings-lyon-parc-auto-de-la-metropole-de-lyon-v2
+2027-01-28T01:00:00+01:00,lyon,lpa:LPA0738,Parking LPA Croix Rousse,paid,https://www.data.gouv.fr/datasets/parkings-lyon-parc-auto-de-la-metropole-de-lyon-v2
+2027-01-28T01:00:00+01:00,lyon,lpa:LPA0740,Parking LPA Berthelot,paid,https://www.data.gouv.fr/datasets/parkings-lyon-parc-auto-de-la-metropole-de-lyon-v2
+2027-01-28T01:00:00+01:00,lyon,lpa:LPA0746,Parking LPA Saint Georges,paid,https://www.data.gouv.fr/datasets/parkings-lyon-parc-auto-de-la-metropole-de-lyon-v2
+2027-01-28T01:00:00+01:00,lyon,lpa:LPA0749,Parking LPA Cité Internationale P0,paid,https://www.data.gouv.fr/datasets/parkings-lyon-parc-auto-de-la-metropole-de-lyon-v2
+2027-01-28T01:00:00+01:00,lyon,lpa:LPA0750,Parking LPA Aéroport Lyon Saint Exupéry P1 ,paid,https://www.data.gouv.fr/datasets/parkings-lyon-parc-auto-de-la-metropole-de-lyon-v2
+2027-01-28T01:00:00+01:00,lyon,lpa:LPA0751,Parking LPA Fosse aux Ours,paid,https://www.data.gouv.fr/datasets/parkings-lyon-parc-auto-de-la-metropole-de-lyon-v2
+2027-01-28T01:00:00+01:00,lyon,lpa:LPA0752,Parking LPA Hôtel de Ville Villeurbanne,paid,https://www.data.gouv.fr/datasets/parkings-lyon-parc-auto-de-la-metropole-de-lyon-v2
+2027-01-28T01:00:00+01:00,lyon,lpa:LPA0754,Parking LPA Tony Garnier,paid,https://www.data.gouv.fr/datasets/parkings-lyon-parc-auto-de-la-metropole-de-lyon-v2
+2027-01-28T01:00:00+01:00,lyon,lpa:LPA0755,Parking LPA Gros Caillou,paid,https://www.data.gouv.fr/datasets/parkings-lyon-parc-auto-de-la-metropole-de-lyon-v2
+2027-01-28T01:00:00+01:00,lyon,lpa:LPA0756,Parking LPA Morand,paid,https://www.data.gouv.fr/datasets/parkings-lyon-parc-auto-de-la-metropole-de-lyon-v2
+2027-01-28T01:00:00+01:00,lyon,lpa:LPA0757,Parking LPA Parc minute Cité Internationale,paid,https://www.data.gouv.fr/datasets/parkings-lyon-parc-auto-de-la-metropole-de-lyon-v2
+2027-01-28T01:00:00+01:00,lyon,lpa:LPA0758,Parking LPA Cité Internationale P2,paid,https://www.data.gouv.fr/datasets/parkings-lyon-parc-auto-de-la-metropole-de-lyon-v2
+2027-01-28T01:00:00+01:00,lyon,lpa:LPA0759,Parking LPA Grolée,paid,https://www.data.gouv.fr/datasets/parkings-lyon-parc-auto-de-la-metropole-de-lyon-v2
+2027-01-28T01:00:00+01:00,lyon,lpa:LPA0764,Parking LPA Hôtel de Ville,paid,https://www.data.gouv.fr/datasets/parkings-lyon-parc-auto-de-la-metropole-de-lyon-v2
+2027-01-28T01:00:00+01:00,lyon,lpa:LPA0768,Parking LPA Marché Gare - La Confluence,paid,https://www.data.gouv.fr/datasets/parkings-lyon-parc-auto-de-la-metropole-de-lyon-v2
+2027-01-28T01:00:00+01:00,lyon,lpa:LPA0772,Parking LPA Béraudier P1,paid,https://www.data.gouv.fr/datasets/parkings-lyon-parc-auto-de-la-metropole-de-lyon-v2
+2027-01-28T01:00:00+01:00,lyon,lpa:LPA0776,Parking LPA Arlès-Dufour,paid,https://www.data.gouv.fr/datasets/parkings-lyon-parc-auto-de-la-metropole-de-lyon-v2
+2027-01-28T01:00:00+01:00,lyon,lpa:LPA0777,Parking LPA Musée des Confluences-Gerland,paid,https://www.data.gouv.fr/datasets/parkings-lyon-parc-auto-de-la-metropole-de-lyon-v2
