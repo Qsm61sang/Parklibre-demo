@@ -1,4 +1,5 @@
 """Small, read-only catalogue checks for V0.8 pushes. Never publish from a response."""
+import re
 import gzip
 import io
 import json
@@ -36,28 +37,46 @@ def bordeaux(doc):
     current=[r['metas']['default'] for r in records if r['dataset_id']==base]
     if len(current)!=1 or current[0]['license']!='Licence Ouverte' or current[0]['modified']!='2026-02-28T14:35:25+00:00':
         return 'édition ou licence modifiée'
-    if any('tarif' in r['dataset_id'] and r['dataset_id']!=base and
-           (r['metas']['default']['modified']>current[0]['modified'] or '2027' in r['dataset_id'])
-           for r in records):
-        return 'nouvelle grille possible'
+    for record in records:
+        if record['dataset_id']==base:
+            continue
+        meta=record['metas']['default']
+        label=(record['dataset_id']+' '+meta.get('title','')).lower()
+        if 'tarif' not in label:
+            continue
+        years=[int(y) for y in re.findall(r'(?<![0-9])20[0-9]{2}(?![0-9])',label)]
+        if years and max(years)>2026:
+            return f'nouvelle grille possible ({max(years)})'
+        if meta['modified']>current[0]['modified']:
+            return 'nouvelle grille possible'
+
+
+def antibes(doc):
+    reference=json.loads((ROOT/'data/regions/antibes.json').read_text())
+    files=[r['url'] for r in doc['resources'] if r['format'].lower()=='xlsx']
+    if (doc.get('archived') or doc.get('deleted') or doc['license']!=reference['license']
+            or files!=[reference['url']] or doc['last_update']!=reference['modified']):
+        return 'édition ou licence des parkings gratuits modifiée'
 
 
 def check(get=fetch):
     licences=json.loads((ROOT/'scripts/licenses.json').read_text())
     source=json.loads((ROOT/'data/manifest.json').read_text())['sources']['nantes']
+    meta=json.loads((ROOT/'scripts/regions.json').read_text())['antibes']['meta']
     def nantes():
         year=tariff_year(get(licences['nantes'][0]),get(source['url'].removesuffix('/exports/json')))
         if year!=source['tariffYear']:
-            return 'changement de millésime'
-        from datetime import date
-        if year<date.today().year:
+            return f"millésime publié {year}, référence {source['tariffYear']}"
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+        if year<datetime.now(ZoneInfo('Europe/Paris')).year:
             return 'grille annuelle échue'
     def saemes():
         doc=get(licences['saemes'][0])
         if (doc.get('archived') or doc.get('deleted') or doc['license']!=licences['saemes'][1]
                 or doc['last_update']!='2026-06-23T09:28:06+00:00'):
             return 'édition ou licence modifiée'
-    for name,run in [('Bordeaux',lambda:bordeaux(get(BORDEAUX))),('Naolib',nantes),('Saemes',saemes)]:
+    for name,run in [('Bordeaux',lambda:bordeaux(get(BORDEAUX))),('Naolib',nantes),('Saemes',saemes),('Antibes',lambda:antibes(get(meta)))]:
         try:
             yield name,run()
         except Exception as exc:

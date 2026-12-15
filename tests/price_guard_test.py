@@ -7,6 +7,23 @@ from price_guard import compare, digest, records
 
 
 class Guard(unittest.TestCase):
+    def test_new_grid_in_title(self):
+        from tariff_watch import bordeaux
+        meta=dict(license='Licence Ouverte',modified='2026-02-28T14:35:25+00:00')
+        base=dict(dataset_id='parkings-tarifs-2026-fevrier',metas=dict(default=meta))
+        for year in (2027,2028):
+            other=dict(dataset_id='stationnement',metas=dict(default=dict(meta,title=f'Tarifs {year}')))
+            self.assertIn(str(year),bordeaux(dict(results=[base,other],total_count=2)))
+
+    def test_antibes(self):
+        import json
+        from tariff_watch import ROOT,antibes
+        data=json.loads((ROOT/'data/regions/antibes.json').read_text())
+        doc=dict(resources=[dict(url=data['url'],format='xlsx')],license=data['license'],last_update=data['modified'])
+        self.assertIsNone(antibes(doc))
+        for change in (dict(resources=[]),dict(archived=True),dict(license='autre')):
+            self.assertTrue(antibes(dict(doc,**change)))
+
     def test_compressed(self):
         import gzip
         from tariff_watch import decode_export

@@ -107,7 +107,7 @@ def main(report=False):
     for city, warning in check():
         print(city, warning or 'catalogue stable')
         if warning:
-            issues.append(city)
+            issues.append(city+" · "+warning)
     sources = {}
     for city,url in URLS.items():
         try:
@@ -161,7 +161,7 @@ def main(report=False):
             out.write('\n'.join(lines)+'\n')
     if report:
         # Planned reviews are expected. Source errors and export drift require attention.
-        return int(failed)
+        return int(failed or any(v.startswith("échu ") for v in issues))
     return int(bool(issues or counts))
 
 
