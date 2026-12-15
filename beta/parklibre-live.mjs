@@ -270,7 +270,12 @@ export function walkMinutes(meters){
 }
 export function scoreEntries(entries,usePrice,preferWalking=false){
  for(const a of entries)a.score=0;
- const metrics=[a=>a.d,a=>-a.p.free];
+ const metrics=[a=>a.route?.distance??a.d,a=>-a.p.free];
+ // One rank per criterion. Avoid rewarding negligible differences between poll times.
+ const now=Date.now();
+ if(entries.some(a=>a.p.status==='available')&&entries.every(a=>a.p.status!=='available'||Number.isFinite(a.p.time))){
+  metrics.push(a=>Math.min(2,Math.floor((now-a.p.time)/300000)));
+ }
  if(usePrice)metrics.push(a=>Number(a.price));
  for(const metric of metrics){
   const sorted=entries.slice().sort((a,b)=>metric(a)-metric(b));
