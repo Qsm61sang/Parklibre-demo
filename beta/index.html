@@ -2,7 +2,7 @@
 <html lang="fr" data-packed="true">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-53KriUZ2kgTFaWGHZ8TRf71sXdn8FDcGqyhg0yWdnOgdJproQzHOzByPXqWAD790'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-CE5hcxIxqTZXr2X6+CVU0SW0i/jMkzs6+7wr5IjegyD54WIiSGBt6oZX/4cAqPxx'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-nqvKdwBe9d9/MaWII9Vd1chKID5F/gvLyU6sHAcJAIuYEJsfAgetMw3STQI5j/BZ'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-CE5hcxIxqTZXr2X6+CVU0SW0i/jMkzs6+7wr5IjegyD54WIiSGBt6oZX/4cAqPxx'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="./park-180.png">
 <meta name="apple-mobile-web-app-title" content="ParkLibre">
 <meta name="mobile-web-app-capable" content="yes">
-<title>ParkLibre V1.0 RC38</title>
+<title>ParkLibre V1.0 RC39</title>
 <link rel="icon" href="./favicon.ico" type="image/x-icon" sizes="64x64">
 <link rel="stylesheet" href="./vendor/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H">
 <link rel="stylesheet" href="./vendor/MarkerCluster.css" integrity="sha384-pmjIAcz2bAn0xukfxADbZIb3t8oRT9Sv0rvO+BR5Csr6Dhqq+nZs59P0pPKQJkEV">
@@ -405,7 +405,7 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
 <body>
 <div class="app">
 <header>
- <div class="top"><div><h1>Park<span>Libre</span></h1><p class="muted">Ne tourne plus en rond</p></div><button id="car-open" aria-label="Ma voiture">Ma voiture</button><span class="version">V1.0 RC38</span></div>
+ <div class="top"><div><h1>Park<span>Libre</span></h1><p class="muted">Ne tourne plus en rond</p></div><button id="car-open" aria-label="Ma voiture">Ma voiture</button><span class="version">V1.0 RC39</span></div>
  <div id="filter-home">
  <div id="choices">
  <div class="filters">
@@ -468,7 +468,7 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
  </section>
  <section class="view-panel" id="settings-panel" aria-labelledby="settings-title" hidden>
   <div class="panel-heading"><h2 id="settings-title" tabindex="-1">Réglages</h2><button class="icon-button" data-map aria-label="Retour à la carte">×</button></div>
-  <details id="install-guide"><summary>Installer ParkLibre · RC38</summary>
+  <details id="install-guide"><summary>Installer ParkLibre · RC39</summary>
    <p>Sur iPhone, ouvre le site dans Safari puis choisis Partager et Sur l’écran d’accueil. Active le mode app web si proposé.</p>
    <p>Sur Android, ouvre le menu de Chrome puis Installer l’application ou Ajouter à l’écran d’accueil.</p>
    <p class="muted">Démo temporaire. Une installation peut avoir son propre stockage. Vérifie tes favoris et ta voiture avant de fermer le navigateur.</p>
@@ -676,7 +676,9 @@ function filterFee(value){
 }
 
 function matchesFilters(item){
- item=visibleTariff(item);
+ return matchesVisibleFilters(visibleTariff(item));
+}
+function matchesVisibleFilters(item){
  const requestedHeight = byId('height-filter').valueAsNumber;
  const height = heightInMeters(item.maxHeight || '');
  return (mode === 'all' || mode === item.kind) &&
@@ -1390,7 +1392,7 @@ function updateSheetDistance(){
 
 let displayedPins=new Map();
 function markerTitle(item){
- return item.name+' · '+tariffLabel(item)+(item.possibleDuplicate ? ' · doublon possible' : '');
+ return item.name+' · '+visibleLabel(item)+(item.possibleDuplicate ? ' · doublon possible' : '');
 }
 function marker(item,title){
  const isStreet = item.kind === 'street';
@@ -1504,12 +1506,15 @@ function suggestParkings(visible){
   .map(item=>({item,d:map.distance(origin,item.coords)}));
  destinationPicks(list,entries,item=>parkingDetails(item,origin));
 }
-function updateResults(){
+function updateResults(freshlyPublished=false){
  const count=[mode!=='all',feeMode!=='all',byId('pmr-filter').checked,byId('height-filter').valueAsNumber>0].filter(Boolean).length;
  const trigger=byId('open-filters');
  trigger.textContent=count ? 'Filtres · '+count : 'Filtres';
  trigger.toggleAttribute('data-active',count>0);
- const visible = [...parkings,...streets].filter(matchesFilters);
+ // publish() has just applied visibleTariff. Standalone filter changes
+ // must still recheck expiry. Never carry a price cache across renders.
+ const rows=[...parkings,...streets];
+ const visible=(freshlyPublished===true ? rows : rows.map(visibleTariff)).filter(matchesVisibleFilters);
  suggestParkings(visible);
  // Preserve cluster membership for unchanged pins, but refresh their detail data.
  const next=new Map(),add=[],remove=[];
@@ -1866,8 +1871,10 @@ function visibleTariff(item){
 }
 
 function tariffLabel(item){
- if(closureNotice(item))return 'Fermeture signalée';
- const view=visibleTariff(item);
+ return visibleLabel(visibleTariff(item));
+}
+function visibleLabel(view){
+ if(closureNotice(view))return 'Fermeture signalée';
  if(view.referenceRates) return 'Montants publiés à vérifier';
  return feeLabels[view.fee] || PARKLIBRE_DATA.indications[view.tariffState] || 'Tarif non renseigné';
 }
@@ -2186,12 +2193,23 @@ async function loadCurrentArea(force = false){
    ? new Set(restoredView.ids) : null;
   const within = radius=>item=>savedIds ? savedIds.has(item.id) : map.distance(actual,item.coords)<=radius;
   if(city){
-   const staticItems=items(staticKey).map(row=>visibleTariff(staticCoordinates(row,[actual.lat,actual.lng])));
-   parkings=staticItems.filter(item=>item.kind==='parking' && within(3500)(item));
-   const nearby=includeStreets ? staticItems.filter(item=>item.kind==='street' && within(900)(item)) : [];
-   const parisRows=nearby.filter(item=>item.id.startsWith('paris-street:'))
-    .sort((a,b)=>map.distance(actual,a.coords)-map.distance(actual,b.coords)).slice(0,100);
-   streets=[...parisRows,...nearby.filter(item=>!item.id.startsWith('paris-street:'))];
+   const lots=[],parisRows=[],otherStreets=[];
+   const origin=[actual.lat,actual.lng];
+   for(const row of items(staticKey)){
+    const item=staticCoordinates(row,origin);
+    const distance=map.distance(actual,item.coords);
+    const lot=item.kind==='parking';
+    if(savedIds ? !savedIds.has(item.id) : !(distance<=(lot?3500:900)))continue;
+    if(lot)lots.push(item);
+    else if(includeStreets && item.kind==='street'){
+     if(item.id.startsWith('paris-street:'))parisRows.push({item,distance});
+     else otherStreets.push(item);
+    }
+   }
+   // Sort on the distance already computed for the radius check.
+   const closest=parisRows.sort((a,b)=>a.distance-b.distance).slice(0,100);
+   parkings=lots.map(visibleTariff);
+   streets=[...closest.map(r=>r.item),...otherStreets].map(visibleTariff);
   }else{
    const osm=items('osm',data=>osmItems(data,[actual.lat,actual.lng]));
    parkings=mergeSources(parkingSources.flatMap(source=>items(source.key)).filter(within(3500)),
@@ -2226,7 +2244,7 @@ async function loadCurrentArea(force = false){
   if(!loading && !partialCells && !failed.size && parkingsLoaded && stamp &&
     (!offline || restoredView || !loadedFromOfflineShell)) saveView(sector,stamp);
   if(offline && byId('map').classList.contains('local-plan')) showRoads();
-  updateResults();
+  updateResults(true);
   updateFavoriteSnapshots([...parkings,...streets].filter(item=>!item.staleAt));
   clearTimeout(expiryTimer);
   const deadlines=[...parkings,...streets].map(item=>Date.parse(item.tariffExpiry)).filter(date=>date>Date.now());
@@ -3345,6 +3363,6 @@ if('serviceWorker' in navigator && !loadedFromOfflineShell){
 }
 
 </script>
-<script type="module" src="./parklibre-live-start.mjs?v=100rc38"></script>
+<script type="module" src="./parklibre-live-start.mjs?v=100rc39"></script>
 </body>
 </html>
