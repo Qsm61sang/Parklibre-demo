@@ -532,7 +532,7 @@ export function normalizeRegional(city,r,now=Date.now(),processed=NaN){
   free:status==='available'||status==='full'?n:null,capacity:valid?capacity:null};
 }
 
-const ampCities={Cassis:"CASSIS","La Ciotat":"LA CIOTAT",Marseille:'MARSEILLE','Aix-en-Provence':'AIX EN PROVENCE'};
+const ampCities={Aubagne:'AUBAGNE','Sénas':'SENAS',Cassis:"CASSIS","La Ciotat":"LA CIOTAT",Marseille:'MARSEILLE','Aix-en-Provence':'AIX EN PROVENCE'};
 const ampBase='https://data.ampmetropole.fr/api/explore/v2.1/catalog/datasets/disponibilites-des-places-de-parkings';
 const citediaBase='https://data.rennesmetropole.fr/api/explore/v2.1/catalog/datasets/export-api-parking-citedia';
 const regionalFeeds={
@@ -541,6 +541,8 @@ const regionalFeeds={
  'La Rochelle':'./larochelle.json',
  Poitiers:'https://data.grandpoitiers.fr/data-fair/api/v1/datasets/mobilites-stationnement-des-parkings-en-temps-reel/lines?size=100',
  Grenoble:'https://data.mobilites-m.fr/api/dyn/parking/json',
+ Aubagne:ampBase+'/records?limit=100',
+ 'Sénas':ampBase+'/records?limit=100',
  Cassis:ampBase+'/records?limit=100',
  'La Ciotat':ampBase+'/records?limit=100',
  'Aix-en-Provence':ampBase+'/records?limit=100',
