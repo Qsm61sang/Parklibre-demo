@@ -4,6 +4,9 @@ const {chromium,webkit}=require('playwright');
 const fs=require('node:fs/promises'),os=require('node:os'),path=require('node:path');
 const http=require('node:http'),assert=require('node:assert/strict');
 async function run(engine){
+ // JANUARY=1 crosses the Paris catalogue cutoff with a saved favourite.
+ const cutoff=process.env.JANUARY ? Date.parse('2027-01-01T02:00:00+01:00') : null;
+ let favoriteId;
  const dir=await fs.mkdtemp(path.join(os.tmpdir(),'pl-restart-'));
  const server=http.createServer(async(req,res)=>{
   try{
@@ -21,6 +24,7 @@ async function run(engine){
   const url='http://127.0.0.1:'+server.address().port+'/';
   ctx=await open();
   const p=await ctx.newPage();
+  if(cutoff)await p.clock.setFixedTime(cutoff-60000);
   await p.goto(url,{waitUntil:'domcontentloaded'});
   await p.waitForFunction(()=>parkingsLoaded && streetsLoaded && navigator.serviceWorker.controller);
   const ids=()=>({
@@ -31,6 +35,16 @@ async function run(engine){
    await p.waitForFunction(()=>!activeLoad && parkings.some(x=>x.id.startsWith('angers:')));
    await p.evaluate(()=>map.setView([47.4674737564614,-.5616116523742677],17,{animate:false}));
    await p.waitForFunction(()=>parkings.some(x=>x.id==='osm:way:1546894708'));
+  }
+  if(cutoff){
+   favoriteId=await p.evaluate(end=>{
+    const item=parkings.find(r=>Date.parse(r.tariffExpiry)===end&&visibleTariff(r).prices?.[60]>0);
+    parkingDetails(item);
+    return item.id;
+   },cutoff);
+   assert.match(await p.textContent('#sheet-content'),/€/);
+   await p.click('#sheet-favorite');
+   await p.click('#sheet-content [aria-label="Fermer la fiche"]');
   }
   const before=await p.evaluate(ids);
   await p.click('#car-open');
@@ -50,6 +64,7 @@ async function run(engine){
   await new Promise(resolve=>{server.close(resolve);server.closeAllConnections()});
   ctx=await open();
   const q=await ctx.newPage();
+  if(cutoff)await q.clock.setFixedTime(cutoff+60000);
   await q.goto(url,{waitUntil:'domcontentloaded',timeout:12000});
   const after=await q.evaluate(ids);
   assert(await q.evaluate(()=>offline));
@@ -58,6 +73,15 @@ async function run(engine){
   assert.match(await q.innerText('#car-place'),/Test hors ligne/);
   await q.click('#car-delete');
   assert.equal(await q.evaluate(()=>localStorage.getItem(carKey)),null);
+  if(cutoff){
+   await q.keyboard.press('Escape');
+   assert.deepEqual(await q.evaluate(()=>favorites.map(r=>r.id)),[favoriteId]);
+   await q.evaluate(()=>showView('favorites',false));
+   await q.locator('#favorites .favorite-row button').first().click({timeout:5000});
+   assert.equal(await q.evaluate(()=>selectedParking.id),favoriteId);
+   assert.doesNotMatch(await q.textContent('#sheet-content'),/€/);
+   console.log(engine.name(),favoriteId,'favori sans montant après expiration hors ligne');
+  }
   console.log(engine.name(),'voiture restaurée puis effacée hors ligne');
   for(const kind of ['parkings','streets']){
    const lost=before[kind].filter(id=>!after[kind].includes(id));
