@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-NqaEN3aUfErt4yuL3DSb+Qvc0wWnG/KEw6PgcJKikua1r47D6kF+sCAZh9e8QXUu'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-jt8NfgeaEMyVwWeCmxbJ3CoC47H0XEeK0EzvqvBx8J7i3QnQndAeaBuVpzZSftXL'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-pqK55CPbZJGCXar9oqA0ISFtNXslfYlFwPr6HrQYYyiSi6MacuODZggNSSEv+IMG'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-jt8NfgeaEMyVwWeCmxbJ3CoC47H0XEeK0EzvqvBx8J7i3QnQndAeaBuVpzZSftXL'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="./park-180.png">
 <meta name="apple-mobile-web-app-title" content="ParkLibre">
 <meta name="mobile-web-app-capable" content="yes">
-<title>ParkLibre V1.0 RC42</title>
+<title>ParkLibre V1.0</title>
 <link rel="icon" href="./favicon.ico" type="image/x-icon" sizes="64x64">
 <link rel="stylesheet" href="./vendor/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H">
 <link rel="stylesheet" href="./vendor/MarkerCluster.css" integrity="sha384-pmjIAcz2bAn0xukfxADbZIb3t8oRT9Sv0rvO+BR5Csr6Dhqq+nZs59P0pPKQJkEV">
@@ -407,7 +407,7 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
 <body>
 <div class="app">
 <header>
- <div class="top"><div><h1>Park<span>Libre</span></h1><p class="muted">Ne tourne plus en rond</p></div><button id="car-open" aria-label="Ma voiture">Ma voiture</button><span class="version">V1.0 RC42</span></div>
+ <div class="top"><div><h1>Park<span>Libre</span></h1><p class="muted">Ne tourne plus en rond</p></div><button id="car-open" aria-label="Ma voiture">Ma voiture</button><span class="version">V1.0</span></div>
  <div id="filter-home">
  <div id="choices">
  <div class="filters">
@@ -470,10 +470,10 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
  </section>
  <section class="view-panel" id="settings-panel" aria-labelledby="settings-title" hidden>
   <div class="panel-heading"><h2 id="settings-title" tabindex="-1">Réglages</h2><button class="icon-button" data-map aria-label="Retour à la carte">×</button></div>
-  <details id="install-guide"><summary>Installer ParkLibre · RC42</summary>
+  <details id="install-guide"><summary>Installer ParkLibre · V1.0</summary>
    <p>Sur iPhone, ouvre le site dans Safari puis choisis Partager et Sur l’écran d’accueil. Active le mode app web si proposé.</p>
    <p>Sur Android, ouvre le menu de Chrome puis Installer l’application ou Ajouter à l’écran d’accueil.</p>
-   <p class="muted">Démo temporaire. Une installation peut avoir son propre stockage. Vérifie tes favoris et ta voiture avant de fermer le navigateur.</p>
+   <p class="muted">Une installation peut avoir son propre stockage. Vérifie tes favoris et ta voiture avant de fermer le navigateur.</p>
   </details>
   <h3>Confidentialité</h3>
   <p class="muted">Pour suggérer des adresses, ParkLibre envoie la saisie à l’IGN après une pause dès trois caractères, ou à la validation. Effacer l’historique conserve la destination active et les suggestions temporaires de cet onglet. Les favoris restent dans ce navigateur. L’historique est désactivé par défaut et peut être activé ici. La position GPS précise reste en mémoire pendant la session, sauf enregistrement volontaire dans Ma voiture. Efface ce point séparément dans Ma voiture. Oublier le GPS conserve les secteurs consultés. Les fournisseurs de cartes et Overpass peuvent déduire la zone affichée. Le chargement de la carte utilise un secteur arrondi. Les copies de secteurs et le plan IGN sont utilisables 24 h. ParkLibre retire les copies expirées à la lecture. Les fichiers publics de récupération peuvent rester plus longtemps et indiquer les zones consultées. ParkLibre en conserve jusqu’à 160 après nettoyage.</p>
@@ -586,7 +586,7 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
 <script src="./parking-model.js" integrity="sha384-dEPF5RXqbJ9O7PJlV1WzzaPvc5GYLPb9vQ3SWU8T4bBEByPIszW/iOmyKH98Aaxk"></script>
 <script src="./data-policy.js" integrity="sha384-DxzMcK2o7HIVPE/Ndc55vUKMsY/oponp5x4cLIdcgNxK3EfLiOsGR4lDNzwnZ/Xe"></script>
 <script src="./static-data.js" integrity="sha384-/iudxX+f1ZL9Igtj0qau2Bq0HFlYwygD4CTrZUjqXTcUKS0meU9aziAhIwRch169"></script>
-<script src="./offline-map.js" integrity="sha384-iuEQYIk1y4J+FONRVJ0q+nZvuE24LuhLHi8WLtCCXATZrZgKTuGsWL+4Vwmo0v8C"></script>
+<script src="./offline-map.js" integrity="sha384-JSNKA/BLOmrcEHkxK3IIenOQfuVoZk1I8thXSqk3UiL+2QrE4gXKLSfoC3rz1MFp"></script>
 <script>
 
 
@@ -791,7 +791,7 @@ const sheet = byId('parking-sheet');
 let selectedParking;
 let gpsCoords, gpsAccuracy;
 let gpsRequest = 0;
-const storageKeys = {favorites:'parklibre.favorites',history:'parklibre.history'};
+const storageKeys = {favorites:'parklibre.beta.favorites',history:'parklibre.beta.history'};
 
 function readLocal(key){
  try{
@@ -806,7 +806,7 @@ function readLocal(key){
 let favorites = readLocal('favorites');
 let historyItems = readLocal('history');
 const rememberHistory=byId('remember-history');
-const preferenceKey='parklibre.rememberHistory';
+const preferenceKey='parklibre.beta.rememberHistory';
 try{ rememberHistory.checked=localStorage.getItem(preferenceKey)==='true'; }catch{}
 rememberHistory.addEventListener('change',()=>{
  try{
@@ -1895,12 +1895,12 @@ function mergeSources(official,osm){
 const areaCenter = center=>[center.lat,center.lng].map(v=>Math.round(v*400)/400);
 const areaKey = (center,zoom)=>zoom<14 ? '' : areaCenter(center).join(',')+':'+(zoom>=15)+':'+(pilotAt([center.lat,center.lng]) || 'legacy');
 // Les instantanés ne contiennent que les réponses publiques et le secteur arrondi.
-const areaStorageKey = 'parklibre.sectors.v1';
-const sectorPrefix = 'parklibre.sector.v2:';
+const areaStorageKey = 'parklibre.beta.sectors.v1';
+const sectorPrefix = 'parklibre.beta.sector.v2:';
 const areaLifetime = 24*60*60*1000;
 const areaLimit = 12;
 const areaStorageBudget = 1800000;
-const mapResetKey='parklibre.mapReset.v1';
+const mapResetKey='parklibre.beta.mapReset.v1';
 function readMapReset(){
  try{return localStorage.getItem(mapResetKey)}catch{return null}
 }
@@ -2026,7 +2026,7 @@ function sectorView(sector){
      Array.isArray(v.ids) && v.ids.every(id=>typeof id==='string')) return v;
  }
 }
-const viewKey='parklibre.view.v1';
+const viewKey='parklibre.beta.view.v1';
 let restoredView;
 function readView(){
  try{
@@ -2475,7 +2475,7 @@ document.addEventListener('keydown',event=>{
 });
 
 const carDialog=byId('car-sheet');
-const carKey='parklibre.car.v1:'+new URL('.',location.href).pathname;
+const carKey='parklibre.beta.car.v1:'+new URL('.',location.href).pathname;
 let parked,carMarker,carTimer,carRequest=0,carCandidate,carSession=false;
 function validCarPoint(c){
  return Array.isArray(c)&&c.length===2&&c.every(Number.isFinite)&&Math.abs(c[0])<=90&&Math.abs(c[1])<=180;
@@ -3440,6 +3440,6 @@ if('serviceWorker' in navigator && !loadedFromOfflineShell){
 }
 
 </script>
-<script type="module" src="./parklibre-live-start.mjs?v=100rc42"></script>
+<script type="module" src="./parklibre-live-start.mjs?v=100stable"></script>
 </body>
 </html>
