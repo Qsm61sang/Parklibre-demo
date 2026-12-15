@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-UKg+kSFo5EEZ38aBcESjk51iu6O4mpwrXmer61R0PIg11tzshhNduQv44DFi7Ycb'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-mp+gOzUZoEMIZ4ZtbaBr8ct3Tmda+CcZ7Bbgoq9fmn6jHCfm1HsGabzJhrmGV9uZ'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-S7M8fGoL8WSTXfkZNg3P67wLAOEnpLWR6miHt8cKZDhEv6j/Tq+gMwGxNtw9k6dT'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-0iLJg5n1r33MABLvLgC99v7d49uQuefq646OtPLfnDwhYf9xl/KAtJEB2XwhK/pj'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="./park-180.png">
 <meta name="apple-mobile-web-app-title" content="ParkLibre">
 <meta name="mobile-web-app-capable" content="yes">
-<title>ParkLibre V1.0 RC15</title>
+<title>ParkLibre V1.0 RC16</title>
 <link rel="icon" href="./favicon.ico" type="image/x-icon" sizes="64x64">
 <link rel="stylesheet" href="./vendor/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H">
 <link rel="stylesheet" href="./vendor/MarkerCluster.css" integrity="sha384-pmjIAcz2bAn0xukfxADbZIb3t8oRT9Sv0rvO+BR5Csr6Dhqq+nZs59P0pPKQJkEV">
@@ -251,7 +251,7 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
 #live-detail{display:grid;gap:8px;margin-top:8px}
 #live-detail strong{font-size:1.3rem}
 #live-detail small{color:#c4d2e4;font-size:.81rem}
-.rate-deadline{background:#392e20;color:#ffe1a0;border-radius:10px;padding:9px 12px;font-size:.92rem;line-height:1.4}
+.rate-expired,.rate-deadline{background:#392e20;color:#ffe1a0;border-radius:10px;padding:9px 12px;font-size:.92rem;line-height:1.4}
 #live-detail .trip{overflow-wrap:anywhere;line-height:1.45}
 #live-detail .why,.live-card [data-choice] small:first-child{color:#92f4cb;line-height:1.4;font-weight:600}
 #live-detail .why{padding:10px 12px;border-left:3px solid var(--green);border-radius:8px;background:#113a38;font-size:.88rem}
@@ -349,7 +349,7 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
 <body>
 <div class="app">
 <header>
- <div class="top"><div><h1>Park<span>Libre</span></h1><p class="muted">Ne tourne plus en rond</p></div><button id="car-open" aria-label="Ma voiture">Ma voiture</button><span class="version">V1.0 RC15</span></div>
+ <div class="top"><div><h1>Park<span>Libre</span></h1><p class="muted">Ne tourne plus en rond</p></div><button id="car-open" aria-label="Ma voiture">Ma voiture</button><span class="version">V1.0 RC16</span></div>
  <div id="filter-home">
  <div id="choices">
  <div class="filters">
@@ -409,7 +409,7 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
  </section>
  <section class="view-panel" id="settings-panel" aria-labelledby="settings-title" hidden>
   <div class="panel-heading"><h2 id="settings-title" tabindex="-1">Réglages</h2><button class="icon-button" data-map aria-label="Retour à la carte">×</button></div>
-  <details id="install-guide"><summary>Installer ParkLibre · RC15</summary>
+  <details id="install-guide"><summary>Installer ParkLibre · RC16</summary>
    <p>Sur iPhone, ouvre le site dans Safari puis choisis Partager et Sur l’écran d’accueil. Active le mode app web si proposé.</p>
    <p>Sur Android, ouvre le menu de Chrome puis Installer l’application ou Ajouter à l’écran d’accueil.</p>
    <p class="muted">Démo temporaire. Une installation peut avoir son propre stockage. Vérifie tes favoris et ta voiture avant de fermer le navigateur.</p>
@@ -948,6 +948,13 @@ function parkingRoutes(item){
  return providers;
 }
 
+function tariffReview(item){
+ if(item.tariffState==='expired' && Number.isFinite(Date.parse(item.tariffExpiry))){
+  const date=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',dateStyle:'short',timeStyle:'short'}).format(Date.parse(item.tariffExpiry));
+  return 'Tarif non vérifié à partir du '+date+' (Paris)';
+ }
+ return PARKLIBRE_DATA.indications[item.tariffState];
+}
 function parkingDetails(item,origin,quote){
  sheetOrigin=origin || (sheet.open && selectedParking?.id===item.id ? sheetOrigin : map.getCenter());
  item=visibleTariff(item);
@@ -1125,6 +1132,12 @@ function parkingDetails(item,origin,quote){
  body.append(distance,summaryBox);
  if(!closureNotice(item))body.append(pedestrianPanel(sheet,item.coords));
  body.append(facts,note);
+ if(item.tariffState==='expired' && item.tariffExpiry){
+  const warning=document.createElement('p');
+  warning.className='rate-expired';
+  warning.textContent=tariffReview(item);
+  body.append(warning);
+ }
  if(lyonAccess.has(item.id)&&Date.now()<reviewEnd&&!item.staleAt&&!item.favoriteStatus){
   const alert=document.createElement('p');
   alert.className='rate-deadline';
@@ -2818,6 +2831,38 @@ function renderComparison(){
   }
   results.append(section);
  }
+ const review=selected.filter(item=>item.kind==='parking' &&
+  ['expired','conflict','disputed'].includes(item.tariffState));
+ if(review.length){
+  const details=document.createElement('details');
+  details.id='tariff-review';
+  const heading=document.createElement('summary');
+  heading.textContent='Tarifs à vérifier · '+review.length+' hors classement';
+  details.append(heading);
+  details.addEventListener('toggle',()=>{
+   if(!details.open || details.childElementCount>1)return;
+   const list=document.createElement('div');
+   list.className='comparison-group';
+   const rows=review.map(item=>({item,distance:map.distance(origin,item.coords)}));
+   rows.sort((a,b)=>a.distance-b.distance||a.item.id.localeCompare(b.item.id));
+   for(const {item,distance} of rows){
+    // A current-price sheet could mislead for a stay beyond the review date.
+    const future=item.tariffState==='expired' && Date.parse(item.tariffExpiry)>Date.now();
+    const row=future?document.createElement('p'):button('',()=>{
+     showView('map',false);
+     map.setView(item.coords,17);
+     parkingDetails(item,origin,quoteContext);
+    });
+    row.textContent=(item.name||missing)+' · '+displayDistance(distance);
+    const reason=document.createElement('small');
+    reason.textContent=' · '+tariffReview(item);
+    row.append(reason);
+    list.append(row);
+   }
+   details.append(list);
+  });
+  results.append(details);
+ }
 }
 
 byId('refresh-favorites').addEventListener('click',refreshFavorites);
@@ -2916,6 +2961,6 @@ if('serviceWorker' in navigator && !loadedFromOfflineShell){
 }
 
 </script>
-<script type="module" src="./parklibre-live-start.mjs?v=100rc15"></script>
+<script type="module" src="./parklibre-live-start.mjs?v=100rc16"></script>
 </body>
 </html>
