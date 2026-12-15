@@ -22,9 +22,9 @@ const assert=require('node:assert/strict');
      console.log(engine.name(),'Rennes 429 simulé OK');
      continue;
     }
-    await p.locator('#live-state').filter({hasText:/relevés? ·|Quota du fournisseur|aucun relevé/}).waitFor();
+    await p.locator('#live-state').filter({hasText:/relevés? ·|flux indisponible|Quota du fournisseur|aucun relevé/}).waitFor();
     const status=await p.innerText('#live-state');
-    if(!/^[0-9]+ relevés? ·/.test(status)){
+    if(!/^(?:[0-9]+ parkings · )?[0-9]+ relevés? ·/.test(status)){
      assert(await p.isDisabled('#live-best'));
      console.error(name,status);
      process.exitCode=1;

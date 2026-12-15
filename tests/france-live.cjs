@@ -18,6 +18,7 @@ async function run(engine){
    {grp_identifiant:888,grp_nom:'Sans tarif',location:{lat:47.2184,lon:-1.5536}}
    ,{grp_identifiant:888,grp_nom:'Date future',clock:'2026-12-15T20:01:00Z',location:{lat:47.2184,lon:-1.5536}}
   ].map(x=>({...x,grp_horodatage:x.clock||now,grp_statut:5,grp_disponible:4,grp_exploitation:10})).slice(0,r.request().url().includes('parcs-relais')?0:4)}}));
+  await p.route('https://data.lillemetropole.fr/**',r=>r.abort());
   let loads=0;
   await p.route('https://download.data.grandlyon.com/**',r=>{
    loads++;
@@ -75,6 +76,11 @@ async function run(engine){
   assert.equal(await p.inputValue('#live-sort'),'smart');
   assert(await p.isDisabled('#live-best'));
   assert.equal(loads,1);
+  await p.selectOption('#live-city','Lille');
+  await p.waitForFunction(()=>document.querySelector('#live-state').textContent.includes('28 parkings · flux indisponible'));
+  assert.match(await p.innerText('#live-counts'),/28 inconnus/);
+  assert(await p.isDisabled('#live-best'));
+  assert(await p.isDisabled('#live-near'));
   assert.deepEqual(errors,[]);
   console.log(engine.name(),'budget + changement de ville + complet OK');
  }finally{await browser.close()}
