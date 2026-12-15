@@ -129,10 +129,13 @@ async function main(){
   assert(await page.locator('#comparison-summary').isVisible());
   assert(await page.evaluate(()=>{
    const original=[parkings,streets,mode,feeMode];
+   const clock=Date.now;
+   const now=clock();
    try{
+    Date.now=()=>now;
     mode=feeMode='all';
     const center=map.getCenter();
-    const fixture={kind:'parking',source:'Test',tariffExpiry:new Date(Date.now()+3600000).toISOString()};
+    const fixture={kind:'parking',source:'Test',tariffExpiry:new Date(now+7200000).toISOString()};
     parkings=[{...fixture,id:'test:a',name:'A',coords:[center.lat+0.01,center.lng],prices:{60:1}},
      {...fixture,id:'test:b',name:'B',coords:[center.lat,center.lng],prices:{60:2}}];
     streets=[];
@@ -142,8 +145,12 @@ async function main(){
      sort.dispatchEvent(new Event('change'));
      return byId('comparison-results').querySelector('.quote')?.textContent[0];
     };
-    return first('price')==='A' && first('distance')==='B';
+    if(first('price')!=='A'||first('distance')!=='B')return false;
+    // At exactly the end of the one-hour stay, the price must be excluded.
+    Date.now=()=>now+3600000;
+    return first('price')===undefined && byId('stay-status').textContent.includes('Tarifs exclus');
    }finally{
+    Date.now=clock;
     [parkings,streets,mode,feeMode]=original;
     byId('compare-sort').value='price';
     renderComparison();
