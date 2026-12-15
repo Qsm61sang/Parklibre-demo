@@ -1,11 +1,11 @@
-import {scoreEntries,walkMinutes} from './parklibre-live.mjs?v=100rc39';
-import {nightSites} from './live-rates.mjs?v=100rc39';
+import {scoreEntries,walkMinutes} from './parklibre-live.mjs?v=100rc40';
+import {nightSites} from './live-rates.mjs?v=100rc40';
 const sites=nightSites();
 const age=t=>{
  const minutes=Math.floor((Date.now()-t)/60000);
  return !Number.isFinite(minutes)||minutes<0?'Heure inconnue':minutes===0?'À l’instant':'Il y a '+minutes+' min';
 };
-import {siteInventory,loadNantes,loadBordeaux,loadRegional,orleansTowns} from './parklibre-live.mjs?v=100rc39';
+import {siteInventory,loadNantes,loadBordeaux,loadRegional,orleansTowns} from './parklibre-live.mjs?v=100rc40';
 
 
 const date=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',dateStyle:'short',timeStyle:'short'});
@@ -35,7 +35,7 @@ export function attachLive(map,L,base){
     html:all.length+' P<b>'+text+'</b>'});
   }});
  const pins=new Map();
- let unlocated=[];
+ let unlocated=[],quotaNotice='';
  let timer,expiry,generation=0,active=false,rows=[],partial=false;
  const control=L.control({position:'bottomleft'});
  const cities={
@@ -278,7 +278,7 @@ export function attachLive(map,L,base){
   status.className=p.status==='available'&&fresh?'open':p.status;
   const when=element('small',(city.value==='Rennes Citédia'?'Publication du lot · ':city.value==='Bordeaux'?'Fiche modifiée · ':'')+age(p.time)+' · '+stamp(p)+(p.time<Date.now()-900000?' · Relevé expiré':''));
   if(afterPublication(p))when.textContent='Heure du relevé postérieure à la publication du lot. Comptage écarté.';
-  if(p.inventoryOnly)when.textContent='Emplacement du 15/12/2026 · absent du flux actuel.';
+  if(p.inventoryOnly)when.textContent='Emplacement du '+p.inventoryDate+' · disponibilité inconnue.';
   body.replaceChildren(status,when);
   const ref=focus?.id===id?focus:null;
   const distanceNote=element('small',displayDistance(ref?.meters??distance(p))+' · '+(ref?.origin||originLabel()));
@@ -495,7 +495,8 @@ export function attachLive(map,L,base){
   const old=rows.filter(p=>!p.invalidClock&&Number.isFinite(p.time)&&now-p.time>900000).length;
   const freshness=latest>0?(city.value==='Rennes Citédia'?'Publication du lot · ':'Dernier relevé · ')+age(latest):'Aucun relevé récent';
   time.textContent=[measured&&clockMismatch===measured?'Relevés postérieurs à leur publication':measured&&future===measured?'Heures incohérentes · disponibilité inconnue':freshness,old&&old+' expirés',future&&clockMismatch!==measured&&future+(future===1?' heure écartée':' heures écartées'),city.value==='La Rochelle'&&'Différé',city.value==='Grenoble'&&'Horaires à vérifier',city.value==='Rennes'&&'P+R · solistes',cities[city.value]?.provisional&&'À vérifier'].filter(Boolean).join(' · ');
-  get('live-diagnostics').textContent=[city.value,freshness,
+  if(quotaNotice)time.textContent=quotaNotice;
+  get('live-diagnostics').textContent=[city.value,quotaNotice||freshness,
    staticCount&&staticCount+' emplacements sans relevé',
    unlocated.length&&'Sans coordonnées : '+unlocated.join(', '),
    future&&future+(future===1?' horodatage écarté':' horodatages écartés'),old&&old+' expirés',city.value==='La Rochelle'&&'La Rochelle · différé',Object.hasOwn(orleansTowns,city.value)?city.value:city.value==='Orléans'&&'Orléans Métropole',city.value==='Poitiers'&&'Grand Poitiers',city.value==='Grenoble'&&'SMMAG · horaires à vérifier',city.value==='Rennes'&&'P+R · solistes',cities[city.value]?.provisional&&'Comptages à vérifier'].filter(Boolean).join(' · ');
@@ -531,25 +532,24 @@ export function attachLive(map,L,base){
     records.set(p.id,{...p,name:p.name||'Parking',coords:[lat,lon],time});
    }
   }
-  if(!records.size&&!results.some(r=>r.reason?.message==='quota')){
+  const quota=results.find(x=>x.reason?.message==='quota')?.reason;
+  quotaNotice=quota?'Quota du fournisseur atteint · nouvel essai dès le '+date.format(quota.retryAt)+' (Paris)':'';
+  if(quota){
+   clearInterval(timer);
+   timer=setTimeout(()=>{
+    if(!active)return;
+    if(run===generation)refresh();
+    timer=setInterval(()=>{if(rows.length)render();refresh()},60000);
+   },Math.max(1000,quota.retryAt-Date.now()+250));
+  }
+  if(!records.size){
    for(const site of siteInventory(city.value)){
     records.set(site.id,{...site,coords:[site.location.lat,site.location.lon],time:NaN});
    }
   }
   rows=[...records.values()];
   if(rows.length)render();
-  else{
-   const quota=results.find(x=>x.reason?.message==='quota')?.reason;
-   if(quota){
-    clearInterval(timer);
-    timer=setTimeout(()=>{
-     if(!active)return;
-     if(run===generation)refresh();
-     timer=setInterval(()=>{if(rows.length)render();refresh()},60000);
-    },Math.max(1000,quota.retryAt-Date.now()+250));
-   }
-   clear(quota?'Quota du fournisseur atteint · nouvel essai dès le '+date.format(quota.retryAt)+' (Paris)':'Disponibilité inconnue · aucun relevé');
-  }
+  else clear(quotaNotice||'Disponibilité inconnue · aucun relevé');
  }
  function startCity(keepView=false){
   focus=null;

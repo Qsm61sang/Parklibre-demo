@@ -83,6 +83,22 @@ async function run(engine){
    assert(await p.isDisabled('#live-best'));
    assert(await p.isDisabled('#live-near'));
   }
+  let attempts=0;
+  await p.route('https://data.rennesmetropole.fr/**',route=>{
+   attempts++;
+   return route.fulfill({status:429,json:{reset_time:'2026-12-15T00:00:00Z'},headers:{'Access-Control-Allow-Origin':'*'}});
+  });
+  for(let i=0;i<2;i++){
+   await p.selectOption('#live-city','Rennes');
+   await p.waitForFunction(()=>document.querySelector('#live-time').textContent.includes('Quota'));
+   assert.match(await p.innerText('#live-counts'),/8 inconnus/);
+   assert(await p.isDisabled('#live-best'));
+   assert(await p.isDisabled('#live-near'));
+   await p.selectOption('#live-city','Lille');
+   await p.waitForFunction(()=>document.querySelector('#live-state').textContent.startsWith('29 parkings'));
+   assert.doesNotMatch(await p.innerText('#live-time'),/Quota/);
+  }
+  assert.equal(attempts,1);
   assert.deepEqual(errors,[]);
   console.log(engine.name(),'budget + changement de ville + complet OK');
  }finally{await browser.close()}

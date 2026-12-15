@@ -265,8 +265,10 @@ test('Poitiers · distinguer un lieu absent de la carte d’un parking complet',
  const r={Id:1,Nom:'A',_geopoint:'46.58,0.34',Places:2,Capacite:10,taux_doccupation:80,Dernière_mise_à_jour_Base:date,_updatedAt:date};
  const [batch]=await loadRegional('Poitiers',async()=>({ok:true,json:async()=>({total:2,results:[r,{...r,Id:2,Nom:'B',_geopoint:null}]})}));
  assert.deepEqual(batch.value.unlocated,['B']);
- assert.equal(batch.value.length,1);
+ assert.deepEqual(batch.value.filter(p=>!p.inventoryOnly).map(p=>p.id),['Poitiers:1']);
  assert.equal(batch.value[0].free,2);
+ assert(!batch.value.some(p=>p.id==='Poitiers:2'));
+ assert.equal(batch.value.filter(p=>p.inventoryOnly&&p.free===null).length,5);
 });
 
 import {siteInventory} from '../parklibre-live.mjs';
@@ -300,3 +302,18 @@ for(const [city,commune,n] of [['Sénas','SENAS',0],['Aubagne','AUBAGNE',10]]){
   assert.deepEqual(result.value.map(p=>[p.name,p.status,p.reported,p.free]),[['Test','reported',n,null]]);
  });
 }
+
+test('Rennes · inventaire STAR daté et sans ancienne disponibilité',()=>{
+ const sites=siteInventory('Rennes');
+ assert.deepEqual(sites.map(p=>p.id),['CVI','HFR','JFK','LGA','POT','PRE','SJG','VU'].map(id=>'Rennes:'+id));
+ assert(sites.every(p=>p.inventoryDate==='14/12/2026'&&p.status==='unknown'&&p.free===null&&p.capacity===null&&p.updatedAt===null));
+ assert.deepEqual(siteInventory('Rennes Citédia'),[]);
+});
+test('Strasbourg · conserver un relevé valide et compléter seulement les emplacements absents',async()=>{
+ const site=siteInventory('Strasbourg')[0];
+ const row={idsurfs:site.id.split(':')[1],nom_parking:site.name,position:site.location,etat:1,etat_descriptif:'Ouvert',ts:new Date(Date.now()-1000).toISOString(),libre:5,total:10,taux_occup:0.5};
+ const [batch]=await loadRegional('Strasbourg',async()=>Response.json({total_count:1,results:[row]}));
+ assert.equal(batch.value.partial,true);
+ assert.equal(new Set(batch.value.map(p=>p.id)).size,36);
+ assert.deepEqual(batch.value.filter(p=>p.free!=null).map(p=>[p.id,p.free]),[[site.id,5]]);
+});

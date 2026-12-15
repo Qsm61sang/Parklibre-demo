@@ -73,7 +73,50 @@ function ampDate(value,processed){
 const grenobleSites={"38185-P-001": ["ESTACADE", 45.18878, 5.716033, 581], "38185-P-002": ["GARES - EUROPOLE", 45.191959, 5.712008, 548], "38185-P-003": ["HOCHE - CENTRE", 45.185748, 5.726327, 660], "38185-P-004": ["SAINTE-CLAIRE LES HALLES", 45.190778, 5.729321, 285], "38185-P-005": ["NOTRE DAME - MUSÉE", 45.194399, 5.732239, 851], "38185-P-006": ["MONTORGE - TELEPHERIQUE", 45.191835, 5.725235, 517], "38185-P-007": ["SAINT-BRUNO", 45.185621, 5.712443, 120], "38185-P-008": ["VERDUN - PREFECTURE", 45.18897, 5.732018, 110], "38185-P-009": ["CHAVANT", 45.185612, 5.731463, 394], "38185-P-010": ["GEANTS", 45.162166, 5.738663, 304], "38185-P-011": ["VALLIER-CATANE", 45.181035, 5.70503, 492], "38185-P-012": ["STADE - PALAIS DES SPORTS", 45.188365, 5.741289, 400], "38185-P-013": ["PRESQU'ILE", 45.20445, 5.701214, 475], "38185-P-014": ["GARES - PALAIS DE JUSTICE", 45.1935, 5.711838, 396], "38185-P-015": ["VAUCANSON", 45.188401, 5.728358, 120], "38185-P-016": ["GARE ROUTIERE", 45.194345, 5.713614, 200], "38185-P-017": ["GRENOBLE - ESPLANADE", 45.199166, 5.717306, 95]};
 // Public inventories, 2026-12-15 11:31 UTC. Names and coordinates only.
 // MEL and Strasbourg: Licence Ouverte. Grand Poitiers: ODbL. See sources.html.
+// Rennes STAR: ODbL, 2026-12-14 03:01 UTC. No counts or opening state.
 const fallbackSites={
+ "Rennes": {
+  "CVI": [
+    "Cesson-Viasilva",
+    48.13259,
+    -1.620879
+  ],
+  "HFR": [
+    "Henri Fréville",
+    48.087537,
+    -1.674555
+  ],
+  "JFK": [
+    "J.F. Kennedy",
+    48.12108,
+    -1.713631
+  ],
+  "LGA": [
+    "Les Gayeulles",
+    48.129565,
+    -1.657108
+  ],
+  "POT": [
+    "La Poterie",
+    48.08682,
+    -1.64342
+  ],
+  "PRE": [
+    "Les Préales",
+    48.11356,
+    -1.64025
+  ],
+  "SJG": [
+    "Saint-Jacques - Gaîté",
+    48.091038,
+    -1.703637
+  ],
+  "VU": [
+    "Villejean-Université",
+    48.121906,
+    -1.704182
+  ]
+},
  "Lille": {
   "LIL0001": [
    "République",
@@ -441,7 +484,7 @@ const fallbackSites={
   ]
  }
 };
-const melSites=fallbackSites.Lille;
+
 export function normalizeRegional(city,r,now=Date.now(),processed=NaN){
  let id,name,location,updatedAt,capacity,n,open,closed,inconsistent=false;
  if(city==='Rennes Citédia'){
@@ -591,7 +634,7 @@ export function lilleInventory(){return siteInventory('Lille')}
 export function siteInventory(city){
  if(!Object.hasOwn(fallbackSites,city))return [];
  return Object.entries(fallbackSites[city]).map(([id,[name,lat,lon]])=>({
-  id:city+':'+id,name,location:{lat,lon},inventoryOnly:true,updatedAt:null,status:'unknown',capacity:null,free:null
+  id:city+':'+id,name,location:{lat,lon},inventoryDate:city==='Rennes'?'14/12/2026':'15/12/2026',inventoryOnly:true,updatedAt:null,status:'unknown',capacity:null,free:null
  }));
 }
 
@@ -644,12 +687,22 @@ export function loadRegional(city,fetcher=fetch){
   if(city==='Poitiers'){
    unique.unlocated=raw.filter(r=>r&&!r._geopoint&&typeof r.Nom==='string').map(r=>r.Nom);
   }
-  if(city==='Lille'&&raw.some(r=>Object.hasOwn(melSites,r?.properties?.id))){
-   const present=new Set(raw.map(r=>'Lille:'+r?.properties?.id));
-   for(const site of lilleInventory()){
-    if(present.has(site.id))continue;
-    unique.push(site);
-    unique.partial=true;
+  // Only supplement a feed with overlapping IDs. Never join inventories by name.
+  if(Object.hasOwn(fallbackSites,city)){
+   const inventory=siteInventory(city);
+   const present=new Set(unique.map(p=>p.id));
+   if(inventory.some(site=>present.has(site.id))){
+    // An explicitly listed but unlocated or ambiguous site stays excluded.
+    for(const r of raw){
+     const key=city==='Lille'?r?.properties?.id:city==='Poitiers'?r?.Id:
+      city==='Strasbourg'?r?.idsurfs:r?.idparc;
+     if(key!=null)present.add(city+':'+key);
+    }
+    for(const site of inventory){
+     if(present.has(site.id))continue;
+     unique.push(site);
+     unique.partial=true;
+    }
    }
   }
   if(town){
