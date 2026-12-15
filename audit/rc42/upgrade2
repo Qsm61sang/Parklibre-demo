@@ -1,0 +1,10 @@
+chromium ParkLibre V1.0 RC41 → ParkLibre V1.0 RC42 hors ligne, favori préservé
+chromium voiture restaurée puis effacée hors ligne
+chromium parkings 162 162 { lost: [], added: [] }
+chromium streets 132 132 { lost: [], added: [] }
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+webkit ParkLibre V1.0 RC41 → ParkLibre V1.0 RC42 hors ligne, favori préservé
+webkit voiture restaurée puis effacée hors ligne
+webkit parkings 162 162 { lost: [], added: [] }
+webkit streets 132 132 { lost: [], added: [] }

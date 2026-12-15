@@ -1,0 +1,16 @@
+{ installabilityErrors: [] }
+chromium {
+  scoped: true,
+  cached: true,
+  display: 'standalone',
+  gpsStored: false,
+  history: null
+}
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+webkit {
+  scoped: true,
+  cached: true,
+  display: 'standalone',
+  gpsStored: false,
+  history: null
+}
