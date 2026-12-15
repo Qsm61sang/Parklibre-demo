@@ -1,0 +1,30 @@
+id,nom,controle_15_12_2026,source
+paris:75113-P-152,CITE DE LA MODE AUSTERLITZ (RIVE GAUCHE),"INDIGO indicatif 1 h à 00:34 = 4,20 € · ancien Paris Data 4.2 €",https://fr.parkindigo.com/parking/paris-75013/cite-de-la-mode-austerlitz-75130900
+paris:75113-P-150,BORDS DE SEINE FREYSSINET (RIVE GAUCHE),"INDIGO indicatif 1 h à 00:34 = 4,20 € · ancien Paris Data 4.2 €",https://fr.parkindigo.com/parking/paris-75013/bords-de-seine-freyssinet-75131000
+paris:75112-P-062,BERCY RELAIS MERCURE,HTTP 200 · aucune grille horaire validée,https://all.accor.com/hotel/0941/index.fr.shtml
+paris:75106-P-003,ODEON,"INDIGO indicatif 1 h à 00:34 = 4,60 € · ancien Paris Data 4.6 €",https://fr.parkindigo.com/parking/paris-75006/odeon-75061600
+paris:75104-P-025,MARAIS - LOBAU,HTTP 503 · aucune grille horaire validée,https://www.sags-parking.fr/parking/66/paris-lobau-marais-hotel-de-ville
+paris:75108-P-054,FRANCOIS 1ER,HTTP 200 · aucune grille horaire validée,https://www.interparking-france.com/fr-FR/find-parking/ParcFrancois1er/
+paris:75101-P-052,PYRAMIDES,INDIGO indicatif 1 h à 00:34 = 5 € · ancien Paris Data 5.0 €,https://www.indigoneo.fr/fr/parkings/31965/parking-pyramides
+paris:75101-P-104,CROIX DES PETITS CHAMPS,INDIGO indicatif 1 h à 00:34 = 5 € · ancien Paris Data 5.2 €,https://fr.parkindigo.com/parking/paris-75001/croix-des-petits-champs-75010400
+paris:75109-P-018,MEYERBEER (OPERA),HTTP 503 · aucune grille horaire validée,https://www.sags-parking.fr/parking/68/paris-meyerbeer-opera
+paris:75108-P-002,MALESHERBES ANJOU,HTTP 503 · aucune grille horaire validée,https://www.sags-parking.fr/parking/67/paris-malesherbes-anjou
+paris:75102-P-048,BOURSE,HTTP 503 · aucune grille horaire validée,https://www.sags-parking.fr/parking/62/paris-bourse-grands-boulevards
+paris:75109-P-045,MONTHOLON,HTTP 404 · aucune grille horaire validée,https://fr.parkindigo.com/parking/paris-75009/montholon-75091600
+paris:75103-P-044,SAINT MARTIN,"INDIGO indicatif 1 h à 00:34 = 5,40 € · ancien Paris Data 5.4 €",https://fr.parkindigo.com/parking/paris-75003/saint-martin-75030100
+paris:75109-P-023,ANVERS,HTTP 503 · aucune grille horaire validée,https://www.sags-parking.fr/parking/161/paris-anvers-montmartre
+paris-street:28781,Stationnement en rue — Rue des Lavandieres Sainte-Opportune,Voirie · grille non revalidée,https://opendata.paris.fr/explore/dataset/stationnement-voie-publique-emplacements/
+paris-street:37877,Stationnement en rue — Rue du Pont Neuf,Voirie · grille non revalidée,https://opendata.paris.fr/explore/dataset/stationnement-voie-publique-emplacements/
+lyon:gid:8057,Place des Minimes,Métropole · Gratuit · conflit maintenu,https://www.data.gouv.fr/datasets/parkings-de-la-metropole-de-lyon
+osm:way:207099547,Parking,OSM · rapprochement non certifié,https://www.openstreetmap.org/way/207099547
+lyon:gid:8075,Saint Maurice,Métropole · Gratuit · conflit maintenu,https://www.data.gouv.fr/datasets/parkings-de-la-metropole-de-lyon
+lyon:gid:8074,Saint-Nestor,Métropole · Gratuit · conflit maintenu,https://www.data.gouv.fr/datasets/parkings-de-la-metropole-de-lyon
+lyon:gid:8203,Place de Serin,Métropole · Gratuit · conflit maintenu,https://www.data.gouv.fr/datasets/parkings-de-la-metropole-de-lyon
+lyon:gid:8352,Entrepôts,Métropole · Gratuit · conflit maintenu,https://www.data.gouv.fr/datasets/parkings-de-la-metropole-de-lyon
+lyon:gid:8055,Musée Gallo-Romain,Métropole · Gratuit · conflit maintenu,https://www.data.gouv.fr/datasets/parkings-de-la-metropole-de-lyon
+osm:way:29437723,Place de Serin,OSM · rapprochement non certifié,https://www.openstreetmap.org/way/29437723
+osm:way:216062058,Parking,OSM · rapprochement non certifié,https://www.openstreetmap.org/way/216062058
+osm:way:236331979,Parking,OSM · rapprochement non certifié,https://www.openstreetmap.org/way/236331979
+osm:way:29179481,Parking de Fourvière,OSM · rapprochement non certifié,https://www.openstreetmap.org/way/29179481
+lyon:gid:8059,Place Zoé Roche,Métropole · Gratuit · conflit maintenu,https://www.data.gouv.fr/datasets/parkings-de-la-metropole-de-lyon
+osm:way:685283358,Place Zoé Roche,OSM · rapprochement non certifié,https://www.openstreetmap.org/way/685283358

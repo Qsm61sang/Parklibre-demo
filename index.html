@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-S7M8fGoL8WSTXfkZNg3P67wLAOEnpLWR6miHt8cKZDhEv6j/Tq+gMwGxNtw9k6dT'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-0iLJg5n1r33MABLvLgC99v7d49uQuefq646OtPLfnDwhYf9xl/KAtJEB2XwhK/pj'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-N2UP4aNGo2w6nft3Nb43RpaaCsiV9eEUCr1fYaFPhic6Auwcpd141DEXAtfv90Xu'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-0iLJg5n1r33MABLvLgC99v7d49uQuefq646OtPLfnDwhYf9xl/KAtJEB2XwhK/pj'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="./park-180.png">
 <meta name="apple-mobile-web-app-title" content="ParkLibre">
 <meta name="mobile-web-app-capable" content="yes">
-<title>ParkLibre V1.0 RC16</title>
+<title>ParkLibre V1.0 RC17</title>
 <link rel="icon" href="./favicon.ico" type="image/x-icon" sizes="64x64">
 <link rel="stylesheet" href="./vendor/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H">
 <link rel="stylesheet" href="./vendor/MarkerCluster.css" integrity="sha384-pmjIAcz2bAn0xukfxADbZIb3t8oRT9Sv0rvO+BR5Csr6Dhqq+nZs59P0pPKQJkEV">
@@ -349,7 +349,7 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
 <body>
 <div class="app">
 <header>
- <div class="top"><div><h1>Park<span>Libre</span></h1><p class="muted">Ne tourne plus en rond</p></div><button id="car-open" aria-label="Ma voiture">Ma voiture</button><span class="version">V1.0 RC16</span></div>
+ <div class="top"><div><h1>Park<span>Libre</span></h1><p class="muted">Ne tourne plus en rond</p></div><button id="car-open" aria-label="Ma voiture">Ma voiture</button><span class="version">V1.0 RC17</span></div>
  <div id="filter-home">
  <div id="choices">
  <div class="filters">
@@ -409,7 +409,7 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
  </section>
  <section class="view-panel" id="settings-panel" aria-labelledby="settings-title" hidden>
   <div class="panel-heading"><h2 id="settings-title" tabindex="-1">Réglages</h2><button class="icon-button" data-map aria-label="Retour à la carte">×</button></div>
-  <details id="install-guide"><summary>Installer ParkLibre · RC16</summary>
+  <details id="install-guide"><summary>Installer ParkLibre · RC17</summary>
    <p>Sur iPhone, ouvre le site dans Safari puis choisis Partager et Sur l’écran d’accueil. Active le mode app web si proposé.</p>
    <p>Sur Android, ouvre le menu de Chrome puis Installer l’application ou Ajouter à l’écran d’accueil.</p>
    <p class="muted">Démo temporaire. Une installation peut avoir son propre stockage. Vérifie tes favoris et ta voiture avant de fermer le navigateur.</p>
@@ -948,6 +948,32 @@ function parkingRoutes(item){
  return providers;
 }
 
+// Dated observations only. Never pass these to comparablePrice or saved snapshots.
+const rateObservations=new Map([
+ ["paris:75113-P-152", ["CITE DE LA MODE AUSTERLITZ (RIVE GAUCHE)", "4,20", "https://fr.parkindigo.com/parking/paris-75013/cite-de-la-mode-austerlitz-75130900"]],
+ ["paris:75113-P-150", ["BORDS DE SEINE FREYSSINET (RIVE GAUCHE)", "4,20", "https://fr.parkindigo.com/parking/paris-75013/bords-de-seine-freyssinet-75131000"]],
+ ["paris:75106-P-003", ["ODEON", "4,60", "https://fr.parkindigo.com/parking/paris-75006/odeon-75061600"]],
+ ["paris:75101-P-052", ["PYRAMIDES", "5", "https://www.indigoneo.fr/fr/parkings/31965/parking-pyramides"]],
+ ["paris:75101-P-104", ["CROIX DES PETITS CHAMPS", "5", "https://fr.parkindigo.com/parking/paris-75001/croix-des-petits-champs-75010400"]],
+ ["paris:75103-P-044", ["SAINT MARTIN", "5,40", "https://fr.parkindigo.com/parking/paris-75003/saint-martin-75030100"]],
+ ["lyon:gid:8057", ["Place des Minimes"]],
+ ["lyon:gid:8075", ["Saint Maurice"]],
+ ["lyon:gid:8074", ["Saint-Nestor"]],
+ ["lyon:gid:8203", ["Place de Serin"]],
+ ["lyon:gid:8352", ["Entrepôts"]],
+ ["lyon:gid:8055", ["Musée Gallo-Romain"]],
+ ["lyon:gid:8059", ["Place Zoé Roche"]]
+]);
+function rateObservation(item){
+ const entry=rateObservations.get(item.id);
+ if(!entry || entry[0]!==item.name || item.staleAt || item.favoriteStatus ||
+    Date.now()<Date.parse('2026-12-15T00:34:00+01:00') || Date.now()>=reviewEnd)return;
+ const [,price,url]=entry;
+ if(price && item.source==='Paris Data' && item.tariffState==='expired')
+  return {url,text:'Exemple INDIGO Neo · entrée le 15/12/2026 à 00 h 34 · '+price+' € pour 1 h. Prix indicatif hors classement. Seul le tarif à l’entrée fait foi.'};
+ if(!price && item.source==='Métropole de Lyon' && item.tariffState==='conflict')
+  return {text:'Le 15/12/2026, la Métropole indique « Gratuit ». Les sources divergent. Vérifie la signalisation avant de stationner.'};
+}
 function tariffReview(item){
  if(item.tariffState==='expired' && Number.isFinite(Date.parse(item.tariffExpiry))){
   const date=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',dateStyle:'short',timeStyle:'short'}).format(Date.parse(item.tariffExpiry));
@@ -1132,6 +1158,21 @@ function parkingDetails(item,origin,quote){
  body.append(distance,summaryBox);
  if(!closureNotice(item))body.append(pedestrianPanel(sheet,item.coords));
  body.append(facts,note);
+ const observation=rateObservation(item);
+ if(observation){
+  const info=document.createElement('p');
+  info.className='rate-observation';
+  info.textContent=observation.text;
+  if(observation.url){
+   const link=document.createElement('a');
+   link.href=observation.url;
+   link.rel='noopener noreferrer';
+   link.target='_blank';
+   link.textContent='Vérifier sur INDIGO Neo';
+   info.append(' ',link);
+  }
+  body.append(info);
+ }
  if(item.tariffState==='expired' && item.tariffExpiry){
   const warning=document.createElement('p');
   warning.className='rate-expired';
@@ -2856,6 +2897,8 @@ function renderComparison(){
     row.textContent=(item.name||missing)+' · '+displayDistance(distance);
     const reason=document.createElement('small');
     reason.textContent=' · '+tariffReview(item);
+    const observation=rateObservation(item);
+    if(observation)reason.textContent+=observation.url?' · Exemple indicatif sur la fiche':' · Gratuité non confirmée';
     row.append(reason);
     list.append(row);
    }
@@ -2961,6 +3004,6 @@ if('serviceWorker' in navigator && !loadedFromOfflineShell){
 }
 
 </script>
-<script type="module" src="./parklibre-live-start.mjs?v=100rc16"></script>
+<script type="module" src="./parklibre-live-start.mjs?v=100rc17"></script>
 </body>
 </html>
