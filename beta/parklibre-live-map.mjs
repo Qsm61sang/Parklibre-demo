@@ -1,11 +1,11 @@
-import {scoreEntries,walkMinutes} from './parklibre-live.mjs?v=100rc26';
-import {nightSites} from './live-rates.mjs?v=100rc26';
+import {scoreEntries,walkMinutes} from './parklibre-live.mjs?v=100rc27';
+import {nightSites} from './live-rates.mjs?v=100rc27';
 const sites=nightSites();
 const age=t=>{
  const minutes=Math.floor((Date.now()-t)/60000);
  return !Number.isFinite(minutes)||minutes<0?'Heure inconnue':minutes===0?'À l’instant':'Il y a '+minutes+' min';
 };
-import {loadNantes,loadBordeaux,loadRegional,orleansTowns} from './parklibre-live.mjs?v=100rc26';
+import {loadNantes,loadBordeaux,loadRegional,orleansTowns} from './parklibre-live.mjs?v=100rc27';
 
 
 const date=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',dateStyle:'short',timeStyle:'short'});
@@ -440,7 +440,7 @@ export function attachLive(map,L,base){
   }
   for(const p of rows){
    if(p.status!=='unknown'){
-    if(!Number.isFinite(p.time)||now-p.time>900000||p.time>now){p.status='unknown';p.free=null}
+    if(p.invalidClock||!Number.isFinite(p.time)||now-p.time>900000||p.time>now){p.status='unknown';p.free=null}
     else{
      next=Math.min(next,p.time+900001);
      for(const delay of [300000,600000])if(p.time+delay>now)next=Math.min(next,p.time+delay);
@@ -480,7 +480,9 @@ export function attachLive(map,L,base){
    ['#ffd493','! '+totals.limited+' limités/fermés'],['#d7e1ef','? '+totals.unknown+' inconnu'+(totals.unknown===1?'':'s')]
   ].map(([color,text])=>{const span=element('span',text);span.style.color=color;return span}));
   const old=rows.filter(p=>!p.invalidClock&&Number.isFinite(p.time)&&now-p.time>900000).length;
-  time.textContent=[latest>0?(city.value==='Rennes Citédia'?'Publication du lot · ':'Dernier relevé · ')+age(latest):'Aucun relevé récent',
+  const freshness=latest>0?(city.value==='Rennes Citédia'?'Publication du lot · ':'Dernier relevé · ')+age(latest):'Aucun relevé récent';
+  time.textContent=[freshness,old&&old+' expirés',future&&future+(future===1?' heure écartée':' heures écartées'),city.value==='La Rochelle'&&'Différé',city.value==='Grenoble'&&'Horaires à vérifier',city.value==='Rennes'&&'P+R · solistes',cities[city.value]?.provisional&&'À vérifier'].filter(Boolean).join(' · ');
+  get('live-diagnostics').textContent=[city.value,freshness,
    staticCount&&staticCount+' emplacements sans relevé',
    unlocated.length&&'Sans coordonnées : '+unlocated.join(', '),
    future&&future+(future===1?' horodatage écarté':' horodatages écartés'),old&&old+' expirés',city.value==='La Rochelle'&&'La Rochelle · différé',Object.hasOwn(orleansTowns,city.value)?city.value:city.value==='Orléans'&&'Orléans Métropole',city.value==='Poitiers'&&'Grand Poitiers',city.value==='Grenoble'&&'SMMAG · horaires à vérifier',city.value==='Rennes'&&'P+R · solistes',cities[city.value]?.provisional&&'Comptages à vérifier'].filter(Boolean).join(' · ');
@@ -489,7 +491,7 @@ export function attachLive(map,L,base){
  function clear(message){
   clearTimeout(expiry);
   detail.close();near.disabled=true;rows=[];pins.clear();layer.clearLayers();
-  state.textContent=message;counts.replaceChildren();time.textContent='';
+  state.textContent=message;counts.replaceChildren();time.textContent='';get('live-diagnostics').textContent='';
   list.replaceChildren();ranking();
  }
  async function refresh(){
@@ -502,13 +504,17 @@ export function attachLive(map,L,base){
   partial=results.some(r=>r.status==='rejected'||r.value.partial||!r.value.length);
   unlocated=results.flatMap(r=>r.value?.unlocated||[]);
   const records=new Map();
+  const now=Date.now();
+  const validClock=p=>Number.isFinite(p.time)&&p.time<=now&&!p.invalidClock;
   for(const result of results){
    if(result.status!=='fulfilled')continue;
    for(const p of result.value){
     const {lat,lon}=p.location||{};
     if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180){partial=true;continue}
     const time=Date.parse(p.updatedAt);
-    if(records.has(p.id)&&!(time>records.get(p.id).time))continue;
+    const previous=records.get(p.id);
+    // A malformed or future duplicate must never mask a usable measurement.
+    if(previous&&(!validClock({...p,time})||(validClock(previous)&&time<=previous.time)))continue;
     records.set(p.id,{...p,name:p.name||'Parking',coords:[lat,lon],time});
    }
   }
