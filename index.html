@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-pqK55CPbZJGCXar9oqA0ISFtNXslfYlFwPr6HrQYYyiSi6MacuODZggNSSEv+IMG'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-jt8NfgeaEMyVwWeCmxbJ3CoC47H0XEeK0EzvqvBx8J7i3QnQndAeaBuVpzZSftXL'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-n4BJmOgGZte7Wx/u9NrwUZEhMDgd4Pm3+L6STJDCEmVEvxSwRuNbqrrgRvLWx/Xp'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-9tEHAnEuIteAstdbXCgpKkeKEgztrZSko50s7VHdH1bbn8CNxFFAJLehzaJYAKX3'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="./park-180.png">
 <meta name="apple-mobile-web-app-title" content="ParkLibre">
 <meta name="mobile-web-app-capable" content="yes">
-<title>ParkLibre V1.0</title>
+<title>ParkLibre V1.0.1</title>
 <link rel="icon" href="./favicon.ico" type="image/x-icon" sizes="64x64">
 <link rel="stylesheet" href="./vendor/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H">
 <link rel="stylesheet" href="./vendor/MarkerCluster.css" integrity="sha384-pmjIAcz2bAn0xukfxADbZIb3t8oRT9Sv0rvO+BR5Csr6Dhqq+nZs59P0pPKQJkEV">
@@ -353,6 +353,14 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
 #map-cleanup{padding:0 10px}
 #map-cleanup summary{padding-inline:0;color:#ffb5bd}
 #clear-map-data{width:100%;margin-bottom:10px;border-color:#80505b;color:#ffb5bd}
+#feedback{padding:0 12px}
+#feedback summary{color:var(--green);padding-inline:0}
+#feedback fieldset{margin:0;padding:0;border:0;min-width:0}
+#feedback legend{font-weight:650;margin-bottom:8px}
+#feedback label{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+#feedback input{width:20px;height:20px;accent-color:var(--green)}
+#feedback-send{width:100%}
+#feedback-status{overflow-wrap:anywhere}
 #install-guide summary{display:flex;align-items:center;min-height:44px;color:var(--green);font-weight:700;cursor:pointer}
 #install-guide summary:after{content:"＋";margin-left:auto}
 #install-guide[open] summary:after{content:"−"}
@@ -407,7 +415,7 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
 <body>
 <div class="app">
 <header>
- <div class="top"><div><h1>Park<span>Libre</span></h1><p class="muted">Ne tourne plus en rond</p></div><button id="car-open" aria-label="Ma voiture">Ma voiture</button><span class="version">V1.0</span></div>
+ <div class="top"><div><h1>Park<span>Libre</span></h1><p class="muted">Ne tourne plus en rond</p></div><button id="car-open" aria-label="Ma voiture">Ma voiture</button><span class="version">V1.0.1</span></div>
  <div id="filter-home">
  <div id="choices">
  <div class="filters">
@@ -470,10 +478,24 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
  </section>
  <section class="view-panel" id="settings-panel" aria-labelledby="settings-title" hidden>
   <div class="panel-heading"><h2 id="settings-title" tabindex="-1">Réglages</h2><button class="icon-button" data-map aria-label="Retour à la carte">×</button></div>
-  <details id="install-guide"><summary>Installer ParkLibre · V1.0</summary>
+  <details id="install-guide"><summary>Installer ParkLibre · V1.0.1</summary>
    <p>Sur iPhone, ouvre le site dans Safari puis choisis Partager et Sur l’écran d’accueil. Active le mode app web si proposé.</p>
    <p>Sur Android, ouvre le menu de Chrome puis Installer l’application ou Ajouter à l’écran d’accueil.</p>
    <p class="muted">Une installation peut avoir son propre stockage. Vérifie tes favoris et ta voiture avant de fermer le navigateur.</p>
+  </details>
+  <details id="feedback">
+   <summary>Donner mon avis</summary>
+   <form id="feedback-form">
+    <fieldset id="feedback-options" disabled>
+     <legend>ParkLibre t’a aidé à trouver une place ?</legend>
+     <label><input type="radio" name="vote" value="oui" required> Oui</label>
+     <label><input type="radio" name="vote" value="partiel"> En partie</label>
+     <label><input type="radio" name="vote" value="non"> Non</label>
+    </fieldset>
+    <p class="muted">Sans compte ni e-mail. ParkLibre conserve ton choix et le jour du vote pendant 30 jours sur Cloudflare, sans GPS ni identifiant de visiteur. Cloudflare traite la connexion réseau.</p>
+    <button class="primary" type="submit" id="feedback-send" disabled>Envoyer mon avis</button>
+   </form>
+   <p role="status" id="feedback-status" class="status-line"></p>
   </details>
   <h3>Confidentialité</h3>
   <p class="muted">Pour suggérer des adresses, ParkLibre envoie la saisie à l’IGN après une pause dès trois caractères, ou à la validation. Effacer l’historique conserve la destination active et les suggestions temporaires de cet onglet. Les favoris restent dans ce navigateur. L’historique est désactivé par défaut et peut être activé ici. La position GPS précise reste en mémoire pendant la session, sauf enregistrement volontaire dans Ma voiture. Efface ce point séparément dans Ma voiture. Oublier le GPS conserve les secteurs consultés. Les fournisseurs de cartes et Overpass peuvent déduire la zone affichée. Le chargement de la carte utilise un secteur arrondi. Les copies de secteurs et le plan IGN sont utilisables 24 h. ParkLibre retire les copies expirées à la lecture. Les fichiers publics de récupération peuvent rester plus longtemps et indiquer les zones consultées. ParkLibre en conserve jusqu’à 160 après nettoyage.</p>
@@ -2670,6 +2692,47 @@ function renderHistory(){
  for(const item of historyItems) list.append(button(item.label,()=>selectAddress(item)));
 }
 
+// No polling or offline submission. Check availability only on demand.
+{
+ const panel=byId('feedback'),form=byId('feedback-form'),options=byId('feedback-options'),send=byId('feedback-send');
+ const key='parklibre.vote.v1';
+ let busy=false,sent=false;
+ try{sent=sessionStorage.getItem(key)==='sent'}catch{}
+ const message=text=>announce('feedback-status',text);
+ function thanks(){
+  form.hidden=true;
+  message('Merci ! Ton avis a été enregistré.');
+ }
+ async function contact(vote){
+  if(sent)return thanks();
+  if(busy)return;
+  busy=true;
+  send.disabled=options.disabled=true;
+  try{
+   if(offline||!navigator.onLine)return message('Hors connexion. Rouvre cette rubrique une fois en ligne.');
+   message(vote?'Envoi en cours…':'Vérification du service…');
+   const res=await fetch('./avis',{method:vote?'POST':'GET',headers:vote?{'X-ParkLibre-Vote':vote}:{},
+    credentials:'omit',cache:'no-store',referrerPolicy:'origin',redirect:'error',signal:AbortSignal.timeout(8000)});
+   const {code}=await res.json();
+   if(!vote&&res.status===200&&code==='ready'){
+    options.disabled=send.disabled=false;
+    message('');
+   }else if(vote&&res.status===201&&code==='saved'){
+    sent=true;
+    try{sessionStorage.setItem(key,'sent')}catch{}
+    thanks();
+   }else message('Service indisponible. Rouvre cette rubrique plus tard.');
+  }catch{
+   message(vote?'Enregistrement non confirmé. Rouvre cette rubrique plus tard.':'Service inaccessible. Rouvre cette rubrique plus tard.');
+  }finally{busy=false}
+ }
+ panel.addEventListener('toggle',()=>{if(panel.open)contact()});
+ form.addEventListener('submit',e=>{
+  e.preventDefault();
+  if(!send.disabled&&form.elements.vote.value)contact(form.elements.vote.value);
+ });
+}
+
 byId('clear-history').addEventListener('click',()=>{
  historyItems = [];
  let removed = false;
@@ -3440,6 +3503,6 @@ if('serviceWorker' in navigator && !loadedFromOfflineShell){
 }
 
 </script>
-<script type="module" src="./parklibre-live-start.mjs?v=100stable"></script>
+<script type="module" src="./parklibre-live-start.mjs?v=101avis"></script>
 </body>
 </html>
