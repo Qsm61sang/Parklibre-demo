@@ -25,6 +25,9 @@ async function run(engine){
   await p.evaluate(()=>{gpsCoords=[47.2184,-1.5536];selectAddress({label:'Destination test',coords:[47.214075295,-1.552558781]})});
   await p.waitForFunction(()=>document.querySelector('#live-toggle').textContent==='Direct ici');
   await p.tap('#live-toggle');
+  await p.waitForSelector('#live-picks button');
+  assert.equal(await p.locator('#live-picks button').count(),2);
+  assert.match(await p.locator('#live-picks button').first().innerText(),/Feydeau.*4 places libres/s);
   await p.tap('#compare-button');
   await p.selectOption('#compare-duration','60');
   await p.selectOption('#live-sort','distance');
@@ -39,7 +42,9 @@ async function run(engine){
   await p.selectOption('#live-radius','250');
   assert.equal(await p.locator('.live-card').count(),1);
   assert.equal(await p.innerText("#live-balance"),"1 parking avec places · 1 tarif vérifié");
+  assert.equal(await p.locator('#live-picks button').count(),1);
   await p.tap('#destination-clear');
+  assert.equal(await p.locator('#live-picks button').count(),0);
   assert.equal(await p.locator('.live-card').count(),1);
   assert.equal(await p.innerText("#live-balance"),"1 parking avec places · 0 tarifs vérifiés");
   await p.selectOption('#live-sort','price');
