@@ -1,0 +1,15 @@
+Pixel 5 Paris 119 { p: 183, s: 140, expired: 16, conflicts: 1, direct: 38, search: '' } 0
+NOTRE DAME ILE DE LA CITE
+9,00 €
+402 m · 24 h/24, jours non renseignés 402 m · À vol d’oiseau depuis Paris.
+Pixel 5 Lyon 166 { p: 337, s: 150, expired: 0, conflicts: 13, direct: 0, search: '' } 0
+Pixel 5 Nantes 184 { p: 366, s: 73, expired: 0, conflicts: 2, direct: 0, search: '' } 0
+Pixel 5 Angers 112 { p: 339, s: 110, expired: 0, conflicts: 0, direct: 0, search: '' } 0
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+iPhone 13 Paris 151 { p: 183, s: 140, expired: 16, conflicts: 1, direct: 38, search: '' } 0
+NOTRE DAME ILE DE LA CITE
+9,00 €
+402 m · 24 h/24, jours non renseignés 402 m · À vol d’oiseau depuis Paris.
+iPhone 13 Lyon 208 { p: 337, s: 150, expired: 0, conflicts: 13, direct: 0, search: '' } 0
+iPhone 13 Nantes 175 { p: 366, s: 73, expired: 0, conflicts: 2, direct: 0, search: '' } 0
+iPhone 13 Angers 118 { p: 339, s: 110, expired: 0, conflicts: 0, direct: 0, search: '' } 0
