@@ -24,6 +24,19 @@ class Guard(unittest.TestCase):
         for change in (dict(resources=[]),dict(archived=True),dict(license='autre')):
             self.assertTrue(antibes(dict(doc,**change)))
 
+    def test_network_retry(self):
+        from unittest.mock import patch
+        from urllib.error import URLError,HTTPError
+        from tariff_watch import fetch
+        with patch('tariff_watch.urlopen',side_effect=URLError('timeout')) as request:
+            with self.assertRaises(URLError):
+                fetch('https://example.org')
+            self.assertEqual(request.call_count,2)
+        with patch('tariff_watch.urlopen',side_effect=HTTPError('url',429,'quota',{},None)) as request:
+            with self.assertRaises(HTTPError):
+                fetch('https://example.org')
+            self.assertEqual(request.call_count,1)
+
     def test_compressed(self):
         import gzip
         from tariff_watch import decode_export

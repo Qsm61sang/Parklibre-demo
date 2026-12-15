@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 from urllib.request import urlopen
+from urllib.error import URLError, HTTPError
 from period import tariff_year
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -22,7 +23,13 @@ def decode_export(raw):
 
 
 def fetch(url):
-    with urlopen(url,timeout=12) as response:
+    try:
+        response=urlopen(url,timeout=12)
+    except HTTPError:
+        raise  # Respect HTTP refusals and quota responses.
+    except (URLError,TimeoutError):
+        response=urlopen(url,timeout=24)
+    with response:
         raw=response.read(2_000_001)
         if len(raw)>2_000_000 or not response.url.startswith('https:'):
             raise ValueError('réponse inattendue')
