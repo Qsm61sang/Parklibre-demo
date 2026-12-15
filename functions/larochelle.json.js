@@ -32,20 +32,28 @@ export async function onRequestGet(){
   if(!res.ok||Number(res.headers.get('content-length'))>100000)throw Error();
   const csv=await res.text();
   if(csv.length>100000)throw Error();
-  stage='csv';
+  stage='format';
+  if(csv.trimStart().startsWith('<')){stage='html';throw Error()}
   const lines=csv.trim().split(/\r?\n/);
   const keys=fields(lines.shift());
+  stage='header';
+  if(new Set(keys).size!==keys.length||!['id','nom','ylat','xlong','date_comptage','nb_places','nb_places_disponibles'].every(k=>keys.includes(k)))throw Error();
   const results=[],seen=new Set(),now=Date.now();
   for(const line of lines){
+   if(!line.trim())continue;
+   stage='quoting';
    const values=fields(line);
+   stage='columns';
    if(values.length!==keys.length)throw Error();
    const r=Object.fromEntries(keys.map((k,i)=>[k,values[i]]));
    const {id,nom:name}=r;
    if(!/^17300-P-\d+$/.test(id)||!name||/camping/i.test(name))continue;
+   stage="duplicate";
    if(seen.has(id))throw Error();
    seen.add(id);
    const lat=Number(r.ylat),lon=Number(r.xlong);
    if(!(lat>46.10&&lat<46.22&&lon> -1.25&&lon< -1.06))continue;
+   stage="clock";
    const time=timestamp(r.date_comptage);
    const capacity=Number(r.nb_places),free=Number(r.nb_places_disponibles);
    const valid=time<=now&&/^\d+$/.test(r.nb_places_disponibles)&&/^\d+$/.test(r.nb_places)&&
