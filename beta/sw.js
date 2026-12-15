@@ -2,10 +2,10 @@
 
 const scope = new URL(self.registration.scope);
 const cachePrefix = 'parklibre-shell:'+scope.pathname+':';
-const cacheName = cachePrefix+'v100-rc33-3';
+const cacheName = cachePrefix+'v100-rc34-3';
 const shell = [
  './','./index.html','./favicon.ico','./app.webmanifest','./park-180.png','./park-192.png','./park-512.png','./park-mask.png','./data-policy.js','./parking-model.js','./static-data.js','./offline-map.js',
- './live-rates.mjs?v=100rc33','./parklibre-live.mjs?v=100rc33','./parklibre-live-map.mjs?v=100rc33','./parklibre-live-start.mjs?v=100rc33',
+ './live-rates.mjs?v=100rc34','./parklibre-live.mjs?v=100rc34','./parklibre-live-map.mjs?v=100rc34','./parklibre-live-start.mjs?v=100rc34',
  './data/angers-osm.json','./data/regions/angers.json','./sources.html','./vendor/leaflet.js','./vendor/leaflet.css','./vendor/leaflet.markercluster.js',
  './vendor/MarkerCluster.css','./vendor/MarkerCluster.Default.css',
  './vendor/images/layers.png','./vendor/images/layers-2x.png','./vendor/images/marker-icon.png',
@@ -36,10 +36,10 @@ async function offlineDocument(cache){
   html=html.replace(type+"-src 'self'",type+"-src 'self' '"+hash+"'")
    .replace(tag,()=>'<'+type+'>'+code+'</'+type+'>');
  }
- const liveTag='<script type="module" src="./parklibre-live-start.mjs?v=100rc33"></script>';
+ const liveTag='<script type="module" src="./parklibre-live-start.mjs?v=100rc34"></script>';
  if(!html.includes(liveTag)) throw new Error('Entrée Live absente');
  const liveParts=[];
- for(const file of ['./live-rates.mjs?v=100rc33','./parklibre-live.mjs?v=100rc33','./parklibre-live-map.mjs?v=100rc33','./parklibre-live-start.mjs?v=100rc33']){
+ for(const file of ['./live-rates.mjs?v=100rc34','./parklibre-live.mjs?v=100rc34','./parklibre-live-map.mjs?v=100rc34','./parklibre-live-start.mjs?v=100rc34']){
   const asset=await cache.match(new URL(file,scope));
   if(!asset) throw new Error('Module Live absent');
   liveParts.push((await asset.text()).replace(/^import .*;\r?\n/gm,'').replace(/^export (?=(async )?function )/gm,''));

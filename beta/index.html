@@ -2,7 +2,7 @@
 <html lang="fr" data-packed="true">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-mngkD6V7zRyAtEnsLLg9ViSiAGqOrkc8Ct4rAsu2cXIiW3foQ12K7CUGCrT/yjEe'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-KBJ856lItVITEYO17CPMHwTGb2tkuMIuISkxlISfexNOKUGJs7vmdo4o6ct2P9Hd'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-+RoxRlfdBnaHLpfahfNBTklaG+/7wCZYXUrCN3N7C7JbV+mWpfjfSNvUP08n64rc'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-Zr9GiCzGd4IcebSsrkIido0d+JgTIJYwDeUk20zvWrvAY7dkpdAhcFnz9lHCK+q9'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="./park-180.png">
 <meta name="apple-mobile-web-app-title" content="ParkLibre">
 <meta name="mobile-web-app-capable" content="yes">
-<title>ParkLibre V1.0 RC33</title>
+<title>ParkLibre V1.0 RC34</title>
 <link rel="icon" href="./favicon.ico" type="image/x-icon" sizes="64x64">
 <link rel="stylesheet" href="./vendor/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H">
 <link rel="stylesheet" href="./vendor/MarkerCluster.css" integrity="sha384-pmjIAcz2bAn0xukfxADbZIb3t8oRT9Sv0rvO+BR5Csr6Dhqq+nZs59P0pPKQJkEV">
@@ -382,12 +382,19 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
 .toolbar button{min-width:44px}
 #refresh-area{font-size:1.13rem;line-height:1}
 @media(max-width:360px){.toolbar button{font-size:.75rem}.count-line{font-size:.77rem;gap:0 7px}}
+#destination-picks .trip-choice{flex:0 0 min(94%,350px);min-width:0;scroll-snap-align:start}
+#destination-picks .trip-choice button{scroll-snap-align:none}
+#destination-picks .trip-choice small{white-space:normal;overflow:visible}
+#destination-picks .trip-choice strong{white-space:normal;overflow-wrap:anywhere}
+#searchStatus:not(:empty){margin-top:7px}
+#suggestions .trip-choice button{width:100%;padding:9px 10px}
+#suggestions .route,#destination-picks .route{font-size:.84rem;min-width:56px}
 </style>
 </head>
 <body>
 <div class="app">
 <header>
- <div class="top"><div><h1>Park<span>Libre</span></h1><p class="muted">Ne tourne plus en rond</p></div><button id="car-open" aria-label="Ma voiture">Ma voiture</button><span class="version">V1.0 RC33</span></div>
+ <div class="top"><div><h1>Park<span>Libre</span></h1><p class="muted">Ne tourne plus en rond</p></div><button id="car-open" aria-label="Ma voiture">Ma voiture</button><span class="version">V1.0 RC34</span></div>
  <div id="filter-home">
  <div id="choices">
  <div class="filters">
@@ -450,7 +457,7 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
  </section>
  <section class="view-panel" id="settings-panel" aria-labelledby="settings-title" hidden>
   <div class="panel-heading"><h2 id="settings-title" tabindex="-1">Réglages</h2><button class="icon-button" data-map aria-label="Retour à la carte">×</button></div>
-  <details id="install-guide"><summary>Installer ParkLibre · RC33</summary>
+  <details id="install-guide"><summary>Installer ParkLibre · RC34</summary>
    <p>Sur iPhone, ouvre le site dans Safari puis choisis Partager et Sur l’écran d’accueil. Active le mode app web si proposé.</p>
    <p>Sur Android, ouvre le menu de Chrome puis Installer l’application ou Ajouter à l’écran d’accueil.</p>
    <p class="muted">Démo temporaire. Une installation peut avoir son propre stockage. Vérifie tes favoris et ta voiture avant de fermer le navigateur.</p>
@@ -1013,8 +1020,32 @@ function showParisChecks(){
  byId('paris-close').onclick=()=>dialog.close();
  dialog.showModal();dialog.scrollTop=0;
 }
+function quickRoute(item){
+ const [provider,url]=parkingRoutes(item)[0];
+ const go=document.createElement('a');
+ go.className='route';
+ go.href=url.href;
+ go.target='_blank';
+ go.rel='noopener noreferrer';
+ go.textContent='Y aller';
+ go.setAttribute('aria-label','Itinéraire vers '+item.name+' avec '+provider);
+ return go;
+}
+function routeChoice(item,pick){
+ const vehicles=(item.accesses||[]).filter(a=>a.mode==='vehicle');
+ if(closureNotice(item)||lyonAccess.has(item.id)||item.restricted||item.excluded||item.pmrOnly||
+    item.staleAt||item.possibleDuplicate||item.locationUnverified||
+    (vehicles.length&&!vehicles.some(validEntrance)))return pick;
+ const line=document.createElement('div');
+ line.className='trip-choice';
+ line.append(pick,quickRoute(item));
+ return line;
+}
+function validEntrance(entry){
+ return entry.mode==='vehicle'&&!entry.restricted&&!entry.locationUnverified&&validCarPoint(entry.coords);
+}
 function parkingRoutes(item){
- const destination=(item.accesses||[]).find(entry=>entry.mode==='vehicle' && !entry.restricted && !entry.locationUnverified && entry.coords?.every(Number.isFinite))?.coords || item.coords;
+ const destination=(item.accesses||[]).find(validEntrance)?.coords || item.coords;
  const providers=routeLinks(destination);
  if(!/iPhone|iPad|Macintosh/.test(navigator.userAgent))providers.reverse();
  return providers;
@@ -1439,7 +1470,7 @@ function destinationPicks(container,entries,open){
    note.textContent=(route?'IGN ≈ '+route.minutes+' min à pied':'À vol d’oiseau')+' · '+(free==null?'Disponibilité inconnue':free+(free===1?' place libre':' places libres'));
    card.append(title,note);
    card.setAttribute('aria-label',title.textContent+' de '+target.label+' · '+note.textContent);
-   return card;
+   return container.id==='destination-picks'?routeChoice(item,card):card;
   }));
  };
  state.paint();
@@ -2691,7 +2722,7 @@ function localSuggestions(){
  const origin=routeOrigin();
  const matches=parkings.filter(p=>p.name&&words.every(w=>normalized(p.name).includes(w)))
   .map(item=>({item,d:map.distance(origin,item.coords)})).sort((a,b)=>a.d-b.d);
- announce('searchStatus',matches.length?'Parkings chargés · '+originLabel():'Aucun parking trouvé dans la zone chargée.');
+ announce('searchStatus',matches.length?'Disponibilité inconnue · '+originLabel():'Aucun parking trouvé dans la zone chargée.');
  for(const {item,d} of matches.slice(0,8)){
   const pick=button(item.name,()=>{
    showView('map',false);
@@ -2700,7 +2731,7 @@ function localSuggestions(){
   });
   const hint=document.createElement('small');
   hint.textContent=displayDistance(d)+' · '+tariffLabel(item);
-  pick.append(hint);results.append(pick);
+  pick.append(hint);results.append(routeChoice(item,pick));
  }
 }
 function searchMode(local){
@@ -2722,15 +2753,18 @@ function searchMode(local){
 byId('find-parking').onclick=()=>searchMode(true);
 byId('find-address').onclick=()=>searchMode(false);
 address.addEventListener('keydown',e=>{
- if(e.key==='ArrowDown'&&byId('suggestions').firstElementChild){
-  e.preventDefault();byId('suggestions').firstElementChild.focus();
+ const first=byId('suggestions').querySelector('button');
+ if(e.key==='ArrowDown'&&first){
+  e.preventDefault();first.focus();
  }
 });
 byId('suggestions').addEventListener('keydown',e=>{
  if(!['ArrowUp','ArrowDown'].includes(e.key))return;
  e.preventDefault();
- const node=e.target.closest('button');
- if(node)(e.key==='ArrowUp'?node.previousElementSibling||address:node.nextElementSibling||node).focus();
+ const buttons=[...e.currentTarget.querySelectorAll('button')];
+ const node=e.target.closest('.trip-choice')?.querySelector('button')||e.target.closest('button');
+ const i=buttons.indexOf(node);
+ if(i>=0)(e.key==='ArrowUp'?buttons[i-1]||address:buttons[i+1]||node).focus();
 });
 address.addEventListener('input',()=>{
  if(parkingSearch)return localSuggestions();
@@ -2746,7 +2780,7 @@ byId('search').addEventListener('submit',event=>{
  const query = address.value.trim();
  if(parkingSearch){
   localSuggestions();
-  if(query)byId('suggestions').firstElementChild?.click();
+  if(query)byId('suggestions').querySelector('button')?.click();
   return;
  }
  if(query) searchAddress(query,true,cancelSearch());
@@ -3012,15 +3046,7 @@ function renderComparison(){
    line.className='trip-choice';
    line.append(row);
    if(!closureNotice(item)){
-    const [provider,url]=parkingRoutes(item)[0];
-    const go=document.createElement('a');
-    go.className='route';
-    go.href=url.href;
-    go.target='_blank';
-    go.rel='noopener noreferrer';
-    go.textContent='Y aller';
-    go.setAttribute('aria-label','Itinéraire vers '+item.name+' avec '+provider);
-    line.append(go);
+    line.append(quickRoute(item));
    }
    section.append(line);
   }
@@ -3256,6 +3282,6 @@ if('serviceWorker' in navigator && !loadedFromOfflineShell){
 }
 
 </script>
-<script type="module" src="./parklibre-live-start.mjs?v=100rc33"></script>
+<script type="module" src="./parklibre-live-start.mjs?v=100rc34"></script>
 </body>
 </html>
