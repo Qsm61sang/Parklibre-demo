@@ -1,11 +1,11 @@
-import {scoreEntries,walkMinutes} from './parklibre-live.mjs?v=100rc22';
-import {nightSites} from './live-rates.mjs?v=100rc22';
+import {scoreEntries,walkMinutes} from './parklibre-live.mjs?v=100rc23';
+import {nightSites} from './live-rates.mjs?v=100rc23';
 const sites=nightSites();
 const age=t=>{
  const minutes=Math.floor((Date.now()-t)/60000);
  return !Number.isFinite(minutes)||minutes<0?'Heure inconnue':minutes===0?'À l’instant':'Il y a '+minutes+' min';
 };
-import {loadNantes,loadBordeaux,loadRegional,orleansTowns} from './parklibre-live.mjs?v=100rc22';
+import {loadNantes,loadBordeaux,loadRegional,orleansTowns} from './parklibre-live.mjs?v=100rc23';
 
 
 const date=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',dateStyle:'short',timeStyle:'short'});
@@ -274,7 +274,8 @@ export function attachLive(map,L,base){
   const distanceNote=element('small',displayDistance(ref?.meters??distance(p))+' · '+(ref?.origin||originLabel()));
   distanceNote.className='trip';
   body.append(distanceNote);
-  if(destination)body.append(element('small',walk(distance(p))+' · '+assumption));
+  const route=destination&&lastWalk?.target===destination&&lastWalk.routes.get(p.id);
+  if(destination)body.append(element('small',route?walkLabel(route):walk(distance(p))+' · '+assumption));
   if(fresh&&p.status==='available'&&ref?.reason&&ref.stamp===p.time){
    const why=element('div',ref.reason);
    why.className='why';
@@ -310,9 +311,15 @@ export function attachLive(map,L,base){
   }
   if(!detail.open){detail.showModal();detail.scrollTop=0}
  }
- let bestId;
+ let bestId,lastWalk;
+ const walkOnly=get('walk-only');
+ get('live-picks').addEventListener('walk-ready',ranking);
+ walkOnly.onchange=ranking;
+ const range=a=>a.route?.distance??a.d;
+ const walkLabel=route=>'IGN · '+displayDistance(route.distance)+' · ≈ '+route.minutes+' min à pied';
  function ranking(){
   if(!active)return;
+  if(rows.some(p=>p.status==='available'&&!recent(p))){render();return}
   const minutes=Number(duration.value);
   const local=parisWallTime(Date.now()+60000);
   const arrival=local.slice(11);
@@ -327,19 +334,27 @@ export function attachLive(map,L,base){
    const d=distance(p);
    if(inRange(d))all.push({p,d,price:night(p,minutes,arrival,stay)??null});
   }
-  const entries=budget?all.filter(x=>x.p.status==='available'&&x.price!==null):all;
-  const available=entries.filter(x=>x.p.status==='available');
+  let entries=budget?all.filter(x=>x.p.status==='available'&&x.price!==null):all;
+  let available=entries.filter(x=>x.p.status==='available');
   const picks=get('live-picks');
-  destinationPicks(picks,destination?available.filter(({p})=>recent(p)&&p.free>0)
+  const walkState=destinationPicks(picks,destination?available.filter(({p})=>recent(p)&&p.free>0)
    .map(({p,d})=>({item:p,d,free:p.free})):[],p=>{
     if(rows.includes(p)&&recent(p)&&p.status==='available')locate(p);
     else render();
    });
+  if(lastWalk!==walkState){walkOnly.checked=false;lastWalk=walkState}
+  const routed=available.filter(a=>walkState.routes.has(a.p.id));
+  const subset=compromise&&routed.length>=2&&routed.length<available.length;
+  get('walk-scope').hidden=!subset;
+  if(!subset)walkOnly.checked=false;
+  if(walkOnly.checked)entries=available=routed;
+  const byFoot=compromise&&routed.length>=2&&available.length===routed.length;
+  if(byFoot)for(const a of available)a.route=walkState.routes.get(a.p.id);
   const pricedCount=available.filter(x=>x.price!==null).length;
   const usePrice=pricedCount>=2&&pricedCount===available.length;
   if(compromise)scoreEntries(entries,usePrice,walking);
   // A missing price is never treated as zero. Break equal ranks by freshness.
-  const smartOrder=(a,b)=>a.score-b.score||b.p.time-a.p.time||a.d-b.d||a.p.id.localeCompare(b.p.id);
+  const smartOrder=(a,b)=>a.score-b.score||b.p.time-a.p.time||range(a)-range(b)||a.p.id.localeCompare(b.p.id);
   const ordered=(a,b)=>compromise?smartOrder(a,b):(
    mode==='free'?(b.p.free??-1)-(a.p.free??-1):
    mode==='price'?(a.price??Infinity)-(b.price??Infinity):0)||a.d-b.d||b.p.time-a.p.time;
@@ -349,17 +364,19 @@ export function attachLive(map,L,base){
   const winner=available.find(a=>a.p.id===bestId);
   reason='';
   if(winner){
-   const closer=available.filter(a=>a.d<winner.d).length;
+   const closer=available.filter(a=>range(a)<range(winner)).length;
    const more=available.filter(a=>a.p.free>winner.p.free).length;
    const cheaper=available.filter(a=>a.price!==null&&a.price<winner.price).length;
    const factors=[];
-   if(!closer)factors.push('le plus proche');
+   if(!closer)factors.push(byFoot?'trajet à pied le plus court':'le plus proche');
    if(!more)factors.push('le plus de places');
    if(winner.price!==null&&!cheaper)factors.push(pricedCount===1?'seul tarif vérifié':'prix vérifié le plus bas');
    const rank=n=>(n+1)+'/'+available.length;
    reason=available.length===1?'Seul parking disponible pour ces critères.':
     'Conseil · '+(factors.join(' · ')||'distance '+rank(closer)+' · places '+rank(more)+(usePrice?' · prix '+rank(cheaper):''));
-   if(walking)reason+=' · poids double pour la distance · '+walk(winner.d);
+   if(byFoot)reason+=' · '+walkLabel(winner.route)+(walkOnly.checked?' · parmi les trajets calculés':'');
+   if(compromise)reason+=' · relevé '+age(winner.p.time).toLowerCase();
+   if(walking&&!byFoot)reason+=' · poids double pour la distance · '+walk(winner.d);
    if((walking||mode==='smart')&&!usePrice&&available.length>1)reason+=' · prix exclus du classement';
   }
   best.disabled=!bestId;
@@ -367,17 +384,18 @@ export function attachLive(map,L,base){
   if(!compare.open||get('compare-panel').hidden)return;
   entries.sort((a,b)=>Number(b.p.status==='available')-Number(a.p.status==='available')||
    ordered(a,b));
-  get('live-origin').textContent=originLabel()+' Marche estimée à 4,5 km/h.';
+  const basis=byFoot?'Distances à pied IGN · rayon à vol d’oiseau.':originLabel()+' Marche estimée à 4,5 km/h.';
+  get('live-origin').textContent=basis+(subset&&!byFoot?' Trajets IGN partiels, non classés.':'')+(walkOnly.checked?' Sélection limitée aux trajets calculés.':'');
   get('live-balance').textContent=available.length+' parking'+(available.length===1?'':'s')+' avec places · '+pricedCount+' tarif'+(pricedCount===1?' vérifié':'s vérifiés');
   const first=entries[0];
   const note=walking?'Distance comptée deux fois, places une fois.'+(usePrice?' Prix compté une fois.':' Prix exclus.'):budget?'Disponibles avec prix vérifié uniquement · distance, places et prix.':mode==='smart'?(usePrice?'Classement selon la distance, les places et le prix.':'Classement selon la distance et les places libres.'):
    mode==='price'?'Seuls les tarifs vérifiés sont comparés.':'Les parkings disponibles apparaissent en premier.';
   const coverage=mode==='smart'&&!usePrice&&pricedCount?' Prix exclus ('+pricedCount+'/'+available.length+' vérifiés).':'';
   const period=cities[city.value]?.provisional?' Données en vérification, hors conseil.':city.value==='Nantes'?' Séjour de '+duration.selectedOptions[0].text+' dès '+arrival+'.':'';
-  get('live-method').textContent=(partial&&rows.length?'Flux partiel. ':'')+note+coverage+period+' '+originLabel()+' '+assumption+' Hors filtres classiques.';
-  const closest=Math.min(...available.map(a=>a.d)),most=Math.max(...available.map(a=>a.p.free));
+  get('live-method').textContent=(partial&&rows.length?'Flux partiel. ':'')+note+coverage+period+(compromise?' Fraîcheur comptée une fois par rang (moins de 5 min, 5 à moins de 10 min, 10 à 15 min).':'')+' '+(byFoot?basis:originLabel()+' '+assumption)+' Hors filtres classiques.';
+  const closest=Math.min(...available.map(range)),most=Math.max(...available.map(a=>a.p.free));
   const priced=available.filter(a=>a.price!==null),lowest=Math.min(...priced.map(a=>a.price));
-  const items=entries.map(({p,d,price},i)=>{
+  const items=entries.map(({p,d,price,route},i)=>{
    const choice=i===0&&first.p.status==='available'&&(mode!=='price'||price!==null);
    const card=element('div','');card.className='live-card';
    const button=element('button','');
@@ -388,13 +406,13 @@ export function attachLive(map,L,base){
    }
    if(!choice&&p.status==='available'){
     const badges=[];
-    if(d===closest)badges.push('Le plus proche');
+    if((route?.distance??d)===closest)badges.push(byFoot?'Marche la plus courte':'Le plus proche');
     if(p.free===most)badges.push('Le plus de places');
     if(price!==null&&price===lowest&&priced.length>1)badges.push('Prix vérifié le plus bas');
     if(badges.length)button.append(element('strong',badges.join(' · ')));
    }
    button.append(p.name,element(p.status==='available'?'em':'span',(p.status==='available'?'':' · ')+label(p)),
-    element('small',displayDistance(d)+' · '+walk(d)+(city.value==='Rennes Citédia'?' · Lot publié · ':' · ')+age(p.time)),
+    element('small',(route?walkLabel(route):displayDistance(d)+' · '+walk(d))+(city.value==='Rennes Citédia'?' · Lot publié · ':' · ')+age(p.time)),
     element('small',operator(p)?'Tarifs METPARK sur la fiche':isBassins(p)?'Grille EFFIA sur la fiche':price===null?'Tarif non vérifié':euros.format(price)+' · nuit Naolib'));
    button.onclick=()=>locate(p);
    card.append(button);
@@ -423,6 +441,7 @@ export function attachLive(map,L,base){
     if(!Number.isFinite(p.time)||now-p.time>900000||p.time>now){p.status='unknown';p.free=null}
     else{
      next=Math.min(next,p.time+900001);
+     for(const delay of [300000,600000])if(p.time+delay>now)next=Math.min(next,p.time+delay);
      latest=Math.max(latest,p.time);
     }
    }

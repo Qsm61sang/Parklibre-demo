@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-b35dOAT2gaWH/efHR1h6VmPF/w2/c+edJnLRUEyUHVsRCka2w11klAsHeBqszRM7'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-zwV/Ityuo8Pzvq7YMzqJjb54gsfTHaFFvnDi6eloChKBSXEnL93CHvXdSPaV4Odn'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-2RgXDEeXFlz5NTd8pNsxtgr1aD50VEuIMOkGbTTO9zsyT5fS0opyxkjNysX4kF5p'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-zwV/Ityuo8Pzvq7YMzqJjb54gsfTHaFFvnDi6eloChKBSXEnL93CHvXdSPaV4Odn'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="./park-180.png">
 <meta name="apple-mobile-web-app-title" content="ParkLibre">
 <meta name="mobile-web-app-capable" content="yes">
-<title>ParkLibre V1.0 RC22</title>
+<title>ParkLibre V1.0 RC23</title>
 <link rel="icon" href="./favicon.ico" type="image/x-icon" sizes="64x64">
 <link rel="stylesheet" href="./vendor/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H">
 <link rel="stylesheet" href="./vendor/MarkerCluster.css" integrity="sha384-pmjIAcz2bAn0xukfxADbZIb3t8oRT9Sv0rvO+BR5Csr6Dhqq+nZs59P0pPKQJkEV">
@@ -360,7 +360,7 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
 <body>
 <div class="app">
 <header>
- <div class="top"><div><h1>Park<span>Libre</span></h1><p class="muted">Ne tourne plus en rond</p></div><button id="car-open" aria-label="Ma voiture">Ma voiture</button><span class="version">V1.0 RC22</span></div>
+ <div class="top"><div><h1>Park<span>Libre</span></h1><p class="muted">Ne tourne plus en rond</p></div><button id="car-open" aria-label="Ma voiture">Ma voiture</button><span class="version">V1.0 RC23</span></div>
  <div id="filter-home">
  <div id="choices">
  <div class="filters">
@@ -422,7 +422,7 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
  </section>
  <section class="view-panel" id="settings-panel" aria-labelledby="settings-title" hidden>
   <div class="panel-heading"><h2 id="settings-title" tabindex="-1">Réglages</h2><button class="icon-button" data-map aria-label="Retour à la carte">×</button></div>
-  <details id="install-guide"><summary>Installer ParkLibre · RC22</summary>
+  <details id="install-guide"><summary>Installer ParkLibre · RC23</summary>
    <p>Sur iPhone, ouvre le site dans Safari puis choisis Partager et Sur l’écran d’accueil. Active le mode app web si proposé.</p>
    <p>Sur Android, ouvre le menu de Chrome puis Installer l’application ou Ajouter à l’écran d’accueil.</p>
    <p class="muted">Démo temporaire. Une installation peut avoir son propre stockage. Vérifie tes favoris et ta voiture avant de fermer le navigateur.</p>
@@ -449,7 +449,7 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
  <section class="view-panel" id="compare-panel" aria-labelledby="compare-title" hidden>
   <div class="panel-heading"><h2 id="compare-title" tabindex="-1">Comparer les parkings</h2><button class="icon-button" data-map aria-label="Retour à la carte">×</button></div>
   <button id="destination-clear" class="secondary" hidden>Ne plus utiliser la destination</button>
-  <details id="live-compare"  hidden><summary>Live Nantes · maintenant</summary><small id="live-origin" class="muted"></small><details class="method"><summary>Comment est calculé le classement ?</summary><p class="muted" id="live-method"></p></details><label>Trier par <select id="live-sort"><option value="smart">Compromis</option><option value="walk">Priorité marche</option><option value="budget">Compromis avec prix</option><option value="free">Le plus de places</option><option value="distance">Le plus proche</option><option value="price">Le moins cher vérifié</option></select></label> <label>Rayon <select id="live-radius"><option value="0">Sans limite</option><option value="250">250 m · ≈ 4 min</option><option value="500">500 m · ≈ 7 min</option><option value="1000">1 km · ≈ 14 min</option><option value="2000">2 km · ≈ 27 min</option></select></label><span id="live-balance"></span><div class="results" id="live-list"></div></details>
+  <details id="live-compare"  hidden><summary>Live Nantes · maintenant</summary><small id="live-origin" class="muted"></small><label id="walk-scope" hidden><span>Trajets IGN uniquement</span><input id="walk-only" type="checkbox"></label><details class="method"><summary>Comment est calculé le classement ?</summary><p class="muted" id="live-method"></p></details><label>Trier par <select id="live-sort"><option value="smart">Compromis</option><option value="walk">Priorité marche</option><option value="budget">Compromis avec prix</option><option value="free">Le plus de places</option><option value="distance">Le plus proche</option><option value="price">Le moins cher vérifié</option></select></label> <label>Rayon <select id="live-radius"><option value="0">Sans limite</option><option value="250">250 m · ≈ 4 min</option><option value="500">500 m · ≈ 7 min</option><option value="1000">1 km · ≈ 14 min</option><option value="2000">2 km · ≈ 27 min</option></select></label><span id="live-balance"></span><div class="results" id="live-list"></div></details>
   <label class="compare-duration">Durée <select id="compare-duration"></select></label>
   <label class="compare-duration">Trier par <select id="compare-sort"><option value="price">Prix croissant</option><option value="distance">Distance</option></select></label>
   <label class="compare-duration">Arrivée locale <input type="time" id="compare-arrival" aria-describedby="arrival-help"></label>
@@ -1308,7 +1308,14 @@ function destinationPicks(container,entries,open){
  let state=walkOrders.get(container);
  if(!state||state.target!==target||state.key!==key){
   state?.request?.abort();
-  state={target,key,panel,routes:new Map()};
+  const routes=new Map();
+  if(state&&state.target===target){
+   for(const {item} of shortlist){
+    const previous=state.routes.get(item.id);
+    if(previous?.start===item.coords.join(','))routes.set(item.id,previous);
+   }
+  }
+  state={target,key,panel,routes};
   walkOrders.set(container,state);
   panel.replaceChildren();
   panel.hidden=shortlist.length<2;
@@ -1326,7 +1333,7 @@ function destinationPicks(container,entries,open){
      const {data,path}=await footRoute(item.coords,target,request.signal);
      if(request.signal.aborted||map.distance(path[0],item.coords)>50||
         map.distance(path.at(-1),target.coords)>50||data.distance<map.distance(path[0],path.at(-1))*0.95)return;
-     state.routes.set(item.id,{distance:data.distance,minutes:Math.ceil(data.duration/60)});
+     state.routes.set(item.id,{start:item.coords.join(','),distance:data.distance,minutes:Math.ceil(data.duration/60)});
     }));
     clearTimeout(timeout);
     if(walkOrders.get(container)!==state||destination!==target)return;
@@ -1338,7 +1345,12 @@ function destinationPicks(container,entries,open){
     action.textContent='Réessayer les trajets manquants · IGN';
     state.paint();
     container.scrollLeft=0;
+    container.dispatchEvent(new Event('walk-ready'));
    });
+   if(routes.size===shortlist.length){
+    action.hidden=true;
+    hint.textContent='Du plus court au plus long · accès exacts à vérifier.';
+   }
    panel.append(action,hint);
   }
  }
@@ -1358,6 +1370,7 @@ function destinationPicks(container,entries,open){
   }));
  };
  state.paint();
+ return state;
 }
 function suggestParkings(visible){
  const list=byId('destination-picks');
@@ -3137,6 +3150,6 @@ if('serviceWorker' in navigator && !loadedFromOfflineShell){
 }
 
 </script>
-<script type="module" src="./parklibre-live-start.mjs?v=100rc22"></script>
+<script type="module" src="./parklibre-live-start.mjs?v=100rc23"></script>
 </body>
 </html>

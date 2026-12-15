@@ -234,3 +234,12 @@ test('Orléans · sélection INSEE après dédoublonnage métropolitain',async()
  assert.equal((await read([local,{...local,insee:'45285'}])).status,'rejected');
  assert.equal((await read([orleans])).status,'rejected');
 });
+test('RC23 · trajet, prix, places et rang de fraîcheur',()=>{
+ const now=Date.now();
+ const rows=[0,1,2].map(i=>({d:100+i,route:{distance:400-100*i},price:i+1,
+  p:{status:'available',time:now-i*310000,free:2+i}}));
+ scoreEntries(rows,true);
+ assert.deepEqual(rows.map(x=>x.score),[4,4,4]);
+ scoreEntries(rows,false,true);
+ assert.deepEqual(rows.map(x=>x.score),[6,4,2]);
+});
