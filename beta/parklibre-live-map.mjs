@@ -1,11 +1,11 @@
-import {scoreEntries,walkMinutes} from './parklibre-live.mjs?v=100rc28';
-import {nightSites} from './live-rates.mjs?v=100rc28';
+import {scoreEntries,walkMinutes} from './parklibre-live.mjs?v=100rc29';
+import {nightSites} from './live-rates.mjs?v=100rc29';
 const sites=nightSites();
 const age=t=>{
  const minutes=Math.floor((Date.now()-t)/60000);
  return !Number.isFinite(minutes)||minutes<0?'Heure inconnue':minutes===0?'À l’instant':'Il y a '+minutes+' min';
 };
-import {lilleInventory,loadNantes,loadBordeaux,loadRegional,orleansTowns} from './parklibre-live.mjs?v=100rc28';
+import {lilleInventory,loadNantes,loadBordeaux,loadRegional,orleansTowns} from './parklibre-live.mjs?v=100rc29';
 
 
 const date=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',dateStyle:'short',timeStyle:'short'});
@@ -228,6 +228,9 @@ export function attachLive(map,L,base){
  }
  const effia='https://www.effia.com/parking/parking-bordeaux-bassins-flot-effia';
  const gridEnd=Date.parse('2027-01-01T00:00:00+01:00');
+ // Live arrival is rounded up to the next minute, as in ranking().
+ const priceCutoff=()=>gridEnd-(Number(duration.value)+1)*60000;
+ const expiryNotice='Tarif à vérifier · séjour non couvert jusqu’au départ';
  const reviewed=()=>Date.now()>=Date.parse('2026-12-14T00:00:00Z')&&Date.now()<gridEnd;
  const isBassins=p=>reviewed()&&p.id==='bordeaux:663'&&p.operatorUrl===effia&&p.name==='Bassins A Flots'&&/^1 quai Armand Lalande/i.test(p.address);
  // METPARK vehicle conditions checked on the operator's individual pages, 14 Dec 2026.
@@ -248,6 +251,7 @@ export function attachLive(map,L,base){
  function operatorFacts(p,facts,expanded){
   const [,slug,height,rate,limit,conditions]=operator(p);
   facts.append((['victoire','camille-jullian'].includes(slug)?'Accès 24 h/24, 7 j/7':'Horaires non vérifiés')+' · Hauteur max. '+height+' m');
+  if(Date.now()>=priceCutoff()){facts.append(' · '+expiryNotice);return}
   const more=element('details','');
   more.open=!!expanded;
   more.append(element('summary','Tarifs METPARK · vérifiés le 14/12/2026'),
@@ -293,6 +297,7 @@ export function attachLive(map,L,base){
   const facts=element('div','');
   facts.className='facts';
   if(operator(p))operatorFacts(p,facts,expanded);
+  else if(isBassins(p)&&Date.now()>=priceCutoff())facts.append('Parking ouvert 24 h/24, 7 j/7 · '+expiryNotice);
   else if(isBassins(p)){
    facts.append('Parking ouvert 24 h/24, 7 j/7\nVoiture sans réservation · 1 h à 2,80 €');
    const table=element('details','');
@@ -415,7 +420,7 @@ export function attachLive(map,L,base){
    }
    button.append(p.name,element(p.status==='available'?'em':'span',(p.status==='available'?'':' · ')+label(p)),
     element('small',(route?walkLabel(route):displayDistance(d)+' · '+walk(d))+(city.value==='Rennes Citédia'?' · Lot publié · ':' · ')+age(p.time)),
-    element('small',operator(p)?'Tarifs METPARK sur la fiche':isBassins(p)?'Grille EFFIA sur la fiche':price===null?'Tarif non vérifié':euros.format(price)+' · nuit Naolib'));
+    element('small',(operator(p)||isBassins(p))&&Date.now()>=priceCutoff()?expiryNotice:operator(p)?'Tarifs METPARK sur la fiche':isBassins(p)?'Grille EFFIA sur la fiche':price===null?'Tarif non vérifié':euros.format(price)+' · nuit Naolib'));
    button.onclick=()=>locate(p);
    card.append(button);
    if(p.status==='available'){
@@ -425,7 +430,7 @@ export function attachLive(map,L,base){
   });
   list.replaceChildren(...(items.length?items:[!rows.length?state.textContent:!all.length&&Number(radius.value)?'Aucun résultat dans ce rayon. Élargis la recherche.':budget?'Aucun parking disponible avec tarif vérifié pour ce séjour.':'Aucune place confirmée']));
  }
- duration.addEventListener('change',ranking);
+ duration.addEventListener('change',()=>active&&rows.length?render():ranking());
  compare.ontoggle=sort.onchange=radius.onchange=ranking;
  get('compare-button').addEventListener('click',()=>{if(active){compare.open=true;queueMicrotask(ranking)}});
 
@@ -433,6 +438,7 @@ export function attachLive(map,L,base){
   clearTimeout(expiry);
   const now=Date.now();
   let next=reviewed()&&gridEnd-now<900001?gridEnd:Infinity,latest=-Infinity;
+  if(city.value==='Bordeaux'&&now<priceCutoff())next=Math.min(next,priceCutoff());
   const totals={available:0,full:0,limited:0,unknown:0};
   const ids=new Set(rows.map(p=>p.id));
   for(const [id,pin] of pins){
