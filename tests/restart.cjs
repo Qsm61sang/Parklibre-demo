@@ -6,13 +6,16 @@ const http=require('node:http'),assert=require('node:assert/strict');
 async function run(engine){
  // JANUARY=1 crosses the Paris catalogue cutoff with a saved favourite.
  const cutoff=process.env.JANUARY ? Date.parse('2027-01-01T02:00:00+01:00') : null;
+ // Serve both validated packages on one origin before cutting the network.
+ let root=process.env.UPGRADE_FROM||process.cwd();
+ let oldTitle,oldShell,oldFavorite;
  let favoriteId;
  const dir=await fs.mkdtemp(path.join(os.tmpdir(),'pl-restart-'));
  const server=http.createServer(async(req,res)=>{
   try{
    const file=new URL(req.url,'http://localhost').pathname.slice(1)||'index.html';
    if(!/^[a-zA-Z0-9_./-]+$/.test(file)||file.includes('..'))throw Error();
-   const body=await fs.readFile(file);
+   const body=await fs.readFile(path.join(root,file));
    res.setHeader('content-type',({html:'text/html',css:'text/css',js:'application/javascript',mjs:'application/javascript',json:'application/json'})[file.split('.').pop()]||'application/octet-stream');
    res.end(body);
   }catch{res.writeHead(404).end()}
@@ -55,6 +58,35 @@ async function run(engine){
   const saved=await p.evaluate(()=>readCar());
   assert.equal(saved.minutes,30);
   await p.waitForTimeout(1200);
+  if(process.env.UPGRADE_FROM){
+   oldTitle=await p.title();
+   [oldShell,oldFavorite]=await p.evaluate(async()=>{
+    const keys=(await caches.keys()).filter(k=>k.startsWith('parklibre-shell:'));
+    if(keys.length!==1)throw Error('Cache de départ inattendu');
+    const item=parkings[0];
+    if(!writeLocal('favorites',[favoriteSnapshot(item)]))throw Error('Favori non enregistré');
+    return [keys[0],item.id];
+   });
+   root=process.env.UPGRADE_TO||process.cwd();
+   await p.evaluate(async()=>{
+    const reg=await navigator.serviceWorker.ready;
+    await reg.update();
+   });
+   await p.evaluate(async key=>{
+    const end=Date.now()+15000;
+    while(Date.now()<end){
+     const shells=(await caches.keys()).filter(k=>k.startsWith('parklibre-shell:'));
+     if(shells.length===1&&shells[0]!==key&&navigator.serviceWorker.controller?.state==='activated'){
+      const next=await caches.open(shells[0]);
+      const html=await (await next.match('./__offline_document__')).text();
+      if(html.includes('<title>'+document.title+'</title>'))throw Error('Document périmé dans le cache');
+      return;
+     }
+     await new Promise(resolve=>setTimeout(resolve,100));
+    }
+    throw Error('Mise à jour incomplète '+JSON.stringify(await caches.keys()));
+   },oldShell);
+  }
   if(process.env.CLEAR_MAP){
    const b=await ctx.newPage();
    await b.goto(url,{waitUntil:'domcontentloaded'});
@@ -133,6 +165,13 @@ async function run(engine){
   const q=await ctx.newPage();
   if(cutoff)await q.clock.setFixedTime(cutoff+60000);
   await q.goto(url,{waitUntil:'domcontentloaded',timeout:12000});
+  if(process.env.UPGRADE_FROM){
+   const expected=(await fs.readFile(path.join(root,'index.html'),'utf8')).match(/<title>(.*?)<\/title>/)[1];
+   assert.notEqual(oldTitle,expected);
+   assert.equal(await q.title(),expected);
+   assert.deepEqual(await q.evaluate(()=>favorites.map(p=>p.id)),[oldFavorite]);
+   console.log(engine.name(),oldTitle,'→',expected,'hors ligne, favori préservé');
+  }
   const after=await q.evaluate(ids);
   assert(await q.evaluate(()=>offline));
   assert.deepEqual(await q.evaluate(()=>readCar()),saved);
