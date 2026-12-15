@@ -34,7 +34,7 @@ const assert=require('node:assert/strict');
     await p.locator('#compare-button').tap();
     const card=p.locator('.live-card').first();
     await card.waitFor();
-    if(['Cassis','La Ciotat','Aix-en-Provence'].includes(name)){assert(await p.isDisabled('#live-best'));assert.equal(await p.locator('#live-list [data-choice]').count(),0)}
+    if(['Rennes Citédia','Cassis','La Ciotat','Aix-en-Provence'].includes(name)){assert(await p.isDisabled('#live-best'));assert.equal(await p.locator('#live-list [data-choice]').count(),0)}
     assert((await p.locator('#live-compare > summary').innerText()).includes(name));
     assert.equal(await p.locator('#live-sort option[value=price]').evaluate(el=>el.disabled),name!=='Nantes');
     if(await p.locator('.live-card a').count()){

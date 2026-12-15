@@ -210,3 +210,17 @@ test('Aix · séparer les communes et exclure les comptages provisoires',async()
  assert.equal(result.value[0].free,null);
  assert.notEqual(result.value[0].status,'available');
 });
+test('Citédia · publication du lot seule, jamais de place confirmée',()=>{
+ const row={key:'Test',id:'1',geo:{lat:48.11,lon:-1.68},max:10,free:2,status:'OUVERT'};
+ const read=(patch={},t=now)=>normalizeRegional('Rennes Citédia',{...row,...patch},now,t);
+ assert.equal(read().reported,2);
+ assert.equal(read({free:0}).status,'reported');
+ for(const x of [read(),read({free:0}),read({status:'CLOSED'}),read({free:null}),read({free:11}),read({},now+1),read({},now-900001),read({},NaN)]){
+  assert.equal(x.free,null);
+  assert(!['full','available'].includes(x.status));
+  if(x.status==='unknown')assert.equal(x.reported,null);
+ }
+ assert.equal(read({},now-900001).status,'unknown');
+ assert.equal(read({},now+1).status,'unknown');
+ assert.equal(read({geo:{lat:48,lon:2}}),null);
+});

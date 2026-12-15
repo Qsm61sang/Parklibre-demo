@@ -73,7 +73,14 @@ function ampDate(value,processed){
 const grenobleSites={"38185-P-001": ["ESTACADE", 45.18878, 5.716033, 581], "38185-P-002": ["GARES - EUROPOLE", 45.191959, 5.712008, 548], "38185-P-003": ["HOCHE - CENTRE", 45.185748, 5.726327, 660], "38185-P-004": ["SAINTE-CLAIRE LES HALLES", 45.190778, 5.729321, 285], "38185-P-005": ["NOTRE DAME - MUSÉE", 45.194399, 5.732239, 851], "38185-P-006": ["MONTORGE - TELEPHERIQUE", 45.191835, 5.725235, 517], "38185-P-007": ["SAINT-BRUNO", 45.185621, 5.712443, 120], "38185-P-008": ["VERDUN - PREFECTURE", 45.18897, 5.732018, 110], "38185-P-009": ["CHAVANT", 45.185612, 5.731463, 394], "38185-P-010": ["GEANTS", 45.162166, 5.738663, 304], "38185-P-011": ["VALLIER-CATANE", 45.181035, 5.70503, 492], "38185-P-012": ["STADE - PALAIS DES SPORTS", 45.188365, 5.741289, 400], "38185-P-013": ["PRESQU'ILE", 45.20445, 5.701214, 475], "38185-P-014": ["GARES - PALAIS DE JUSTICE", 45.1935, 5.711838, 396], "38185-P-015": ["VAUCANSON", 45.188401, 5.728358, 120], "38185-P-016": ["GARE ROUTIERE", 45.194345, 5.713614, 200], "38185-P-017": ["GRENOBLE - ESPLANADE", 45.199166, 5.717306, 95]};
 export function normalizeRegional(city,r,now=Date.now(),processed=NaN){
  let id,name,location,updatedAt,capacity,n,open,closed,inconsistent=false;
- if(city==='La Rochelle'){
+ if(city==='Rennes Citédia'){
+  id=r.id;name=r.key;location=r.geo;
+  if(typeof id!=='string'||!/^\d+$/.test(id)||!Number.isFinite(location?.lat)||!Number.isFinite(location.lon)||
+     location.lat<48.05||location.lat>48.17||location.lon< -1.78||location.lon> -1.59)return null;
+  // Only the export has a timestamp. Never infer a live vacancy, closure or full status.
+  updatedAt=Number.isFinite(processed)&&Math.abs(processed)<=8640000000000000?new Date(processed).toISOString():null;
+  capacity=r.max;n=r.free;open=r.status==='OUVERT';
+ }else if(city==='La Rochelle'){
   ({id,name,location,updatedAt,capacity}=r);
   if(!/^17300-P-[0-9]+$/.test(id)||!(location?.lat>46.10&&location.lat<46.22&&location.lon>-1.25&&location.lon<-1.06))return null;
   n=r.free;
@@ -145,7 +152,7 @@ export function normalizeRegional(city,r,now=Date.now(),processed=NaN){
  const valid=Number.isSafeInteger(capacity)&&capacity>0&&Number.isSafeInteger(n)&&n>=0&&n<=capacity;
  let status='unknown';
  if(fresh&&closed)status='closed';
- else if(fresh&&open&&valid)status=Object.hasOwn(ampCities,city)?'reported':n===0?'full':'available';
+ else if(fresh&&open&&valid)status=(city==='Rennes Citédia'||Object.hasOwn(ampCities,city))?'reported':n===0?'full':'available';
  if(city==='Lille'&&status==='full'&&r.properties.etat==='LIBRE')status='unknown';
  return {id:city+':'+id,name,location,invalidClock:inconsistent||t>now,reported:status==='reported'?n:null,updatedAt:Number.isFinite(t)?updatedAt:null,status,
   free:status==='available'||status==='full'?n:null,capacity:valid?capacity:null};
@@ -153,7 +160,9 @@ export function normalizeRegional(city,r,now=Date.now(),processed=NaN){
 
 const ampCities={Cassis:"CASSIS","La Ciotat":"LA CIOTAT",Marseille:'MARSEILLE','Aix-en-Provence':'AIX EN PROVENCE'};
 const ampBase='https://data.ampmetropole.fr/api/explore/v2.1/catalog/datasets/disponibilites-des-places-de-parkings';
+const citediaBase='https://data.rennesmetropole.fr/api/explore/v2.1/catalog/datasets/export-api-parking-citedia';
 const regionalFeeds={
+ 'Rennes Citédia':citediaBase+'/records?limit=100',
  Orléans:'https://data.orleans-metropole.fr/api/explore/v2.1/catalog/datasets/om-mobilite-parcs-stationnement/records?limit=100',
  'La Rochelle':'./larochelle.json',
  Poitiers:'https://data.grandpoitiers.fr/data-fair/api/v1/datasets/mobilites-stationnement-des-parkings-en-temps-reel/lines?size=100',
@@ -200,6 +209,13 @@ export function loadRegional(city,fetcher=fetch){
   const quotaCity=Object.hasOwn(ampCities,city)?'Marseille':city;
   const until=pausedUntil(quotaCity);
   if(until>Date.now())throw quotaError(until);
+  let processed=NaN;
+  if(city==='Rennes Citédia'){
+   const meta=await fetcher(citediaBase,{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:AbortSignal.timeout(6000)});
+   await verifyRegionalResponse(quotaCity,meta);
+   const stamp=(await meta.json()).metas?.default?.data_processed;
+   if(typeof stamp==='string'&&/(Z|[+-]\d\d:\d\d)$/.test(stamp))processed=Date.parse(stamp);
+  }
   const response=await fetcher(regionalFeeds[city],{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:AbortSignal.timeout(10000)});
   await verifyRegionalResponse(quotaCity,response);
   const doc=await response.json();
@@ -212,7 +228,6 @@ export function loadRegional(city,fetcher=fetch){
    if(ids.some(id=>!doc[id])||Object.keys(doc).some(id=>id.startsWith('38185-P-')&&!Object.hasOwn(grenobleSites,id)))sites.partial=true;
    return sites;
   }
-  let processed=NaN;
   if(Object.hasOwn(ampCities,city)){
    const meta=await fetcher(ampBase,{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:AbortSignal.timeout(8000)});
    await verifyRegionalResponse(quotaCity,meta);

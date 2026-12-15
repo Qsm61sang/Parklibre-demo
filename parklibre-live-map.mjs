@@ -1,11 +1,11 @@
-import {scoreEntries,walkMinutes} from './parklibre-live.mjs?v=100rc18';
-import {nightSites} from './live-rates.mjs?v=100rc18';
+import {scoreEntries,walkMinutes} from './parklibre-live.mjs?v=100rc19';
+import {nightSites} from './live-rates.mjs?v=100rc19';
 const sites=nightSites();
 const age=t=>{
  const minutes=Math.floor((Date.now()-t)/60000);
  return !Number.isFinite(minutes)||minutes<0?'Heure inconnue':minutes===0?'À l’instant':'Il y a '+minutes+' min';
 };
-import {loadNantes,loadBordeaux,loadRegional} from './parklibre-live.mjs?v=100rc18';
+import {loadNantes,loadBordeaux,loadRegional} from './parklibre-live.mjs?v=100rc19';
 
 
 const date=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',dateStyle:'short',timeStyle:'short'});
@@ -49,6 +49,7 @@ export function attachLive(map,L,base){
   Poitiers:{center:[46.581,0.34],load:()=>loadRegional('Poitiers'),source:'Grand Poitiers',license:'ODbL'},
   Grenoble:{center:[45.1885,5.7245],load:()=>loadRegional('Grenoble'),source:'SMMAG · Grenoble',license:'ODbL'},
   Lyon:{center:[45.7578,4.832],load:()=>loadRegional('Lyon'),source:'Lyon Parc Auto · Métropole de Lyon',license:'Licence Ouverte'},
+  'Rennes Citédia':{center:[48.1113,-1.68],manual:true,load:()=>loadRegional('Rennes Citédia'),source:'Citédia · Rennes Métropole · heure du lot uniquement',license:'ODbL',provisional:true},
   Rennes:{center:[48.1113,-1.68],load:()=>loadRegional('Rennes'),source:'STAR · P+R · places solistes',license:'ODbL'},
   Strasbourg:{center:[48.583,7.748],load:()=>loadRegional('Strasbourg'),source:'Eurométropole de Strasbourg',license:'Licence Ouverte'}
  };
@@ -56,10 +57,11 @@ export function attachLive(map,L,base){
  city.id='live-city';city.setAttribute('aria-label','Ville en temps réel');
  const placeholder=new Option('Autre ville','');
  placeholder.disabled=true;city.add(placeholder);
- for(const name of Object.keys(cities))city.add(new Option(name,name));
+ for(const name of Object.keys(cities))city.add(new Option(name==='Rennes'?'Rennes P+R':name,name));
  const toggle=element('button','Temps réel');
  function suggestCity(){
-  const detected=Object.keys(cities).map(name=>({name,d:map.distance(map.getCenter(),cities[name].center)})).sort((a,b)=>a.d-b.d).find(c=>c.d<20000)?.name;
+  if(cities[city.value]?.manual&&map.distance(map.getCenter(),cities[city.value].center)<20000)return;
+  const detected=Object.keys(cities).filter(name=>!cities[name].manual).map(name=>({name,d:map.distance(map.getCenter(),cities[name].center)})).sort((a,b)=>a.d-b.d).find(c=>c.d<20000)?.name;
   if(!detected){
    if(!active)city.value='';
    return;
@@ -263,7 +265,7 @@ export function attachLive(map,L,base){
   get('live-name').textContent=p.name;
   const status=element('strong',fresh||p.time>Date.now()?label(p):labels.unknown);
   status.className=p.status==='available'&&fresh?'open':p.status;
-  const when=element('small',(city.value==='Bordeaux'?'Fiche modifiée · ':'')+age(p.time)+' · '+stamp(p)+(p.time<Date.now()-900000?' · Relevé expiré':''));
+  const when=element('small',(city.value==='Rennes Citédia'?'Publication du lot · ':city.value==='Bordeaux'?'Fiche modifiée · ':'')+age(p.time)+' · '+stamp(p)+(p.time<Date.now()-900000?' · Relevé expiré':''));
   body.replaceChildren(status,when);
   const ref=focus?.id===id?focus:null;
   const distanceNote=element('small',displayDistance(ref?.meters??distance(p))+' · '+(ref?.origin||originLabel()));
@@ -383,7 +385,7 @@ export function attachLive(map,L,base){
     if(badges.length)button.append(element('strong',badges.join(' · ')));
    }
    button.append(p.name,element(p.status==='available'?'em':'span',(p.status==='available'?'':' · ')+label(p)),
-    element('small',displayDistance(d)+' · '+walk(d)+' · '+age(p.time)),
+    element('small',displayDistance(d)+' · '+walk(d)+(city.value==='Rennes Citédia'?' · Lot publié · ':' · ')+age(p.time)),
     element('small',operator(p)?'Tarifs METPARK sur la fiche':isBassins(p)?'Grille EFFIA sur la fiche':price===null?'Tarif non vérifié':euros.format(price)+' · nuit Naolib'));
    button.onclick=()=>locate(p);
    card.append(button);
@@ -446,7 +448,7 @@ export function attachLive(map,L,base){
    ['#ffd493','! '+totals.limited+' limités/fermés'],['#d7e1ef','? '+totals.unknown+' inconnu'+(totals.unknown===1?'':'s')]
   ].map(([color,text])=>{const span=element('span',text);span.style.color=color;return span}));
   const old=rows.filter(p=>Number.isFinite(p.time)&&now-p.time>900000).length;
-  time.textContent=[latest>0?'Dernier relevé · '+age(latest):'Aucun relevé récent',
+  time.textContent=[latest>0?(city.value==='Rennes Citédia'?'Publication du lot · ':'Dernier relevé · ')+age(latest):'Aucun relevé récent',
    future&&future+' dates incohérentes',old&&old+' expirés',city.value==='La Rochelle'&&'La Rochelle · différé',city.value==='Orléans'&&'Orléans Métropole',city.value==='Poitiers'&&'Grand Poitiers',city.value==='Grenoble'&&'SMMAG · horaires à vérifier',city.value==='Rennes'&&'P+R · solistes',cities[city.value]?.provisional&&'Comptages à vérifier'].filter(Boolean).join(' · ');
   ranking();
  }
