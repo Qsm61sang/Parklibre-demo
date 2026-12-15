@@ -224,3 +224,13 @@ test('Citédia · publication du lot seule, jamais de place confirmée',()=>{
  assert.equal(read({},now+1).status,'unknown');
  assert.equal(read({geo:{lat:48,lon:2}}),null);
 });
+test('Orléans · sélection INSEE après dédoublonnage métropolitain',async()=>{
+ const other={...orleans,id_equipement:orleans.id_equipement.slice(0,-1)+'2',insee:'45285'};
+ const local={...orleans,insee:'45284'};
+ const read=async results=>(await loadRegional('Saint-Jean-de-Braye',async()=>({ok:true,json:async()=>({results,total_count:results.length})})))[0];
+ const result=await read([other,local]);
+ assert.deepEqual(result.value.map(x=>x.id),['Orléans:'+local.id_equipement]);
+ assert.equal((await read([other])).status,'rejected');
+ assert.equal((await read([local,{...local,insee:'45285'}])).status,'rejected');
+ assert.equal((await read([orleans])).status,'rejected');
+});

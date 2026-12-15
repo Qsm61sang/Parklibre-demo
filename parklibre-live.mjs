@@ -204,7 +204,16 @@ async function verifyRegionalResponse(city,response){
  }
  if(!response.ok)throw Error('HTTP '+response.status);
 }
+// INSEE and commune centres: geo.api.gouv.fr/departements/45/communes, 2026-12-15.
+export const orleansTowns={
+ 'Fleury-les-Aubrais':['45147',47.9449,1.9223],
+ 'La Chapelle-Saint-Mesmin':['45075',47.8861,1.8324],
+ 'Saint-Jean-de-Braye':['45284',47.9216,1.9695],
+ 'Saint-Jean-de-la-Ruelle':['45285',47.9101,1.872]
+};
 export function loadRegional(city,fetcher=fetch){
+ const town=Object.hasOwn(orleansTowns,city)?orleansTowns[city]:null;
+ if(town)city='Orléans';
  return Promise.allSettled([(async()=>{
   const quotaCity=Object.hasOwn(ampCities,city)?'Marseille':city;
   const until=pausedUntil(quotaCity);
@@ -242,6 +251,14 @@ export function loadRegional(city,fetcher=fetch){
   const unique=rows.filter(r=>r&&counts.get(r.id)===1);
   if(!unique.length)throw Error('Identifiants ambigus');
   if(unique.length!==rows.length)unique.partial=true;
+  if(town){
+   // Deduplicate across the whole feed before applying municipal boundaries.
+   const ids=new Set(raw.filter(r=>r?.insee===town[0]).map(r=>r.id_equipement));
+   const subset=unique.filter(r=>ids.has(r.id.slice('Orléans:'.length)));
+   if(!subset.length)throw Error('Commune absente du flux');
+   if(unique.partial)subset.partial=true;
+   return subset;
+  }
   return unique;
  })()]);
 }
