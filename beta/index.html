@@ -2,7 +2,7 @@
 <html lang="fr" data-packed="true">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-nqvKdwBe9d9/MaWII9Vd1chKID5F/gvLyU6sHAcJAIuYEJsfAgetMw3STQI5j/BZ'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-CE5hcxIxqTZXr2X6+CVU0SW0i/jMkzs6+7wr5IjegyD54WIiSGBt6oZX/4cAqPxx'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-NqaEN3aUfErt4yuL3DSb+Qvc0wWnG/KEw6PgcJKikua1r47D6kF+sCAZh9e8QXUu'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-jt8NfgeaEMyVwWeCmxbJ3CoC47H0XEeK0EzvqvBx8J7i3QnQndAeaBuVpzZSftXL'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="./park-180.png">
 <meta name="apple-mobile-web-app-title" content="ParkLibre">
 <meta name="mobile-web-app-capable" content="yes">
-<title>ParkLibre V1.0 RC40</title>
+<title>ParkLibre V1.0 RC41</title>
 <link rel="icon" href="./favicon.ico" type="image/x-icon" sizes="64x64">
 <link rel="stylesheet" href="./vendor/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H">
 <link rel="stylesheet" href="./vendor/MarkerCluster.css" integrity="sha384-pmjIAcz2bAn0xukfxADbZIb3t8oRT9Sv0rvO+BR5Csr6Dhqq+nZs59P0pPKQJkEV">
@@ -351,6 +351,9 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
 .car-here{display:block;width:100%;margin:8px 0}
 .car-pin{background:#ffcc64;color:#101827;display:grid;place-items:center;border:2px solid white;border-radius:12px;font-weight:bold}
 @media(max-width:390px){.top .version{display:none}}
+#map-cleanup{padding:0 10px}
+#map-cleanup summary{padding-inline:0;color:#ffb5bd}
+#clear-map-data{width:100%;margin-bottom:10px;border-color:#80505b;color:#ffb5bd}
 #install-guide summary{display:flex;align-items:center;min-height:44px;color:var(--green);font-weight:700;cursor:pointer}
 #install-guide summary:after{content:"＋";margin-left:auto}
 #install-guide[open] summary:after{content:"−"}
@@ -405,7 +408,7 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
 <body>
 <div class="app">
 <header>
- <div class="top"><div><h1>Park<span>Libre</span></h1><p class="muted">Ne tourne plus en rond</p></div><button id="car-open" aria-label="Ma voiture">Ma voiture</button><span class="version">V1.0 RC40</span></div>
+ <div class="top"><div><h1>Park<span>Libre</span></h1><p class="muted">Ne tourne plus en rond</p></div><button id="car-open" aria-label="Ma voiture">Ma voiture</button><span class="version">V1.0 RC41</span></div>
  <div id="filter-home">
  <div id="choices">
  <div class="filters">
@@ -468,13 +471,13 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
  </section>
  <section class="view-panel" id="settings-panel" aria-labelledby="settings-title" hidden>
   <div class="panel-heading"><h2 id="settings-title" tabindex="-1">Réglages</h2><button class="icon-button" data-map aria-label="Retour à la carte">×</button></div>
-  <details id="install-guide"><summary>Installer ParkLibre · RC40</summary>
+  <details id="install-guide"><summary>Installer ParkLibre · RC41</summary>
    <p>Sur iPhone, ouvre le site dans Safari puis choisis Partager et Sur l’écran d’accueil. Active le mode app web si proposé.</p>
    <p>Sur Android, ouvre le menu de Chrome puis Installer l’application ou Ajouter à l’écran d’accueil.</p>
    <p class="muted">Démo temporaire. Une installation peut avoir son propre stockage. Vérifie tes favoris et ta voiture avant de fermer le navigateur.</p>
   </details>
   <h3>Confidentialité</h3>
-  <p class="muted">L’adresse saisie est envoyée au service de géocodage. Les favoris restent dans ce navigateur. L’historique est désactivé par défaut et peut être activé ici. La position GPS précise reste en mémoire pendant la session, sauf enregistrement volontaire dans Ma voiture. Efface ce point séparément dans Ma voiture. Oublier le GPS conserve les secteurs consultés. Les fournisseurs de cartes et Overpass peuvent déduire la zone affichée. Le chargement de la carte utilise un secteur arrondi. Les données publiques de chaque secteur sont conservées dans ce navigateur jusqu’à 24 heures.</p>
+  <p class="muted">Pour suggérer des adresses, ParkLibre envoie la saisie à l’IGN après une pause dès trois caractères, ou à la validation. Effacer l’historique conserve la destination active et les suggestions temporaires de cet onglet. Les favoris restent dans ce navigateur. L’historique est désactivé par défaut et peut être activé ici. La position GPS précise reste en mémoire pendant la session, sauf enregistrement volontaire dans Ma voiture. Efface ce point séparément dans Ma voiture. Oublier le GPS conserve les secteurs consultés. Les fournisseurs de cartes et Overpass peuvent déduire la zone affichée. Le chargement de la carte utilise un secteur arrondi. Les copies de secteurs et le plan IGN sont utilisables 24 h. ParkLibre retire les copies expirées à la lecture. Les fichiers publics de récupération peuvent rester plus longtemps et indiquer les zones consultées. ParkLibre en conserve jusqu’à 160 après nettoyage.</p>
   <label><input id="remember-history" type="checkbox"> Enregistrer mes prochaines recherches</label>
   <div class="results"><button id="clear-history">Effacer l’historique</button><button id="forget-gps">Oublier ma position GPS</button></div>
   <p class="status-line" id="settingsStatus" role="status"></p>
@@ -482,6 +485,12 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
   <p class="muted">Enregistre les rues autour du centre arrondi de la carte pour 24 h. Une demande à l’IGN remplace le plan précédent. Couverture locale limitée, sans guidage. Les identifiants des résultats et le zoom restent dans cet onglet pour restaurer la vue. Aucune coordonnée GPS précise n’est enregistrée.</p>
   <div class="results"><button id="save-roads">Télécharger le plan IGN du secteur</button><button id="delete-roads">Effacer le plan IGN</button></div>
   <p id="roads-status" class="status-line" role="status"></p>
+  <details id="map-cleanup">
+   <summary>Effacer les données cartographiques</summary>
+   <p class="muted">Supprime les secteurs, la vue mémorisée, les fichiers de récupération et le plan IGN dans ce navigateur pour ce site. Hors connexion, la carte restera vide jusqu’au prochain chargement en ligne. L’application, les favoris, Ma voiture et l’historique sont conservés.</p>
+   <button id="clear-map-data" type="button">Confirmer l’effacement</button>
+  </details>
+  <p id="map-cleanup-status" class="status-line" role="status"></p>
   <h3>Légende</h3>
   <div class="legend"><span class="chip free">✓ Gratuit</span><span class="chip paid">€ Payant</span><span class="chip">? Tarif inconnu</span><span class="chip">● En rue</span></div>
   <p class="muted">Le filtre « Gratuits » inclut les signalements OpenStreetMap à vérifier. Choisis « Gratuité confirmée » pour les seules confirmations officielles. Disponibilités inconnues. Les images satellite ne sont pas en direct.</p>
@@ -577,8 +586,8 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
 <script src="./vendor/leaflet.markercluster.js" integrity="sha384-eXVCORTRlv4FUUgS/xmOyr66XBVraen8ATNLMESp92FKXLAMiKkerixTiBvXriZr"></script>
 <script src="./parking-model.js" integrity="sha384-dEPF5RXqbJ9O7PJlV1WzzaPvc5GYLPb9vQ3SWU8T4bBEByPIszW/iOmyKH98Aaxk"></script>
 <script src="./data-policy.js" integrity="sha384-DxzMcK2o7HIVPE/Ndc55vUKMsY/oponp5x4cLIdcgNxK3EfLiOsGR4lDNzwnZ/Xe"></script>
-<script src="./static-data.js" integrity="sha384-MDs4YiHN9htJFX401D1pRSzLOJqDtsN1V4spYsgLhKElZ15T8Nu319OEnHeXrdw8"></script>
-<script src="./offline-map.js" integrity="sha384-Kw2khL0lMzqwu7OICTbzNRCg9D6nX3v1xpB6sAFMLSBxuJg5YrqABFRdmXVKeAnl"></script>
+<script src="./static-data.js" integrity="sha384-/iudxX+f1ZL9Igtj0qau2Bq0HFlYwygD4CTrZUjqXTcUKS0meU9aziAhIwRch169"></script>
+<script src="./offline-map.js" integrity="sha384-iuEQYIk1y4J+FONRVJ0q+nZvuE24LuhLHi8WLtCCXATZrZgKTuGsWL+4Vwmo0v8C"></script>
 <script>
 
 
@@ -1892,6 +1901,11 @@ const sectorPrefix = 'parklibre.sector.v2:';
 const areaLifetime = 24*60*60*1000;
 const areaLimit = 12;
 const areaStorageBudget = 1800000;
+const mapResetKey='parklibre.mapReset.v1';
+function readMapReset(){
+ try{return localStorage.getItem(mapResetKey)}catch{return null}
+}
+let mapReset=readMapReset(),cleaningMap=false,favoritesController;
 const lastValidAreas = readSavedAreas();
 
 function validAreaData(key,data){
@@ -1959,6 +1973,7 @@ function readSavedAreas(){
 }
 
 function persistAreas(sector){
+ if(mapReset!==readMapReset())return;
  const entries=freshEntries(lastValidAreas.get(sector) || []);
  if(!entries.size) return;
  const key=sectorPrefix+sector;
@@ -2040,6 +2055,7 @@ function syncSectorView(sector,entries,view){
  }catch{ /* Keep the tab selection when persistent storage is unavailable. */ }
 }
 function saveView(sector,time){
+ if(mapReset!==readMapReset())return;
  try{
   const ids=[...parkings,...streets].map(row=>row.id).sort();
   const view={sector,time,zoom:map.getZoom(),ids};
@@ -2077,7 +2093,67 @@ function currentSector(){
  return areaKey(map.getCenter(),map.getZoom());
 }
 
+function resetMapSession(){
+ clearTimeout(areaTimer);
+ clearTimeout(expiryTimer);
+ areaAbort?.abort();
+ favoritesController?.abort();
+ roadDownload?.abort();
+ activeLoad=renderSector=restoredView=undefined;
+ refreshPending=false;
+ displayedArea='';
+ cache.clear();
+ lastValidAreas.clear();
+ tileStorage=undefined;
+ clearAreaResults();
+ hideRoads();
+ if(offline)showRoads();
+ announce('roads-status',roadDescription());
+ announce('parkingStatus',offline?'Secteurs effacés · hors connexion.':'Secteurs effacés · actualise la carte pour les recharger.');
+ for(const id of ['status','nearest-data-status','compare-data-status'])announce(id,'');
+ if(sheet.open)sheet.close();
+ try{sessionStorage.removeItem(viewKey);return true}catch{return false}
+}
+function syncMapReset(){
+ const next=readMapReset();
+ if(next===mapReset)return;
+ mapReset=next;
+ resetMapSession();
+}
+window.addEventListener('storage',e=>{if(e.key===mapResetKey||e.key===null)syncMapReset()});
+window.addEventListener('pageshow',syncMapReset);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncMapReset()});
+byId('clear-map-data').onclick=async function(){
+ if(cleaningMap)return;
+ cleaningMap=this.disabled=true;
+ const status='map-cleanup-status';
+ announce(status,'Effacement en cours…',true);
+ let complete=true;
+ try{
+  try{
+   for(const key of Object.keys(localStorage)){
+    if(key===areaStorageKey||key===roadStore||key.startsWith(sectorPrefix))localStorage.removeItem(key);
+   }
+   const next=crypto.randomUUID();
+   localStorage.setItem(mapResetKey,next);
+   mapReset=next;
+  }catch{complete=false}
+  if(!resetMapSession())complete=false;
+  await Promise.allSettled([...tileWrites]);
+  if(globalThis.caches){
+   await caches.delete(tileRecoveryCache);
+   if(await caches.has(tileRecoveryCache))complete=false;
+  }else complete=false;
+  tileStorage=undefined;
+ }catch{complete=false}
+ finally{
+  cleaningMap=this.disabled=false;
+  announce(status,complete?'Données cartographiques effacées. Les prochains chargements en créeront de nouvelles.':'Effacement incomplet. Vérifie le stockage du navigateur.');
+ }
+};
+
 async function loadCurrentArea(force = false){
+ if(cleaningMap)return;
  const sector = currentSector();
  if(activeLoad?.sector === sector && !areaAbort.signal.aborted && !offline && !force) return;
  areaAbort?.abort();
@@ -2908,7 +2984,8 @@ async function refreshFavorites(){
  }
  action.disabled = true;
  announce('favoritesStatus','Actualisation des favoris…',true);
- const {signal} = new AbortController();
+ favoritesController=new AbortController();
+ const {signal}=favoritesController;
  const found = [];
  const staticChecks=saved.flatMap(item=>{
   const city=pilotForFavorite(item);
@@ -2996,6 +3073,7 @@ async function refreshFavorites(){
 
  try{
   await Promise.allSettled(tasks);
+  if(signal.aborted){announce('favoritesStatus','Actualisation interrompue.');return}
   // Un échec de source ou une référence retirée laisse la fiche enregistrée consultable.
   updateFavoriteSnapshots(found,saved.map(item=>item.id));
   const refreshed = new Set(found.flatMap(item=>[item.id,...(item.aliases || [])]));
@@ -3363,6 +3441,6 @@ if('serviceWorker' in navigator && !loadedFromOfflineShell){
 }
 
 </script>
-<script type="module" src="./parklibre-live-start.mjs?v=100rc40"></script>
+<script type="module" src="./parklibre-live-start.mjs?v=100rc41"></script>
 </body>
 </html>

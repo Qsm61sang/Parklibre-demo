@@ -90,7 +90,7 @@ async function recoverableTile(hash,signal,compressed,batch){
   data=await fetchJSON(url,signal);
   body=await verifiedBody(data,hash);
  }
- if(body && storage){
+ if(body && storage && !signal.aborted && !cleaningMap && mapReset===readMapReset()){
   const pending=storage.put(url,new Response(body)).catch(()=>{});
   tileWrites.add(pending);
   void pending.finally(()=>tileWrites.delete(pending));
@@ -148,7 +148,7 @@ async function loadStaticArea(city,center,includeStreets,signal){
   if(!/^[a-f0-9]{20}$/.test(hash)) throw new Error('Référence de lot ParkLibre invalide');
   return cached('tile:'+hash,()=>recoverableTile(hash,signal,manifest.gzipTiles===true,batch),signal,3600000);
  }));
- void Promise.allSettled([...tileWrites]).then(trimTileRecovery);
+ void Promise.allSettled([...tileWrites]).then(()=>{if(!signal.aborted) return trimTileRecovery()});
  if(signal.aborted) throw signal.reason;
  const successful=tiles.filter(tile=>tile.status==='fulfilled');
  const missing=tiles.length-successful.length;
