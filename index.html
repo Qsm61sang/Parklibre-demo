@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-+RoxRlfdBnaHLpfahfNBTklaG+/7wCZYXUrCN3N7C7JbV+mWpfjfSNvUP08n64rc'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-Zr9GiCzGd4IcebSsrkIido0d+JgTIJYwDeUk20zvWrvAY7dkpdAhcFnz9lHCK+q9'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-53KriUZ2kgTFaWGHZ8TRf71sXdn8FDcGqyhg0yWdnOgdJproQzHOzByPXqWAD790'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-CE5hcxIxqTZXr2X6+CVU0SW0i/jMkzs6+7wr5IjegyD54WIiSGBt6oZX/4cAqPxx'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="./park-180.png">
 <meta name="apple-mobile-web-app-title" content="ParkLibre">
 <meta name="mobile-web-app-capable" content="yes">
-<title>ParkLibre V1.0 RC34</title>
+<title>ParkLibre V1.0 RC35</title>
 <link rel="icon" href="./favicon.ico" type="image/x-icon" sizes="64x64">
 <link rel="stylesheet" href="./vendor/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H">
 <link rel="stylesheet" href="./vendor/MarkerCluster.css" integrity="sha384-pmjIAcz2bAn0xukfxADbZIb3t8oRT9Sv0rvO+BR5Csr6Dhqq+nZs59P0pPKQJkEV">
@@ -388,12 +388,23 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
 #searchStatus:not(:empty){margin-top:7px}
 #suggestions .trip-choice button{width:100%;padding:9px 10px}
 #suggestions .route,#destination-picks .route{font-size:.84rem;min-width:56px}
+#car-clock{padding:10px 12px;border-radius:12px;background:var(--bg)}
+#car-clock progress{display:block;width:100%;height:8px;margin:6px 0;accent-color:var(--green)}
+#car-clock.urgent #car-time{color:#ffd493}
+#car-clock.urgent progress{accent-color:#ffd493}
+#car-clock.late #car-time{color:#ffabb4}
+#car-presets,#car-actions{display:flex;gap:6px}
+#car-presets button,#car-actions button{flex:1;padding:6px;font-size:.88rem}
+#car-distance:empty{display:none}
+#car-distance{color:var(--green);font-size:.9rem}
+#car-links{margin:0}
+#car-sheet .panel-heading{position:sticky;top:-16px;background:var(--panel);padding:8px 0;z-index:1}
 </style>
 </head>
 <body>
 <div class="app">
 <header>
- <div class="top"><div><h1>Park<span>Libre</span></h1><p class="muted">Ne tourne plus en rond</p></div><button id="car-open" aria-label="Ma voiture">Ma voiture</button><span class="version">V1.0 RC34</span></div>
+ <div class="top"><div><h1>Park<span>Libre</span></h1><p class="muted">Ne tourne plus en rond</p></div><button id="car-open" aria-label="Ma voiture">Ma voiture</button><span class="version">V1.0 RC35</span></div>
  <div id="filter-home">
  <div id="choices">
  <div class="filters">
@@ -456,7 +467,7 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
  </section>
  <section class="view-panel" id="settings-panel" aria-labelledby="settings-title" hidden>
   <div class="panel-heading"><h2 id="settings-title" tabindex="-1">Réglages</h2><button class="icon-button" data-map aria-label="Retour à la carte">×</button></div>
-  <details id="install-guide"><summary>Installer ParkLibre · RC34</summary>
+  <details id="install-guide"><summary>Installer ParkLibre · RC35</summary>
    <p>Sur iPhone, ouvre le site dans Safari puis choisis Partager et Sur l’écran d’accueil. Active le mode app web si proposé.</p>
    <p>Sur Android, ouvre le menu de Chrome puis Installer l’application ou Ajouter à l’écran d’accueil.</p>
    <p class="muted">Démo temporaire. Une installation peut avoir son propre stockage. Vérifie tes favoris et ta voiture avant de fermer le navigateur.</p>
@@ -535,8 +546,13 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
  <section id="car-saved" hidden>
   <strong id="car-place"></strong>
   <small id="car-info"></small>
-  <div id="car-time" role="timer"></div>
-  <button id="car-map">Voir sur la carte</button>
+  <div id="car-clock" hidden>
+   <div id="car-time" role="timer"></div>
+   <progress id="car-progress" aria-label="Temps restant"></progress>
+   <small id="car-end"></small>
+  </div>
+  <div id="car-actions"><button id="car-map">Voir sur la carte</button><button id="car-locate">Distance GPS</button></div>
+  <div id="car-distance" role="status"></div>
   <small>Retour à pied · le lien transmet le point enregistré au service choisi.</small>
   <div id="car-links"></div>
   <button id="car-delete">Effacer le stationnement</button>
@@ -546,6 +562,9 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
   <strong id="car-point"></strong>
   <label>Repère facultatif<input id="car-note" maxlength="64" placeholder="Étage, allée, numéro…"></label>
   <label>Minuteur en minutes · facultatif<input id="car-minutes" type="number" inputmode="numeric" min="1" max="10080" placeholder="Ex. 60"></label>
+  <div id="car-presets" role="group" aria-label="Durée du minuteur">
+   <button type="button" value="30">30 min</button><button type="button" value="60">1 h</button><button type="button" value="120">2 h</button>
+  </div>
   <button class="primary" id="car-save">Enregistrer</button>
  </form>
  <div role="status" id="car-status"></div>
@@ -2377,15 +2396,58 @@ function readCar(){
 function carTick(){
  clearTimeout(carTimer);
  const badge=byId('car-open');
- const left=parked?.minutes?parked.at+parked.minutes*60000-Date.now():null;
+ const total=(parked?.minutes||0)*60000;
+ const end=total?parked.at+total:0;
+ const left=end-Date.now();
  const mins=Math.ceil(left/60000);
- const time=left===null?'':left<=0?'Temps écoulé':mins+' min';
+ const hours=Math.floor(mins/60);
+ const time=!total?'':left<=0?'Temps écoulé':hours?hours+' h'+(mins%60?' '+String(mins%60).padStart(2,'0'):''):mins+' min';
  badge.textContent=time?'Auto · '+time:'Ma voiture';
- badge.classList.toggle('late',left!==null&&left<=0);
- byId('car-time').textContent=time?'Minuteur · '+time:'';
+ badge.setAttribute('aria-label',time?'Ma voiture · '+time:'Ma voiture');
+ badge.classList.toggle('late',!!total&&left<=0);
+ const clock=byId('car-clock');
+ clock.hidden=!total;
+ clock.classList.toggle('urgent',left>0&&mins<=10);
+ clock.classList.toggle('late',left<=0);
+ byId('car-time').textContent=time?(left>0?'Temps restant · ':'')+time:'';
+ const progress=byId('car-progress');
+ progress.max=total||1;
+ progress.value=Math.max(0,Math.min(left,total));
+ byId('car-end').textContent=total?'Fin du minuteur · '+new Date(end).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'}):'';
  if(left>0&&!document.hidden)carTimer=setTimeout(carTick,left%60000+50);
 }
+let distanceRequest=0;
+function resetCarDistance(){
+ distanceRequest++;
+ byId('car-distance').textContent='';
+ byId('car-locate').disabled=false;
+}
+byId('car-locate').onclick=()=>{
+ if(!parked)return;
+ const seq=++distanceRequest;
+ const output=byId('car-distance');
+ const finish=text=>{
+  if(seq!==distanceRequest||!carDialog.open||!parked)return;
+  output.textContent=text;
+  byId('car-locate').disabled=false;
+ };
+ const failed=()=>finish('GPS indisponible. Utilise la carte pour retrouver ta voiture.');
+ if(!navigator.geolocation)return failed();
+ byId('car-locate').disabled=true;
+ output.textContent='Mesure de la distance…';
+ navigator.geolocation.getCurrentPosition(({coords:c})=>{
+  if(seq!==distanceRequest||!parked)return;
+  const point=[c.latitude,c.longitude];
+  if(!validCarPoint(point))return failed();
+  const accuracy=Number.isFinite(c.accuracy)&&c.accuracy>0?' · précision GPS ± '+Math.ceil(c.accuracy)+' m':'';
+  finish(displayDistance(map.distance(point,parked.coords))+' à vol d’oiseau'+accuracy+' · mesuré à '+new Date().toLocaleTimeString('fr-FR',{timeStyle:'short'}));
+ },failed,{enableHighAccuracy:true,maximumAge:0,timeout:10000});
+};
+for(const preset of document.querySelectorAll('#car-presets button')){
+ preset.onclick=()=>{byId('car-minutes').value=preset.value};
+}
 function displayCar(){
+ resetCarDistance();
  carMarker?.remove();carMarker=null;
  byId('car-saved').hidden=!parked;
  byId('car-place').textContent=parked?[parked.label,parked.note].filter(Boolean).join(' · '):'';
@@ -2413,6 +2475,7 @@ function chooseCar(coords,label){
 }
 function openCar(){
  byId('car-status').textContent='';
+ carTick();
  carDialog.showModal();carDialog.scrollTop=0;
 }
 function carButton(p){
@@ -2429,7 +2492,7 @@ function clearCandidate(){
 }
 byId('car-open').onclick=openCar;
 byId('car-close').onclick=()=>carDialog.close();
-carDialog.addEventListener('close',clearCandidate);
+carDialog.addEventListener('close',()=>{clearCandidate();resetCarDistance()});
 byId('car-center').onclick=()=>{
  const {lat,lng}=map.getCenter();
  chooseCar([lat,lng],'Centre de carte');
@@ -3281,6 +3344,6 @@ if('serviceWorker' in navigator && !loadedFromOfflineShell){
 }
 
 </script>
-<script type="module" src="./parklibre-live-start.mjs?v=100rc34"></script>
+<script type="module" src="./parklibre-live-start.mjs?v=100rc35"></script>
 </body>
 </html>
