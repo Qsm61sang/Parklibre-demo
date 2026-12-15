@@ -1,11 +1,11 @@
-import {scoreEntries,walkMinutes} from './parklibre-live.mjs?v=100rc27';
-import {nightSites} from './live-rates.mjs?v=100rc27';
+import {scoreEntries,walkMinutes} from './parklibre-live.mjs?v=100rc28';
+import {nightSites} from './live-rates.mjs?v=100rc28';
 const sites=nightSites();
 const age=t=>{
  const minutes=Math.floor((Date.now()-t)/60000);
  return !Number.isFinite(minutes)||minutes<0?'Heure inconnue':minutes===0?'À l’instant':'Il y a '+minutes+' min';
 };
-import {loadNantes,loadBordeaux,loadRegional,orleansTowns} from './parklibre-live.mjs?v=100rc27';
+import {lilleInventory,loadNantes,loadBordeaux,loadRegional,orleansTowns} from './parklibre-live.mjs?v=100rc28';
 
 
 const date=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',dateStyle:'short',timeStyle:'short'});
@@ -475,6 +475,7 @@ export function attachLive(map,L,base){
   const measured=rows.length-staticCount;
   const feedLabel=future===measured?'horodatages incohérents':cities[city.value]?.provisional?'en vérification':'flux reçu';
   state.textContent=(staticCount?rows.length+' parkings · ':'')+measured+(measured===1?' relevé · ':' relevés · ')+(partial?'flux partiel':feedLabel);
+  if(!measured)state.textContent=staticCount+' parkings · flux indisponible';
   counts.replaceChildren(...[
    ['#64edb5',totals.available+' disponible'+(totals.available===1?'':'s')],['#ff939e',totals.full+' complet'+(totals.full===1?'':'s')],
    ['#ffd493','! '+totals.limited+' limités/fermés'],['#d7e1ef','? '+totals.unknown+' inconnu'+(totals.unknown===1?'':'s')]
@@ -516,6 +517,11 @@ export function attachLive(map,L,base){
     // A malformed or future duplicate must never mask a usable measurement.
     if(previous&&(!validClock({...p,time})||(validClock(previous)&&time<=previous.time)))continue;
     records.set(p.id,{...p,name:p.name||'Parking',coords:[lat,lon],time});
+   }
+  }
+  if(city.value==='Lille'&&!records.size&&!results.some(r=>r.reason?.message==='quota')){
+   for(const site of lilleInventory()){
+    records.set(site.id,{...site,coords:[site.location.lat,site.location.lon],time:NaN});
    }
   }
   rows=[...records.values()];

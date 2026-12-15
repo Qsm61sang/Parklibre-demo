@@ -356,6 +356,12 @@ export const orleansTowns={
  'Saint-Jean-de-Braye':['45284',47.9216,1.9695],
  'Saint-Jean-de-la-Ruelle':['45285',47.9101,1.872]
 };
+export function lilleInventory(){
+ return Object.entries(melSites).map(([id,[name,lat,lon]])=>({
+  id:'Lille:'+id,name,location:{lat,lon},inventoryOnly:true,updatedAt:null,status:'unknown',capacity:null,free:null
+ }));
+}
+
 export function loadRegional(city,fetcher=fetch){
  const town=Object.hasOwn(orleansTowns,city)?orleansTowns[city]:null;
  if(town)city='Orléans';
@@ -401,10 +407,10 @@ export function loadRegional(city,fetcher=fetch){
    unique.unlocated=raw.filter(r=>r&&!r._geopoint&&typeof r.Nom==='string').map(r=>r.Nom);
   }
   if(city==='Lille'&&raw.some(r=>Object.hasOwn(melSites,r?.properties?.id))){
-   const present=new Set(raw.map(r=>r?.properties?.id));
-   for(const [id,[name,lat,lon]] of Object.entries(melSites)){
-    if(present.has(id))continue;
-    unique.push({id:'Lille:'+id,name,location:{lat,lon},inventoryOnly:true,updatedAt:null,status:'unknown',capacity:null,free:null});
+   const present=new Set(raw.map(r=>'Lille:'+r?.properties?.id));
+   for(const site of lilleInventory()){
+    if(present.has(site.id))continue;
+    unique.push(site);
     unique.partial=true;
    }
   }
