@@ -67,6 +67,22 @@ class Guard(unittest.TestCase):
         self.assertEqual(compare('paris',item,[dict(row,tarif_1h=3)]),'grille à contrôler')
         self.assertEqual(compare('paris',dict(item,tariffState='disputed'),[row]),'conflit')
 
+    def test_paris_extended_grid(self):
+        def read(row):
+            return records('paris', {'features':[{'properties':row}]})
+        extra = {15:'tf_15mn_e', 30:'tf_30mn_e', 90:'tf_1h30_e',
+                 **{h*60:f'tf_{h}h_e' for h in range(7,13)}}
+        for minutes, name in extra.items():
+            with self.subTest(field=name):
+                item = {'id':'paris:x','prices':{'60':2,str(minutes):3}}
+                row = {'id':'x','tarif_1h':2,name:3}
+                self.assertEqual(compare('paris',item,read(row)),'durées communes concordantes')
+                for value in (None, 4):
+                    changed = read({**row,name:value})
+                    self.assertNotEqual(digest(read(row)),digest(changed))
+                    self.assertEqual(compare('paris',item,changed),'grille à contrôler')
+                self.assertEqual(digest(read(row)),digest(read(dict(row,tf_15mn_mo=8))))
+
     def test_precision(self):
         item={'name':'P+R Test','rates':'Jour · 1 h · 1.70 €'}
         self.assertEqual(compare('nantes',item,[{'nom_parking':'Test','1h':1.7000000000000002}]),'montants concordants')
