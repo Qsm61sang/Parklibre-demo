@@ -13,9 +13,11 @@ async function run(engine){
   await p.clock.setFixedTime(new Date(now));
   await p.route('https://**/*',r=>r.abort());
   await p.route('https://data.nantesmetropole.fr/**',r=>r.fulfill({json:{results:[
+   {grp_identifiant:1,grp_nom:'Date invalide',clock:'invalide',location:{lat:47.214,lon:-1.552}},
    {grp_identifiant:1,grp_nom:'Feydeau',location:{lat:47.214075295,lon:-1.552558781}},
    {grp_identifiant:888,grp_nom:'Sans tarif',location:{lat:47.2184,lon:-1.5536}}
-  ].map(x=>({...x,grp_horodatage:now,grp_statut:5,grp_disponible:4,grp_exploitation:10})).slice(0,r.request().url().includes('parcs-relais')?0:2)}}));
+   ,{grp_identifiant:888,grp_nom:'Date future',clock:'2026-12-15T20:01:00Z',location:{lat:47.2184,lon:-1.5536}}
+  ].map(x=>({...x,grp_horodatage:x.clock||now,grp_statut:5,grp_disponible:4,grp_exploitation:10})).slice(0,r.request().url().includes('parcs-relais')?0:4)}}));
   let loads=0;
   await p.route('https://download.data.grandlyon.com/**',r=>{
    loads++;
@@ -27,6 +29,10 @@ async function run(engine){
   await p.tap('#live-toggle');
   await p.waitForSelector('#live-picks button');
   assert.equal(await p.locator('#live-picks button').count(),2);
+  assert.match(await p.locator('#live-counts').innerText(),/2 disponibles/);
+  await p.tap('#live-key');
+  assert.match(await p.locator('#live-diagnostics').innerText(),/Nantes.*Dernier relevé/);
+  await p.tap('#legend-sheet button');
   assert.match(await p.locator('#live-picks button').first().innerText(),/Feydeau.*4 places libres/s);
   await p.tap('#compare-button');
   await p.selectOption('#compare-duration','60');
