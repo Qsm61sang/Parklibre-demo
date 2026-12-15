@@ -71,149 +71,377 @@ function ampDate(value,processed){
 }
 // SMMAG, ODbL · 2026-12-14 · scripts/grenoble-sites.py
 const grenobleSites={"38185-P-001": ["ESTACADE", 45.18878, 5.716033, 581], "38185-P-002": ["GARES - EUROPOLE", 45.191959, 5.712008, 548], "38185-P-003": ["HOCHE - CENTRE", 45.185748, 5.726327, 660], "38185-P-004": ["SAINTE-CLAIRE LES HALLES", 45.190778, 5.729321, 285], "38185-P-005": ["NOTRE DAME - MUSÉE", 45.194399, 5.732239, 851], "38185-P-006": ["MONTORGE - TELEPHERIQUE", 45.191835, 5.725235, 517], "38185-P-007": ["SAINT-BRUNO", 45.185621, 5.712443, 120], "38185-P-008": ["VERDUN - PREFECTURE", 45.18897, 5.732018, 110], "38185-P-009": ["CHAVANT", 45.185612, 5.731463, 394], "38185-P-010": ["GEANTS", 45.162166, 5.738663, 304], "38185-P-011": ["VALLIER-CATANE", 45.181035, 5.70503, 492], "38185-P-012": ["STADE - PALAIS DES SPORTS", 45.188365, 5.741289, 400], "38185-P-013": ["PRESQU'ILE", 45.20445, 5.701214, 475], "38185-P-014": ["GARES - PALAIS DE JUSTICE", 45.1935, 5.711838, 396], "38185-P-015": ["VAUCANSON", 45.188401, 5.728358, 120], "38185-P-016": ["GARE ROUTIERE", 45.194345, 5.713614, 200], "38185-P-017": ["GRENOBLE - ESPLANADE", 45.199166, 5.717306, 95]};
-// MEL WFS, Licence Ouverte 2.0, 2026-12-15 01:27 UTC. Locations only.
-const melSites={
- "LIL0001": [
-  "République",
-  50.6310274343908,
-  3.06272406077835
- ],
- "LIL0002": [
-  "Plaza",
-  50.6351218557855,
-  3.05833428922619
- ],
- "LIL0003": [
-  "Tanneurs",
-  50.6342569494212,
-  3.06723497620713
- ],
- "LIL0004": [
-  "Grand Palais",
-  50.6314806769696,
-  3.07860110232319
- ],
- "LIL0005": [
-  "Lille Flandres",
-  50.6348364543564,
-  3.07243273529372
- ],
- "LIL0007": [
-  "Euralille Gare B",
-  50.6387887025163,
-  3.07667993130868
- ],
- "LIL0008": [
-  "Euralille Gare A",
-  50.6397696888289,
-  3.07597049669558
- ],
- "LIL0009": [
-  "Opéra",
-  50.6393046764454,
-  3.0665484219941
- ],
- "LIL0010": [
-  "Vieux Lille",
-  50.641600035859,
-  3.06406951450518
- ],
- "LIL0011": [
-  "Grand Place",
-  50.6371109085775,
-  3.06363468818191
- ],
- "LIL0012": [
-  "Rihour- Printemps",
-  50.6354319747236,
-  3.06136225599413
- ],
- "LIL0013": [
-  "Rues Piétonnes",
-  50.634141012008,
-  3.06505903475658
- ],
- "LIL0014": [
-  "Nouveau Siècle",
-  50.63730545319,
-  3.05939676781771
- ],
- "LIL0015": [
-  "Liberté",
-  50.6386974180716,
-  3.05074395147305
- ],
- "LIL0016": [
-  "Petit Paradis",
-  50.6446366979549,
-  3.04973357570029
- ],
- "LIL0017": [
-  "Euralille Gare C",
-  50.6412133346671,
-  3.07642559013773
- ],
- "RBX0001": [
-  "Churchill",
-  50.6893384559637,
-  3.17887534423274
- ],
- "RBX0002": [
-  "Lannoy",
-  50.6909732421883,
-  3.18123413986201
- ],
- "RBX0003": [
-  "Gambetta",
-  50.6909513370004,
-  3.17949017413449
- ],
- "RBX0005": [
-  "La Poste",
-  50.6903200014822,
-  3.17600895247468
- ],
- "RBX0006": [
-  "Grand Rue",
-  50.693330393965,
-  3.17568060484885
- ],
- "RBX0007": [
-  "Centre",
-  50.6910866485181,
-  3.17212654356232
- ],
- "TCG0001": [
-  "Hôtel de Ville",
-  50.7254138458786,
-  3.15889070231369
- ],
- "TCG0002": [
-  "Miss Cavell",
-  50.7225395410981,
-  3.1648687467852
- ],
- "TCG0003": [
-  "Saint-Christophe",
-  50.7197996106467,
-  3.1563648534293
- ],
- "VAQ0001": [
-  "Triolo",
-  50.6142820847661,
-  3.13841270858515
- ],
- "VAQ0002": [
-  "4 Cantons",
-  50.6046230353352,
-  3.13817649255874
- ],
- "VAQ0003": [
-  "Les Près",
-  50.6492155080087,
-  3.12420279836092
- ]
+// Public inventories, 2026-12-15 11:31 UTC. Names and coordinates only.
+// MEL and Strasbourg: Licence Ouverte. Grand Poitiers: ODbL. See sources.html.
+const fallbackSites={
+ "Lille": {
+  "LIL0001": [
+   "République",
+   50.6310274343908,
+   3.06272406077835
+  ],
+  "LIL0002": [
+   "Plaza",
+   50.6351218557855,
+   3.05833428922619
+  ],
+  "LIL0003": [
+   "Tanneurs",
+   50.6342569494212,
+   3.06723497620713
+  ],
+  "LIL0004": [
+   "Grand Palais",
+   50.6314806769696,
+   3.07860110232319
+  ],
+  "LIL0005": [
+   "Lille Flandres",
+   50.6348364543564,
+   3.07243273529372
+  ],
+  "LIL0006": [
+   "EuraLille Centre Commercial",
+   50.6368033000333,
+   3.07307121098809
+  ],
+  "LIL0007": [
+   "Euralille Gare B",
+   50.6387887025163,
+   3.07667993130868
+  ],
+  "LIL0008": [
+   "Euralille Gare A",
+   50.6397696888289,
+   3.07597049669558
+  ],
+  "LIL0009": [
+   "Opéra",
+   50.6393046764454,
+   3.0665484219941
+  ],
+  "LIL0010": [
+   "Vieux Lille",
+   50.641600035859,
+   3.06406951450518
+  ],
+  "LIL0011": [
+   "Grand Place",
+   50.6371109085775,
+   3.06363468818191
+  ],
+  "LIL0012": [
+   "Rihour- Printemps",
+   50.6354319747236,
+   3.06136225599413
+  ],
+  "LIL0013": [
+   "Rues Piétonnes",
+   50.634141012008,
+   3.06505903475658
+  ],
+  "LIL0014": [
+   "Nouveau Siècle",
+   50.63730545319,
+   3.05939676781771
+  ],
+  "LIL0015": [
+   "Liberté",
+   50.6386974180716,
+   3.05074395147305
+  ],
+  "LIL0016": [
+   "Petit Paradis",
+   50.6446366979549,
+   3.04973357570029
+  ],
+  "LIL0017": [
+   "Euralille Gare C",
+   50.6412133346671,
+   3.07642559013773
+  ],
+  "RBX0001": [
+   "Churchill",
+   50.6893384559637,
+   3.17887534423274
+  ],
+  "RBX0002": [
+   "Lannoy",
+   50.6909732421883,
+   3.18123413986201
+  ],
+  "RBX0003": [
+   "Gambetta",
+   50.6909513370004,
+   3.17949017413449
+  ],
+  "RBX0005": [
+   "La Poste",
+   50.6903200014822,
+   3.17600895247468
+  ],
+  "RBX0006": [
+   "Grand Rue",
+   50.693330393965,
+   3.17568060484885
+  ],
+  "RBX0007": [
+   "Centre",
+   50.6910866485181,
+   3.17212654356232
+  ],
+  "TCG0001": [
+   "Hôtel de Ville",
+   50.7254138458786,
+   3.15889070231369
+  ],
+  "TCG0002": [
+   "Miss Cavell",
+   50.7225395410981,
+   3.1648687467852
+  ],
+  "TCG0003": [
+   "Saint-Christophe",
+   50.7197996106467,
+   3.1563648534293
+  ],
+  "VAQ0001": [
+   "Triolo",
+   50.6142820847661,
+   3.13841270858515
+  ],
+  "VAQ0002": [
+   "4 Cantons",
+   50.6046230353352,
+   3.13817649255874
+  ],
+  "VAQ0003": [
+   "Les Près",
+   50.6492155080087,
+   3.12420279836092
+  ]
+ },
+ "Poitiers": {
+  "3": [
+   "THEATRE",
+   46.58383455409422,
+   0.33779491061805567
+  ],
+  "1": [
+   "NOTRE DAME",
+   46.58349874703973,
+   0.3450022616476489
+  ],
+  "11": [
+   "ARRET MINUTE",
+   46.583793004495156,
+   0.3349825350533068
+  ],
+  "12": [
+   "PALAIS DE JUSTICE",
+   46.58595804860371,
+   0.3512954265806957
+  ],
+  "2": [
+   "HOTEL DE VILLE",
+   46.5793235337795,
+   0.3385507838016221
+  ],
+  "9": [
+   "GARE TOUMAI",
+   46.58358353103216,
+   0.3348348830917244
+  ],
+  "0": [
+   "BLOSSAC TISON",
+   46.57505317559496,
+   0.337126307915689
+  ]
+ },
+ "Strasbourg": {
+  "1382_DEP_8": [
+   "Parking Gare Wodli",
+   48.5873845279566,
+   7.7367710015538
+  ],
+  "1400_DEP_26": [
+   "Parking Zénith",
+   48.5953352876375,
+   7.68646701218103
+  ],
+  "1378_DEP_4": [
+   "Parking Centre Opéra Broglie",
+   48.585689025956,
+   7.74927491976424
+  ],
+  "1376_DEP_2": [
+   "Parking Baggersee",
+   48.5446469517313,
+   7.73569466237007
+  ],
+  "1377_DEP_3": [
+   "Parking Bateliers",
+   48.5810021316449,
+   7.75604844096195
+  ],
+  "1375_DEP_1": [
+   "Parking Austerlitz",
+   48.5779636853829,
+   7.75179597699974
+  ],
+  "1383_DEP_9": [
+   "Parking Gutenberg",
+   48.5815606649063,
+   7.74828482148178
+  ],
+  "1388_DEP_14": [
+   "Parking Kleber Homme de fer",
+   48.5834973716322,
+   7.74506276428556
+  ],
+  "1384_DEP_10": [
+   "Parking Halles P1 Marais vert",
+   48.5873618580082,
+   7.73937493189863
+  ],
+  "1385_DEP_11": [
+   "Parking P2 Sebastopol",
+   48.5867897638138,
+   7.74215216511801
+  ],
+  "1393_DEP_19": [
+   "Parking Robertsau Boecklin",
+   48.5979711278741,
+   7.77656295435852
+  ],
+  "1390_DEP_16": [
+   "Parking Centre historique Petite France",
+   48.5791976381607,
+   7.73525856082617
+  ],
+  "1391_DEP_17": [
+   "Parking Rives de l'Aar",
+   48.5996315289378,
+   7.75381030140218
+  ],
+  "1395_DEP_21": [
+   "Parking Saint Nicolas",
+   48.5755761553687,
+   7.74952649489905
+  ],
+  "1379_DEP_5": [
+   "Parking Ducs d'Alsace",
+   48.5892383943901,
+   7.71596677960563
+  ],
+  "1380_DEP_6": [
+   "Parking Elsau",
+   48.5684033861816,
+   7.73031009299049
+  ],
+  "1394_DEP_20": [
+   "Parking Rotonde",
+   48.5912264325338,
+   7.72610093327335
+  ],
+  "1381_DEP_7": [
+   "Parking Gare courte durée",
+   48.5843287980526,
+   7.73587617577237
+  ],
+  "1396_DEP_22": [
+   "Parking Sainte Aurélie Gare",
+   48.5825499187466,
+   7.73227518458014
+  ],
+  "1386_DEP_12": [
+   "Parking P3 Wilson",
+   48.5879606695026,
+   7.74014892918823
+  ],
+  "1387_DEP_13": [
+   "Parking Hoenheim gare",
+   48.62788850674,
+   7.75778587766437
+  ],
+  "1398_DEP_24": [
+   "Parking Poteries",
+   48.5833504860946,
+   7.69108730315623
+  ],
+  "1399_DEP_25": [
+   "Parking Espace européen de l'entreprise",
+   48.6167445706505,
+   7.71966106577424
+  ],
+  "1392_DEP_18": [
+   "Parking Rivetoile",
+   48.5732829348039,
+   7.75983823964716
+  ],
+  "1703_DEP_27": [
+   "P1 Esplanade - Centre commercial",
+   48.5775007075809,
+   7.77158518917195
+  ],
+  "1706_DEP_28": [
+   "Parking Hôpital Hautepierre",
+   48.591985610722,
+   7.70898366141415
+  ],
+  "2413_DEP_59": [
+   "Parking Coubertin",
+   48.600222553324905,
+   7.768342183051484
+  ],
+  "2356_DEP_38": [
+   "Parking Parc des Romains",
+   48.581556385183006,
+   7.724652978338745
+  ],
+  "2572_DEP_86": [
+   "Parking Europe Wacken",
+   48.598883133583065,
+   7.762994915127296
+  ],
+  "2573_DEP_87": [
+   "Parking Dock 1",
+   48.57151337060701,
+   7.780669396027458
+  ],
+  "2574_DEP_88": [
+   "Parking COOP",
+   48.57470310065824,
+   7.791303759389737
+  ],
+  "2575_DEP_89": [
+   "Parking Starlette",
+   48.57367055655507,
+   7.784830780697454
+  ],
+  "2582_DEP_90": [
+   "Parking Kibitzenau",
+   48.5556289,
+   7.7677689
+  ],
+  "2612_DEP_91": [
+   "Parking Wolfisheim Henri Rendu",
+   48.591898967989344,
+   7.6719818029537885
+  ],
+  "2439_DEP_60": [
+   "Parking Rivetoile Cinéma",
+   48.573079,
+   7.7624467
+  ],
+  "2725_DEP_102": [
+   "Parking Parc des Expositions",
+   48.59611915,
+   7.7545118
+  ]
+ }
 };
+const melSites=fallbackSites.Lille;
 export function normalizeRegional(city,r,now=Date.now(),processed=NaN){
  let id,name,location,updatedAt,capacity,n,open,closed,inconsistent=false;
  if(city==='Rennes Citédia'){
@@ -246,9 +474,10 @@ export function normalizeRegional(city,r,now=Date.now(),processed=NaN){
   if(!(lat>46.5&&lat<46.65&&lon>0.25&&lon<0.45))return null;
   location={lat,lon};name=r.Nom;id=String(r.Id);
   updatedAt=r.Dernière_mise_à_jour_Base;
-  const published=Date.parse(r._updatedAt);
+  const published=typeof r._updatedAt==='string'&&r._updatedAt.endsWith('Z')?Date.parse(r._updatedAt):NaN;
+  processed=published;
   n=r.Places;capacity=r.Capacite;
-  inconsistent=Date.parse(updatedAt)>published;
+  inconsistent=!Number.isFinite(published)||Date.parse(updatedAt)>published;
   open=typeof r._updatedAt==='string'&&r._updatedAt.endsWith('Z')&&published<=now&&Date.parse(updatedAt)<=published&&
    Number.isFinite(r.taux_doccupation)&&Math.abs(r.taux_doccupation-100*(1-n/capacity))<0.1;
  }else if(city==='Grenoble'){
@@ -292,14 +521,14 @@ export function normalizeRegional(city,r,now=Date.now(),processed=NaN){
  }else return null;
  if(typeof id!=='string'||!id.trim()||typeof name!=='string'||!name.trim())return null;
  const t=typeof updatedAt==='string'&&/(Z|[+-]\d\d:\d\d)$/.test(updatedAt)?Date.parse(updatedAt):NaN;
- if(city==='Lille'&&Number.isFinite(processed)&&t>processed)inconsistent=true;
+ if((city==='Lille'||city==='Strasbourg')&&Number.isFinite(processed)&&t>processed)inconsistent=true;
  const fresh=!inconsistent&&t<=now&&now-t<=900000;
  const valid=Number.isSafeInteger(capacity)&&capacity>0&&Number.isSafeInteger(n)&&n>=0&&n<=capacity;
  let status='unknown';
  if(fresh&&closed)status='closed';
  else if(fresh&&open&&valid)status=(city==='Rennes Citédia'||Object.hasOwn(ampCities,city))?'reported':n===0?'full':'available';
  if(city==='Lille'&&status==='full'&&r.properties.etat==='LIBRE')status='unknown';
- return {id:city+':'+id,name,location,publicationTime:city==='Lille'&&Number.isFinite(processed)?processed:null,invalidClock:inconsistent||t>now,reported:status==='reported'?n:null,updatedAt:Number.isFinite(t)?updatedAt:null,status,
+ return {id:city+':'+id,name,location,publicationTime:Object.hasOwn(fallbackSites,city)&&Number.isFinite(processed)?processed:null,invalidClock:inconsistent||t>now,reported:status==='reported'?n:null,updatedAt:Number.isFinite(t)?updatedAt:null,status,
   free:status==='available'||status==='full'?n:null,capacity:valid?capacity:null};
 }
 
@@ -356,9 +585,11 @@ export const orleansTowns={
  'Saint-Jean-de-Braye':['45284',47.9216,1.9695],
  'Saint-Jean-de-la-Ruelle':['45285',47.9101,1.872]
 };
-export function lilleInventory(){
- return Object.entries(melSites).map(([id,[name,lat,lon]])=>({
-  id:'Lille:'+id,name,location:{lat,lon},inventoryOnly:true,updatedAt:null,status:'unknown',capacity:null,free:null
+export function lilleInventory(){return siteInventory('Lille')}
+export function siteInventory(city){
+ if(!Object.hasOwn(fallbackSites,city))return [];
+ return Object.entries(fallbackSites[city]).map(([id,[name,lat,lon]])=>({
+  id:city+':'+id,name,location:{lat,lon},inventoryOnly:true,updatedAt:null,status:'unknown',capacity:null,free:null
  }));
 }
 
@@ -394,6 +625,11 @@ export function loadRegional(city,fetcher=fetch){
    processed=Date.parse((await meta.json()).metas?.default?.data_processed);
   }
   if(city==='Lille'&&typeof doc.timeStamp==='string'&&/(Z|[+-]\d\d:\d\d)$/.test(doc.timeStamp))processed=Date.parse(doc.timeStamp);
+  // HTTP Date is optional under CORS. Use only as an upper bound, never as the measurement.
+  if(city==='Strasbourg'){
+   const sent=Date.parse(response.headers?.get?.('Date'));
+   if(Number.isFinite(sent))processed=sent+999;
+  }
   const raw=city==='Lyon'?doc:city==='Lille'?doc.features:doc.results;
   const total=city==='Lille'?doc.numberMatched:city==='Poitiers'?doc.total:doc.total_count;
   if(!Array.isArray(raw)||!raw.length||(city!=='Lyon'&&total!==raw.length))throw Error('Flux incomplet');
