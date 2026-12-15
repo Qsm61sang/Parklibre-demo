@@ -1,11 +1,11 @@
-import {scoreEntries,walkMinutes} from './parklibre-live.mjs?v=100rc20';
-import {nightSites} from './live-rates.mjs?v=100rc20';
+import {scoreEntries,walkMinutes} from './parklibre-live.mjs?v=100rc21';
+import {nightSites} from './live-rates.mjs?v=100rc21';
 const sites=nightSites();
 const age=t=>{
  const minutes=Math.floor((Date.now()-t)/60000);
  return !Number.isFinite(minutes)||minutes<0?'Heure inconnue':minutes===0?'À l’instant':'Il y a '+minutes+' min';
 };
-import {loadNantes,loadBordeaux,loadRegional,orleansTowns} from './parklibre-live.mjs?v=100rc20';
+import {loadNantes,loadBordeaux,loadRegional,orleansTowns} from './parklibre-live.mjs?v=100rc21';
 
 
 const date=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',dateStyle:'short',timeStyle:'short'});
@@ -329,6 +329,12 @@ export function attachLive(map,L,base){
   }
   const entries=budget?all.filter(x=>x.p.status==='available'&&x.price!==null):all;
   const available=entries.filter(x=>x.p.status==='available');
+  const picks=get('live-picks');
+  destinationPicks(picks,destination?available.filter(({p})=>recent(p)&&p.free>0)
+   .map(({p,d})=>({item:p,d,free:p.free})):[],p=>{
+    if(rows.includes(p)&&recent(p)&&p.status==='available')locate(p);
+    else render();
+   });
   const pricedCount=available.filter(x=>x.price!==null).length;
   const usePrice=pricedCount>=2&&pricedCount===available.length;
   if(compromise)scoreEntries(entries,usePrice,walking);
@@ -508,6 +514,7 @@ export function attachLive(map,L,base){
   if(!keepView)map.setView(cities[city.value].center,12,{animate:false});
   refresh();timer=setInterval(()=>{if(rows.length)render();refresh()},60000);
  }
+ get('show-catalogue').onclick=()=>toggle.click();
  city.onchange=()=>{if(!city.value)return;resetDestination();updateShortcut();if(active)startCity();else toggle.click()};
  toggle.onclick=()=>{
   if(!active&&parisArea()){showParisChecks();return}
