@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-QUYXHrxWdEZsbTUrw/8/P+hbamC2wcM0QnlWX0spXarLOdEbSPv+yoHlpnivRbvI'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-2CfDkRre2zElB8g0d/dOHP5aMqcyT2SiHbJuvHVup8h8bYtYiyDrwKHtntoMpyu/'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-b35dOAT2gaWH/efHR1h6VmPF/w2/c+edJnLRUEyUHVsRCka2w11klAsHeBqszRM7'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-zwV/Ityuo8Pzvq7YMzqJjb54gsfTHaFFvnDi6eloChKBSXEnL93CHvXdSPaV4Odn'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="./park-180.png">
 <meta name="apple-mobile-web-app-title" content="ParkLibre">
 <meta name="mobile-web-app-capable" content="yes">
-<title>ParkLibre V1.0 RC21</title>
+<title>ParkLibre V1.0 RC22</title>
 <link rel="icon" href="./favicon.ico" type="image/x-icon" sizes="64x64">
 <link rel="stylesheet" href="./vendor/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H">
 <link rel="stylesheet" href="./vendor/MarkerCluster.css" integrity="sha384-pmjIAcz2bAn0xukfxADbZIb3t8oRT9Sv0rvO+BR5Csr6Dhqq+nZs59P0pPKQJkEV">
@@ -208,7 +208,11 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
 }
 .live-on{max-height:25dvh}
 #show-catalogue{display:none}
-#destination-picks:not(:empty)+#live-info #live-picks:empty+#show-catalogue{display:block;width:100%;margin-bottom:4px}
+.walk-order{padding:0 0 5px}
+.walk-order button{width:100%;min-height:44px;background:#1c3544;color:#82f2c5;font-size:13px;border:1px solid #407664;border-radius:12px}
+.walk-order small{display:block;color:var(--muted);font-size:12px}
+.live-on #destination-walk{display:none}
+#destination-picks:not(:empty)~#live-info #live-picks:empty+#show-catalogue{display:block;width:100%;margin-bottom:4px}
 .destination-picks{display:flex;gap:7px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin}
 .destination-picks button{flex:0 0 min(82%,280px);min-width:0;scroll-snap-align:start;text-align:left;padding:6px 10px;margin-bottom:4px;background:#1a3043;border:1px solid #407664;border-radius:12px;line-height:1.35}
 .destination-picks strong,.destination-picks small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -356,7 +360,7 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
 <body>
 <div class="app">
 <header>
- <div class="top"><div><h1>Park<span>Libre</span></h1><p class="muted">Ne tourne plus en rond</p></div><button id="car-open" aria-label="Ma voiture">Ma voiture</button><span class="version">V1.0 RC21</span></div>
+ <div class="top"><div><h1>Park<span>Libre</span></h1><p class="muted">Ne tourne plus en rond</p></div><button id="car-open" aria-label="Ma voiture">Ma voiture</button><span class="version">V1.0 RC22</span></div>
  <div id="filter-home">
  <div id="choices">
  <div class="filters">
@@ -390,7 +394,8 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
  </div>
  <div class="map-status" tabindex="0" aria-label="État des données">
   <div id="destination-picks" class="destination-picks" role="group" aria-label="Parkings près de la destination"></div>
-  <div id="live-info" hidden><div id="live-picks" class="destination-picks" role="group" aria-label="Places signalées près de la destination"></div><button id="show-catalogue">Voir les parkings hors direct</button><div id="live-tools"><button id="live-only" aria-pressed="false" aria-label="Disponibles uniquement">Disponibles</button><button id="live-near">Plus proche</button><button id="live-best" aria-label="Afficher le parking recommandé" disabled>★ Conseil</button></div><strong id="live-state" role="status"></strong><div id="live-counts"></div><small id="live-time"></small><button id="live-key" aria-haspopup="dialog">Légende</button></div>
+  <div class="walk-order" id="destination-walk" hidden></div>
+  <div id="live-info" hidden><div id="live-picks" class="destination-picks" role="group" aria-label="Places signalées près de la destination"></div><button id="show-catalogue">Voir les parkings hors direct</button><div class="walk-order" id="live-walk" hidden></div><div id="live-tools"><button id="live-only" aria-pressed="false" aria-label="Disponibles uniquement">Disponibles</button><button id="live-near">Plus proche</button><button id="live-best" aria-label="Afficher le parking recommandé" disabled>★ Conseil</button></div><strong id="live-state" role="status"></strong><div id="live-counts"></div><small id="live-time"></small><button id="live-key" aria-haspopup="dialog">Légende</button></div>
   <div class="count-line"><span><span id="parkingCount">—</span> parkings</span><span><span id="streetCount">—</span> zones en rue</span></div>
   <p class="status-line" id="parkingStatus" role="status">Chargement…</p>
   <p class="status-line" id="status" role="status"></p>
@@ -417,7 +422,7 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
  </section>
  <section class="view-panel" id="settings-panel" aria-labelledby="settings-title" hidden>
   <div class="panel-heading"><h2 id="settings-title" tabindex="-1">Réglages</h2><button class="icon-button" data-map aria-label="Retour à la carte">×</button></div>
-  <details id="install-guide"><summary>Installer ParkLibre · RC21</summary>
+  <details id="install-guide"><summary>Installer ParkLibre · RC22</summary>
    <p>Sur iPhone, ouvre le site dans Safari puis choisis Partager et Sur l’écran d’accueil. Active le mode app web si proposé.</p>
    <p>Sur Android, ouvre le menu de Chrome puis Installer l’application ou Ajouter à l’écran d’accueil.</p>
    <p class="muted">Démo temporaire. Une installation peut avoir son propre stockage. Vérifie tes favoris et ta voiture avant de fermer le navigateur.</p>
@@ -615,7 +620,25 @@ function displayDistance(distance){
  return distance < 1000 ? Math.round(distance)+' m' : distanceFormat.format(distance/1000)+' km';
 }
 
-// A route exists only while its parking sheet is open. Never use GPS as the endpoint.
+// Only explicit requests use the searched destination, never the GPS fallback.
+async function footRoute(coords,target,signal){
+   const point=([lat,lon])=>Number(lon.toFixed(5))+','+Number(lat.toFixed(5));
+   const query=new URLSearchParams({resource:'bdtopo-osrm',start:point(coords),end:point(target.coords),
+    profile:'pedestrian',optimization:'shortest',distanceUnit:'meter',timeUnit:'second'});
+   const response=await fetch('https://data.geopf.fr/navigation/itineraire?'+query,
+    {signal:signal,credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer'});
+   if(!response.ok)throw Error();
+   const data=await response.json();
+   const line=data.geometry?.coordinates;
+   if(data.profile!=='pedestrian'||data.resource!=='bdtopo-osrm'||data.distanceUnit!=='meter'||data.timeUnit!=='second'||
+    !Number.isFinite(data.distance)||data.distance<=0||!Number.isFinite(data.duration)||data.duration<=0||
+    data.geometry?.type!=='LineString'||!Array.isArray(line)||line.length<2||line.length>30000||
+    !line.every(p=>Array.isArray(p)&&Number.isFinite(p[0])&&Number.isFinite(p[1])&&Math.abs(p[0])<=180&&Math.abs(p[1])<=90))throw Error();
+   const path=line.map(([x,y])=>[y,x]);
+   if(map.distance(path[0],coords)>100||map.distance(path.at(-1),target.coords)>100)throw Error();
+   return {data,path};
+}
+// The route geometry stays in the open sheet only.
 const footPanels=new WeakMap();
 function pedestrianPanel(dialog,coords){
  const prior=footPanels.get(dialog);
@@ -651,20 +674,7 @@ function pedestrianPanel(dialog,coords){
   request=new AbortController();
   const timeout=setTimeout(()=>request.abort(),8500);
   try{
-   const point=([lat,lon])=>Number(lon.toFixed(5))+','+Number(lat.toFixed(5));
-   const query=new URLSearchParams({resource:'bdtopo-osrm',start:point(coords),end:point(target.coords),
-    profile:'pedestrian',optimization:'shortest',distanceUnit:'meter',timeUnit:'second'});
-   const response=await fetch('https://data.geopf.fr/navigation/itineraire?'+query,
-    {signal:request.signal,credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer'});
-   if(!response.ok)throw Error();
-   const data=await response.json();
-   const line=data.geometry?.coordinates;
-   if(data.profile!=='pedestrian'||data.resource!=='bdtopo-osrm'||data.distanceUnit!=='meter'||data.timeUnit!=='second'||
-    !Number.isFinite(data.distance)||data.distance<=0||!Number.isFinite(data.duration)||data.duration<=0||
-    data.geometry?.type!=='LineString'||!Array.isArray(line)||line.length<2||line.length>30000||
-    !line.every(p=>Array.isArray(p)&&Number.isFinite(p[0])&&Number.isFinite(p[1])&&Math.abs(p[0])<=180&&Math.abs(p[1])<=90))throw Error();
-   const path=line.map(([x,y])=>[y,x]);
-   if(map.distance(path[0],coords)>100||map.distance(path.at(-1),target.coords)>100)throw Error();
+   const {data,path}=await footRoute(coords,target,request.signal);
    if(request.signal.aborted||!panel.isConnected||target!==destination||!dialog.open)return;
    draw.className='foot-map';
    mini=L.map(draw,{attributionControl:true,zoomControl:false,scrollWheelZoom:false,dragging:false,touchZoom:false,doubleClickZoom:false});
@@ -760,6 +770,7 @@ function routeOrigin(fallback){
 }
 function resetDestination(){
  destination=undefined;
+ clearWalkOrders();
  byId("destination-picks").replaceChildren();
  byId("live-picks").replaceChildren();
  byId('destination-clear').hidden=true;
@@ -1274,25 +1285,79 @@ function marker(item){
  return pin;
 }
 
+const walkOrders=new Map();
+function clearWalkOrders(){
+ for(const state of walkOrders.values()){
+  state.request?.abort();
+  state.panel.hidden=true;
+ }
+ walkOrders.clear();
+}
 function destinationPicks(container,entries,open){
- const cards=[];
- if(destination){
-  const seen=new Set();
-  for(const {item,d,free} of entries.filter(x=>x.d<=1500).sort((a,b)=>a.d-b.d)){
-   if(seen.has(item.id))continue;
-   seen.add(item.id);
-   const card=button('',()=>open(item));
-   const title=document.createElement('strong');
-   title.textContent=displayDistance(d)+' · '+(item.name||'Parking');
-   const note=document.createElement('small');
-   note.textContent='À vol d’oiseau · '+(free==null?'Disponibilité inconnue':free+(free===1?' place libre':' places libres'));
-   card.append(title,note);
-   card.setAttribute('aria-label',title.textContent+' de '+destination.label+' · '+note.textContent);
-   cards.push(card);
-   if(cards.length===3)break;
+ const panel=byId(container.id==='live-picks'?'live-walk':'destination-walk');
+ const target=destination;
+ const seen=new Set(),shortlist=[];
+ if(target)for(const entry of entries.filter(x=>x.d<=1500).sort((a,b)=>a.d-b.d)){
+  if(seen.has(entry.item.id))continue;
+  seen.add(entry.item.id);
+  shortlist.push(entry);
+  if(shortlist.length===3)break;
+ }
+ // A count refresh can replace the cards while the same routes are in flight.
+ const key=JSON.stringify(shortlist.map(({item})=>[item.id,item.coords]));
+ let state=walkOrders.get(container);
+ if(!state||state.target!==target||state.key!==key){
+  state?.request?.abort();
+  state={target,key,panel,routes:new Map()};
+  walkOrders.set(container,state);
+  panel.replaceChildren();
+  panel.hidden=shortlist.length<2;
+  if(!panel.hidden){
+   const hint=document.createElement('small');
+   hint.textContent='Envoi des points et de la destination à l’IGN sur demande.';
+   const action=button('Comparer à pied · '+shortlist.length+' parkings',async()=>{
+    if(!navigator.onLine){hint.textContent='Hors connexion · distances à vol d’oiseau.';return}
+    action.disabled=true;
+    hint.textContent='Calcul des trajets piétons…';
+    const request=state.request=new AbortController();
+    const timeout=setTimeout(()=>request.abort(),8500);
+    await Promise.allSettled(shortlist.map(async({item,d})=>{
+     if(d<20||state.routes.has(item.id))return;
+     const {data,path}=await footRoute(item.coords,target,request.signal);
+     if(request.signal.aborted||map.distance(path[0],item.coords)>50||
+        map.distance(path.at(-1),target.coords)>50||data.distance<map.distance(path[0],path.at(-1))*0.95)return;
+     state.routes.set(item.id,{distance:data.distance,minutes:Math.ceil(data.duration/60)});
+    }));
+    clearTimeout(timeout);
+    if(walkOrders.get(container)!==state||destination!==target)return;
+    const complete=state.routes.size===shortlist.length;
+    hint.textContent=complete?'Du plus court au plus long · accès exacts à vérifier.':
+     'Calcul incomplet · ordre à vol d’oiseau conservé. Accès à vérifier.';
+    action.disabled=false;
+    action.hidden=complete;
+    action.textContent='Réessayer les trajets manquants · IGN';
+    state.paint();
+    container.scrollLeft=0;
+   });
+   panel.append(action,hint);
   }
  }
- container.replaceChildren(...cards);
+ state.paint=()=>{
+  const ordered=shortlist.slice();
+  if(state.routes.size===ordered.length)ordered.sort((a,b)=>state.routes.get(a.item.id).distance-state.routes.get(b.item.id).distance);
+  container.replaceChildren(...ordered.map(({item,d,free})=>{
+   const route=state.routes.get(item.id);
+   const card=button('',()=>open(item));
+   const title=document.createElement('strong');
+   title.textContent=displayDistance(route?.distance??d)+' · '+(item.name||'Parking');
+   const note=document.createElement('small');
+   note.textContent=(route?'IGN ≈ '+route.minutes+' min à pied':'À vol d’oiseau')+' · '+(free==null?'Disponibilité inconnue':free+(free===1?' place libre':' places libres'));
+   card.append(title,note);
+   card.setAttribute('aria-label',title.textContent+' de '+target.label+' · '+note.textContent);
+   return card;
+  }));
+ };
+ state.paint();
 }
 function suggestParkings(visible){
  const list=byId('destination-picks');
@@ -2423,6 +2488,7 @@ function selectAddress(item){
  announce('searchStatus','');
  address.value = item.label;
  showView('map',false);
+ clearWalkOrders();
  destination={coords:item.coords.slice(),label:item.label};
  byId('destination-clear').hidden=false;
  byId('destination-picks').replaceChildren();
@@ -3071,6 +3137,6 @@ if('serviceWorker' in navigator && !loadedFromOfflineShell){
 }
 
 </script>
-<script type="module" src="./parklibre-live-start.mjs?v=100rc21"></script>
+<script type="module" src="./parklibre-live-start.mjs?v=100rc22"></script>
 </body>
 </html>
