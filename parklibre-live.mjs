@@ -71,6 +71,149 @@ function ampDate(value,processed){
 }
 // SMMAG, ODbL · 2026-12-14 · scripts/grenoble-sites.py
 const grenobleSites={"38185-P-001": ["ESTACADE", 45.18878, 5.716033, 581], "38185-P-002": ["GARES - EUROPOLE", 45.191959, 5.712008, 548], "38185-P-003": ["HOCHE - CENTRE", 45.185748, 5.726327, 660], "38185-P-004": ["SAINTE-CLAIRE LES HALLES", 45.190778, 5.729321, 285], "38185-P-005": ["NOTRE DAME - MUSÉE", 45.194399, 5.732239, 851], "38185-P-006": ["MONTORGE - TELEPHERIQUE", 45.191835, 5.725235, 517], "38185-P-007": ["SAINT-BRUNO", 45.185621, 5.712443, 120], "38185-P-008": ["VERDUN - PREFECTURE", 45.18897, 5.732018, 110], "38185-P-009": ["CHAVANT", 45.185612, 5.731463, 394], "38185-P-010": ["GEANTS", 45.162166, 5.738663, 304], "38185-P-011": ["VALLIER-CATANE", 45.181035, 5.70503, 492], "38185-P-012": ["STADE - PALAIS DES SPORTS", 45.188365, 5.741289, 400], "38185-P-013": ["PRESQU'ILE", 45.20445, 5.701214, 475], "38185-P-014": ["GARES - PALAIS DE JUSTICE", 45.1935, 5.711838, 396], "38185-P-015": ["VAUCANSON", 45.188401, 5.728358, 120], "38185-P-016": ["GARE ROUTIERE", 45.194345, 5.713614, 200], "38185-P-017": ["GRENOBLE - ESPLANADE", 45.199166, 5.717306, 95]};
+// MEL WFS, Licence Ouverte 2.0, 2026-12-15 01:27 UTC. Locations only.
+const melSites={
+ "LIL0001": [
+  "République",
+  50.6310274343908,
+  3.06272406077835
+ ],
+ "LIL0002": [
+  "Plaza",
+  50.6351218557855,
+  3.05833428922619
+ ],
+ "LIL0003": [
+  "Tanneurs",
+  50.6342569494212,
+  3.06723497620713
+ ],
+ "LIL0004": [
+  "Grand Palais",
+  50.6314806769696,
+  3.07860110232319
+ ],
+ "LIL0005": [
+  "Lille Flandres",
+  50.6348364543564,
+  3.07243273529372
+ ],
+ "LIL0007": [
+  "Euralille Gare B",
+  50.6387887025163,
+  3.07667993130868
+ ],
+ "LIL0008": [
+  "Euralille Gare A",
+  50.6397696888289,
+  3.07597049669558
+ ],
+ "LIL0009": [
+  "Opéra",
+  50.6393046764454,
+  3.0665484219941
+ ],
+ "LIL0010": [
+  "Vieux Lille",
+  50.641600035859,
+  3.06406951450518
+ ],
+ "LIL0011": [
+  "Grand Place",
+  50.6371109085775,
+  3.06363468818191
+ ],
+ "LIL0012": [
+  "Rihour- Printemps",
+  50.6354319747236,
+  3.06136225599413
+ ],
+ "LIL0013": [
+  "Rues Piétonnes",
+  50.634141012008,
+  3.06505903475658
+ ],
+ "LIL0014": [
+  "Nouveau Siècle",
+  50.63730545319,
+  3.05939676781771
+ ],
+ "LIL0015": [
+  "Liberté",
+  50.6386974180716,
+  3.05074395147305
+ ],
+ "LIL0016": [
+  "Petit Paradis",
+  50.6446366979549,
+  3.04973357570029
+ ],
+ "LIL0017": [
+  "Euralille Gare C",
+  50.6412133346671,
+  3.07642559013773
+ ],
+ "RBX0001": [
+  "Churchill",
+  50.6893384559637,
+  3.17887534423274
+ ],
+ "RBX0002": [
+  "Lannoy",
+  50.6909732421883,
+  3.18123413986201
+ ],
+ "RBX0003": [
+  "Gambetta",
+  50.6909513370004,
+  3.17949017413449
+ ],
+ "RBX0005": [
+  "La Poste",
+  50.6903200014822,
+  3.17600895247468
+ ],
+ "RBX0006": [
+  "Grand Rue",
+  50.693330393965,
+  3.17568060484885
+ ],
+ "RBX0007": [
+  "Centre",
+  50.6910866485181,
+  3.17212654356232
+ ],
+ "TCG0001": [
+  "Hôtel de Ville",
+  50.7254138458786,
+  3.15889070231369
+ ],
+ "TCG0002": [
+  "Miss Cavell",
+  50.7225395410981,
+  3.1648687467852
+ ],
+ "TCG0003": [
+  "Saint-Christophe",
+  50.7197996106467,
+  3.1563648534293
+ ],
+ "VAQ0001": [
+  "Triolo",
+  50.6142820847661,
+  3.13841270858515
+ ],
+ "VAQ0002": [
+  "4 Cantons",
+  50.6046230353352,
+  3.13817649255874
+ ],
+ "VAQ0003": [
+  "Les Près",
+  50.6492155080087,
+  3.12420279836092
+ ]
+};
 export function normalizeRegional(city,r,now=Date.now(),processed=NaN){
  let id,name,location,updatedAt,capacity,n,open,closed,inconsistent=false;
  if(city==='Rennes Citédia'){
@@ -143,12 +286,14 @@ export function normalizeRegional(city,r,now=Date.now(),processed=NaN){
  }else if(city==='Strasbourg'){
   id=r.idsurfs;name=r.nom_parking;location=r.position;updatedAt=r.ts;
   capacity=r.total;n=r.libre;
-  open=r.etat_descriptif==='Ouvert'&&r.etat===1;
+  const coherent=r.taux_occup==null||(Number.isFinite(r.taux_occup)&&Math.abs(r.taux_occup-(1-n/capacity))<=0.01);
+  open=r.etat_descriptif==='Ouvert'&&r.etat===1&&coherent;
   closed=r.etat_descriptif==='Fermé';
  }else return null;
  if(typeof id!=='string'||!id.trim()||typeof name!=='string'||!name.trim())return null;
  const t=typeof updatedAt==='string'&&/(Z|[+-]\d\d:\d\d)$/.test(updatedAt)?Date.parse(updatedAt):NaN;
- const fresh=t<=now&&now-t<=900000;
+ if(city==='Lille'&&Number.isFinite(processed)&&t>processed)inconsistent=true;
+ const fresh=!inconsistent&&t<=now&&now-t<=900000;
  const valid=Number.isSafeInteger(capacity)&&capacity>0&&Number.isSafeInteger(n)&&n>=0&&n<=capacity;
  let status='unknown';
  if(fresh&&closed)status='closed';
@@ -242,6 +387,7 @@ export function loadRegional(city,fetcher=fetch){
    await verifyRegionalResponse(quotaCity,meta);
    processed=Date.parse((await meta.json()).metas?.default?.data_processed);
   }
+  if(city==='Lille'&&typeof doc.timeStamp==='string'&&/(Z|[+-]\d\d:\d\d)$/.test(doc.timeStamp))processed=Date.parse(doc.timeStamp);
   const raw=city==='Lyon'?doc:city==='Lille'?doc.features:doc.results;
   const total=city==='Lille'?doc.numberMatched:city==='Poitiers'?doc.total:doc.total_count;
   if(!Array.isArray(raw)||!raw.length||(city!=='Lyon'&&total!==raw.length))throw Error('Flux incomplet');
@@ -251,6 +397,17 @@ export function loadRegional(city,fetcher=fetch){
   const unique=rows.filter(r=>r&&counts.get(r.id)===1);
   if(!unique.length)throw Error('Identifiants ambigus');
   if(unique.length!==rows.length)unique.partial=true;
+  if(city==='Poitiers'){
+   unique.unlocated=raw.filter(r=>r&&!r._geopoint&&typeof r.Nom==='string').map(r=>r.Nom);
+  }
+  if(city==='Lille'&&raw.some(r=>Object.hasOwn(melSites,r?.properties?.id))){
+   const present=new Set(raw.map(r=>r?.properties?.id));
+   for(const [id,[name,lat,lon]] of Object.entries(melSites)){
+    if(present.has(id))continue;
+    unique.push({id:'Lille:'+id,name,location:{lat,lon},inventoryOnly:true,updatedAt:null,status:'unknown',capacity:null,free:null});
+    unique.partial=true;
+   }
+  }
   if(town){
    // Deduplicate across the whole feed before applying municipal boundaries.
    const ids=new Set(raw.filter(r=>r?.insee===town[0]).map(r=>r.id_equipement));

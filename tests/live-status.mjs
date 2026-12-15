@@ -243,3 +243,27 @@ test('RC23 · trajet, prix, places et rang de fraîcheur',()=>{
  scoreEntries(rows,false,true);
  assert.deepEqual(rows.map(x=>x.score),[6,4,2]);
 });
+test('MEL · une réponse réduite ne restaure aucun ancien comptage',async()=>{
+ const properties={id:'LIL0001',nom:'République',dtdate:date,etat:'OUVERT',nbr_libre:2,nbr_total:4,latitude:50.63,longitude:3.06};
+ const doc={timeStamp:new Date(now-60000).toISOString(),numberMatched:1,features:[{properties}]};
+ const [batch]=await loadRegional('Lille',async()=>({ok:true,json:async()=>doc}));
+ assert.equal(batch.value.filter(p=>p.inventoryOnly).length,27);
+ assert(batch.value.every(p=>p.free===null&&p.status==='unknown'));
+ assert(batch.value[0].invalidClock);
+ assert(batch.value.partial);
+});
+test('Strasbourg · écarter heure future et taux divergent',()=>{
+ const row={idsurfs:'X',nom_parking:'Test',etat:1,etat_descriptif:'Ouvert',ts:date,libre:5,total:10,taux_occup:0.5};
+ const read=fields=>normalizeRegional('Strasbourg',{...row,...fields},now);
+ assert.equal(read({}).free,5);
+ assert.equal(read({taux_occup:0.7}).free,null);
+ assert.equal(read({ts:new Date(now+1000).toISOString()}).free,null);
+ assert.equal(read({libre:0,taux_occup:1}).status,'full');
+});
+test('Poitiers · distinguer un lieu absent de la carte d’un parking complet',async()=>{
+ const r={Id:1,Nom:'A',_geopoint:'46.58,0.34',Places:2,Capacite:10,taux_doccupation:80,Dernière_mise_à_jour_Base:date,_updatedAt:date};
+ const [batch]=await loadRegional('Poitiers',async()=>({ok:true,json:async()=>({total:2,results:[r,{...r,Id:2,Nom:'B',_geopoint:null}]})}));
+ assert.deepEqual(batch.value.unlocated,['B']);
+ assert.equal(batch.value.length,1);
+ assert.equal(batch.value[0].free,2);
+});
