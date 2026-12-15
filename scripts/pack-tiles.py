@@ -1,5 +1,6 @@
 """Generate optional gzip copies only in the staged site."""
 import gzip
+from html import escape
 import json
 from pathlib import Path
 import sys
@@ -29,7 +30,7 @@ tiles=doc['cities']['paris']['tiles']
 hashes=sorted({tiles[k] for k in keys if k in tiles})
 parts=[b'"'+h.encode()+b'":'+(root/'tiles'/(h+'.json')).read_bytes() for h in hashes]
 bundle=b'{'+b','.join(parts)+b'}'
-packed=gzip.compress(bundle,compresslevel=6,mtime=0)
+packed=gzip.compress(bundle,compresslevel=9,mtime=0)
 if gzip.decompress(packed)!=bundle or sorted(json.loads(bundle))!=hashes:
     raise ValueError('Lot initial incomplet')
 (root/('initial-'+doc['version']+'.json.gz')).write_bytes(packed)
@@ -44,4 +45,7 @@ if gzip.decompress(compressed)!=raw:
 manifest.with_suffix('.json.gz').write_bytes(compressed)
 page=root.parent/'index.html'
 html=page.read_text()
+# Only the first Paris viewport can skip the full national index.
+initial=json.dumps({'version':doc['version'],'tiles':{k:tiles.get(k) for k in keys}},separators=(',',':'))
+html=html.replace('<link rel="manifest"',f'<meta name="initial-sector" content="{escape(initial)}">\n<link rel="manifest"',1)
 page.write_text(html.replace('<html lang="fr">','<html lang="fr" data-packed="true">',1))
