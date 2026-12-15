@@ -287,3 +287,16 @@ test('Strasbourg · ne pas réactiver un relevé postérieur à sa réponse HTTP
  assert.equal((await read(-10000)).free,null);
  assert.equal((await read(10000)).free,5);
 });
+
+for(const [city,commune,n] of [['Sénas','SENAS',0],['Aubagne','AUBAGNE',10]]){
+ test(city+' · isoler la commune et garder les extrêmes hors conseil',async()=>{
+  const stamp=new Date(Math.floor(Date.now()/1000)*1000);
+  const local=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Paris',dateStyle:'short',timeStyle:'medium'}).format(stamp);
+  const row={commune,nom:'Test',pointgeo:{lat:43.4,lon:5.4},tempsreel:'True',datemajpy:local,
+   voitureplacescapacite:10,voitureplacesdisponibles:n,voitureplacesoccupees:String(10-n)};
+  const [result]=await loadRegional(city,async url=>Response.json(url.includes('/records?')
+   ?{total_count:2,results:[row,{...row,commune:'MARSEILLE',nom:'Autre'}]}
+   :{metas:{default:{data_processed:stamp.toISOString()}}}));
+  assert.deepEqual(result.value.map(p=>[p.name,p.status,p.reported,p.free]),[['Test','reported',n,null]]);
+ });
+}
