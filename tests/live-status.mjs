@@ -250,6 +250,7 @@ test('MEL · une réponse réduite ne restaure aucun ancien comptage',async()=>{
  assert.equal(batch.value.filter(p=>p.inventoryOnly).length,27);
  assert(batch.value.every(p=>p.free===null&&p.status==='unknown'));
  assert(batch.value[0].invalidClock);
+ assert.equal(batch.value[0].publicationTime,Date.parse(doc.timeStamp));
  assert(batch.value.partial);
 });
 test('Strasbourg · écarter heure future et taux divergent',()=>{

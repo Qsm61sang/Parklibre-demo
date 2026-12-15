@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-2RgXDEeXFlz5NTd8pNsxtgr1aD50VEuIMOkGbTTO9zsyT5fS0opyxkjNysX4kF5p'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-KYUAKwof3dVLWFbu+n/KqdiEeq8QjE86gF7RqHJvg7S/i7MJ2RNg9K2IAgGEmzRA'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-srba3QhfUEUtkROsXbOSxuscLFFvO/zD/uw6PsAEM66ew3nEw0TgE4aaTeBYTUIJ'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-KYUAKwof3dVLWFbu+n/KqdiEeq8QjE86gF7RqHJvg7S/i7MJ2RNg9K2IAgGEmzRA'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="./park-180.png">
 <meta name="apple-mobile-web-app-title" content="ParkLibre">
 <meta name="mobile-web-app-capable" content="yes">
-<title>ParkLibre V1.0 RC29</title>
+<title>ParkLibre V1.0 RC30</title>
 <link rel="icon" href="./favicon.ico" type="image/x-icon" sizes="64x64">
 <link rel="stylesheet" href="./vendor/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H">
 <link rel="stylesheet" href="./vendor/MarkerCluster.css" integrity="sha384-pmjIAcz2bAn0xukfxADbZIb3t8oRT9Sv0rvO+BR5Csr6Dhqq+nZs59P0pPKQJkEV">
@@ -372,7 +372,7 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
 <body>
 <div class="app">
 <header>
- <div class="top"><div><h1>Park<span>Libre</span></h1><p class="muted">Ne tourne plus en rond</p></div><button id="car-open" aria-label="Ma voiture">Ma voiture</button><span class="version">V1.0 RC29</span></div>
+ <div class="top"><div><h1>Park<span>Libre</span></h1><p class="muted">Ne tourne plus en rond</p></div><button id="car-open" aria-label="Ma voiture">Ma voiture</button><span class="version">V1.0 RC30</span></div>
  <div id="filter-home">
  <div id="choices">
  <div class="filters">
@@ -434,7 +434,7 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
  </section>
  <section class="view-panel" id="settings-panel" aria-labelledby="settings-title" hidden>
   <div class="panel-heading"><h2 id="settings-title" tabindex="-1">Réglages</h2><button class="icon-button" data-map aria-label="Retour à la carte">×</button></div>
-  <details id="install-guide"><summary>Installer ParkLibre · RC29</summary>
+  <details id="install-guide"><summary>Installer ParkLibre · RC30</summary>
    <p>Sur iPhone, ouvre le site dans Safari puis choisis Partager et Sur l’écran d’accueil. Active le mode app web si proposé.</p>
    <p>Sur Android, ouvre le menu de Chrome puis Installer l’application ou Ajouter à l’écran d’accueil.</p>
    <p class="muted">Démo temporaire. Une installation peut avoir son propre stockage. Vérifie tes favoris et ta voiture avant de fermer le navigateur.</p>
@@ -791,7 +791,7 @@ function resetDestination(){
  byId("live-picks").replaceChildren();
  byId('destination-clear').hidden=true;
 }
-let sheetOrigin;
+let sheetOrigin,sheetQuote;
 function distanceLabel(item,origin){
  return displayDistance(map.distance(routeOrigin(origin),item.coords));
 }
@@ -994,14 +994,30 @@ const rateObservations=new Map([
  ["paris:75101-P-104", ["CROIX DES PETITS CHAMPS", "5", "https://fr.parkindigo.com/parking/paris-75001/croix-des-petits-champs-75010400"]],
  ["paris:75103-P-044", ["SAINT MARTIN", "5,40", "https://fr.parkindigo.com/parking/paris-75003/saint-martin-75030100"]],
  ["lyon:gid:8057", ["Place des Minimes"]],
- ["lyon:gid:8075", ["Saint Maurice"]],
- ["lyon:gid:8074", ["Saint-Nestor"]],
+ ["lyon:gid:984", ["Parking 1"]],
+ ["lyon:gid:985", ["Parking 2"]],
+ ["lyon:gid:6897", ["Poumeyrol Ouest"]],
+ ["lyon:gid:6915", ["Vassieux Strasbourg"]],
  ["lyon:gid:8203", ["Place de Serin"]],
+ ["lyon:gid:988", ["Parking des AFN"]],
  ["lyon:gid:8352", ["Entrepôts"]],
+ ["lyon:gid:1097", ["Hôtel de Ville"]],
+ ["lyon:gid:8134", ["Clos du Maquis"]],
+ ["lyon:gid:6113", ["11 novembre"]],
  ["lyon:gid:8055", ["Musée Gallo-Romain"]],
- ["lyon:gid:8059", ["Place Zoé Roche"]]
+ ["lyon:gid:1098", ["Diderot"]],
+ ["lyon:gid:8075", ["Saint Maurice"]],
+ ["lyon:gid:8027", ["Saint-Isidore"]],
+ ["lyon:gid:8125", ["Franc-Lyonnaise"]],
+ ["lyon:gid:8059", ["Place Zoé Roche"]],
+ ["lyon:gid:5768", ["Verdun"]],
+ ["lyon:gid:7144", ["Luizet Archer"]],
+ ["lyon:gid:8132", ["Mairie"]],
+ ["lyon:gid:8074", ["Saint-Nestor"]],
+ ["lyon:gid:8135", ["Place Carnot"]]
 ]);
-function rateObservation(item){
+function rateObservation(item,end=Date.now()){
+ if(end>=reviewEnd)return;
  const entry=rateObservations.get(item.id);
  if(!entry || entry[0]!==item.name || item.staleAt || item.favoriteStatus ||
     Date.now()<Date.parse('2026-12-15T00:34:00+01:00') || Date.now()>=reviewEnd)return;
@@ -1019,6 +1035,7 @@ function tariffReview(item){
  return PARKLIBRE_DATA.indications[item.tariffState];
 }
 function parkingDetails(item,origin,quote){
+ sheetQuote=quote;
  sheetOrigin=origin || (sheet.open && selectedParking?.id===item.id ? sheetOrigin : map.getCenter());
  item=visibleTariff(item);
  const content = byId('sheet-content');
@@ -1195,7 +1212,7 @@ function parkingDetails(item,origin,quote){
  body.append(distance,summaryBox);
  if(!closureNotice(item))body.append(pedestrianPanel(sheet,item.coords));
  body.append(facts,note);
- const observation=rateObservation(item);
+ const observation=rateObservation(item,quote?.end);
  if(observation){
   const info=document.createElement('p');
   info.className='rate-observation';
@@ -1216,7 +1233,7 @@ function parkingDetails(item,origin,quote){
   warning.textContent=tariffReview(item);
   body.append(warning);
  }
- if(lyonAccess.has(item.id)&&Date.now()<reviewEnd&&!item.staleAt&&!item.favoriteStatus){
+ if(lyonAccess.has(item.id)&&(quote?.end??Date.now())<reviewEnd&&Date.now()<reviewEnd&&!item.staleAt&&!item.favoriteStatus){
   const alert=document.createElement('p');
   alert.className='rate-deadline';
   alert.textContent=lyonAccess.get(item.id)+' Métropole de Lyon · 14/12/2026.';
@@ -1279,7 +1296,7 @@ function parkingDetails(item,origin,quote){
 }
 
 sheet.addEventListener('click',event=>{if(event.target === sheet) sheet.close();});
-sheet.addEventListener('close',()=>{selectedParking = undefined;});
+sheet.addEventListener('close',()=>{selectedParking = undefined;sheetQuote=undefined;});
 
 function updateSheetDistance(){
  if(selectedParking && sheet.open) byId('sheet-distance').textContent = distanceLabel(selectedParking,sheetOrigin)+' · '+originLabel();
@@ -2693,10 +2710,10 @@ function updateFavoriteSnapshots(items,checked = []){
  }
  if(sheet.open && selectedParking && !fresh.has(selectedParking.id) &&
     selectedParking.tariffExpiry && Date.parse(selectedParking.tariffExpiry)<=Date.now() &&
-    selectedParking.tariffState!=='expired') parkingDetails(selectedParking);
+    selectedParking.tariffState!=='expired') parkingDetails(selectedParking,sheetOrigin,sheetQuote);
  if(sheet.open && fresh.has(selectedParking?.id)){
   const next = fresh.get(selectedParking.id);
-  if(JSON.stringify(favoriteSnapshot(selectedParking)) !== JSON.stringify(favoriteSnapshot(next))) parkingDetails(next);
+  if(JSON.stringify(favoriteSnapshot(selectedParking)) !== JSON.stringify(favoriteSnapshot(next))) parkingDetails(next,sheetOrigin,sheetQuote);
  }
 }
 
@@ -2856,6 +2873,7 @@ function renderComparison(){
    nextCheck=slot.start+60000;
   }
  }
+ quoteContext.end=validUntil;
  let deadlinesCrossed=0;
  const selected = candidates.filter(item=>suitableStay(item,stay,arrival,duration)).map(item=>{
   const view=visibleTariff(item);
@@ -3059,7 +3077,7 @@ function renderComparison(){
     row.textContent=(item.name||missing)+' · '+displayDistance(distance);
     const reason=document.createElement('small');
     reason.textContent=' · '+tariffReview(item);
-    const observation=rateObservation(item);
+    const observation=rateObservation(item,validUntil);
     if(observation)reason.textContent+=observation.url?' · Exemple indicatif sur la fiche':' · Gratuité non confirmée';
     row.append(reason);
     list.append(row);
@@ -3135,7 +3153,7 @@ let reviewTimer;
 function reviewOpenViews(){
  clearTimeout(reviewTimer);
  const now=Date.now();
- if(sheet.open && selectedParking) parkingDetails(selectedParking,sheetOrigin);
+ if(sheet.open && selectedParking) parkingDetails(selectedParking,sheetOrigin,sheetQuote);
  if(activeView==='compare') renderComparison();
  if(activeView==='favorites') renderFavorites();
  const deadlines=[reviewEnd,...[...favorites,selectedParking,...parkings,...streets].map(x=>Date.parse(x?.tariffExpiry))];
@@ -3166,6 +3184,6 @@ if('serviceWorker' in navigator && !loadedFromOfflineShell){
 }
 
 </script>
-<script type="module" src="./parklibre-live-start.mjs?v=100rc29"></script>
+<script type="module" src="./parklibre-live-start.mjs?v=100rc30"></script>
 </body>
 </html>
