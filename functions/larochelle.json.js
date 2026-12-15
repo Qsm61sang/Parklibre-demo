@@ -23,11 +23,16 @@ function fields(line){
 }
 const headers={'Cache-Control':'no-store'};
 export async function onRequestGet(){
+ let stage='transport';
+ const controller=new AbortController();
+ const timeout=setTimeout(()=>controller.abort(),7500);
  try{
-  const res=await fetch(source,{redirect:'error',signal:AbortSignal.timeout(7500),cf:{cacheTtl:60,cacheEverything:true}});
+  const res=await fetch(source,{redirect:'manual',signal:controller.signal,headers:{Accept:'text/csv'},cf:{cacheTtlByStatus:{'200-299':60,'400-599':0},cacheEverything:true}});
+  stage='http-'+res.status;
   if(!res.ok||Number(res.headers.get('content-length'))>100000)throw Error();
   const csv=await res.text();
   if(csv.length>100000)throw Error();
+  stage='csv';
   const lines=csv.trim().split(/\r?\n/);
   const keys=fields(lines.shift());
   const results=[],seen=new Set(),now=Date.now();
@@ -48,9 +53,10 @@ export async function onRequestGet(){
    results.push({id,name,location:{lat,lon},updatedAt:time<=now?new Date(time).toISOString():null,
     capacity:valid?capacity:null,free:valid?free:null});
   }
+  stage='inventory';
   if(!results.length)throw Error();
   return Response.json({results,total_count:results.length},{headers});
  }catch{
-  return Response.json({error:'Source indisponible'},{status:503,headers});
- }
+  return Response.json({error:'Source indisponible',stage},{status:503,headers});
+ }finally{clearTimeout(timeout)}
 }
