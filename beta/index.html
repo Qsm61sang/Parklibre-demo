@@ -2,7 +2,7 @@
 <html lang="fr" data-packed="true">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-jouyhDfqQFQk2uCKyyO8kV8EeerQeOP842NBgOdvVpPUast2iu8j5Ev7YfPnWZm3'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-IsQF7UVTNm4ncKZxWvb2oXDsVEBaczpyDk9U9FI5nZou2PGMrKKcZeobjOxwbTsr'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-jouyhDfqQFQk2uCKyyO8kV8EeerQeOP842NBgOdvVpPUast2iu8j5Ev7YfPnWZm3'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-HpIOb86RFMlJN3Guhq7oCWXpYJ4fh7WbItaeh1FmVjpjzRwMvJ+cxrb47uuxcC77'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -27,7 +27,7 @@
 <link rel="stylesheet" href="./vendor/MarkerCluster.css" integrity="sha384-pmjIAcz2bAn0xukfxADbZIb3t8oRT9Sv0rvO+BR5Csr6Dhqq+nZs59P0pPKQJkEV">
 <link rel="stylesheet" href="./vendor/MarkerCluster.Default.css" integrity="sha384-wgw+aLYNQ7dlhK47ZPK7FRACiq7ROZwgFNg0m04avm4CaXS+Z9Y7nMu8yNjBKYC+">
 <style>
-:root{color-scheme:dark;--bg:#101827;--panel:#172437;--surface:#22324a;--line:#34465e;--text:#f4f8fc;--muted:#b0bfd1;--green:#39df91;--nav:calc(66px + env(safe-area-inset-bottom,0px))}
+:root{color-scheme:dark;--bg:#101827;--panel:#172437;--surface:#22324a;--line:#34465e;--text:#f4f8fc;--muted:#b0bfd1;--green:#8ef3cb;--nav:calc(66px + env(safe-area-inset-bottom,0px))}
 *,*::before,*::after{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,sans-serif}
@@ -96,7 +96,8 @@ button:active,.route:active{transform:translateY(1px)}
 .bottom-nav{z-index:420;background:var(--bg);border-top:1px solid var(--line);padding:4px max(8px,env(safe-area-inset-right)) env(safe-area-inset-bottom,0px) max(8px,env(safe-area-inset-left));display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
 .bottom-nav button{background:transparent;border:0;color:var(--muted);font-size:.74rem;display:grid;justify-items:center;align-content:center;gap:2px;padding:3px}
 .bottom-nav button[aria-current=page]{color:var(--green);background:var(--panel)}
-.nav-icon{font-size:1.25rem;line-height:1.1}
+.nav-icon{display:flex;pointer-events:none}
+.bottom-nav button[aria-current=page]{box-shadow:inset 0 2px var(--green)}
 .view-panel{position:absolute;z-index:430;inset:8px max(8px,env(safe-area-inset-right)) 8px max(8px,env(safe-area-inset-left));overflow:auto;overscroll-behavior:contain;background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:16px;box-shadow:0 12px 38px #10182765;animation:enter .18s ease-out}
 @keyframes enter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
 @media(min-width:700px){.view-panel{width:390px;right:auto;left:12px}.bottom-nav{grid-template-columns:repeat(4,minmax(120px,180px));justify-content:center}.filter-group{flex:1 1 0}}
@@ -585,10 +586,10 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
  </section>
 </main>
 <nav class="bottom-nav" aria-label="Navigation principale">
- <button data-view="map" aria-current="page"><span class="nav-icon" aria-hidden="true">⌖</span>Carte</button>
- <button data-view="search"><span class="nav-icon" aria-hidden="true">⌕</span>Recherche</button>
- <button data-view="favorites"><span class="nav-icon" aria-hidden="true">☆</span>Favoris</button>
- <button data-view="settings"><span class="nav-icon" aria-hidden="true">⚙</span>Réglages</button>
+ <button data-view="map" aria-current="page"><span class="nav-icon" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2z M9 3v16 M15 5v16"/></svg></span>Carte</button>
+ <button data-view="search"><span class="nav-icon" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0 M15 15l6 6"/></svg></span>Recherche</button>
+ <button data-view="favorites"><span class="nav-icon" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2l3 6.5 7 1-5 5 1.2 7L12 18l-6.2 3.5 1.2-7-5-5 7-1z"/></svg></span>Favoris</button>
+ <button data-view="settings"><span class="nav-icon" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 7h3m6 0h9M3 17h9m6 0h3M12 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0M18 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></svg></span>Réglages</button>
 </nav>
 </div>
 <dialog id="quick-guide" aria-labelledby="guide-title">
