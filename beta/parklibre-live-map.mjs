@@ -1,11 +1,11 @@
-import {liveDifferences,measurementTime,scoreEntries,walkMinutes} from './parklibre-live.mjs?v=101compare';
-import {nightSites} from './live-rates.mjs?v=101compare';
+import {liveDifferences,measurementTime,scoreEntries,walkMinutes} from './parklibre-live.mjs?v=101quick';
+import {nightSites} from './live-rates.mjs?v=101quick';
 const sites=nightSites();
 const age=t=>{
  const minutes=Math.floor((Date.now()-t)/60000);
  return !Number.isFinite(minutes)||minutes<0?'Heure inconnue':minutes===0?'À l’instant':'Il y a '+minutes+' min';
 };
-import {siteInventory,loadNantes,loadBordeaux,loadRegional,orleansTowns} from './parklibre-live.mjs?v=101compare';
+import {siteInventory,loadNantes,loadBordeaux,loadRegional,orleansTowns} from './parklibre-live.mjs?v=101quick';
 
 
 const date=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',dateStyle:'short',timeStyle:'short'});
@@ -66,6 +66,15 @@ export function attachLive(map,L,base){
  placeholder.disabled=true;city.add(placeholder);
  for(const name of Object.keys(cities))city.add(new Option(name==='Rennes'?'Rennes P+R':name,name));
  const toggle=element('button','Temps réel');
+ const nearby=get('nearby-button');
+ const shortcut=element('button','');
+ shortcut.className='primary';
+ shortcut.hidden=true;
+ get('nearestOrigin').after(shortcut);
+ shortcut.onclick=()=>{
+  showView('map');
+  if(!active)toggle.click();
+ };
  function suggestCity(){
   if(cities[city.value]?.manual&&map.distance(map.getCenter(),cities[city.value].center)<20000)return;
   const detected=Object.keys(cities).filter(name=>!cities[name].manual).map(name=>({name,d:map.distance(map.getCenter(),cities[name].center)})).sort((a,b)=>a.d-b.d).find(c=>c.d<20000)?.name;
@@ -80,6 +89,8 @@ export function attachLive(map,L,base){
  suggestCity();map.on('moveend',suggestCity);
  const parisArea=()=>!city.value&&map.distance(map.getCenter(),[48.8566,2.3522])<9500;
  function updateShortcut(){
+  shortcut.hidden=active||(!city.value&&!parisArea());
+  shortcut.textContent=parisArea()?'Vérifier auprès des exploitants à Paris':'Voir les disponibilités à '+city.value;
   if(active)return;
   toggle.disabled=!city.value&&!parisArea();
   if(parisArea()){
@@ -93,7 +104,7 @@ export function attachLive(map,L,base){
    return;
   }
   const here=destination&&map.distance(destination.coords,cities[city.value].center)<20000;
-  toggle.textContent=here?'Direct ici':'Temps réel';
+  toggle.textContent=cities[city.value].provisional?'Relevés':here?'Places ici':'Places libres';
   toggle.title=here?'Disponibilités près de '+destination.label:'Voir les disponibilités à '+city.value;
  }
  map.on('moveend',updateShortcut);
@@ -198,6 +209,12 @@ export function attachLive(map,L,base){
  const walk=d=>d===0?'au point choisi':'≈ '+walkMinutes(d)+' min à pied';
  const assumption='Estimation à 4,5 km/h en ligne droite, sans détours.';
  const distance=p=>map.distance(routeOrigin(),p.coords);
+ // In live mode the toolbar must use the same candidates as the live map.
+ nearby.addEventListener('click',event=>{
+  if(!active)return;
+  event.stopImmediatePropagation();
+  near.click();
+ },true);
  near.onclick=()=>{
   const best=rows.filter(p=>p.status==='available'&&recent(p)&&inRange(distance(p))).sort((a,b)=>distance(a)-distance(b))[0];
   if(best)locate(best);
@@ -370,7 +387,7 @@ export function attachLive(map,L,base){
    mode==='free'?(b.p.free??-1)-(a.p.free??-1):
    mode==='price'?(a.price??Infinity)-(b.price??Infinity):0)||a.d-b.d||b.p.time-a.p.time;
   bestId=available.filter(a=>mode!=='price'||a.price!==null).sort(ordered)[0]?.p.id;
-  near.disabled=!all.some(a=>a.p.status==='available');
+  nearby.disabled=near.disabled=!all.some(a=>a.p.status==='available');
   best.title=bestId?'Voir le premier choix · '+sort.selectedOptions[0].text:'Aucun conseil pour ces critères';
   const winner=available.find(a=>a.p.id===bestId);
   reason='';
@@ -555,12 +572,14 @@ export function attachLive(map,L,base){
    }
   }
   rows=[...records.values()];
+  // Keep the map informative if there are no confirmed vacancies on first load.
+  if(filtered()&&!pins.size&&!rows.some(p=>p.status==='available'&&recent(p)))only.setAttribute('aria-pressed','false');
   if(rows.length)render();
   else clear(quotaNotice||'Disponibilité inconnue · aucun relevé');
  }
- function startCity(keepView=false){
+ function startCity(keepView=false,availableOnly=false){
   focus=null;
-  only.setAttribute('aria-pressed','false');
+  only.setAttribute('aria-pressed',String(availableOnly));
   radius.value='0';
   generation++;clearInterval(timer);clear('Actualisation…');
   compare.querySelector('summary').textContent=city.value+' · en direct';
@@ -572,10 +591,15 @@ export function attachLive(map,L,base){
   refresh();timer=setInterval(()=>{if(rows.length)render();refresh()},60000);
  }
  get('show-catalogue').onclick=()=>toggle.click();
- city.onchange=()=>{if(!city.value)return;resetDestination();updateShortcut();if(active)startCity();else toggle.click()};
- toggle.onclick=()=>{
+ city.onchange=()=>{if(!city.value)return;resetDestination();updateShortcut();if(active)startCity();else switchLive(true)};
+ toggle.onclick=()=>switchLive(false);
+ function switchLive(selectingCity){
   if(!active&&parisArea()){showParisChecks();return}
   active=!active;
+  nearby.disabled=active;
+  nearby.textContent=active?'Proche':'Proches';
+  nearby.setAttribute('aria-label',active?'Parking avec places le plus proche':'Les plus proches');
+  shortcut.hidden=true;
   toggle.setAttribute('aria-pressed',String(active));
   toggle.textContent=active?'Quitter le direct':'Temps réel';
   info.hidden=compare.hidden=!active;
@@ -584,7 +608,7 @@ export function attachLive(map,L,base){
    near.disabled=true;base.remove();layer.addTo(map);
    markerObserver.observe(map.getPane('markerPane'),{childList:true});
    for(const el of [map.getContainer(),...document.querySelectorAll('.toolbar,.live-control,.leaflet-control-zoom')])controlsObserver.observe(el);
-   startCity(Boolean(destination&&map.distance(destination.coords,cities[city.value].center)<20000));
+   startCity(!selectingCity,!selectingCity&&!cities[city.value].provisional);
   }else{
    suggestCity();updateShortcut();markerObserver.disconnect();controlsObserver.disconnect();
    generation++;clearInterval(timer);clear('');layer.remove();base.addTo(map);compare.open=false;
