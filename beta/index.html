@@ -2,7 +2,7 @@
 <html lang="fr" data-packed="true">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-4kZenHXce9jnqpx7evT58P7qLIVMHf3Pnazy0KufxaHKp6eLyVhPwjvHqsNph1mu'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-yxpBT/1GwTDYCQILRg1VvqRn48CKFszeyp9d0+geGC7B5hLX8ROilTw1/aHIA3CE'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-/ksoUslx4kYenZZDcpw6ZPkmiWsyhw3PDSDreuuITM+LGaay2cGq2UlEEWO0F4qe'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-E99jqS8thVWNgq50Banw2ATP7VO0eWbxwTOwScdkjiWPMYOnUTiuRU4Kgo2qJPCC'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -409,6 +409,12 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
 #suggestions .route,#destination-picks .route{font-size:.84rem;min-width:56px}
 #car-clock{padding:10px 12px;border-radius:12px;background:var(--bg)}
 #car-clock progress{display:block;width:100%;height:8px;margin:6px 0;accent-color:var(--green)}
+#car-open.soon{background:#ffcf70;color:#172131}
+#car-open.late{background:#502536;border-color:#ffabb4}
+#car-calendar-tools summary{padding:12px 0 2px;color:var(--green);font-weight:650;cursor:pointer}
+#car-delay,#car-calendar{width:100%;min-height:44px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:11px;padding:7px}
+#car-calendar-tools small{margin-top:8px}
+#car-sheet #car-calendar-status{color:var(--green)}
 #car-clock.urgent #car-time{color:#ffd493}
 #car-clock.urgent progress{accent-color:#ffd493}
 #car-clock.late #car-time{color:#ffabb4}
@@ -601,6 +607,16 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
    <div id="car-time" role="timer"></div>
    <progress id="car-progress" aria-label="Temps restant"></progress>
    <small id="car-end"></small>
+   <details id="car-calendar-tools">
+    <summary>Rappel dans le calendrier</summary>
+    <label>Prévenir<select id="car-delay">
+     <option value="15">15 minutes avant</option><option value="10">10 minutes avant</option>
+     <option value="5">5 minutes avant</option><option value="0">À la fin du minuteur</option>
+    </select></label>
+    <button id="car-calendar" type="button">Télécharger le rappel (.ics)</button>
+    <small id="car-calendar-status" role="status"></small>
+    <small>Importe le fichier pour recevoir l’alerte, même si ParkLibre est fermé. Sans position ni repère. Si tu changes de stationnement, supprime aussi l’ancien rappel dans ton calendrier.</small>
+   </details>
   </div>
   <div id="car-actions"><button id="car-map">Voir sur la carte</button><button id="car-locate">Distance GPS</button></div>
   <div id="car-distance" role="status"></div>
@@ -620,7 +636,7 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
   <button class="primary" id="car-save">Enregistrer</button>
  </form>
  <div role="status" id="car-status"></div>
- <small>Enregistrement local sur cet appareil jusqu’à suppression. Le minuteur se recalcule à la réouverture. Aucune alarme en arrière-plan ni prolongation du paiement.</small>
+ <small>Enregistrement local sur cet appareil jusqu’à suppression. Le minuteur se recalcule à la réouverture. ParkLibre ne déclenche pas d’alarme en arrière-plan et ne prolonge pas le paiement.</small>
 </dialog>
 <dialog id="live-sheet" aria-labelledby="live-name"><header><h2 id="live-name"></h2><button class="icon-button" id="live-close" aria-label="Fermer la fiche">×</button></header><div id="live-detail"></div></dialog>
 <dialog id="parking-sheet" aria-labelledby="sheet-title"><article class="sheet" id="sheet-content"></article></dialog>
@@ -2589,6 +2605,49 @@ function readCar(){
    Number.isSafeInteger(c.at)&&c.at>0&&c.at<8640000000000000&&Number.isInteger(c.minutes)&&c.minutes>=0&&c.minutes<=10080)return c;
  }catch{}
 }
+const calendarDelay=byId('car-delay');
+const calendarButton=byId('car-calendar');
+const calendarStatus=byId('car-calendar-status');
+let calendarEnd=0;
+function updateCalendar(end,left){
+ const changed=end!==calendarEnd;
+ if(changed)byId('car-calendar-tools').open=false;
+ calendarEnd=end;
+ byId('car-calendar-tools').hidden=left<=0;
+ if(changed||left<=0)calendarStatus.textContent='';
+ if(left<=0)return;
+ for(const option of calendarDelay.options)option.disabled=Number(option.value)*60000>=left;
+ if(changed||calendarDelay.selectedOptions[0]?.disabled){
+  calendarDelay.value=left>600000?'10':left>300000?'5':'0';
+  if(!changed)calendarStatus.textContent='Ce délai est passé. Vérifie le nouveau délai avant de télécharger.';
+ }
+}
+calendarDelay.onchange=()=>{calendarStatus.textContent=''};
+calendarButton.onclick=()=>{
+ const delay=Number(calendarDelay.value);
+ const end=parked?.at+parked?.minutes*60000;
+ const now=Date.now();
+ if(!parked?.minutes||end!==calendarEnd||end-delay*60000<=now){carTick();return}
+ // UTC keeps the deadline independent of daylight-saving changes.
+ const stamp=t=>new Date(t).toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
+ const file=[
+  'BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//ParkLibre//Stationnement//FR',
+  'BEGIN:VEVENT','UID:parking-'+parked.at+'@parklibre-5rj.pages.dev',
+  'DTSTAMP:'+stamp(now),'DTSTART:'+stamp(end),'DTEND:'+stamp(end+60000),
+  'SUMMARY:Fin du stationnement','TRANSP:TRANSPARENT',
+  'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Fin du stationnement',
+  'TRIGGER:'+(delay?'-PT'+delay+'M':'PT0S'),'END:VALARM','END:VEVENT','END:VCALENDAR',''
+ ].join('\r\n');
+ const link=document.createElement('a');
+ link.href=URL.createObjectURL(new Blob([file],{type:'text/calendar;charset=utf-8'}));
+ link.download='stationnement.ics';
+ document.body.append(link);
+ link.click();
+ link.remove();
+ setTimeout(()=>URL.revokeObjectURL(link.href),60000);
+ calendarStatus.textContent='Ouvre stationnement.ics dans ton calendrier, ajoute l’événement et vérifie son alerte.';
+};
+
 function carTick(){
  clearTimeout(carTimer);
  const badge=byId('car-open');
@@ -2601,6 +2660,8 @@ function carTick(){
  badge.textContent=time?'Auto · '+time:'Ma voiture';
  badge.setAttribute('aria-label',time?'Ma voiture · '+time:'Ma voiture');
  badge.classList.toggle('late',!!total&&left<=0);
+ badge.classList.toggle('soon',left>0&&mins<=10);
+ updateCalendar(end,left);
  const clock=byId('car-clock');
  clock.hidden=!total;
  clock.classList.toggle('urgent',left>0&&mins<=10);
@@ -2610,7 +2671,7 @@ function carTick(){
  progress.max=total||1;
  progress.value=Math.max(0,Math.min(left,total));
  byId('car-end').textContent=total?'Fin du minuteur · '+new Date(end).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'}):'';
- if(left>0&&!document.hidden)carTimer=setTimeout(carTick,left%60000+50);
+ if(left>0&&!document.hidden)carTimer=setTimeout(carTick,(left%60000||60000)+50);
 }
 function closeCarEdit(){
  byId('car-edit-form').hidden=true;
