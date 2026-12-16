@@ -2,7 +2,7 @@
 <html lang="fr" data-packed="true">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-jouyhDfqQFQk2uCKyyO8kV8EeerQeOP842NBgOdvVpPUast2iu8j5Ev7YfPnWZm3'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-HpIOb86RFMlJN3Guhq7oCWXpYJ4fh7WbItaeh1FmVjpjzRwMvJ+cxrb47uuxcC77'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-RsVuZk1Yf9/QKD1hCNnSc3HS7ajsG6lydHrMCjZZHz/5RVevMatcIX4D8AU4SASn'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-WN1mg2MqS8S2vzo2S+gVldNdvxOQIWim5yxqIx7RPVpibXsSG8MYI2v+gKZZnE3/'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -399,6 +399,12 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
 #catalogue-key{float:right;margin-left:5px;padding:4px 8px;min-height:44px;color:var(--green);font-size:.77rem}
 .live-on #catalogue-key{display:none}
 .count-line{flex-wrap:wrap;gap:0 10px}
+#group-sheet[open]{display:flex;flex-direction:column}
+#group-sheet header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px}
+#group-list{overflow:auto;overscroll-behavior:contain;padding:0 16px max(16px,env(safe-area-inset-bottom))}
+#group-list button{display:block;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:14px 0;overflow-wrap:anywhere}
+#group-list small{display:block;color:var(--muted);margin-top:4px;font-weight:400}
+#group-zoom{margin:10px 16px;flex:none}
 #catalogue-guide{padding:16px 16px max(16px,env(safe-area-inset-bottom))}
 #catalogue-guide p{margin:10px 0;font-size:.9rem}
 #catalogue-guide dl{display:grid;grid-template-columns:36px 1fr;gap:9px 10px;align-items:center;font-size:.9rem}
@@ -609,11 +615,16 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
 <dialog id="paris-check" aria-labelledby="paris-title"><header><h2 id="paris-title">Paris · vérifier les places</h2><button class="icon-button" aria-label="Fermer" id="paris-close">×</button></header>
 <p>Disponibilités inconnues dans ParkLibre. Consulte la fiche de l’exploitant avant de partir. Le compteur peut être absent.</p>
 <p class="muted" id="paris-origin"></p><div id="paris-options"></div></dialog>
+<dialog id="group-sheet" aria-labelledby="group-title">
+ <header><h2 id="group-title"></h2><form method="dialog"><button class="icon-button" aria-label="Fermer le groupe" autofocus>×</button></form></header>
+ <button class="primary" id="group-zoom">Zoomer sur le groupe</button>
+ <div id="group-list"></div>
+</dialog>
 <dialog id="catalogue-guide" aria-labelledby="catalogue-title">
  <h2 id="catalogue-title">Lire la carte</h2>
  <p>Touche un repère pour ouvrir sa fiche. Les compteurs indiquent les lieux répertoriés, pas les places libres.</p>
  <dl>
-  <dt>3×</dt><dd>Trois lieux regroupés. Touche le groupe pour les séparer.</dd>
+  <dt>3×</dt><dd>Trois lieux regroupés. Touche le groupe pour choisir un lieu ou zoomer. Les grands groupes se séparent au zoom.</dd>
   <dt class="paid">€</dt><dd>Stationnement payant</dd>
   <dt class="free">✓</dt><dd>Gratuité confirmée par une source officielle</dd>
   <dt>?</dt><dd>Tarif inconnu ou à vérifier</dd>
@@ -743,7 +754,7 @@ satMode = !satMode;
 }
 
 const markerLayer = (typeof L.markerClusterGroup === 'function'
- ? L.markerClusterGroup({maxClusterRadius:z=>z<14?62:z<16?50:38,showCoverageOnHover:false})
+ ? L.markerClusterGroup({maxClusterRadius:z=>z<14?70:z<16?56:46,showCoverageOnHover:false,zoomToBoundsOnClick:false,spiderfyOnMaxZoom:false})
  : L.layerGroup()).addTo(map);
 
 const api = 'https://opendata.paris.fr/api/explore/v2.1/catalog/datasets/';
@@ -1570,6 +1581,31 @@ function marker(item,title){
  pin.on('add',()=>pin.getElement()?.setAttribute('aria-label',title));
  return pin;
 }
+
+markerLayer.on('clusterclick clusterkeypress',event=>{
+ if(event.type==='clusterkeypress' && event.originalEvent.key!=='Enter')return;
+ const group=event.layer;
+ const canZoom=map.getZoom()<map.getMaxZoom() && map.getBoundsZoom(group.getBounds())>map.getZoom();
+ if(group.getChildCount()>15 && canZoom){group.zoomToBounds();return}
+ const sheet=byId('group-sheet'),list=byId('group-list'),zoom=byId('group-zoom');
+ const items=group.getAllChildMarkers().map(pin=>visibleTariff(pin.parking));
+ items.sort((a,b)=>a.kind.localeCompare(b.kind)||a.name.localeCompare(b.name,'fr'));
+ byId('group-title').textContent=items.length+' lieux regroupés';
+ zoom.hidden=!canZoom;
+ zoom.onclick=()=>{sheet.close();group.zoomToBounds()};
+ list.replaceChildren(...items.map(item=>{
+  const row=button(item.name,()=>{
+   sheet.close();
+   parkingDetails(visibleTariff(displayedPins.get(item.id)?.parking||item));
+  });
+  const detail=document.createElement('small');
+  detail.textContent=(item.kind==='street'?'En rue':'Parking')+' · '+visibleLabel(item)+(item.possibleDuplicate?' · doublon possible':'');
+  row.append(detail);
+  return row;
+ }));
+ sheet.showModal();
+ list.scrollTop=0;
+});
 
 const walkOrders=new Map();
 function clearWalkOrders(){
