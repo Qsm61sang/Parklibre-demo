@@ -2,7 +2,7 @@
 <html lang="fr" data-packed="true">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-NYIXiJK2K03psAry80yOIkRUN/28C6GJAwPGQDWClhVetGv8VtXNxp8NqQkP+nJV'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-D9DzWqB7aXCdh1sZFxatwL0CNnpHWPuIOhD/ygxLBRrnejaM1gHwExXLeF+1NSK2'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-4kZenHXce9jnqpx7evT58P7qLIVMHf3Pnazy0KufxaHKp6eLyVhPwjvHqsNph1mu'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-yxpBT/1GwTDYCQILRg1VvqRn48CKFszeyp9d0+geGC7B5hLX8ROilTw1/aHIA3CE'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -417,6 +417,10 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
 #car-distance:empty{display:none}
 #car-distance{color:var(--green);font-size:.9rem}
 #car-links{margin:0}
+#car-manual{width:100%;color:#8ef3cb}
+#car-ready{padding:8px 0}
+#car-ready[data-ready=true]{color:#8ef3cb}
+#car-place{font-size:1.12rem}
 #car-sheet .panel-heading{position:sticky;top:-16px;background:var(--panel);padding:8px 0;z-index:1}
 </style>
 </head>
@@ -582,6 +586,7 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
 <dialog id="legend-sheet"  aria-labelledby="legend-title"><h2 id="legend-title">Lire la carte</h2><p id="live-diagnostics" class="muted"></p><p>★ Meilleur compromis parmi les parkings disponibles. Un groupe étoilé contient ce parking.</p><p><b>P</b> indique le nombre de parkings regroupés. Le nombre en dessous additionne les places libres signalées.</p><p><b>≥</b> indique une somme partielle. Certains parkings du groupe ne donnent aucun comptage utilisable.</p><p>Vert · places signalées libres<br>0 · complet<br>! · accès limité, fermeture ou seuil de saturation<br>? · disponibilité inconnue ou périmée</p><p>Au-delà de 15 minutes ou en cas de date future, la disponibilité est inconnue. À Rennes, seules les places solistes des parcs relais STAR sont comptées. Les relevés ne garantissent pas une place à votre arrivée.</p><form method="dialog"><button class="primary">Fermer</button></form></dialog>
 <dialog id="car-sheet" aria-labelledby="car-title">
  <div class="panel-heading"><h2 id="car-title">Ma voiture</h2><button class="icon-button" id="car-close" aria-label="Fermer">×</button></div>
+ <small id="car-ready" role="status"></small>
  <section id="car-saved" hidden>
   <strong id="car-place"></strong>
   <small id="car-info"></small>
@@ -599,14 +604,15 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
   </div>
   <div id="car-actions"><button id="car-map">Voir sur la carte</button><button id="car-locate">Distance GPS</button></div>
   <div id="car-distance" role="status"></div>
-  <small>Retour à pied · le lien transmet le point enregistré au service choisi.</small>
+  <small id="car-return">Retour à pied · le lien transmet le point enregistré au service choisi.</small>
   <div id="car-links"></div>
   <button id="car-delete">Effacer le stationnement</button>
  </section>
  <div id="car-pick"><button id="car-gps">Utiliser le GPS</button><button id="car-center">Centre de carte</button></div>
+ <button id="car-manual">Repère sans GPS</button>
  <form id="car-form" hidden>
   <strong id="car-point"></strong>
-  <label>Repère facultatif<input id="car-note" maxlength="64" placeholder="Étage, allée, numéro…"></label>
+  <label><span id="car-note-label">Repère facultatif</span><input id="car-note" maxlength="64" placeholder="Étage, allée, numéro…"></label>
   <label>Minuteur en minutes · facultatif<input id="car-minutes" type="number" inputmode="numeric" min="1" max="10080" placeholder="Ex. 60"></label>
   <div id="car-presets" role="group" aria-label="Durée du minuteur">
    <button type="button" value="30">30 min</button><button type="button" value="60">1 h</button><button type="button" value="120">2 h</button>
@@ -2579,7 +2585,7 @@ function validCarPoint(c){
 function readCar(){
  try{
   const c=JSON.parse(localStorage.getItem(carKey));
-  if(c&&validCarPoint(c.coords)&&typeof c.label==='string'&&typeof c.note==='string'&&
+  if(c&&(validCarPoint(c.coords)||(c.coords===null&&c.manual===true&&typeof c.note==="string"&&c.note.trim()))&&typeof c.label==='string'&&typeof c.note==='string'&&
    Number.isSafeInteger(c.at)&&c.at>0&&c.at<8640000000000000&&Number.isInteger(c.minutes)&&c.minutes>=0&&c.minutes<=10080)return c;
  }catch{}
 }
@@ -2627,6 +2633,10 @@ byId('car-edit-form').onsubmit=e=>{
  e.preventDefault();
  if(!parked||e.currentTarget.hidden)return;
  const next={...parked,note:byId('car-landmark').value.trim()};
+ if(!next.coords&&!next.note){
+  byId('car-edit-error').textContent='Indique un repère pour retrouver ta voiture.';
+  return;
+ }
  if(!carSession)try{
   localStorage.setItem(carKey,JSON.stringify(next));
  }catch{
@@ -2658,7 +2668,7 @@ function resetCarDistance(){
  byId('car-locate').disabled=false;
 }
 byId('car-locate').onclick=()=>{
- if(!parked)return;
+ if(!parked?.coords)return;
  const seq=++distanceRequest;
  const output=byId('car-distance');
  const finish=text=>{
@@ -2691,10 +2701,11 @@ function displayCar(){
  carMarker?.remove();carMarker=null;
  byId('car-saved').hidden=!parked;
  renderCarNote();
- byId('car-info').textContent=parked?'Depuis le '+new Date(parked.at).toLocaleString('fr-FR')+' · '+parked.coords.map(n=>n.toFixed(5)).join(', ')+(carSession?' · session uniquement':''):'';
+ byId('car-info').textContent=parked?'Depuis le '+new Date(parked.at).toLocaleString('fr-FR')+(parked.coords?' · '+parked.coords.map(n=>n.toFixed(5)).join(', '):' · sans coordonnées')+(carSession?' · session uniquement':''):'';
  const links=byId('car-links');
  links.replaceChildren();
- if(parked)for(const [name,url] of routeLinks(parked.coords)){
+ for(const id of ['car-actions','car-links','car-return'])byId(id).hidden=!parked?.coords;
+ if(parked?.coords)for(const [name,url] of routeLinks(parked.coords)){
   if(url.hostname==='maps.apple.com')url.searchParams.set('dirflg','w');
   else url.searchParams.set('travelmode','walking');
   const a=document.createElement('a');
@@ -2706,16 +2717,33 @@ function displayCar(){
 function chooseCar(coords,label,accuracy){
  closeCarEdit();
  carRequest++;
- if(!validCarPoint(coords))return;
- carCandidate={coords:coords.slice(),label};
+ const manual=coords===null;
+ if(!manual&&!validCarPoint(coords))return;
+ carCandidate=manual?{coords:null,manual:true,label}:{coords:coords.slice(),label};
+ byId('car-note').required=manual;
+ byId('car-note-label').textContent=manual?'Repère obligatoire':'Repère facultatif';
  if(Number.isFinite(accuracy)&&accuracy>0)carCandidate.accuracy=accuracy;
- byId('car-point').textContent=label+' · '+coords.map(n=>n.toFixed(5)).join(', ');
+ byId('car-point').textContent=manual?'Sans GPS · indique l’étage, l’allée ou la place':label+' · '+coords.map(n=>n.toFixed(5)).join(', ');
  byId('car-save').textContent=parked?'Remplacer le stationnement':'Enregistrer ma voiture';
  byId('car-status').textContent='';
  byId('car-form').hidden=false;
  byId('car-point').scrollIntoView({block:'nearest'});
 }
+async function carReadiness(){
+ const status=byId('car-ready');
+ const controller=navigator.serviceWorker?.controller;
+ let ready=false;
+ try{
+  ready=!!controller&&!!await caches.match(new URL('./__offline_document__',location.href));
+ }catch{}
+ if(controller!==navigator.serviceWorker?.controller)return;
+ status.dataset.ready=String(ready);
+ status.textContent=ready?'Application prête hors connexion dans ce navigateur.':
+  'Réouverture hors connexion non confirmée. Garde cet onglet ouvert.';
+}
+navigator.serviceWorker?.addEventListener('controllerchange',carReadiness);
 function openCar(){
+ carReadiness();
  byId('car-status').textContent='';
  carTick();
  carDialog.showModal();carDialog.scrollTop=0;
@@ -2735,6 +2763,10 @@ function clearCandidate(){
 byId('car-open').onclick=openCar;
 byId('car-close').onclick=()=>carDialog.close();
 carDialog.addEventListener('close',()=>{clearCandidate();closeCarEdit();resetCarDistance()});
+byId('car-manual').onclick=()=>{
+ chooseCar(null,'Repère');
+ byId('car-note').focus();
+};
 byId('car-center').onclick=()=>{
  const {lat,lng}=map.getCenter();
  chooseCar([lat,lng],'Centre de carte');
@@ -2742,7 +2774,7 @@ byId('car-center').onclick=()=>{
 byId('car-gps').onclick=()=>{
  clearCandidate();
  const seq=carRequest;
- const error=()=>{if(seq===carRequest)byId('car-status').textContent='GPS indisponible. Centre la carte sur ta voiture ou choisis une fiche.'};
+ const error=()=>{if(seq===carRequest)byId('car-status').textContent='GPS indisponible. Choisis « Repère sans GPS » ou le centre de la carte.'};
  byId('car-status').textContent='Localisation…';
  if(!navigator.geolocation)return error();
  navigator.geolocation.getCurrentPosition(({coords:c})=>{
@@ -2753,13 +2785,18 @@ byId('car-form').onsubmit=e=>{
  e.preventDefault();
  if(!carCandidate)return;
  const next={...carCandidate,at:Date.now(),note:byId('car-note').value.trim(),minutes:Number(byId('car-minutes').value)};
+ if(!next.coords&&!next.note){
+  byId('car-status').textContent='Indique un repère pour retrouver ta voiture.';
+  byId('car-note').focus();
+  return;
+ }
  try{localStorage.setItem(carKey,JSON.stringify(next));carSession=false}
  catch{
   if(parked&&!carSession){byId('car-status').textContent='Stockage indisponible. Ancien point conservé.';return}
   carSession=true;
  }
  parked=next;clearCandidate();displayCar();carDialog.scrollTop=0;
- byId('car-status').textContent=carSession?'Stockage indisponible · session uniquement.':'Position enregistrée.';
+ byId('car-status').textContent=carSession?'Stockage indisponible · session uniquement.':parked.coords?'Position enregistrée.':'Repère enregistré sans GPS.';
 };
 byId('car-delete').onclick=()=>{
  if(!carSession)try{localStorage.removeItem(carKey)}catch{byId('car-status').textContent='Suppression impossible. Vérifie le stockage du navigateur.';return}
@@ -2767,7 +2804,7 @@ byId('car-delete').onclick=()=>{
  byId('car-status').textContent='Stationnement et minuteur effacés.';
 };
 byId('car-map').onclick=()=>{
- if(!parked)return;
+ if(!parked?.coords)return;
  carDialog.close();sheet.close();byId('live-sheet').close();
  showView('map',false);
  map.setView(parked.coords,18);

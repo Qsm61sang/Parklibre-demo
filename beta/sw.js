@@ -2,7 +2,7 @@
 
 const scope = new URL(self.registration.scope);
 const cachePrefix = 'parklibre-shell:'+scope.pathname+':';
-const cacheName = cachePrefix+'v101-retour-1';
+const cacheName = cachePrefix+'v101-sous-sol-1';
 const shell = [
  './','./index.html','./favicon.ico','./app.webmanifest','./park-180.png','./park-192.png','./park-512.png','./park-mask.png','./data-policy.js','./parking-model.js','./static-data.js','./offline-map.js',
  './live-rates.mjs?v=101quick','./parklibre-live.mjs?v=101quick','./parklibre-live-map.mjs?v=101quick','./parklibre-live-start.mjs?v=101quick',
@@ -42,7 +42,7 @@ async function offlineDocument(cache){
  for(const file of ['./live-rates.mjs?v=101quick','./parklibre-live.mjs?v=101quick','./parklibre-live-map.mjs?v=101quick','./parklibre-live-start.mjs?v=101quick']){
   const asset=await cache.match(new URL(file,scope));
   if(!asset) throw new Error('Module Live absent');
-  liveParts.push((await asset.text()).replace(/^import .*;\r?\n/gm,'').replace(/^export (?=(async )?function )/gm,''));
+  liveParts.push((await asset.text()).replace(/^import .*;\r?\n/gm,'').replace(/^export (?=(?:async )?function |const )/gm,''));
  }
  const liveCode='(()=>{\n'+liveParts.join('\n')+'\n})();';
  if(/<\/script/i.test(liveCode)) throw new Error('Balise de fin dans Live');

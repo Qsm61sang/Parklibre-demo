@@ -1,0 +1,74 @@
+const {chromium,webkit}=require('playwright');
+const assert=require('node:assert/strict');
+(async()=>{
+ for(const engine of (process.env.BASE?[chromium]:[chromium,webkit])){
+  const browser=await engine.launch(engine===chromium?{executablePath:'/usr/bin/chromium'}:{});
+  let server;
+  const local=!process.env.BASE;
+  const url=process.env.BASE||'http://127.0.0.1:18792/';
+  async function start(){
+   server=require('node:child_process').spawn('python3',['-m','http.server','18792','--bind','127.0.0.1'],{cwd:__dirname+'/../beta',stdio:'ignore'});
+   for(let i=0;i<50;i++){
+    try{if((await fetch(url)).ok)return}catch{}
+    await new Promise(resolve=>setTimeout(resolve,50));
+   }
+   throw Error('Serveur local indisponible');
+  }
+  try{
+   if(local)await start();
+   const ctx=await browser.newContext({viewport:{width:320,height:568},isMobile:true,hasTouch:true});
+   ctx.setDefaultTimeout(12000);
+   const errors=[];
+   ctx.on('page',p=>p.on('pageerror',err=>errors.push(err.message)));
+   await ctx.addInitScript(()=>Object.defineProperty(navigator,'geolocation',{get(){throw Error('GPS demandé')}}));
+   async function open(){
+    const p=await ctx.newPage();
+    await p.goto(url,{waitUntil:'domcontentloaded'});
+    await p.tap('#car-open');
+    await p.waitForSelector('#car-ready[data-ready=true]');
+    return p;
+   }
+   let p=await open();
+   if(local){
+    const stopped=require('node:events').once(server,'exit');
+    server.kill();
+    await stopped;
+   }else await ctx.setOffline(true);
+   await p.tap('#car-manual');
+   await p.fill('#car-note','   ');
+   await p.tap('#car-save');
+   assert(await p.isHidden('#car-saved'));
+   await p.fill('#car-note','Sous-sol B · 214');
+   await p.fill('#car-minutes','60');
+   await p.tap('#car-save');
+   assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem(carKey)).coords),null);
+   await p.close();
+   p=await open();
+   assert(await p.evaluate(()=>loadedFromOfflineShell));
+   assert.equal(await p.locator("#live-city").count(),1);
+   assert.match(await p.innerText('#car-place'),/214/);
+   assert(await p.isVisible('#car-clock'));
+   assert(await p.isHidden('#car-map'));
+   assert(await p.isHidden('#car-links'));
+   await p.tap('#car-edit');
+   await p.fill('#car-landmark','Niveau B · 215');
+   await p.tap('#car-edit-form .primary');
+   await p.reload({waitUntil:'domcontentloaded'});
+   await p.tap('#car-open');
+   assert.match(await p.innerText('#car-place'),/215/);
+   await p.tap('#car-delete');
+   await p.tap('#car-center');
+   await p.tap('#car-save');
+   assert(await p.isVisible('#car-map'));
+   if(local)await start();
+   else await ctx.setOffline(false);
+   await p.tap('#car-close');
+   await p.reload({waitUntil:'domcontentloaded'});
+   await p.waitForSelector('#live-toggle');
+   await p.tap('#car-open');
+   assert(await p.isVisible('#car-map'));
+   assert.deepEqual(errors,[]);
+   console.log(engine.name(),'OK');
+  }finally{server?.kill();await browser.close()}
+ }
+})();
