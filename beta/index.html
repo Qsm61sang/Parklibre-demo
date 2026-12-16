@@ -2,7 +2,7 @@
 <html lang="fr" data-packed="true">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-UPnvIFjx1v1cvh/R2hV1rCoWsnjH+F9NNE63u0bdExaVS/SogNcij0/hwYBL7kJk'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-YOt10qDKl+JENaPIiQCkvP2HICqPS0Y1XmczuzXkFB1cJLjxPD2bxttKgG5vdlXc'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-deedNmTndSHvF7GDX3cdcOVUxqtJChTDjvwXhgRtPqNnX+0ZEs+pZeePaON81yGZ'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-D9DzWqB7aXCdh1sZFxatwL0CNnpHWPuIOhD/ygxLBRrnejaM1gHwExXLeF+1NSK2'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -336,6 +336,12 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
 .foot-panel{display:grid;min-width:0;gap:6px;padding:10px;border:1px solid var(--line);border-radius:14px;background:#17283c;margin:6px 0;overflow-wrap:anywhere}
 .foot-panel output{color:#8ef3cb;font-weight:700}
 .foot-panel small{color:var(--muted)}
+.foot-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.foot-links .route{padding:7px 4px;color:#8ef3cb;font-size:14px}
+.foot-panel summary{cursor:pointer;color:#8ef3cb;font-weight:650;padding:12px 0}
+.foot-panel ol{padding-left:26px;margin:0;font-size:14px;line-height:1.45}
+.foot-panel li{padding:8px 0;border-top:1px solid #405363}
+.foot-panel li::marker{color:#8ef3cb;font-weight:bold}
 .foot-map{height:180px;border-radius:10px;isolation:isolate}
 .live-pin{font-variant-numeric:tabular-nums;box-shadow:0 1px 5px #07132399}
 #live-origin{display:block;overflow-wrap:anywhere;margin-top:6px}#live-compare .method{padding:0;margin:6px 0;background:none;border:0}
@@ -744,6 +750,60 @@ async function footRoute(coords,target,signal){
    if(map.distance(path[0],coords)>100||map.distance(path.at(-1),target.coords)>100)throw Error();
    return {data,path};
 }
+function walkingLinks(coords,target){
+ const links=document.createElement('div');
+ links.className='foot-links';
+ for(const [name,url] of routeLinks(target.coords)){
+  const apple=url.hostname==='maps.apple.com';
+  url.searchParams.set(apple?'saddr':'origin',coords.join(','));
+  url.searchParams.set(apple?'dirflg':'travelmode',apple?'w':'walking');
+  const a=document.createElement('a');
+  a.href=url.href;
+  a.target='_blank';
+  a.rel='noopener noreferrer';
+  a.className='route';
+  a.textContent=name;
+  a.setAttribute('aria-label',name+' · à pied du parking vers '+target.label);
+  links.append(a);
+ }
+ return links;
+}
+
+// Only present a complete sequence of understood maneuvers.
+function walkingSteps(data){
+ const parts=data.portions;
+ if(!Array.isArray(parts)||parts.length!==1)return;
+ const steps=parts[0]?.steps;
+ if(!Array.isArray(steps)||steps.length<2||steps.length>500||
+    steps[0]?.instruction?.type!=='depart'||steps.at(-1)?.instruction?.type!=='arrive')return;
+ const turns=new Map([['left','Tourne à gauche'],['right','Tourne à droite'],
+  ['slight left','Oblique à gauche'],['slight right','Oblique à droite'],
+  ['sharp left','Tourne franchement à gauche'],['sharp right','Tourne franchement à droite'],
+  ['straight','Continue tout droit'],['uturn','Fais demi-tour']]);
+ const list=document.createElement('ol');
+ let length=0;
+ for(const [i,step] of steps.entries()){
+  if(!Number.isFinite(step?.distance)||step.distance<0)return;
+  length+=step.distance;
+  const {type,modifier}=step.instruction||{};
+  const last=i===steps.length-1;
+  const action=i===0?'Départ':last?'Arrivée à proximité de la destination':
+   ['turn','continue','new name'].includes(type)?turns.get(modifier):null;
+  if(!action)return;
+  const road=step.attributes?.name;
+  const row=document.createElement('li');
+  row.textContent=action+(!last&&typeof road==='string'&&road.trim()?' · '+road.trim():'')+
+   (!last&&step.distance>0?' · '+displayDistance(step.distance):'');
+  list.append(row);
+ }
+ if(Math.abs(length-data.distance)>Math.max(5,steps.length*0.1))return;
+ const details=document.createElement('details');
+ const title=document.createElement('summary');
+ title.textContent='Étapes à pied · IGN';
+ details.append(title,list);
+ return details;
+}
+
 // The route geometry stays in the open sheet only.
 const footPanels=new WeakMap();
 function pedestrianPanel(dialog,coords){
@@ -761,7 +821,10 @@ function pedestrianPanel(dialog,coords){
  const message=document.createElement('output');
  const draw=document.createElement('div');
  const control=button('Calculer le trajet à pied',calculate);
- panel.append(control,hint,message,draw);
+ const steps=document.createElement('div');
+ const external=document.createElement('small');
+ external.textContent='À pied depuis le parking · le service choisi recevra les deux points.';
+ panel.append(control,hint,message,draw,steps,external,walkingLinks(coords,target));
  let mini,request;
  function dispose(){
   request?.abort();
@@ -792,10 +855,12 @@ function pedestrianPanel(dialog,coords){
     L.circleMarker(where,{radius:6,color:'white',fillColor:color,fillOpacity:1,weight:2}).addTo(mini);
    message.textContent='Trajet IGN · '+displayDistance(data.distance)+' · ≈ '+Math.ceil(data.duration/60)+' min';
    hint.textContent='Départ bleu · arrivée verte près de '+target.label+'. Accès exacts à vérifier.';
+   const guide=walkingSteps(data);
+   if(guide)steps.replaceChildren(guide);
    control.hidden=true;
   }catch{
    mini?.remove();mini=null;draw.className='';
-   message.textContent='Trajet indisponible · distance à vol d’oiseau uniquement.';
+   message.textContent='Trajet IGN indisponible · '+displayDistance(distance)+' à vol d’oiseau. Tu peux réessayer ou ouvrir une application ci-dessous.';
    control.disabled=false;
   }finally{clearTimeout(timeout)}
  }
