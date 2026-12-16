@@ -33,7 +33,15 @@ form.onsubmit = async event => {
     });
     if (active.signal.aborted) return;
     if (res.status === 401) return void (msg.textContent = 'Code incorrect.');
-    if (res.status === 503) return void (msg.textContent = 'Accès à configurer dans Cloudflare.');
+    if (res.status === 503) {
+      const {code} = await res.json();
+      msg.textContent = {
+        storage:'Vérifie la liaison KV AVIS dans Cloudflare.',
+        missing:'Le secret AVIS_SECRET est absent de ce déploiement. Vérifie les paramètres de production.',
+        invalid:'Le code enregistré doit contenir au moins 20 caractères hors espaces de début et de fin.'
+      }[code] || 'Accès à configurer dans Cloudflare.';
+      return;
+    }
     if (!res.ok) throw Error();
     const {oui,partiel,non} = await res.json();
     if (active.signal.aborted) return;

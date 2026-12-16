@@ -5,7 +5,9 @@ export async function onRequest({request, env}) {
   });
   if (request.method !== 'POST') return reply(405);
   if (request.headers.get('Origin') !== new URL(request.url).origin) return reply(403);
-  if (!env.AVIS?.list || !env.AVIS_SECRET || env.AVIS_SECRET.trim().length < 20) return reply(503);
+  if (!env.AVIS?.list) return reply(503, {code:'storage'});
+  if (!env.AVIS_SECRET) return reply(503, {code:'missing'});
+  if (env.AVIS_SECRET.trim().length < 20) return reply(503, {code:'invalid'});
   const auth = request.headers.get('Authorization') || '';
   if (!auth.startsWith('Bearer ') || auth.length > 1024) return reply(401);
   const hash = async s => new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)));
