@@ -2,9 +2,9 @@
 
 const scope = new URL(self.registration.scope);
 const cachePrefix = 'parklibre-shell:'+scope.pathname+':';
-const cacheName = cachePrefix+'v101-audit-1';
+const cacheName = cachePrefix+'v101-partage-1';
 const shell = [
- './','./favicon.ico','./app.webmanifest','./park-180.png','./park-192.png','./park-512.png','./park-mask.png','./data-policy.js','./parking-model.js','./static-data.js','./offline-map.js',
+ './','./partage.js','./favicon.ico','./app.webmanifest','./park-180.png','./park-192.png','./park-512.png','./park-mask.png','./data-policy.js','./parking-model.js','./static-data.js','./offline-map.js',
  './live-rates.mjs?v=101quick','./parklibre-live.mjs?v=101quick','./parklibre-live-map.mjs?v=101quick','./parklibre-live-start.mjs?v=101quick',
  './data/angers-osm.json','./data/regions/angers.json','./sources.html','./vendor/leaflet.js','./vendor/leaflet.css','./vendor/leaflet.markercluster.js',
  './vendor/MarkerCluster.css','./vendor/MarkerCluster.Default.css',

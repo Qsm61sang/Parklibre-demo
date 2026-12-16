@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<link rel="icon" href="/park-192.png">
+<title>Découvrir ParkLibre – Trouver un parking et retrouver sa voiture</title>
+<meta name="description" content="Cherche une adresse ou un lieu, compare les parkings proches et mémorise ta place, même sans GPS. ParkLibre fonctionne sans compte.">
+<link rel="canonical" href="https://parklibre-5rj.pages.dev/decouvrir">
+<meta property="og:url" content="https://parklibre-5rj.pages.dev/decouvrir">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Découvrir ParkLibre – Trouver un parking et retrouver sa voiture">
+<meta property="og:description" content="Cherche une adresse ou un lieu, compare les parkings proches et mémorise ta place, même sans GPS. ParkLibre fonctionne sans compte.">
+<meta property="og:image" content="https://parklibre-5rj.pages.dev/park-512.png">
+<meta property="og:image:alt" content="Logo ParkLibre">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101827;color:#f6fafc;font:17px/1.55 system-ui,sans-serif}
+main,header,footer{width:min(1080px,90%);margin:auto}
+header,footer,.actions{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{padding:24px 0}
+a{color:#8ef3cb;text-underline-offset:4px}
+.brand{font-size:24px;letter-spacing:-1px;font-weight:800;color:white;text-decoration:none}
+span{color:#8ef3cb}
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:5%;align-items:center;padding:6vh 0 8vh}
+h1{font-size:clamp(38px,5vw,66px);line-height:1.04;letter-spacing:-.05em;margin:12px 0 24px}
+p,footer{color:#c3cede}p{margin:0 0 20px}
+.actions{justify-content:flex-start;gap:10px}
+button,.cta{cursor:pointer;border:1px solid #51637c;border-radius:14px;padding:13px 17px;font:700 16px system-ui;color:white;background:#203049;text-decoration:none}
+.cta{background:#8ef3cb;color:#0c2826;border-color:transparent}
+.actions output{flex-basis:100%;font-size:14px}
+input{font-size:16px;padding:8px}
+svg{width:100%;border-radius:28px;background:#1a2a3e}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:30px}
+article,footer{border-top:1px solid #35445c;padding:22px 0}
+h2{font-size:21px;margin:6px 0 12px;letter-spacing:-.03em}
+article p,footer{font-size:15px}
+footer{padding-bottom:40px}
+@media(max-width:780px){.hero,.steps{grid-template-columns:1fr;gap:0}.hero{padding:12px 0 24px}svg{max-height:270px;margin-top:12px}article p{margin:0}.actions>*{flex:1 1 auto;text-align:center}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="/">Park<span>Libre</span></a><a href="/sources">Sources et licences</a></header>
+<main>
+<section class="hero">
+<div>
+<span>Sans compte · Sur mobile et ordinateur</span>
+<h1>Où se garer près de <span>ta destination ?</span></h1>
+<p>Compare les parkings selon la distance et les tarifs connus. Dans les villes couvertes, consulte aussi les places signalées libres.</p>
+<div class="actions"><a class="cta" href="/">Ouvrir la carte</a> <button type="button" data-share hidden>Partager ParkLibre</button><output role="status"></output></div>
+</div>
+<svg viewBox="0 0 460 360" aria-hidden="true">
+<defs><pattern id="grid" width="100" height="70" patternUnits="userSpaceOnUse" patternTransform="rotate(-16)"><rect x="4" y="4" width="92" height="62" rx="8" fill="#263951"/><path d="M56 3V67" stroke="#1b2b41" stroke-width="4"/></pattern></defs>
+<rect width="460" height="360" fill="url(#grid)"/>
+<path d="M-20 312Q140 300 180 180T480 52" stroke="#306293" stroke-width="40" fill="none"/>
+<path d="M-20 92L220 198 477 125M60 -15L155 370M355 -10L417 380" stroke="#50647f" stroke-width="11" fill="none"/>
+<path d="M126 241L107 176 205 148 220 198 310 172 293 112 366 91" stroke="#8ef3cb" stroke-width="7" stroke-linecap="round" stroke-dasharray="3 13" fill="none"/>
+<circle cx="126" cy="241" r="13" fill="#8ef3cb" stroke="#101827" stroke-width="5"/>
+<rect x="96" y="252" width="60" height="60" rx="18" fill="#8ef3cb"/>
+<path d="M119 297V268H130A9 9 0 0 1 130 286H119" stroke="#101827" stroke-width="7" fill="none"/>
+<path d="M366 94Q307 26 366 22Q425 26 366 94" fill="#ffcf70"/><circle cx="366" cy="50" r="10" fill="#101827"/>
+</svg>
+</section>
+<section class="steps" aria-label="Comment utiliser ParkLibre">
+<article><span>01</span><h2>Choisis un lieu</h2><p>Dans Recherche, saisis une adresse ou le nom d’une gare, d’un musée ou d’un hôpital. Ajoute la ville pour préciser ta recherche.</p></article>
+<article><span>02</span><h2>Compare les options</h2><p>Vérifie l’heure du dernier relevé. Les places peuvent être prises avant ton arrivée. Sur place, consulte les panneaux et les tarifs affichés.</p></article>
+<article><span>03</span><h2>Retrouve ta voiture</h2><p>Dans Ma voiture, note l’étage et le numéro de place. Le repère reste dans ton navigateur. Avant de descendre, vérifie que l’application est prête hors connexion.</p></article>
+</section>
+</main>
+<footer><div>Utilise ParkLibre à l’arrêt.</div><a href="/">Accéder à ParkLibre</a></footer>
+<script src="./partage.js" integrity="sha384-V3xFVjTF5/jbH2IUaABsark0rcd7Otpq9SY/aTw+iP1psbhYCxT36MUdqK198H6y"></script>
+</body></html>

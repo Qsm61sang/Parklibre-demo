@@ -12,7 +12,16 @@
 <link rel="apple-touch-icon" sizes="180x180" href="./park-180.png">
 <meta name="apple-mobile-web-app-title" content="ParkLibre">
 <meta name="mobile-web-app-capable" content="yes">
-<title>ParkLibre V1.0.1</title>
+<title>ParkLibre – Carte des parkings et places disponibles</title>
+<meta name="description" content="Trouve un parking près de ta destination, compare les tarifs connus et consulte les disponibilités dans les villes couvertes par ParkLibre.">
+<link rel="canonical" href="https://parklibre-5rj.pages.dev/">
+<meta property="og:url" content="https://parklibre-5rj.pages.dev/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="ParkLibre – Carte des parkings et places disponibles">
+<meta property="og:description" content="Trouve un parking près de ta destination, compare les tarifs connus et consulte les disponibilités dans les villes couvertes par ParkLibre.">
+<meta property="og:image" content="https://parklibre-5rj.pages.dev/park-512.png">
+<meta property="og:image:alt" content="Logo ParkLibre">
 <link rel="icon" href="./favicon.ico" type="image/x-icon" sizes="64x64">
 <link rel="stylesheet" href="./vendor/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H">
 <link rel="stylesheet" href="./vendor/MarkerCluster.css" integrity="sha384-pmjIAcz2bAn0xukfxADbZIb3t8oRT9Sv0rvO+BR5Csr6Dhqq+nZs59P0pPKQJkEV">
@@ -510,6 +519,7 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
  <section class="view-panel" id="settings-panel" aria-labelledby="settings-title" hidden>
   <div class="panel-heading"><h2 id="settings-title" tabindex="-1">Réglages</h2><button class="icon-button" data-map aria-label="Retour à la carte">×</button></div>
   <button data-guide aria-controls="quick-guide" aria-haspopup="dialog">Découvrir ParkLibre</button>
+  <div class="results"><a href="./decouvrir">Présentation de ParkLibre</a><button type="button" data-share hidden>Partager ParkLibre</button><output role="status"></output></div>
   <details id="install-guide"><summary>Installer ParkLibre · V1.0.1</summary>
    <p>Sur iPhone, ouvre le site dans Safari puis choisis Partager et Sur l’écran d’accueil. Active le mode app web si proposé.</p>
    <p>Sur Android, ouvre le menu de Chrome puis Installer l’application ou Ajouter à l’écran d’accueil.</p>
@@ -663,6 +673,7 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
 </dialog>
 <dialog id="live-sheet" aria-labelledby="live-name"><header><h2 id="live-name"></h2><button class="icon-button" id="live-close" aria-label="Fermer la fiche">×</button></header><div id="live-detail"></div></dialog>
 <dialog id="parking-sheet" aria-labelledby="sheet-title"><article class="sheet" id="sheet-content"></article></dialog>
+<script src="./partage.js" integrity="sha384-V3xFVjTF5/jbH2IUaABsark0rcd7Otpq9SY/aTw+iP1psbhYCxT36MUdqK198H6y"></script>
 <script src="./vendor/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH"></script>
 <script src="./vendor/leaflet.markercluster.js" integrity="sha384-eXVCORTRlv4FUUgS/xmOyr66XBVraen8ATNLMESp92FKXLAMiKkerixTiBvXriZr"></script>
 <script src="./parking-model.js" integrity="sha384-dEPF5RXqbJ9O7PJlV1WzzaPvc5GYLPb9vQ3SWU8T4bBEByPIszW/iOmyKH98Aaxk"></script>

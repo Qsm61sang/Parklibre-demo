@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://parklibre-5rj.pages.dev/sitemap.xml
