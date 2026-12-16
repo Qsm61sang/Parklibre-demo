@@ -7,8 +7,20 @@ const rows = panel.querySelector('tbody');
 const range = panel.querySelector('#range');
 const periods = [...panel.querySelectorAll('nav button')];
 let days = [];
-let active;
+let active, idleTimer;
+function resetIdleTimer(){
+  if (panel.hidden) return;
+  clearTimeout(idleTimer);
+  idleTimer=setTimeout(()=>{
+    lock();
+    msg.textContent='Résultats masqués après 5 minutes d’inactivité.';
+  },300000);
+}
+for (const event of ['pointerdown','keydown','scroll']){
+  document.addEventListener(event,resetIdleTimer,{passive:true,capture:true});
+}
 function lock() {
+  clearTimeout(idleTimer);
   active?.abort();
   input.value = '';
   days = [];
@@ -30,6 +42,10 @@ form.onsubmit = async event => {
   event.preventDefault();
   if (active) return;
   active = new AbortController();
+  const timeout=setTimeout(()=>{
+    active.abort();
+    msg.textContent='Le serveur met trop de temps à répondre. Réessaie.';
+  },15000);
   form.querySelector('button').disabled = true;
   msg.textContent = 'Lecture des votes…';
   const secret = input.value.trim();
@@ -58,9 +74,11 @@ form.onsubmit = async event => {
     msg.textContent = '';
     form.hidden = true;
     panel.hidden = false;
+    resetIdleTimer();
   } catch {
     if (!active.signal.aborted) msg.textContent = 'Lecture impossible. Réessaie dans un instant.';
   } finally {
+    clearTimeout(timeout);
     active = null;
     form.querySelector('button').disabled = false;
   }

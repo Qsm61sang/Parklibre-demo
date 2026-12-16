@@ -2,9 +2,9 @@
 
 const scope = new URL(self.registration.scope);
 const cachePrefix = 'parklibre-shell:'+scope.pathname+':';
-const cacheName = cachePrefix+'v101-guide-1';
+const cacheName = cachePrefix+'v101-audit-1';
 const shell = [
- './','./index.html','./favicon.ico','./app.webmanifest','./park-180.png','./park-192.png','./park-512.png','./park-mask.png','./data-policy.js','./parking-model.js','./static-data.js','./offline-map.js',
+ './','./favicon.ico','./app.webmanifest','./park-180.png','./park-192.png','./park-512.png','./park-mask.png','./data-policy.js','./parking-model.js','./static-data.js','./offline-map.js',
  './live-rates.mjs?v=101quick','./parklibre-live.mjs?v=101quick','./parklibre-live-map.mjs?v=101quick','./parklibre-live-start.mjs?v=101quick',
  './data/angers-osm.json','./data/regions/angers.json','./sources.html','./vendor/leaflet.js','./vendor/leaflet.css','./vendor/leaflet.markercluster.js',
  './vendor/MarkerCluster.css','./vendor/MarkerCluster.Default.css',
@@ -21,7 +21,7 @@ async function digest(bytes){
  return 'sha384-'+btoa(String.fromCharCode(...new Uint8Array(hash)));
 }
 async function offlineDocument(cache){
- let html=await (await cache.match(new URL('./index.html',scope))).text();
+ let html=await (await cache.match(scope.href)).text();
  const assets=html.matchAll(/<script src="([^"]+)" integrity="([^"]+)"><\/script>|<link rel="stylesheet" href="([^"]+)" integrity="([^"]+)">/g);
  for(const [tag,script,scriptHash,css,cssHash] of assets){
   const url=new URL(script || css,scope);
@@ -119,5 +119,5 @@ self.addEventListener('fetch',event=>{
  }
  if(!shellUrls.has(request.url)) return;
  const cached=async()=>await (await caches.open(cacheName)).match(request) || Response.error();
- event.respondWith(self.navigator.onLine===false || Date.now()<localUntil && request.url.endsWith('/favicon.ico') ? cached() : fetch(request).catch(cached));
+ event.respondWith(self.navigator.onLine===false || Date.now()<localUntil && request.url.endsWith('/favicon.ico') ? cached() : fetch(request).then(response=>response.status>=500||response.status===408?cached():response).catch(cached));
 });
