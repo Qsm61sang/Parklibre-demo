@@ -2,7 +2,7 @@
 <html lang="fr" data-packed="true">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-deedNmTndSHvF7GDX3cdcOVUxqtJChTDjvwXhgRtPqNnX+0ZEs+pZeePaON81yGZ'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-D9DzWqB7aXCdh1sZFxatwL0CNnpHWPuIOhD/ygxLBRrnejaM1gHwExXLeF+1NSK2'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-NYIXiJK2K03psAry80yOIkRUN/28C6GJAwPGQDWClhVetGv8VtXNxp8NqQkP+nJV'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-D9DzWqB7aXCdh1sZFxatwL0CNnpHWPuIOhD/ygxLBRrnejaM1gHwExXLeF+1NSK2'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -585,6 +585,13 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
  <section id="car-saved" hidden>
   <strong id="car-place"></strong>
   <small id="car-info"></small>
+  <button id="car-edit" aria-controls="car-edit-form" aria-expanded="false">Modifier le repère</button>
+  <form id="car-edit-form" hidden>
+   <label>Étage, allée ou numéro de place<input id="car-landmark" maxlength="64" autocomplete="off"></label>
+   <button class="primary">Enregistrer le repère</button>
+   <button type="button" id="car-cancel">Annuler</button>
+   <small role="status" id="car-edit-error"></small>
+  </form>
   <div id="car-clock" hidden>
    <div id="car-time" role="timer"></div>
    <progress id="car-progress" aria-label="Temps restant"></progress>
@@ -2599,6 +2606,51 @@ function carTick(){
  byId('car-end').textContent=total?'Fin du minuteur · '+new Date(end).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'}):'';
  if(left>0&&!document.hidden)carTimer=setTimeout(carTick,left%60000+50);
 }
+function closeCarEdit(){
+ byId('car-edit-form').hidden=true;
+ byId('car-edit').setAttribute('aria-expanded','false');
+ byId('car-landmark').value='';
+ byId('car-edit-error').textContent='';
+}
+byId('car-edit').onclick=()=>{
+ if(!parked)return;
+ if(!byId('car-edit-form').hidden)return closeCarEdit();
+ clearCandidate();
+ byId('car-status').textContent='';
+ byId('car-landmark').value=parked.note;
+ byId('car-edit-form').hidden=false;
+ byId('car-edit').setAttribute('aria-expanded','true');
+ byId('car-landmark').focus();
+};
+byId('car-cancel').onclick=()=>{closeCarEdit();byId('car-edit').focus()};
+byId('car-edit-form').onsubmit=e=>{
+ e.preventDefault();
+ if(!parked||e.currentTarget.hidden)return;
+ const next={...parked,note:byId('car-landmark').value.trim()};
+ if(!carSession)try{
+  localStorage.setItem(carKey,JSON.stringify(next));
+ }catch{
+  byId('car-edit-error').textContent='Stockage indisponible. Ancien repère conservé.';
+  return;
+ }
+ parked=next;
+ renderCarNote();
+ byId('car-edit').focus();
+ byId('car-status').textContent=carSession?'Repère modifié pour cette session.':'Repère enregistré.';
+};
+function renderCarNote(){
+ closeCarEdit();
+ byId('car-place').textContent=parked?[parked.label,parked.note].filter(Boolean).join(' · '):'';
+ byId('car-edit').textContent=parked?.note?'Modifier le repère':'Ajouter un repère';
+}
+// Compass bearing from a single fix. No tracking or network request.
+function carBearing([lat,lon],[toLat,toLon]){
+ const rad=Math.PI/180;
+ const delta=(toLon-lon)*rad;
+ const y=Math.sin(delta)*Math.cos(toLat*rad);
+ const x=Math.cos(lat*rad)*Math.sin(toLat*rad)-Math.sin(lat*rad)*Math.cos(toLat*rad)*Math.cos(delta);
+ return ['nord','nord-est','est','sud-est','sud','sud-ouest','ouest','nord-ouest'][(Math.round(Math.atan2(y,x)/rad/45)+8)%8];
+}
 let distanceRequest=0;
 function resetCarDistance(){
  distanceRequest++;
@@ -2623,7 +2675,12 @@ byId('car-locate').onclick=()=>{
   const point=[c.latitude,c.longitude];
   if(!validCarPoint(point))return failed();
   const accuracy=Number.isFinite(c.accuracy)&&c.accuracy>0?' · précision GPS ± '+Math.ceil(c.accuracy)+' m':'';
-  finish(displayDistance(map.distance(point,parked.coords))+' à vol d’oiseau'+accuracy+' · mesuré à '+new Date().toLocaleTimeString('fr-FR',{timeStyle:'short'}));
+  const meters=map.distance(point,parked.coords);
+  const uncertainty=(accuracy?c.accuracy:Infinity)+(parked.accuracy||0);
+  const direction=meters<20&&uncertainty<10?'Point enregistré à proximité':
+   meters<=2*uncertainty?'Direction incertaine · refais une mesure':
+   'Repère vers le '+carBearing(point,parked.coords)+' · direction indicative, sans tenir compte des obstacles';
+  finish(displayDistance(meters)+' à vol d’oiseau'+accuracy+' · '+direction+' · mesuré à '+new Date().toLocaleTimeString('fr-FR',{timeStyle:'short'}));
  },failed,{enableHighAccuracy:true,maximumAge:0,timeout:10000});
 };
 for(const preset of document.querySelectorAll('#car-presets button')){
@@ -2633,7 +2690,7 @@ function displayCar(){
  resetCarDistance();
  carMarker?.remove();carMarker=null;
  byId('car-saved').hidden=!parked;
- byId('car-place').textContent=parked?[parked.label,parked.note].filter(Boolean).join(' · '):'';
+ renderCarNote();
  byId('car-info').textContent=parked?'Depuis le '+new Date(parked.at).toLocaleString('fr-FR')+' · '+parked.coords.map(n=>n.toFixed(5)).join(', ')+(carSession?' · session uniquement':''):'';
  const links=byId('car-links');
  links.replaceChildren();
@@ -2646,10 +2703,12 @@ function displayCar(){
  }
  carTick();
 }
-function chooseCar(coords,label){
+function chooseCar(coords,label,accuracy){
+ closeCarEdit();
  carRequest++;
  if(!validCarPoint(coords))return;
  carCandidate={coords:coords.slice(),label};
+ if(Number.isFinite(accuracy)&&accuracy>0)carCandidate.accuracy=accuracy;
  byId('car-point').textContent=label+' · '+coords.map(n=>n.toFixed(5)).join(', ');
  byId('car-save').textContent=parked?'Remplacer le stationnement':'Enregistrer ma voiture';
  byId('car-status').textContent='';
@@ -2675,7 +2734,7 @@ function clearCandidate(){
 }
 byId('car-open').onclick=openCar;
 byId('car-close').onclick=()=>carDialog.close();
-carDialog.addEventListener('close',()=>{clearCandidate();resetCarDistance()});
+carDialog.addEventListener('close',()=>{clearCandidate();closeCarEdit();resetCarDistance()});
 byId('car-center').onclick=()=>{
  const {lat,lng}=map.getCenter();
  chooseCar([lat,lng],'Centre de carte');
@@ -2687,7 +2746,7 @@ byId('car-gps').onclick=()=>{
  byId('car-status').textContent='Localisation…';
  if(!navigator.geolocation)return error();
  navigator.geolocation.getCurrentPosition(({coords:c})=>{
-  if(seq===carRequest&&carDialog.open)chooseCar([c.latitude,c.longitude],'GPS · précision ± '+Math.ceil(c.accuracy)+' m');
+  if(seq===carRequest&&carDialog.open)chooseCar([c.latitude,c.longitude],'GPS · précision ± '+Math.ceil(c.accuracy)+' m',c.accuracy);
  },error,{enableHighAccuracy:true,maximumAge:0,timeout:10000});
 };
 byId('car-form').onsubmit=e=>{
