@@ -2,7 +2,7 @@
 <html lang="fr" data-packed="true">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-/ksoUslx4kYenZZDcpw6ZPkmiWsyhw3PDSDreuuITM+LGaay2cGq2UlEEWO0F4qe'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-E99jqS8thVWNgq50Banw2ATP7VO0eWbxwTOwScdkjiWPMYOnUTiuRU4Kgo2qJPCC'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-jouyhDfqQFQk2uCKyyO8kV8EeerQeOP842NBgOdvVpPUast2iu8j5Ev7YfPnWZm3'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-IsQF7UVTNm4ncKZxWvb2oXDsVEBaczpyDk9U9FI5nZou2PGMrKKcZeobjOxwbTsr'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -428,12 +428,25 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
 #car-ready[data-ready=true]{color:#8ef3cb}
 #car-place{font-size:1.12rem}
 #car-sheet .panel-heading{position:sticky;top:-16px;background:var(--panel);padding:8px 0;z-index:1}
+#guide-open{color:var(--green);font-size:.84rem;padding:6px 9px}
+@media(max-width:440px),(min-width:540px) and (max-width:620px){
+ .top{gap:4px}.top .muted,.top .version{display:none}
+}
+#quick-guide{padding:0 16px max(16px,env(safe-area-inset-bottom));overflow:auto}
+#quick-guide .panel-heading{position:sticky;top:0;background:var(--panel);padding:12px 0;margin:0}
+#quick-guide ol{display:grid;gap:10px;padding:0;list-style:none;margin:0 0 14px}
+#quick-guide li button{width:100%;display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:5px 10px;text-align:left;padding:14px 12px}
+#quick-guide b{grid-row:1/3;background:#123e39;color:#8ef3cb;border-radius:50%;line-height:30px;text-align:center}
+#quick-guide strong{color:#8ef3cb;font-size:1rem}
+#quick-guide small{grid-column:2;font-weight:400;font-size:.88rem;line-height:1.45;color:#d2deed}
+#quick-guide li button::after{content:'›';grid-column:3;grid-row:1/3;font-size:22px}
+#quick-guide p{font-size:.88rem;line-height:1.45}
 </style>
 </head>
 <body>
 <div class="app">
 <header>
- <div class="top"><div><h1>Park<span>Libre</span></h1><p class="muted">Ne tourne plus en rond</p></div><button id="car-open" aria-label="Ma voiture">Ma voiture</button><span class="version">V1.0.1</span></div>
+ <div class="top"><div><h1>Park<span>Libre</span></h1><p class="muted">Ne tourne plus en rond</p></div><button id="car-open" aria-label="Ma voiture">Ma voiture</button><button id="guide-open" data-guide aria-controls="quick-guide" aria-haspopup="dialog">Guide</button><span class="version">V1.0.1</span></div>
  <div id="filter-home">
  <div id="choices">
  <div class="filters">
@@ -496,6 +509,7 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
  </section>
  <section class="view-panel" id="settings-panel" aria-labelledby="settings-title" hidden>
   <div class="panel-heading"><h2 id="settings-title" tabindex="-1">Réglages</h2><button class="icon-button" data-map aria-label="Retour à la carte">×</button></div>
+  <button data-guide aria-controls="quick-guide" aria-haspopup="dialog">Découvrir ParkLibre</button>
   <details id="install-guide"><summary>Installer ParkLibre · V1.0.1</summary>
    <p>Sur iPhone, ouvre le site dans Safari puis choisis Partager et Sur l’écran d’accueil. Active le mode app web si proposé.</p>
    <p>Sur Android, ouvre le menu de Chrome puis Installer l’application ou Ajouter à l’écran d’accueil.</p>
@@ -567,6 +581,15 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
  <button data-view="settings"><span class="nav-icon" aria-hidden="true">⚙</span>Réglages</button>
 </nav>
 </div>
+<dialog id="quick-guide" aria-labelledby="guide-title">
+ <div class="panel-heading"><h2 id="guide-title">Découvrir ParkLibre</h2><button class="icon-button" id="guide-close" aria-label="Fermer le guide">×</button></div>
+ <ol>
+  <li><button id="guide-search"><b aria-hidden="true">1</b><strong>Choisir une destination</strong><small>Saisis une adresse ou choisis « Lieu » pour chercher une gare, un musée ou un hôpital.</small></button></li>
+  <li><button id="guide-compare"><b aria-hidden="true">2</b><strong>Comparer les parkings</strong><small>Compare les distances et les tarifs connus. Sur la carte, « Places libres » apparaît dans les villes couvertes.</small></button></li>
+  <li><button id="guide-car"><b aria-hidden="true">3</b><strong>Retrouver ma voiture</strong><small>Note ton étage et ta place avec « Repère sans GPS ». Ajoute un minuteur si besoin.</small></button></li>
+ </ol>
+ <p class="muted">Utilise ParkLibre à l’arrêt. Les disponibilités peuvent changer avant ton arrivée.</p>
+</dialog>
 <dialog id="filter-sheet" aria-labelledby="filter-title">
  <div class="panel-heading"><h2 id="filter-title">Filtres</h2><button class="icon-button" id="close-filters" aria-label="Fermer">×</button></div>
  <div id="filter-body"></div>
@@ -2589,7 +2612,7 @@ function showView(view,focus = true){
 for(const tab of navigation) tab.addEventListener('click',()=>showView(tab.dataset.view));
 for(const back of document.querySelectorAll('[data-map]')) back.addEventListener('click',()=>showView('map'));
 document.addEventListener('keydown',event=>{
- if(event.key === 'Escape' && !sheet.open && activeView !== 'map') showView('map');
+ if(event.key === 'Escape' && !document.querySelector('dialog[open]') && activeView !== 'map') showView('map');
 });
 
 const carDialog=byId('car-sheet');
@@ -3696,6 +3719,17 @@ byId('compare-button').addEventListener('click',()=>{
 for(const type of ['all','parking','street']) byId(type).addEventListener('click',()=>filter(type));
 for(const fee of ['all','free','confirmed','osm','paid','unknown']) byId('fee-'+fee).addEventListener('click',()=>filterFee(fee));
 byId('gps').addEventListener('click',locate);
+const quickGuide=byId('quick-guide');
+for(const trigger of document.querySelectorAll('[data-guide]')){
+ trigger.onclick=()=>{
+  quickGuide.showModal();
+  quickGuide.scrollTop=0;
+ };
+}
+byId('guide-close').onclick=()=>quickGuide.close();
+byId('guide-search').onclick=()=>{quickGuide.close();showView('search')};
+byId('guide-compare').onclick=()=>{quickGuide.close();byId('compare-button').click()};
+byId('guide-car').onclick=()=>{quickGuide.close();openCar()};
 byId('catalogue-key').onclick=()=>{
  const guide=byId('catalogue-guide');
  guide.showModal();
