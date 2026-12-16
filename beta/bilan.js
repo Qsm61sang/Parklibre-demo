@@ -3,17 +3,25 @@ const input = form.querySelector('input');
 const panel = document.querySelector('section');
 const msg = document.querySelector('#msg');
 const chart = panel.querySelector('article');
+const rows = panel.querySelector('tbody');
+const range = panel.querySelector('#range');
+const periods = [...panel.querySelectorAll('nav button')];
+let days = [];
 let active;
 function lock() {
   active?.abort();
   input.value = '';
+  days = [];
+  range.textContent = '';
+  rows.replaceChildren();
+  panel.querySelector('details').open = false;
   panel.hidden = true;
   panel.querySelector('strong').textContent = '';
   chart.replaceChildren();
   form.hidden = false;
   msg.textContent = '';
 }
-panel.querySelector('button').onclick = lock;
+panel.querySelector('section > button').onclick = lock;
 window.addEventListener('pagehide', lock);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && (!panel.hidden || active)) lock();
@@ -43,10 +51,42 @@ form.onsubmit = async event => {
       return;
     }
     if (!res.ok) throw Error();
-    const {oui,partiel,non} = await res.json();
+    const data = await res.json();
     if (active.signal.aborted) return;
+    days = data.days;
+    showPeriod(30);
+    msg.textContent = '';
+    form.hidden = true;
+    panel.hidden = false;
+  } catch {
+    if (!active.signal.aborted) msg.textContent = 'Lecture impossible. Réessaie dans un instant.';
+  } finally {
+    active = null;
+    form.querySelector('button').disabled = false;
+  }
+};
+
+function showPeriod(length) {
+    const selected = days.slice(-length);
+    const date = d => d.date.slice(5).split('-').reverse().join('/');
+    range.textContent = 'Du '+date(selected[0])+' au '+date(selected.at(-1))+' · UTC';
+    periods.forEach((button,i)=>button.setAttribute('aria-pressed',length === [7,30][i]));
+    chart.replaceChildren();
+    rows.replaceChildren();
+    for (const day of [...selected].reverse()) {
+      const row = rows.insertRow();
+      const label = document.createElement('th');
+      label.scope = 'row';
+      label.textContent = date(day);
+      row.append(label);
+      for (const n of [day.oui, day.partiel, day.non, day.oui+day.partiel+day.non]) {
+        row.insertCell().textContent = n;
+      }
+    }
+    const sum = key => selected.reduce((n,d)=>n+d[key],0);
+    const oui=sum('oui'), partiel=sum('partiel'), non=sum('non');
     const total = oui + partiel + non;
-    panel.querySelector('strong').textContent = total + (total > 1 ? ' votes' : ' vote');
+    panel.querySelector('strong').textContent = total ? total + (total > 1 ? ' votes' : ' vote') : 'Aucun vote';
     for (const [label,n] of [['Oui',oui],['En partie',partiel],['Non',non]]) {
       const row = document.createElement('div');
       const value = document.createElement('b');
@@ -59,13 +99,5 @@ form.onsubmit = async event => {
       bar.setAttribute('aria-label',label);
       chart.append(row,bar);
     }
-    msg.textContent = '';
-    form.hidden = true;
-    panel.hidden = false;
-  } catch {
-    if (!active.signal.aborted) msg.textContent = 'Lecture impossible. Réessaie dans un instant.';
-  } finally {
-    active = null;
-    form.querySelector('button').disabled = false;
-  }
-};
+}
+periods.forEach((button,i)=>button.onclick = ()=>showPeriod([7,30][i]));

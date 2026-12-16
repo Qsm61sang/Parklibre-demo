@@ -7,23 +7,42 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f2f6f5;color:#103632;font:16px/1.5 system-ui}
 main{width:min(94%,480px);margin:7vh auto;padding:clamp(16px,5vw,32px)}
-header,section>div{display:flex;align-items:center;justify-content:space-between}
+header,article>div{display:flex;align-items:center;justify-content:space-between}
 header{color:#006753;font-weight:800}small{font-weight:500}h1{font-size:30px;letter-spacing:-1px;margin-bottom:0}
 form,section{background:white;border-radius:20px;padding:22px;box-shadow:0 6px 26px #1036320d}
 button,input{font:inherit;width:100%;padding:12px;border-radius:12px;border:1px solid #76938f;margin-top:10px}
 button{color:white;background:#006753;font-weight:650;border:none;cursor:pointer}
 button:disabled{opacity:.6}strong{font-size:42px}progress{width:100%;height:13px;accent-color:#008568;margin:6px 0 22px}
 p,footer{color:#48635e}footer{font-size:14px}#msg{color:#952e1a}
+
+article>div{gap:8px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+nav{display:flex;gap:4px;padding:4px;background:#edf4f2;border-radius:14px}
+nav button{margin:0;padding:10px 0;background:transparent;color:#18554c}
+nav [aria-pressed=true]{color:white;background:#006753}
+#range{display:block;color:#48635e;margin:16px 0 0}
+details{border-top:1px solid #dfeae6;padding:14px 0}
+summary{cursor:pointer;font-weight:650}
+table{width:100%;font-size:14px;text-align:right;font-variant-numeric:tabular-nums;border-collapse:collapse}
+th:first-child{text-align:left}td,th{padding:7px 1px;border-bottom:1px solid #edf4f2}
+caption{padding:8px 0;color:#48635e}
+footer{margin-top:16px}strong{line-height:1.2}
+@media(max-width:370px){section,form{padding:14px}table{font-size:13px}}
 </style>
 <main>
 <header>ParkLibre <small>Accès privé</small></header>
 <h1>Avis des visiteurs</h1>
-<p>30 derniers jours · Votes reçus</p>
+<p>Votes reçus sur 7 ou 30 jours</p>
 <form><label>Code privé du tableau de bord<input type="password" required autocomplete="current-password" maxlength="512"></label>
 <button>Voir les résultats</button></form>
 <p role="status" id="msg"></p>
-<section hidden><strong></strong><p>ParkLibre t’a aidé à trouver une place ?</p>
-<article></article><button type="button">Masquer les résultats</button></section>
+<section hidden>
+<nav aria-label="Période"><button aria-pressed="false">7 jours</button><button aria-pressed="true">30 jours</button></nav>
+<small id="range"></small><strong aria-live="polite"></strong><p>ParkLibre t’a aidé à trouver une place ?</p>
+<article></article>
+<details><summary>Évolution par jour</summary>
+<table><caption>Votes par jour · UTC</caption>
+<thead><tr><th>Jour</th><th>Oui</th><th>En partie</th><th>Non</th><th>Total</th></tr></thead><tbody></tbody></table>
+</details><button type="button">Masquer les résultats</button></section>
 <footer>Une personne peut voter plusieurs fois. Les nouveaux votes peuvent prendre un peu de temps à apparaître.</footer>
 </main>
-<script src="/bilan.js"></script></html>
+<script src="/bilan.js?v=2"></script></html>

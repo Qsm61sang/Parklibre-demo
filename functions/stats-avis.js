@@ -18,15 +18,25 @@ export async function onRequest({request, env}) {
   if (diff) return reply(401);
 
   const counts = {oui:0, partiel:0, non:0};
+  const now = Date.now();
+  const days = Array.from({length:30}, (_,i) => ({
+    date:new Date(now-(29-i)*86400000).toISOString().slice(0,10),
+    oui:0, partiel:0, non:0
+  }));
+  const byDate = new Map(days.map(day=>[day.date,day]));
   let cursor;
   try {
     for (let page=0; page<100; page++) {
       const result = await env.AVIS.list({prefix:'avis:', limit:1000, cursor});
       for (const {name} of result.keys) {
-        const match = /^avis:(oui|partiel|non):\d{4}-\d{2}-\d{2}:[a-f0-9-]{36}$/.exec(name);
-        if (match) counts[match[1]]++;
+        const match = /^avis:(oui|partiel|non):(\d{4}-\d{2}-\d{2}):[a-f0-9-]{36}$/.exec(name);
+        if (!match) continue;
+        const day = byDate.get(match[2]);
+        if (!day) continue;
+        day[match[1]]++;
+        counts[match[1]]++;
       }
-      if (result.list_complete) return reply(200, counts);
+      if (result.list_complete) return reply(200, {...counts, days});
       if (!result.cursor || cursor === result.cursor) break;
       cursor = result.cursor;
     }
