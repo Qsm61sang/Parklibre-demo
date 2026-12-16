@@ -1,11 +1,11 @@
-import {scoreEntries,walkMinutes} from './parklibre-live.mjs?v=101avis';
-import {nightSites} from './live-rates.mjs?v=101avis';
+import {measurementTime,scoreEntries,walkMinutes} from './parklibre-live.mjs?v=101clock';
+import {nightSites} from './live-rates.mjs?v=101clock';
 const sites=nightSites();
 const age=t=>{
  const minutes=Math.floor((Date.now()-t)/60000);
  return !Number.isFinite(minutes)||minutes<0?'Heure inconnue':minutes===0?'À l’instant':'Il y a '+minutes+' min';
 };
-import {siteInventory,loadNantes,loadBordeaux,loadRegional,orleansTowns} from './parklibre-live.mjs?v=101avis';
+import {siteInventory,loadNantes,loadBordeaux,loadRegional,orleansTowns} from './parklibre-live.mjs?v=101clock';
 
 
 const date=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',dateStyle:'short',timeStyle:'short'});
@@ -525,7 +525,7 @@ export function attachLive(map,L,base){
    for(const p of result.value){
     const {lat,lon}=p.location||{};
     if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180){partial=true;continue}
-    const time=Date.parse(p.updatedAt);
+    const time=measurementTime(p.updatedAt);
     const previous=records.get(p.id);
     // A malformed or future duplicate must never mask a usable measurement.
     if(previous&&(!validClock({...p,time})||(validClock(previous)&&time<=previous.time)))continue;

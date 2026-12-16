@@ -1,10 +1,21 @@
+// Date.parse can use the phone's timezone and roll February 30 into March.
+export function measurementTime(value) {
+ if(typeof value !== 'string') return NaN;
+ const match = /^(\d{4}-\d{2}-\d{2})[T ]((?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?)(Z|[+-]\d{2}:?\d{2})$/.exec(value);
+ if(!match) return NaN;
+ const [,day,clock,zone] = match;
+ const midnight = Date.parse(day+'T00:00:00Z');
+ if(!Number.isFinite(midnight) || new Date(midnight).toISOString().slice(0,10)!==day) return NaN;
+ return Date.parse(day+'T'+clock+zone);
+}
+
 // Source: Nantes Métropole, ODbL. Relevés de stationnement.
 export function normalize(r, now = Date.now()) {
  if (!r || typeof r !== 'object' || !((typeof r.grp_identifiant === 'string' && r.grp_identifiant.trim() !== '') || Number.isFinite(r.grp_identifiant))) throw new TypeError('Invalid parking identifier');
- const age = typeof r.grp_horodatage === "string" ? now - Date.parse(r.grp_horodatage) : NaN;
+ const age = typeof r.grp_horodatage === "string" ? now - measurementTime(r.grp_horodatage) : NaN;
  const fresh = Number.isFinite(age) && age >= 0 && age <= 900000;
  const n = r.grp_disponible, capacity = r.grp_exploitation;
- const valid = Number.isInteger(n) && Number.isInteger(capacity) && n >= 0 && capacity > 0 && n <= capacity;
+ const valid = Number.isSafeInteger(n) && Number.isSafeInteger(capacity) && n >= 0 && capacity > 0 && n <= capacity;
  let status = 'unknown';
  if (fresh) {
   if (r.grp_statut === 0 && r.places_disponibles === 'Pas de comptage') status = 'uncounted';
@@ -13,10 +24,10 @@ export function normalize(r, now = Date.now()) {
   else if (r.grp_statut === 5 && valid) {
    const threshold = r.grp_complet ?? 0;
    if (n === 0) status = "full";
-   else if (Number.isInteger(threshold) && threshold >= 0 && threshold <= capacity) status = n <= threshold ? "threshold" : "available";
+   else if (Number.isSafeInteger(threshold) && threshold >= 0 && threshold <= capacity) status = n <= threshold ? "threshold" : "available";
   }
  }
- return {id:String(r.grp_identifiant),address:r.adresse,name:r.grp_nom, status, free:['available','full'].includes(status)?n:null, capacity, updatedAt:r.grp_horodatage, location:r.location, source:'Nantes Métropole',license:'ODbL'};
+ return {id:String(r.grp_identifiant),address:r.adresse,name:r.grp_nom, status, free:['available','full'].includes(status)?n:null, capacity:valid?capacity:null, updatedAt:Number.isFinite(age)?r.grp_horodatage:null, location:r.location, source:'Nantes Métropole',license:'ODbL'};
 }
 export async function loadNantes(fetcher = fetch) {
  const datasets=['244400404_parkings-publics-nantes-disponibilites','244400404_parcs-relais-nantes-metropole-disponibilites'];
@@ -32,15 +43,15 @@ export async function loadNantes(fetcher = fetch) {
 // Bordeaux Métropole, Licence Ouverte. mdate is the record modification time.
 export function normalizeBordeaux(r,now=Date.now()){
  const {gid,nom,libres:n,total,connecte,etat,mdate,geo_point_2d}=r;
- const age=typeof mdate==='string'?now-Date.parse(mdate):NaN;
- const valid=Number.isInteger(n)&&Number.isInteger(total)&&total>0&&n>=0&&n<=total;
+ const age=typeof mdate==='string'?now-measurementTime(mdate):NaN;
+ const valid=Number.isSafeInteger(n)&&Number.isSafeInteger(total)&&total>0&&n>=0&&n<=total;
  let status='unknown';
  if(connecte===1&&age>=0&&age<=900000){
   if(etat==='FERME')status='closed';
   else if(valid&&etat==='LIBRE'&&n>0)status='available';
   else if(valid&&etat==='COMPLET'&&n===0)status='full';
  }
- return {id:'bordeaux:'+gid,capacity:valid&&connecte===1?total:null,address:r.adresse,operatorUrl:r.url,name:nom,location:geo_point_2d,updatedAt:mdate,status,
+ return {id:'bordeaux:'+gid,capacity:valid&&connecte===1?total:null,address:r.adresse,operatorUrl:r.url,name:nom,location:geo_point_2d,updatedAt:Number.isFinite(age)?mdate:null,status,
   free:['available','full'].includes(status)?n:null};
 }
 export function loadBordeaux(fetcher=fetch){
@@ -563,7 +574,7 @@ export function normalizeRegional(city,r,now=Date.now(),processed=NaN){
   closed=r.etat_descriptif==='Fermé';
  }else return null;
  if(typeof id!=='string'||!id.trim()||typeof name!=='string'||!name.trim())return null;
- const t=typeof updatedAt==='string'&&/(Z|[+-]\d\d:\d\d)$/.test(updatedAt)?Date.parse(updatedAt):NaN;
+ const t=measurementTime(updatedAt);
  if((city==='Lille'||city==='Strasbourg')&&Number.isFinite(processed)&&t>processed)inconsistent=true;
  const fresh=!inconsistent&&t<=now&&now-t<=900000;
  const valid=Number.isSafeInteger(capacity)&&capacity>0&&Number.isSafeInteger(n)&&n>=0&&n<=capacity;
