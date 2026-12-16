@@ -753,3 +753,22 @@ export function scoreEntries(entries,usePrice,preferWalking=false){
   }
  }
 }
+
+// Compare only like-for-like measurements from the current filtered list.
+export function liveDifferences(entry, first) {
+ if(!first || first===entry || [entry,first].some(x=>x.p.status!=='available'))return [];
+ const parts=[];
+ if([entry.price,first.price].every(n=>Number.isFinite(n)&&n>=0)){
+  const cents=Math.round(entry.price*100)-Math.round(first.price*100);
+  if(cents)parts.push((Math.abs(cents)/100).toLocaleString('fr-FR',{style:'currency',currency:'EUR'})+(cents<0?' de moins':' de plus'));
+ }
+ if(Boolean(entry.route)===Boolean(first.route)){
+  const meters=Math.round((entry.route?.distance??entry.d)-(first.route?.distance??first.d));
+  if(Number.isFinite(meters)&&meters)parts.push(Math.abs(meters)+' m '+(meters<0?'plus près':'plus loin')+(entry.route?' à pied':' à vol d’oiseau'));
+ }
+ const delta=entry.p.free-first.p.free;
+ if(delta&&[entry.p.free,first.p.free].every(n=>Number.isSafeInteger(n)&&n>0)){
+  parts.push(Math.abs(delta)+(Math.abs(delta)===1?' place':' places')+(delta>0?' de plus':' de moins'));
+ }
+ return parts;
+}

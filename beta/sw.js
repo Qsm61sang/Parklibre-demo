@@ -2,10 +2,10 @@
 
 const scope = new URL(self.registration.scope);
 const cachePrefix = 'parklibre-shell:'+scope.pathname+':';
-const cacheName = cachePrefix+'v101-clock-1';
+const cacheName = cachePrefix+'v101-compare-1';
 const shell = [
  './','./index.html','./favicon.ico','./app.webmanifest','./park-180.png','./park-192.png','./park-512.png','./park-mask.png','./data-policy.js','./parking-model.js','./static-data.js','./offline-map.js',
- './live-rates.mjs?v=101clock','./parklibre-live.mjs?v=101clock','./parklibre-live-map.mjs?v=101clock','./parklibre-live-start.mjs?v=101clock',
+ './live-rates.mjs?v=101compare','./parklibre-live.mjs?v=101compare','./parklibre-live-map.mjs?v=101compare','./parklibre-live-start.mjs?v=101compare',
  './data/angers-osm.json','./data/regions/angers.json','./sources.html','./vendor/leaflet.js','./vendor/leaflet.css','./vendor/leaflet.markercluster.js',
  './vendor/MarkerCluster.css','./vendor/MarkerCluster.Default.css',
  './vendor/images/layers.png','./vendor/images/layers-2x.png','./vendor/images/marker-icon.png',
@@ -36,10 +36,10 @@ async function offlineDocument(cache){
   html=html.replace(type+"-src 'self'",type+"-src 'self' '"+hash+"'")
    .replace(tag,()=>'<'+type+'>'+code+'</'+type+'>');
  }
- const liveTag='<script type="module" src="./parklibre-live-start.mjs?v=101clock"></script>';
+ const liveTag='<script type="module" src="./parklibre-live-start.mjs?v=101compare"></script>';
  if(!html.includes(liveTag)) throw new Error('Entrée Live absente');
  const liveParts=[];
- for(const file of ['./live-rates.mjs?v=101clock','./parklibre-live.mjs?v=101clock','./parklibre-live-map.mjs?v=101clock','./parklibre-live-start.mjs?v=101clock']){
+ for(const file of ['./live-rates.mjs?v=101compare','./parklibre-live.mjs?v=101compare','./parklibre-live-map.mjs?v=101compare','./parklibre-live-start.mjs?v=101compare']){
   const asset=await cache.match(new URL(file,scope));
   if(!asset) throw new Error('Module Live absent');
   liveParts.push((await asset.text()).replace(/^import .*;\r?\n/gm,'').replace(/^export (?=(async )?function )/gm,''));

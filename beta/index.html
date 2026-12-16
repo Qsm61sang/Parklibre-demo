@@ -256,6 +256,7 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
 .live-card a{display:grid;place-items:center;min-height:44px;padding:5px 9px;border-radius:12px;background:#35dc9b;color:#082524;text-decoration:none;font-size:13px;font-weight:700;white-space:nowrap}
 #live-list{grid-template-columns:minmax(0,1fr);max-height:43dvh}
 #live-list small{font-size:13px;line-height:1.4;font-weight:500}
+#live-list .live-difference{margin-top:6px;padding:6px 8px;border-left:3px solid currentColor;background:rgba(127,160,181,.14);border-radius:4px}
 #live-sheet{padding:16px 16px max(16px,env(safe-area-inset-bottom));overflow:auto;overscroll-behavior:contain}
 #live-sheet header{display:flex;align-items:center;justify-content:space-between;background:none;padding:0;border:0}
 #live-sheet h2{font-size:1.15rem;overflow-wrap:anywhere;margin:0}
@@ -3504,6 +3505,6 @@ if('serviceWorker' in navigator && !loadedFromOfflineShell){
 }
 
 </script>
-<script type="module" src="./parklibre-live-start.mjs?v=101clock"></script>
+<script type="module" src="./parklibre-live-start.mjs?v=101compare"></script>
 </body>
 </html>

@@ -1,0 +1,12 @@
+import {liveDifferences as compare} from '../beta/parklibre-live.mjs';
+import assert from 'node:assert/strict';
+const top={price:3.1,d:210,p:{free:4,status:'available'}};
+const other={price:2.9,d:310,p:{free:5,status:'available'}};
+const diff=compare(other,top);
+assert.match(diff[0],/0,20.*€ de moins/);
+assert.deepEqual(diff.slice(1),['100 m plus loin à vol d’oiseau','1 place de plus']);
+assert.deepEqual(compare({...top,price:null},top),[]);
+assert.deepEqual(compare(other,undefined),[]);
+assert.deepEqual(compare({...other,p:{status:'full',free:0}},top),[]);
+assert.deepEqual(compare({...top,route:{distance:400}},top),[]);
+assert.deepEqual(compare({...top,route:{distance:400}},{...top,route:{distance:500}}),['100 m plus près à pied']);

@@ -1,11 +1,11 @@
-import {measurementTime,scoreEntries,walkMinutes} from './parklibre-live.mjs?v=101clock';
-import {nightSites} from './live-rates.mjs?v=101clock';
+import {liveDifferences,measurementTime,scoreEntries,walkMinutes} from './parklibre-live.mjs?v=101compare';
+import {nightSites} from './live-rates.mjs?v=101compare';
 const sites=nightSites();
 const age=t=>{
  const minutes=Math.floor((Date.now()-t)/60000);
  return !Number.isFinite(minutes)||minutes<0?'Heure inconnue':minutes===0?'À l’instant':'Il y a '+minutes+' min';
 };
-import {siteInventory,loadNantes,loadBordeaux,loadRegional,orleansTowns} from './parklibre-live.mjs?v=101clock';
+import {siteInventory,loadNantes,loadBordeaux,loadRegional,orleansTowns} from './parklibre-live.mjs?v=101compare';
 
 
 const date=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',dateStyle:'short',timeStyle:'short'});
@@ -406,7 +406,8 @@ export function attachLive(map,L,base){
   get('live-method').textContent=(partial&&rows.length?'Flux partiel. ':'')+note+coverage+period+(compromise?' Fraîcheur comptée une fois par rang (moins de 5 min, 5 à moins de 10 min, 10 à 15 min).':'')+' '+(byFoot?basis:originLabel()+' '+assumption)+' Hors filtres classiques.';
   const closest=Math.min(...available.map(range)),most=Math.max(...available.map(a=>a.p.free));
   const priced=available.filter(a=>a.price!==null),lowest=Math.min(...priced.map(a=>a.price));
-  const items=entries.map(({p,d,price,route},i)=>{
+  const items=entries.map((entry,i)=>{
+   const {p,d,price,route}=entry;
    const choice=i===0&&first.p.status==='available'&&(mode!=='price'||price!==null);
    const card=element('div','');card.className='live-card';
    const button=element('button','');
@@ -425,6 +426,12 @@ export function attachLive(map,L,base){
    button.append(p.name,element(p.status==='available'?'em':'span',(p.status==='available'?'':' · ')+label(p)),
     element('small',(route?walkLabel(route):displayDistance(d)+' · '+walk(d))+(city.value==='Rennes Citédia'?' · Lot publié · ':' · ')+(afterPublication(p)?'Heure incohérente':age(p.time))),
     element('small',(operator(p)||isBassins(p))&&Date.now()>=priceCutoff()?expiryNotice:operator(p)?'Tarifs METPARK sur la fiche':isBassins(p)?'Grille EFFIA sur la fiche':price===null?'Tarif non vérifié':euros.format(price)+' · nuit Naolib'));
+   const differences=liveDifferences(entry,winner);
+   if(differences.length){
+    const comparison=element('small','Par rapport au premier choix · '+differences.join(' · '));
+    comparison.className='live-difference';
+    button.append(comparison);
+   }
    button.onclick=()=>locate(p);
    card.append(button);
    if(p.status==='available'){
