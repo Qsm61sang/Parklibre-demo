@@ -2,7 +2,7 @@
 <html lang="fr" data-packed="true">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-n4BJmOgGZte7Wx/u9NrwUZEhMDgd4Pm3+L6STJDCEmVEvxSwRuNbqrrgRvLWx/Xp'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-YOt10qDKl+JENaPIiQCkvP2HICqPS0Y1XmczuzXkFB1cJLjxPD2bxttKgG5vdlXc'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-UPnvIFjx1v1cvh/R2hV1rCoWsnjH+F9NNE63u0bdExaVS/SogNcij0/hwYBL7kJk'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-YOt10qDKl+JENaPIiQCkvP2HICqPS0Y1XmczuzXkFB1cJLjxPD2bxttKgG5vdlXc'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -462,7 +462,7 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
  </div>
  <section class="view-panel" id="search-panel" aria-labelledby="search-title" hidden>
   <div class="panel-heading"><h2 id="search-title">Recherche</h2><button class="icon-button" data-map aria-label="Retour à la carte">×</button></div>
-  <div id="search-modes" role="group" aria-label="Type de recherche"><button id="find-address" aria-pressed="true">Adresse</button><button id="find-parking" aria-pressed="false">Parking</button></div>
+  <div id="search-modes" role="group" aria-label="Type de recherche"><button id="find-address" aria-pressed="true">Adresse</button><button id="find-place" aria-pressed="false">Lieu</button><button id="find-parking" aria-pressed="false">Parking</button></div>
   <form id="search"  role="search">
    <input id="address" type="search" enterkeyhint="search" aria-label="Ville ou adresse" placeholder="Ville ou adresse" autocomplete="off" required>
    <button class="primary" type="submit">Rechercher</button>
@@ -500,7 +500,7 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
    <p role="status" id="feedback-status" class="status-line"></p>
   </details>
   <h3>Confidentialité</h3>
-  <p class="muted">Pour suggérer des adresses, ParkLibre envoie la saisie à l’IGN après une pause dès trois caractères, ou à la validation. Effacer l’historique conserve la destination active et les suggestions temporaires de cet onglet. Les favoris restent dans ce navigateur. L’historique est désactivé par défaut et peut être activé ici. La position GPS précise reste en mémoire pendant la session, sauf enregistrement volontaire dans Ma voiture. Efface ce point séparément dans Ma voiture. Oublier le GPS conserve les secteurs consultés. Les fournisseurs de cartes et Overpass peuvent déduire la zone affichée. Le chargement de la carte utilise un secteur arrondi. Les copies de secteurs et le plan IGN sont utilisables 24 h. ParkLibre retire les copies expirées à la lecture. Les fichiers publics de récupération peuvent rester plus longtemps et indiquer les zones consultées. ParkLibre en conserve jusqu’à 160 après nettoyage.</p>
+  <p class="muted">Pour suggérer des adresses et des lieux, ParkLibre envoie la saisie à l’IGN après une pause dès trois caractères, ou à la validation. Effacer l’historique conserve la destination active et les suggestions temporaires de cet onglet. Les favoris restent dans ce navigateur. L’historique est désactivé par défaut et peut être activé ici. La position GPS précise reste en mémoire pendant la session, sauf enregistrement volontaire dans Ma voiture. Efface ce point séparément dans Ma voiture. Oublier le GPS conserve les secteurs consultés. Les fournisseurs de cartes et Overpass peuvent déduire la zone affichée. Le chargement de la carte utilise un secteur arrondi. Les copies de secteurs et le plan IGN sont utilisables 24 h. ParkLibre retire les copies expirées à la lecture. Les fichiers publics de récupération peuvent rester plus longtemps et indiquer les zones consultées. ParkLibre en conserve jusqu’à 160 après nettoyage.</p>
   <label><input id="remember-history" type="checkbox"> Enregistrer mes prochaines recherches</label>
   <div class="results"><button id="clear-history">Effacer l’historique</button><button id="forget-gps">Oublier ma position GPS</button></div>
   <p class="status-line" id="settingsStatus" role="status"></p>
@@ -2867,9 +2867,10 @@ function selectAddress(item){
 
 async function searchAddress(query,selectFirst,generation){
  const results = byId('suggestions');
- const key = query.toLowerCase();
+ const places=placeSearch;
+ const key = (places?'poi:':'adresse:')+query.toLowerCase();
  results.replaceChildren();
- announce('searchStatus','Recherche d’adresses…',true);
+ announce('searchStatus',places?'Recherche de lieux…':'Recherche d’adresses…',true);
  const controller = new AbortController();
  searchAbort = controller;
  const timeout = setTimeout(()=>controller.abort(),9000);
@@ -2888,10 +2889,22 @@ async function searchAddress(query,selectFirst,generation){
    };
    const lookup = async(type)=>{
     const params = new URLSearchParams({q:query,limit:'5'});
+    if(places) params.set('index','poi');
     if(type) params.set('type',type);
     const data = await fetchJSON('https://data.geopf.fr/geocodage/search?'+params,controller.signal,4000);
     return (data.features || []).flatMap(feature=>{
-     const coords = feature.geometry?.coordinates;
+     const coords = feature?.geometry?.coordinates;
+     if(places){
+      if(feature?.geometry?.type!=='Point'||!Array.isArray(coords)||coords.length<2||
+       !coords.slice(0,2).every(Number.isFinite)||Math.abs(coords[0])>180||Math.abs(coords[1])>90)return [];
+      const props=feature.properties||{};
+      const text=value=>[value].flat().find(v=>typeof v==='string'&&v.trim())?.trim()||'';
+      const name=text(props.toponym)||text(props.name);
+      if(!name)return [];
+      const town=text(props.city);
+      const label=town&&normalized(name)!==normalized(town)?name+' · '+town:name;
+      return [{coords:[coords[1],coords[0]],label,type:'poi',category:text(props.category),department:text(props.depcode)}];
+     }
      const {label,type,city,name,postcode} = feature.properties || {};
      return Array.isArray(coords) && coords.length>=2 && coords.slice(0,2).every(Number.isFinite) &&
        Math.abs(coords[0])<=180 && Math.abs(coords[1])<=90 && typeof label==='string' && label.trim()
@@ -2899,7 +2912,7 @@ async function searchAddress(query,selectFirst,generation){
     });
    };
    entries = await lookup();
-   if(!looksLikeAddress && !entries.some(entry=>priority(entry)===2)){
+   if(!places && !looksLikeAddress && !entries.some(entry=>priority(entry)===2)){
     const towns = await lookup('municipality').catch(()=>[]);
     entries = [...towns.filter(entry=>priority(entry)>0),...entries];
    }
@@ -2912,10 +2925,10 @@ async function searchAddress(query,selectFirst,generation){
   if(generation !== searchGeneration) return;
   results.replaceChildren();
   if(!entries.length){
-   announce('searchStatus','Adresse introuvable. Essaie une ville ou une adresse plus précise.');
+   announce('searchStatus',places?'Lieu introuvable. Ajoute la ville ou essaie l’onglet Adresse.':'Adresse introuvable. Essaie une ville ou une adresse plus précise.');
    return;
   }
-  if(selectFirst){
+  if(selectFirst && entries.length===1){
    selectAddress(entries[0]);
    return;
   }
@@ -2923,11 +2936,12 @@ async function searchAddress(query,selectFirst,generation){
    const suggestion=button(entry.label,()=>selectAddress(entry));
    const hint=document.createElement('small');
    const type=({municipality:'Commune',street:'Rue',housenumber:'Adresse',locality:'Lieu-dit'})[entry.type]||'Adresse';
-   hint.textContent=[type,entry.postcode&&!entry.label.includes(entry.postcode)&&entry.postcode].filter(Boolean).join(' · ');
+   hint.textContent=places?[entry.category||'Lieu',entry.department&&'Dép. '+entry.department].filter(Boolean).join(' · '):[type,entry.postcode&&!entry.label.includes(entry.postcode)&&entry.postcode].filter(Boolean).join(' · ');
    suggestion.append(hint);
    results.append(suggestion);
   }
-  announce('searchStatus',entries.length === 1 ? '1 suggestion.' : entries.length+' suggestions.');
+  announce('searchStatus',entries.length === 1 ? '1 suggestion.' : entries.length+' résultats. Choisis ta destination.');
+  if(selectFirst)results.querySelector('button')?.focus();
  }catch(error){
   if(generation === searchGeneration) announce('searchStatus','Géoplateforme IGN indisponible ('+failureReason(error)+').');
  }finally{
@@ -2935,7 +2949,7 @@ async function searchAddress(query,selectFirst,generation){
  }
 }
 
-let parkingSearch=false;
+let parkingSearch=false,placeSearch=false;
 function localSuggestions(){
  const results=byId('suggestions');
  results.replaceChildren();
@@ -2955,22 +2969,25 @@ function localSuggestions(){
   pick.append(hint);results.append(routeChoice(item,pick));
  }
 }
-function searchMode(local){
- if(local===parkingSearch)return;
+function searchMode(local,places=false){
+ if(local===parkingSearch&&places===placeSearch)return;
+ placeSearch=places;
+ byId('find-place').setAttribute('aria-pressed',String(places));
  cancelSearch();
  parkingSearch=local;
- byId('find-address').setAttribute('aria-pressed',String(!local));
+ byId('find-address').setAttribute('aria-pressed',String(!local&&!places));
  byId('find-parking').setAttribute('aria-pressed',String(local));
  address.value='';
- address.placeholder=local?'Nom du parking':'Ville ou adresse';
+ address.placeholder=local?'Nom du parking':places?'Gare, musée, hôpital…':'Ville ou adresse';
  address.setAttribute('aria-label',address.placeholder);
- byId('suggestions').setAttribute('aria-label',local?'Parkings de la zone':'Suggestions d’adresse');
+ byId('suggestions').setAttribute('aria-label',local?'Parkings de la zone':places?'Suggestions de lieux':'Suggestions d’adresse');
  byId('suggestions').replaceChildren();
  byId('history').hidden=byId('history').previousElementSibling.hidden=local;
- announce('searchStatus','');
+ announce('searchStatus',places?'Indique le nom du lieu et sa ville.':'');
  if(local)localSuggestions();
  address.focus();
 }
+byId('find-place').onclick=()=>searchMode(false,true);
 byId('find-parking').onclick=()=>searchMode(true);
 byId('find-address').onclick=()=>searchMode(false);
 address.addEventListener('keydown',e=>{
