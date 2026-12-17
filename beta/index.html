@@ -2,7 +2,7 @@
 <html lang="fr" data-packed="true">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-70Y3iyUjZ7IOz6cLQ/+IDuPwP7dDAoIzuZx8u+Wm1VO2ocv4fV5pnhLHtByw/Q6q'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-lvkpY8UL3CNvrTKSp4JRrWK69mOeWJe6c7aY/qR1rLNwwKRBYDC+OuGx2tP4Z+kA'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-TojEAYWzab1EQY7BOm8fuoY8rPr3zQkL91aO9csEeqGRFY73+8aIZIMxKQPTZuLz'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-Plwf0MXEyPovwkTrvjoMUKvLQLT2n64+JQbMG7FRslF1tT1/wVQ0KbmJthORH4Oz'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -480,6 +480,17 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
 #start-here .icon-button{width:44px;font-size:20px}
 body:has(.live-on,.view-panel:not([hidden])) #start-here{display:none}
 @media(max-height:500px){#start-here{display:none}}
+#active-place{grid-column:1/-1;min-width:0;width:100%;max-width:640px;margin:auto;display:flex;align-items:center;gap:6px}
+#active-place button{min-height:44px;padding:6px 10px}
+#place-center{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+#place-star,#place-clear{width:44px;font-size:21px}
+#place-star{color:var(--green)}
+#place-star[aria-pressed=true]{color:var(--bg);background:var(--green)}
+#active-place:not([hidden])+#start-here,body:has(.view-panel:not([hidden])) #active-place{display:none}
+#saved-places .favorite-row button:first-child{color:var(--green)}
+#saved-places button,#place-shortcuts button{min-height:44px}
+#saved-places .favorite-row{min-width:0}
+#places-message:empty{display:none}
 </style>
 </head>
 <body>
@@ -505,6 +516,11 @@ body:has(.live-on,.view-panel:not([hidden])) #start-here{display:none}
  <div class="actions">
   <button id="open-filters" aria-haspopup="dialog">Filtres</button>
   <button class="primary" id="compare-button" type="button">Comparer</button>
+ </div>
+ <div id="active-place" role="group" aria-label="Destination active" hidden>
+  <button id="place-center"></button>
+  <button id="place-star" aria-pressed="false" aria-label="Ajouter la destination aux favoris">☆</button>
+  <button id="place-clear" aria-label="Effacer la destination active">×</button>
  </div>
  <div id="start-here" role="group" aria-label="Trouver un parking" hidden>
   <button id="start-gps" aria-label="Chercher autour de moi avec le GPS">Autour de moi</button>
@@ -547,12 +563,17 @@ body:has(.live-on,.view-panel:not([hidden])) #start-here{display:none}
   </form>
   <p class="status-line" id="searchStatus" role="status"></p>
   <div id="suggestions" class="results" role="group" aria-label="Suggestions d’adresse"></div>
+  <div id="place-shortcuts" hidden><h3>Destinations favorites</h3><div class="results"></div></div>
   <h3>Historique des recherches</h3>
   <div id="history" class="results"></div>
  </section>
  <section class="view-panel" id="favorites-panel" aria-labelledby="favorites-title" hidden>
   <div class="panel-heading"><h2 id="favorites-title" tabindex="-1">Favoris</h2><button class="icon-button" data-map aria-label="Retour à la carte">×</button></div>
-  <button id="refresh-favorites" type="button">Actualiser les favoris</button>
+  <h3>Destinations</h3>
+  <div id="saved-places" class="results"></div>
+  <p id="places-message" class="status-line" role="status"></p>
+  <h3>Parkings</h3>
+  <button id="refresh-favorites" type="button">Actualiser les parkings</button>
   <p id="favoritesStatus" class="status-line" role="status"></p>
   <div id="favorites" class="results"></div>
  </section>
@@ -580,7 +601,7 @@ body:has(.live-on,.view-panel:not([hidden])) #start-here{display:none}
    <p role="status" id="feedback-status" class="status-line"></p>
   </details>
   <h3>Confidentialité</h3>
-  <p class="muted">Pour suggérer des adresses et des lieux, ParkLibre envoie la saisie à l’IGN après une pause dès trois caractères, ou à la validation. Effacer l’historique conserve la destination active et les suggestions temporaires de cet onglet. Les favoris restent dans ce navigateur. L’historique est désactivé par défaut et peut être activé ici. La position GPS précise reste en mémoire pendant la session, sauf enregistrement volontaire dans Ma voiture. Efface ce point séparément dans Ma voiture. Oublier le GPS conserve les secteurs consultés. Les fournisseurs de cartes et Overpass peuvent déduire la zone affichée. Le chargement de la carte utilise un secteur arrondi. Les copies de secteurs et le plan IGN sont utilisables 24 h. ParkLibre retire les copies expirées à la lecture. Les fichiers publics de récupération peuvent rester plus longtemps et indiquer les zones consultées. ParkLibre en conserve jusqu’à 160 après nettoyage.</p>
+  <p class="muted">Pour suggérer des adresses et des lieux, ParkLibre envoie la saisie à l’IGN après une pause dès trois caractères, ou à la validation. Effacer l’historique conserve la destination active et les suggestions temporaires de cet onglet. Les favoris restent dans ce navigateur. Seul un appui sur l’étoile enregistre le nom et les coordonnées d’une destination dans les favoris. Tu peux la retirer dans Favoris. L’historique est désactivé par défaut et peut être activé ici. La position GPS précise reste en mémoire pendant la session, sauf enregistrement volontaire dans Ma voiture. Efface ce point séparément dans Ma voiture. Oublier le GPS conserve les secteurs consultés. Les fournisseurs de cartes et Overpass peuvent déduire la zone affichée. Le chargement de la carte utilise un secteur arrondi. Les copies de secteurs et le plan IGN sont utilisables 24 h. ParkLibre retire les copies expirées à la lecture. Les fichiers publics de récupération peuvent rester plus longtemps et indiquer les zones consultées. ParkLibre en conserve jusqu’à 160 après nettoyage.</p>
   <label><input id="remember-history" type="checkbox"> Enregistrer mes prochaines recherches</label>
   <div class="results"><button id="clear-history">Effacer l’historique</button><button id="forget-gps">Oublier ma position GPS</button></div>
   <p class="status-line" id="settingsStatus" role="status"></p>
@@ -990,7 +1011,7 @@ const sheet = byId('parking-sheet');
 let selectedParking;
 let gpsCoords, gpsAccuracy;
 let gpsRequest = 0;
-const storageKeys = {favorites:'parklibre.beta.favorites',history:'parklibre.beta.history'};
+const storageKeys = {places:'parklibre.beta.places',favorites:'parklibre.beta.favorites',history:'parklibre.beta.history'};
 
 function readLocal(key){
  try{
@@ -1002,6 +1023,11 @@ function readLocal(key){
  }
 }
 
+function readPlaces(){
+ return readLocal('places').filter(p=>typeof p.label==='string'&&p.label.trim()&&
+  Math.abs(p.coords[0])<=90&&Math.abs(p.coords[1])<=180);
+}
+let savedPlaces=readPlaces();
 let favorites = readLocal('favorites');
 let historyItems = readLocal('history');
 const rememberHistory=byId('remember-history');
@@ -1015,6 +1041,10 @@ rememberHistory.addEventListener('change',()=>{
 });
 window.addEventListener('storage',event=>{
  if(event.key===preferenceKey || event.key===null) rememberHistory.checked=event.newValue==='true';
+ if(event.key===storageKeys.places||event.key===null){
+  savedPlaces=readPlaces();
+  renderPlaces();
+ }
  if(event.key===storageKeys.favorites || event.key===null){
   favorites=readLocal('favorites');
   renderFavorites();
@@ -1056,6 +1086,7 @@ function routeOrigin(fallback){
 }
 function resetDestination(){
  destination=undefined;
+ byId('active-place').hidden=true;
  clearWalkOrders();
  byId("destination-picks").replaceChildren();
  byId("live-picks").replaceChildren();
@@ -2705,12 +2736,13 @@ function showView(view,focus = true){
   else tab.removeAttribute('aria-current');
  }
  if(view === 'settings') announce('roads-status',roadDescription(readRoads()));
- if(view === 'favorites') renderFavorites();
+ if(view === 'favorites'){announce('places-message','');renderPlaces();renderFavorites()}
  if(view === 'search'){
   searchMode(false);
   byId('suggestions').replaceChildren();
   announce('searchStatus','');
   renderHistory();
+  showPlaceShortcuts();
  }
  if(focus){
   const target = view === 'search' ? byId('address') :
@@ -2993,7 +3025,7 @@ byId('car-form').onsubmit=e=>{
  byId('car-status').textContent=carSession?'Stockage indisponible · session uniquement.':parked.coords?'Position enregistrée.':'Repère enregistré sans GPS.';
 };
 byId('car-delete').onclick=()=>{
- if(!carSession)try{localStorage.removeItem(carKey)}catch{byId('car-status').textContent='Suppression impossible. Vérifie le stockage du navigateur.';return}
+ if(!carSession)try{localStorage.removeItem(carKey)}catch{byId('car-status').textContent='Retrait limité à cet onglet. Une copie peut rester dans le navigateur.';return}
  parked=undefined;carSession=false;clearCandidate();displayCar();
  byId('car-status').textContent='Stationnement et minuteur effacés.';
 };
@@ -3012,6 +3044,62 @@ window.addEventListener('storage',e=>{
  if(e.key===carKey||e.key===null){parked=readCar();carSession=false;clearCandidate();displayCar()}
 });
 
+function samePlace(a,b){
+ return a.coords[0]===b.coords[0]&&a.coords[1]===b.coords[1];
+}
+function togglePlace(item){
+ const remove=savedPlaces.some(p=>samePlace(p,item));
+ const next=remove?savedPlaces.filter(p=>!samePlace(p,item)):[{label:item.label,coords:item.coords.slice()},...savedPlaces];
+ const saved=writeLocal('places',next);
+ savedPlaces=next;
+ renderPlaces();
+ const message=saved?(remove?'Destination retirée des favoris.':'Destination ajoutée aux favoris.'):
+  remove?'Retrait limité à cet onglet. Une copie peut rester dans le navigateur.':'Stockage indisponible. Favori valable dans cet onglet uniquement.';
+ announce(activeView==='favorites'?'places-message':'gpsStatus',message);
+}
+function showPlaceShortcuts(){
+ const panel=byId('place-shortcuts');
+ const list=panel.querySelector('.results');
+ const query=address.value===destination?.label?"":normalized(address.value);
+ const matches=savedPlaces.filter(p=>normalized(p.label).includes(query)).slice(0,4);
+ panel.hidden=parkingSearch||!matches.length;
+ list.replaceChildren(...matches.map(p=>button('★ '+p.label,()=>selectAddress(p))));
+}
+function renderPlaces(){
+ byId('active-place').hidden=!destination;
+ if(destination){
+  const center=byId('place-center'),star=byId('place-star');
+  center.textContent=destination.label;
+  center.setAttribute('aria-label','Recentrer sur '+destination.label);
+  const saved=savedPlaces.some(p=>samePlace(p,destination));
+  star.textContent=saved?'★':'☆';
+  star.setAttribute('aria-pressed',String(saved));
+  star.setAttribute('aria-label',saved?'Retirer la destination des favoris':'Ajouter la destination aux favoris');
+ }
+ const list=byId('saved-places');
+ list.replaceChildren();
+ if(!savedPlaces.length)list.append('Choisis une destination dans Recherche, puis touche ☆ sur la carte.');
+ for(const item of savedPlaces){
+  const row=document.createElement('div');
+  row.className='favorite-row';
+  const remove=button('Retirer',()=>{
+   togglePlace(item);
+   (list.querySelector('button')||byId('favorites-title')).focus();
+  });
+  remove.setAttribute('aria-label','Retirer '+item.label+' des destinations favorites');
+  row.append(button(item.label,()=>selectAddress(item)),remove);
+  list.append(row);
+ }
+ showPlaceShortcuts();
+}
+byId('place-star').onclick=()=>{if(destination)togglePlace(destination)};
+byId('place-center').onclick=()=>{if(destination)focusDestination(destination.coords)};
+byId('place-clear').onclick=()=>{
+ resetDestination();
+ announce('gpsStatus','Destination effacée.');
+ window.dispatchEvent(new Event('parking-origin'));
+ byId('compare-button').focus();
+};
 function renderFavorites(message = ''){
  const list = byId('favorites');
  list.replaceChildren();
@@ -3103,7 +3191,7 @@ byId('clear-history').addEventListener('click',()=>{
 
 const shortcuts=byId('start-here');
 const startKey='parklibre.beta.shortcutsDismissed';
-try{shortcuts.hidden=localStorage.getItem(startKey)==='1'||Boolean(historyItems.length||favorites.length)}catch{shortcuts.hidden=false}
+try{shortcuts.hidden=localStorage.getItem(startKey)==='1'||Boolean(historyItems.length||favorites.length||savedPlaces.length)}catch{shortcuts.hidden=false}
 function cancelLocation(){
  gpsRequest++;
  byId('gps').disabled=byId('start-gps').disabled=false;
@@ -3246,6 +3334,7 @@ function selectAddress(item){
  showView('map',false);
  clearWalkOrders();
  destination={coords:item.coords.slice(),label:item.label};
+ renderPlaces();
  byId('destination-clear').hidden=false;
  byId('destination-picks').replaceChildren();
  byId('destination-picks').parentNode.scrollTop=0;
@@ -3411,6 +3500,7 @@ function searchMode(local,places=false){
  byId('suggestions').replaceChildren();
  byId('history').hidden=byId('history').previousElementSibling.hidden=local;
  announce('searchStatus',places?'Indique le nom du lieu et sa ville.':'');
+ showPlaceShortcuts();
  if(local)localSuggestions();
  address.focus();
 }
@@ -3432,6 +3522,7 @@ byId('suggestions').addEventListener('keydown',e=>{
  if(i>=0)(e.key==='ArrowUp'?buttons[i-1]||address:buttons[i+1]||node).focus();
 });
 address.addEventListener('input',()=>{
+ showPlaceShortcuts();
  if(parkingSearch)return localSuggestions();
  const generation = cancelSearch();
  byId('suggestions').replaceChildren();

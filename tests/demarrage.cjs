@@ -27,12 +27,19 @@ async function run(engine){
  for(let i=0;i<100&&await saved()!==2;i++)await page.waitForTimeout(50);
  assert.equal(await saved(),2);
  await page.waitForFunction(()=>!activeLoad);
+ await page.evaluate(()=>selectAddress({label:'Place du Ralliement',coords:[47.4675,-.5625]}));
+ await page.tap('#place-star');
+ await page.waitForFunction(()=>!activeLoad);
  const stopped=require('node:events').once(server,'exit');
  server.kill();
  await stopped;
  assert.equal(await page.evaluate(async()=>(await (await fetch('./data/angers-osm.json')).json()).elements.length),4159);
  await page.goto(base,{waitUntil:"domcontentloaded"});
  await page.waitForFunction(()=>loadedFromOfflineShell&&parkings.some(p=>p.id.startsWith("angers:")));
+ await page.tap('[data-view=favorites]');
+ await page.tap('#saved-places button:first-child');
+ assert.equal(await page.innerText('#place-center'),'Place du Ralliement');
+ assert.equal(await page.getAttribute('#place-star','aria-pressed'),'true');
  assert.deepEqual(errors,[]);
  console.log(engine.name(),'OK');
  }finally{server?.kill();await browser.close()}
