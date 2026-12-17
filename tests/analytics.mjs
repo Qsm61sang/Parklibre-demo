@@ -78,3 +78,12 @@ await purge.scheduled(null,env);
 assert.equal(db.prepare("SELECT count(*) n FROM audience WHERE day<date('now','-29 days')").get().n,0);
 await status(call(auth,{...env,ANALYTICS_DB:{}}),503);
 console.log('Analytics · contrôles d’accès, compteurs SQLite, confidentialité et purge OK');
+await status(call(auth,{...env,ANALYTICS_ORIGIN:' '+origin+'/\n'}),200);
+for(const suffix of ['/path','?x=1','#x','.example.org']){
+ await status(call(auth,{...env,ANALYTICS_ORIGIN:origin+suffix}),404);
+}
+const testOrigin='https://parklibre-analytics-test.pages.dev';
+const diagnose=config=>onRequest({request:new Request(testOrigin+'/analytics?configuration'),env:config});
+assert.deepEqual(await (await diagnose({})).json(),{origin:false,d1:false});
+assert.deepEqual(await (await diagnose({...env,ANALYTICS_ORIGIN:testOrigin})).json(),{origin:true,d1:true});
+await status(call(auth,env,{method:'GET'},'/analytics?configuration'),405);

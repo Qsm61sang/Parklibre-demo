@@ -47,7 +47,13 @@ function enabled(env){
 }
 export async function onRequest({request,env}){
  const url=new URL(request.url);
- if(!env.ANALYTICS_DB||url.protocol!=='https:'||env.ANALYTICS_ORIGIN!==url.origin)return reply(404);
+ const origin=typeof env.ANALYTICS_ORIGIN==='string'?env.ANALYTICS_ORIGIN.trim().replace(/\/$/,''):'';
+ const hasDB=typeof env.ANALYTICS_DB?.prepare==='function'&&typeof env.ANALYTICS_DB?.batch==='function';
+ // Diagnostic de configuration sur le seul site de test, sans lecture des compteurs.
+ if(url.origin==='https://parklibre-analytics-test.pages.dev'&&request.method==='GET'&&url.search==='?configuration'){
+  return reply(200,{origin:origin===url.origin,d1:hasDB});
+ }
+ if(!env.ANALYTICS_DB||url.protocol!=='https:'||origin!==url.origin)return reply(404);
  if(request.method!=='POST')return reply(405);
  if(url.search||request.headers.get('Origin')!==url.origin||
     (request.headers.has('Sec-Fetch-Site')&&request.headers.get('Sec-Fetch-Site')!=='same-origin'))return reply(403);

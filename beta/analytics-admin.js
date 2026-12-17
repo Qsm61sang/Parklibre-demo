@@ -79,7 +79,16 @@
    const response=await fetch('/analytics',{method:'POST',credentials:'omit',cache:'no-store',
     redirect:'error',referrerPolicy:'origin',signal:current.signal,headers:{Authorization:'Bearer '+token}});
    if(request!==current)return;
-   if(!response.ok){lock(response.status===401?'Clé refusée.':'Service indisponible ou non configuré.');return}
+   if(!response.ok){
+    const messages={
+     401:'Clé refusée. Vérifie la clé enregistrée dans Mots de passe et le secret ANALYTICS_SECRET.',
+     403:'Origine de la demande refusée. Ouvre directement le tableau de bord dans Safari.',
+     404:'Configuration indisponible. Vérifie ANALYTICS_ORIGIN et la liaison ANALYTICS_DB du projet, puis redéploie.',
+     503:'Lecture impossible. Vérifie la base D1 et la table audience, puis réessaie.'
+    };
+    lock(messages[response.status]||'Service momentanément indisponible.');
+    return;
+   }
    const data=await response.json();
    if(request===current&&!document.hidden)render(data);
   }catch{if(request===current)lock('Impossible de charger les statistiques.')}
