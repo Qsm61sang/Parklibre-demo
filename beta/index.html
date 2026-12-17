@@ -2,7 +2,7 @@
 <html lang="fr" data-packed="true">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-ji/m41WkWds8kpYzaCPOv4uyyoLQ2wxoSQgMRYeg+EcEPl9Uf460Cmgov9PBpJ8h'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-BOMczQH818U2XHypzZlbSEvwTm9pcjReB9B9KHReHwMIE2G3dciKU17M8vKhNxYT'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-ZtnDLC58VVR8x3sOfuE//VexggaF6QV9H4DhvIPpQyDiMpegg+loGGS4X3C4WaOL'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-BOMczQH818U2XHypzZlbSEvwTm9pcjReB9B9KHReHwMIE2G3dciKU17M8vKhNxYT'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -711,6 +711,8 @@ body:has(.live-on,.view-panel:not([hidden])) #start-here{display:none}
  <label><input id="charge-parking" type="checkbox"> En parking public uniquement</label>
  <small>Stations déclarées en accès libre. Disponibilité, coût, horaires et accès PMR à vérifier. Les filtres de la carte ne s’appliquent pas ici.</small>
  <p><a href="https://www.data.gouv.fr/datasets/base-nationale-des-irve-data-gouv-infrastructures-de-recharge-pour-vehicules-electriques-donnees-statiques" target="_blank" rel="noopener noreferrer">Extrait IRVE · data.gouv.fr · 17/12/2026</a></p>
+ <small id="charge-ready" role="status"></small>
+ <button id="charge-remove" hidden>Effacer la copie hors connexion</button>
  <p id="charge-status" role="status"></p>
  <button class="primary" id="charge-map" hidden>Voir sur la carte</button>
  <div id="charge-list"></div>
@@ -3610,6 +3612,66 @@ for(const choice of typeButtons)choice.onclick=()=>{
  const sheet=byId('charge-sheet'),list=byId('charge-list'),status=byId('charge-status');
  const order=byId('charge-sort'),plug=byId('charge-plug'),power=byId('charge-power'),parking=byId('charge-parking');
  let catalogue,origin,loading,selection=false;
+ const dataURL=new URL('./data/irve-20261217.json?v=2',location.href);
+ function chargeStore(action,data){
+  return new Promise((resolve,reject)=>{
+   const open=indexedDB.open('parklibre-irve:'+new URL('./',location.href).pathname,1);
+   open.onupgradeneeded=()=>open.result.createObjectStore('catalogue');
+   open.onerror=open.onblocked=()=>reject(Error());
+   open.onsuccess=()=>{
+    const db=open.result;
+    const tx=db.transaction('catalogue',action==='get'?'readonly':'readwrite');
+    const store=tx.objectStore('catalogue');
+    const request=action==='get'?store.get(dataURL.href):store.clear();
+    if(action==='put')store.put(data,dataURL.href);
+    tx.oncomplete=()=>resolve(request.result);
+    tx.onabort=()=>reject(Error());
+    db.close();
+   };
+  });
+ }
+ const ready=byId('charge-ready'),remove=byId('charge-remove');
+ let stored=false;
+ async function readiness(){
+  if(!stored)return;
+  let installed=false;
+  try{installed=!!navigator.serviceWorker?.controller&&!!await caches.match(new URL('./__offline_document__',location.href))}catch{}
+  if(!stored)return;
+  ready.textContent=installed?'Catalogue disponible hors connexion dans ce navigateur. Fond de carte et itinéraires non garantis.':'Catalogue enregistré. Réouverture hors connexion non confirmée.';
+  remove.hidden=false;
+ }
+ navigator.serviceWorker?.addEventListener('controllerchange',readiness);
+ remove.onclick=async()=>{
+  remove.disabled=true;
+  try{
+   await chargeStore('clear');
+   stored=false;
+   remove.hidden=true;
+   ready.textContent='Copie effacée. Les favoris sont conservés. Le catalogue reste accessible dans cet onglet.';
+  }catch{ready.textContent='Impossible de confirmer la suppression de la copie.'}
+  finally{remove.disabled=false}
+ };
+ async function readCatalogue(){
+  const valid=data=>Array.isArray(data)&&data.length&&data.every(row=>Array.isArray(row)&&Number.isFinite(row[0])&&Number.isFinite(row[1]));
+  try{
+   const saved=await chargeStore('get');
+   if(valid(saved)){
+    stored=true;
+    await readiness();
+    return saved;
+   }
+  }catch{}
+  const response=await fetch(dataURL,{signal:AbortSignal.timeout(15000),cache:'no-store'});
+  if(!response.ok)throw Error();
+  const data=await response.json();
+  if(!valid(data))throw Error();
+  try{
+   await chargeStore('put',data);
+   stored=true;
+   await readiness();
+  }catch{ready.textContent='Stockage indisponible. Catalogue chargé pour cet onglet uniquement.'}
+  return data;
+ }
  function selectionMode(value){
   selection=value;
   for(const field of [plug,power,parking,order])field.closest('label').hidden=value;
@@ -3754,13 +3816,8 @@ for(const choice of typeButtons)choice.onclick=()=>{
   if(!catalogue){
    status.textContent='Chargement des stations…';
    try{
-    loading??=fetch('./data/irve-20261217.json?v=2',{signal:AbortSignal.timeout(15000)}).then(response=>{
-     if(!response.ok)throw Error();
-     return response.json();
-    });
-    const data=await loading;
-    if(!Array.isArray(data))throw Error();
-    catalogue=data;
+    loading??=readCatalogue();
+    catalogue=await loading;
    }catch{loading=null;if(!selection)status.textContent='Catalogue indisponible. Vérifie ta connexion et rouvre la recherche.';return}
   }
   showStations();
