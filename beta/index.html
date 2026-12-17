@@ -2,7 +2,7 @@
 <html lang="fr" data-packed="true">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-uxDCe8M2gMJpUB+drE64dCxwoOGvzZSEqdisAvsBotnHcFxr0g9ZSdsHPVqT4CSw'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-Plwf0MXEyPovwkTrvjoMUKvLQLT2n64+JQbMG7FRslF1tT1/wVQ0KbmJthORH4Oz'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-uxDCe8M2gMJpUB+drE64dCxwoOGvzZSEqdisAvsBotnHcFxr0g9ZSdsHPVqT4CSw'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-DRSy/7J00/N56z8HcBTINFHhqCOi2bgXSGJaS6Bpo2H05oGKfm3a3meeR5SNOm5y'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -15,9 +15,9 @@
 <link rel="preload" as="script" href="./static-data.js">
 <link rel="preload" as="script" href="./offline-map.js">
 <link rel="preload" as="script" href="./partage.js">
-<link rel="modulepreload" href="./parklibre-live-start.mjs?v=106carte">
-<link rel="modulepreload" href="./parklibre-live-map.mjs?v=106carte">
-<link rel="modulepreload" href="./parklibre-live.mjs?v=106carte">
+<link rel="modulepreload" href="./parklibre-live-start.mjs?v=107groupe">
+<link rel="modulepreload" href="./parklibre-live-map.mjs?v=107groupe">
+<link rel="modulepreload" href="./parklibre-live.mjs?v=107groupe">
 <link rel="modulepreload" href="./live-rates.mjs?v=101quick">
 <link rel="manifest" href="./app.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./park-180.png">
@@ -260,7 +260,7 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
 #live-list small{display:block;color:#d2deed}
 @media(max-height:450px){#live-info{font-size:12px;line-height:1.25}.live-on{max-height:24dvh!important}}
 .live-pin.group{line-height:1.05;text-align:center;padding:3px;font-size:12px}
-.live-pin.group b{color:#8effcb;font-size:14px}
+.live-pin.group b{display:block;color:#8effcb;font-size:14px}
 #live-tools{display:flex;gap:4px;flex-wrap:wrap}
 #live-tools button{font-size:12px;padding:4px 8px;min-height:36px;border-radius:12px}
 #live-tools button[aria-pressed=true]{background:var(--green);color:var(--bg)}
@@ -424,6 +424,7 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
 #group-sheet header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px}
 #group-list{overflow:auto;overscroll-behavior:contain;padding:0 16px max(16px,env(safe-area-inset-bottom))}
 #group-list button{display:block;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:14px 0;overflow-wrap:anywhere}
+#group-list [data-choice] span{display:block;color:#ffda82;font-size:.82rem;margin-bottom:5px}
 #group-list small{display:block;color:var(--muted);margin-top:4px;font-weight:400}
 #group-zoom{margin:10px 16px;flex:none}
 #catalogue-guide{padding:16px 16px max(16px,env(safe-area-inset-bottom))}
@@ -4091,6 +4092,6 @@ if('serviceWorker' in navigator && !loadedFromOfflineShell){
 }
 
 </script>
-<script type="module" src="./parklibre-live-start.mjs?v=106carte"></script>
+<script type="module" src="./parklibre-live-start.mjs?v=107groupe"></script>
 </body>
 </html>

@@ -23,15 +23,24 @@ async function run(engine){
  await page.waitForSelector('#live-toggle');
  await page.selectOption('#live-city','Nantes');
  const group=page.locator('.live-pin.group').first();
+ await page.waitForSelector('.live-pin.group.preferred[aria-label]');
+ assert.match(await group.getAttribute('aria-label'),/parkings.*places libres.*premier choix/);
  await group.tap();
  const list=page.locator('#group-list button');
  await list.first().waitFor();
- assert.match(await list.first().innerText(),/places libres/);
+ assert.match(await list.first().innerText(),/Premier choix.*[\s\S]*places libres/);
+ assert.match(await page.innerText('#group-list'),/2 parkings avec des places/);
+ assert(await page.evaluate(()=>document.querySelector('#group-list').scrollWidth<=document.querySelector('#group-list').clientWidth));
  assert.match(await list.filter({hasText:'Test 8'}).innerText(),/inconnue/);
- await list.filter({hasText:'Test 9'}).tap();
- await page.waitForSelector('#live-sheet[open]');
- assert.equal(await page.innerText('#live-name'),'Test 9');
- await page.tap('#live-close');
+ const names=await list.evaluateAll(nodes=>nodes.map(node=>node.innerText.match(/Test (?:null|\d+)/)[0]));
+ assert(names.length>=6);
+ for(const [index,name] of names.entries()){
+  if(index)await group.tap();
+  await list.filter({hasText:name}).tap();
+  await page.waitForSelector('#live-sheet[open]');
+  assert.equal(await page.innerText('#live-name'),name);
+  await page.tap('#live-close');
+ }
  await page.tap('#live-only');
  await group.tap();
  await list.first().waitFor();

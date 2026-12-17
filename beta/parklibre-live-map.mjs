@@ -1,11 +1,11 @@
-import {liveDifferences,measurementTime,scoreEntries,walkMinutes} from './parklibre-live.mjs?v=106carte';
+import {liveDifferences,measurementTime,scoreEntries,walkMinutes} from './parklibre-live.mjs?v=107groupe';
 import {nightSites} from './live-rates.mjs?v=101quick';
 const sites=nightSites();
 const age=t=>{
  const minutes=Math.floor((Date.now()-t)/60000);
  return !Number.isFinite(minutes)||minutes<0?'Heure inconnue':minutes===0?'À l’instant':'Il y a '+minutes+' min';
 };
-import {siteInventory,loadNantes,loadBordeaux,loadRegional,orleansTowns} from './parklibre-live.mjs?v=106carte';
+import {siteInventory,loadNantes,loadBordeaux,loadRegional,orleansTowns} from './parklibre-live.mjs?v=107groupe';
 
 
 const date=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',dateStyle:'short',timeStyle:'short'});
@@ -31,8 +31,11 @@ export function attachLive(map,L,base){
    const all=group.getAllChildMarkers(),known=all.filter(m=>m.options.free!=null);
    const sum=known.reduce((n,m)=>n+m.options.free,0);
    const text=known.length?(known.length<all.length?'≥':'')+sum:'?';
-   return L.divIcon({className:'live-pin group',iconSize:map.getZoom()<14?[49,42]:[55,46],
-    html:all.length+' P<b>'+text+'</b>'});
+   const content=element('span',all.length+' P');
+   content.append(element('b',text));
+   content.dataset.summary=all.length+' parkings · '+(known.length?
+    (known.length<all.length?'au moins ':'')+sum+(sum===1?' place libre':' places libres'):'disponibilité inconnue');
+   return L.divIcon({className:'live-pin group',iconSize:map.getZoom()<14?[52,44]:[55,46],html:content});
   }});
  const pins=new Map();
  let unlocated=[],quotaNotice='';
@@ -136,6 +139,8 @@ export function attachLive(map,L,base){
    // Only offset a symbol whose centre is visible. Keep geographic coordinates intact.
    for(const node of nodes){
     node.classList.toggle('preferred',node===target);
+    const summary=node.firstElementChild?.dataset.summary;
+    if(summary)node.setAttribute('aria-label',summary+(node===target?' · contient le premier choix':'')+' · ouvrir la liste');
     node.style.translate='none';node.classList.remove('shifted');node.style.visibility='';
    }
    const positions=nodes.map(node=>({node,r:node.getBoundingClientRect()}))
@@ -536,20 +541,27 @@ export function attachLive(map,L,base){
   const sites=rows.filter(p=>groupIds.has(p.id)&&shown(p));
   if(!sites.length){groupSheet.close();groupIds=null;return}
   const available=p=>p.status==='available'&&recent(p);
-  sites.sort((a,b)=>Number(available(b))-Number(available(a))||distance(a)-distance(b)||a.name.localeCompare(b.name,'fr'));
+  const recommended=p=>available(p)&&p.id===bestId;
+  const count=sites.filter(available).length;
+  sites.sort((a,b)=>Number(recommended(b))-Number(recommended(a))||Number(available(b))-Number(available(a))||distance(a)-distance(b)||a.name.localeCompare(b.name,'fr'));
   get('group-title').textContent=sites.length+(sites.length===1?' parking':' parkings');
   const focused=document.activeElement;
   const previous=focused?.dataset.site;
   const buttons=sites.map(p=>{
    const row=element('button',p.name);
    row.dataset.site=p.id;
+   if(recommended(p)){
+    row.dataset.choice='true';
+    row.prepend(element('span','★ Premier choix · '+sort.selectedOptions[0].text));
+   }
    const status=element('small',(recent(p)?label(p):labels.unknown)+' · '+displayDistance(distance(p)));
    if(available(p))status.style.color='var(--green)';
    row.append(status);
+   row.setAttribute('aria-label',(recommended(p)?'Premier choix · ':'')+p.name+' · '+status.textContent);
    row.onclick=()=>{groupSheet.close();focus=null;showDetail(p.id)};
    return row;
   });
-  groupList.replaceChildren(element('small',originLabel()),...buttons);
+  groupList.replaceChildren(element('small',count+(count===1?' parking avec des places':' parkings avec des places')+' · '+originLabel()),...buttons);
   if(previous)buttons.find(row=>row.dataset.site===previous)?.focus({preventScroll:true});
   const zoom=get('group-zoom'),bounds=L.latLngBounds(sites.map(p=>p.coords));
   zoom.hidden=map.getBoundsZoom(bounds)<=map.getZoom();
@@ -601,7 +613,7 @@ export function attachLive(map,L,base){
   }
 
   layer.refreshClusters();
-  if(groupIds&&groupSheet.open)updateGroup();
+
   near.disabled=!totals.available;
   const future=rows.filter(p=>p.time>now||p.invalidClock).length;
   const staticCount=rows.filter(p=>p.inventoryOnly).length;
@@ -634,6 +646,7 @@ export function attachLive(map,L,base){
    unlocated.length&&'Sans coordonnées : '+unlocated.join(', '),
    future&&future+(future===1?' horodatage écarté':' horodatages écartés'),old&&old+' expirés',city.value==='La Rochelle'&&'La Rochelle · différé',Object.hasOwn(orleansTowns,city.value)?city.value:city.value==='Orléans'&&'Orléans Métropole',city.value==='Poitiers'&&'Grand Poitiers',city.value==='Grenoble'&&'SMMAG · horaires à vérifier',city.value==='Rennes'&&'P+R · solistes',cities[city.value]?.provisional&&'Comptages à vérifier'].filter(Boolean).join(' · ');
   ranking();
+  if(groupIds&&groupSheet.open)updateGroup();
   if(detail.open)showDetail(selectedId);
  }
  function setOutage(message){
