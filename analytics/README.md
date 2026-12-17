@@ -1,0 +1,54 @@
+# ParkLibre Analytics
+
+Branche `feature/parklibre-analytics`, issue de `pages-beta` au commit `fe5dd0b`. Collecte désactivée. Ne pas activer sur un site public tant que les conditions ci-dessous ne sont pas remplies. La sortie habituelle `beta` ne charge aucun code de mesure sur la page principale. La page de connexion /analytics-admin est statique et publique. Seule l’API authentifiée fournit les chiffres.
+
+## Lecture des chiffres
+
+- Une visite correspond à une ouverture de page en ligne dont la personne accepte la mesure dans les réglages. Un rechargement nécessite un nouvel accord. Il n'y a ni visiteur unique ni session persistante. Cet échantillon volontaire peut être très biaisé.
+- Une recherche correspond au choix d'une adresse, d'un parking local ou au lancement de la recherche de recharge. Les frappes, l'historique et les favoris sont exclus. Seule une ville structurée parmi les 29 de metrics.js est reconnue, sinon la recherche entre dans le total sans ville nommée. Le rapport affiche une ville à partir de cinq recherches sur 30 jours. Les petites valeurs restent dans les compteurs quotidiens D1. Le seuil ne garantit pas l'anonymat.
+- Les itinéraires comptent les demandes IGN et les clics vers Plans ou Google Maps. Un clic ne prouve ni le succès ni l’arrivée. Le type d’appareil est estimé localement à partir du User-Agent après accord. Certains iPad peuvent être classés comme ordinateurs.
+- La table audience conserve uniquement jour UTC, code et total. Aucun croisement ville/appareil, aucun profil ni identifiant. Le navigateur envoie un code autorisé par POST sans corps, paramètres d’URL ou cookies. L'origine seule sert de référent. Les en-têtes HTTP ordinaires et l'IP restent visibles par l'infrastructure. Le module ne lit ni ne journalise l'IP et n'enregistre aucun User-Agent, adresse saisie, GPS ou empreinte. Examiner séparément les services cartographiques existants.
+- Aucun envoi rétroactif ou en file d'attente. Refuser laisse le service disponible. Arrêter interrompt les envois en cours sans effacer les agrégats déjà reçus. DNT et GPC sont respectés lorsqu'ils sont signalés. Les erreurs réseau sont ignorées et l'attente limitée à trois secondes. Des pertes sont possibles.
+- Suppression des jours antérieurs à J−29 à chaque écriture ou rapport et par tâche quotidienne à 00 h 05 UTC. Surveiller les échecs du planificateur. Les copies de restauration [Time Travel](https://developers.cloudflare.com/d1/reference/time-travel/) peuvent persister sept jours supplémentaires sur Free. Relancer la purge après restauration.
+
+## Conditions préalables bloquantes
+
+1. Vérifier par écrit auprès de Cloudflare et de tout intermédiaire l'absence de conservation des IP, y compris journaux réseau, sécurité, erreurs et sauvegardes. La [politique Cloudflare](https://www.cloudflare.com/privacypolicy/) décrit le traitement possible d'IP. L'absence de logs applicatifs ne suffit pas. Désactiver les traces et exports de requêtes et toute capture de l'en-tête Authorization. Si cette garantie manque, maintenir la mesure désactivée ou changer d'hébergement.
+2. Examiner l'article 82 et les [règles CNIL sur les traceurs](https://www.cnil.fr/fr/cookies-et-autres-traceurs/regles/cookies/que-dit-la-loi). Ne présumer aucune [exemption de mesure d'audience](https://www.cnil.fr/fr/cookies-solutions-pour-les-outils-de-mesure-daudience). Usage limité à l'amélioration de ParkLibre pour son éditeur, sans réutilisation, rapprochement ni suivi entre sites. Valider le choix du consentement préalable et sa preuve, y compris pour les mineurs le cas échéant. Archiver les versions de l'interface et les tests. Aucun registre individuel de consentement n'est créé.
+3. Documenter la finalité, la base légale, les risques de réidentification, les accès, la sécurité, le contrat de sous-traitance, les transferts hors EEE et la nécessité d'une AIPD. Une base européenne ne règle pas seule ces questions. Voir le RGPD, [articles 5 à 7](https://www.cnil.fr/fr/reglement-europeen-protection-donnees/chapitre2), [13 et droits](https://www.cnil.fr/fr/reglement-europeen-protection-donnees/chapitre3), [25, 28, 32 et 35](https://www.cnil.fr/fr/reglement-europeen-protection-donnees/chapitre4).
+4. Publier sur la même origine une notice accessible avant acceptation avec responsable, contact, finalité, données, base, destinataires, transferts, durées et sauvegardes, refus, retrait, modalités des droits et réclamation CNIL. Faire valider le dispositif complet. Le script contrôle le format du lien, pas son contenu ni la conformité juridique.
+
+## Installation isolée après validation
+
+Utiliser un projet Pages de test séparé, sans secrets de production, et des données fictives. Ne jamais partager la base avec les aperçus de branches. Garder la branche stable et sa sortie inchangées.
+
+1. Vérifier les [quotas D1 Free](https://developers.cloudflare.com/d1/platform/pricing/) et [Pages Functions](https://developers.cloudflare.com/pages/functions/pricing/). D1 Free prévoit 5 millions de lignes lues et 100 000 écrites par jour et 5 Go de stockage par compte. Une opération peut toucher plusieurs lignes. Vérifier aussi les quotas Workers pour le planificateur. Prévoir des alertes sans journaux individuels.
+2. Depuis analytics/, avec Wrangler connecté au compte de test, créer la base et préparer le planificateur.
+
+```sh
+npx wrangler d1 create parklibre-analytics --jurisdiction eu
+cp wrangler.example.toml wrangler.toml
+# Remplacer le champ database_id dans wrangler.toml par l'UUID obtenu.
+npx wrangler d1 execute parklibre-analytics --remote --file schema.sql
+npx wrangler deploy
+```
+
+3. Dans Pages → Paramètres → Liaisons, associer ANALYTICS_DB à cette base D1. Dans Variables et secrets, définir ANALYTICS_ORIGIN à l'origine HTTPS exacte sans barre finale, ANALYTICS_ENABLED à no et ANALYTICS_SECRET en type Secret. Générer ce dernier localement avec `openssl rand -hex 32` et le garder dans un gestionnaire de mots de passe. Ne jamais réutiliser AVIS_SECRET, placer la clé dans une URL, le dépôt, un fichier publié ou un message. Restreindre les droits D1 et Pages. Prévoir rotation et révocation par remplacement puis redéploiement.
+4. Redéployer le projet de test. Vérifier /analytics-admin avec et sans clé. Le secret reste en mémoire pendant la consultation, avec verrouillage manuel, au masquage et après cinq minutes d'inactivité. L'indicateur d'activation concerne l'API seule. Configurer des limites de débit compatibles avec la politique de confidentialité. L'origine peut être imitée par un robot, les chiffres ne sont pas certifiés.
+5. Pour inclure le client après validation, donner à Pages les variables de compilation ANALYTICS_REVIEWED=yes, ANALYTICS_ORIGIN et ANALYTICS_NOTICE (URL HTTPS complète de la notice sur cette origine). Depuis la racine, commande `node analytics/build.mjs analytics-dist`, sortie `analytics-dist` dans un espace de compilation propre. Conserver functions/ à la racine. Le script refuse un répertoire existant et ajuste la politique CSP et le cache hors connexion.
+6. Sur cet environnement isolé, passer ANALYTICS_ENABLED à yes et redéployer. Tester refus, accord, arrêt, mode avion, purge et accès privé. Vérifier l'absence de traces côté hébergeur et le coût sur trafic représentatif. Toute publication réelle nécessite une décision distincte après revue.
+
+Pour arrêter, passer ANALYTICS_ENABLED à no et redéployer avec la sortie beta sans commande Analytics. Vérifier que les POST de comptage échouent, y compris depuis les anciens clients en cache. Conserver la purge jusqu'à expiration des données et vérifier les sauvegardes.
+
+## Reproduire les tests locaux
+
+Node 24, Playwright avec WebKit et Chromium système dans /usr/bin/chromium. Le domaine fictif est intercepté localement.
+
+```sh
+node tests/analytics.mjs
+dir=$(mktemp -d)
+ANALYTICS_REVIEWED=yes ANALYTICS_ORIGIN=https://park.test ANALYTICS_NOTICE=https://park.test/privacy node analytics/build.mjs "$dir/site"
+node tests/analytics-mobile.cjs "$dir/site"
+```
+
+Les tests couvrent notamment les autorisations, le format des événements, les compteurs SQLite, la purge, le filtrage des villes et l'affichage mobile. Avant publication, compléter sur iPhone réel et sur l'environnement isolé avec les réglages définitifs.

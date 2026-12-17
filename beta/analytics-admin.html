@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Audience privée · ParkLibre</title>
+<link rel="stylesheet" href="/analytics-admin.css">
+<script defer src="/analytics-admin.js"></script>
+</head>
+<body>
+<header><strong>Park<span>Libre</span></strong><small>Accès privé</small></header>
+<main>
+<h1>Audience</h1>
+<p id="message" role="status"></p>
+<form id="login" autocomplete="off">
+<label for="key">Clé d’administration Analytics</label>
+<input id="key" type="password" maxlength="64" required autocomplete="off" autocapitalize="off" spellcheck="false">
+<button>Consulter les statistiques</button>
+<p>La clé reste en mémoire pendant la consultation. Verrouillage après cinq minutes d’inactivité ou dès que la page est masquée.</p>
+</form>
+<section id="panel" hidden>
+<div class="tools"><button id="refresh">Actualiser</button><button id="lock">Verrouiller</button></div>
+<p id="period"></p>
+<div id="totals"></div>
+<p>Une visite correspond à une ouverture de page avec participation volontaire. Plusieurs ouvertures peuvent provenir de la même personne. Les itinéraires comptent les demandes, même si le calcul échoue.</p>
+<div id="daily"></div>
+<div id="details"></div>
+</section>
+</main>
+</body></html>

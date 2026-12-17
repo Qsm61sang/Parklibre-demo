@@ -1,0 +1,91 @@
+const {chromium,webkit}=require('playwright');
+const assert=require('node:assert/strict');
+const path=require('node:path');
+const fs=require('node:fs');
+const {randomBytes}=require('node:crypto');
+const root=process.argv[2],base='https://park.test/';
+const key=randomBytes(32).toString('hex');
+const report={active:true,days:Array.from({length:30},(_,i)=>({date:new Date(Date.UTC(2026,10,i+1)).toISOString().slice(0,10),v:2,s:3,r:1})),
+ towns:[{label:'Clermont-Ferrand',n:10}],routes:[{label:'Plans ou Google Maps · voiture',n:30}],
+ devices:[{label:'Indéterminé',n:60}],searches:[]};
+async function run(engine){
+ const browser=await engine.launch(engine===chromium?{executablePath:'/usr/bin/chromium'}:{});
+ try{
+ const p=await browser.newPage({viewport:{width:320,height:568},hasTouch:true,isMobile:true,serviceWorkers:'block'});
+ p.setDefaultTimeout(7500);
+ const calls=[],errors=[];
+ p.on('pageerror',err=>errors.push(err.message));
+ await p.context().addCookies([{name:'test',value:'non-transmis',url:base}]);
+ await p.route('**/*',async r=>{
+  const req=r.request(),url=new URL(req.url());
+  if(url.hostname==='data.geopf.fr'&&url.pathname.includes('geocodage'))return r.fulfill({json:{features:[{
+   geometry:{type:'Point',coordinates:[2.3522,48.8566]},properties:{city:'Paris',label:'8 rue exemple privée',type:'housenumber'}}]}});
+  if(url.origin!==new URL(base).origin)return r.abort();
+  if(url.pathname==='/analytics'){
+   const h=await req.allHeaders();
+   if(h.cookie||req.postData()||url.search||h.origin!==url.origin||req.method()!=='POST')errors.push('Requête inattendue');
+   if(h.authorization)return h.authorization==='Bearer '+key?r.fulfill({json:report}):r.fulfill({status:401,body:''});
+   calls.push(h['x-parklibre-metric']);
+   return r.fulfill({status:204,body:''});
+  }
+  const file=path.join(root,url.pathname==='/'?'index.html':url.pathname);
+  return fs.existsSync(file)?r.fulfill({path:file}):r.abort();
+ });
+ await p.goto(base,{waitUntil:'domcontentloaded'});
+ await p.tap('[data-view=settings]');
+ assert.equal(calls.length,0);
+ await p.tap('#audience button:last-child');
+ await p.tap('#audience button:first-child');
+ await p.tap('[data-view=search]');
+ await p.fill('#address','8 rue exemple privée');
+ await p.tap('#search button');
+ await p.waitForSelector('#place-star');
+ await p.evaluate(()=>{
+  const a=document.createElement('a');
+  a.href='https://maps.apple.com/?daddr=48.8566,2.3522&dirflg=w';
+  document.body.append(a);
+  window.addEventListener('click',e=>e.preventDefault(),{once:true});
+  a.click();a.remove();
+ });
+ await p.waitForTimeout(300);
+ assert.match(calls[0],/^v\.(phone|tablet|desktop|other)$/);
+ assert.deepEqual(calls.slice(1).sort(),['r.walk','s.paris']);
+ await p.context().setOffline(true);
+ await p.waitForFunction(()=>!navigator.onLine);
+ await p.evaluate(()=>audience.send('r.back'));
+ await p.context().setOffline(false);
+ await p.tap('[data-view=settings]');
+ await p.tap('#audience button:last-child');
+ await p.evaluate(()=>audience.send('r.drive'));
+ await p.waitForTimeout(200);
+ assert.equal(calls.length,3);
+ assert(!await p.evaluate(()=>Object.keys(localStorage).some(k=>/analytics|audience/i.test(k))));
+ await p.addInitScript(()=>Object.defineProperty(navigator,'globalPrivacyControl',{value:true}));
+ await p.reload({waitUntil:'domcontentloaded'});
+ assert.equal(await p.locator('#audience').count(),0);
+ await p.clock.install();
+ await p.goto(base+'analytics-admin.html');
+ await p.fill('#key','mauvaise clé');
+ await p.tap('#login button');
+ await p.waitForSelector('#message:text("refusée")');
+ assert(await p.isHidden('#panel'));
+ const unlock=async()=>{
+  await p.fill('#key',key);await p.tap('#login button');await p.waitForSelector('#totals b');
+  assert.equal(await p.inputValue('#key'),'');
+  assert.equal(await p.locator('#totals b').first().innerText(),'60');
+  assert.equal(await p.locator('tbody tr').count(),30);
+ };
+ await unlock();
+ await p.tap('summary');
+ assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ await p.tap('#lock');
+ assert.equal(await p.locator('#totals b').count(),0);
+ await unlock();
+ await p.clock.fastForward(301000);
+ assert(await p.isHidden('#panel'));
+ assert(!await p.evaluate(token=>JSON.stringify([localStorage,sessionStorage]).includes(token),key));
+ assert.deepEqual(errors,[]);
+ console.log(engine.name(),'Analytics mobile OK');
+ }finally{await browser.close()}
+}
+(async()=>{await run(chromium);await run(webkit)})()

@@ -1,0 +1,75 @@
+import {devices,routes,searches,cities} from '../analytics/metrics.js';
+import {purgeSQL} from '../analytics/purge.js';
+
+const allowed = new Set([devices,searches,routes].flatMap((labels,i)=>
+ Object.keys(labels).map(key=>['v','s','r'][i]+'.'+key)));
+const headers = {'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff',
+ 'Content-Security-Policy':"default-src 'none'; frame-ancestors 'none'",'Referrer-Policy':'no-referrer'};
+function reply(status,data){
+ return data ? Response.json(data,{headers,status}) : new Response(null,{status,headers});
+}
+async function authorized(request,secret){
+ if(typeof secret!=='string'||!/^([a-f0-9]{64})$/.test(secret))return false;
+ const token=request.headers.get('Authorization')||'';
+ if(!/^Bearer [a-f0-9]{64}$/.test(token))return false;
+ const digest=async s=>new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)));
+ const [a,b]=await Promise.all([digest(secret),digest(token.slice(7))]);
+ let mismatch=0;
+ for(let i=0;i<32;i++)mismatch|=a[i]^b[i];
+ return mismatch===0;
+}
+async function report(db){
+ const sql=`SELECT day, metric, n FROM audience
+  WHERE day BETWEEN date('now','-29 days') AND date('now') ORDER BY day`;
+ const [,result]=await db.batch([db.prepare(purgeSQL),db.prepare(sql)]);
+ const days=Array.from({length:30},(_,i)=>({
+  date:new Date(Date.now()-(29-i)*86400000).toISOString().slice(0,10),v:0,s:0,r:0
+ }));
+ const byDate=new Map(days.map(d=>[d.date,d]));
+ const totals=new Map();
+ for(const {metric,day,n} of result.results){
+  if(!allowed.has(metric)||!byDate.has(day))continue;
+  byDate.get(day)[metric[0]]+=n;
+  totals.set(metric,(totals.get(metric)||0)+n);
+ }
+ const breakdown=(prefix,labels)=>Object.entries(labels).map(([key,label])=>
+  ({label,n:totals.get(prefix+'.'+key)||0})).filter(row=>row.n).sort((a,b)=>b.n-a.n);
+ // Pas d'export quotidien par ville, ni de croisement avec l'appareil.
+ const towns=breakdown('s',cities).filter(row=>row.n>=5);
+ return {days,towns,devices:breakdown('v',devices),routes:breakdown('r',routes),
+  searches:breakdown('s',{parking:searches.parking,charge:searches.charge}),
+  active:false};
+}
+export async function onRequest({request,env}){
+ const url=new URL(request.url);
+ if(!env.ANALYTICS_DB||url.protocol!=='https:'||env.ANALYTICS_ORIGIN!==url.origin)return reply(404);
+ if(request.method!=='POST')return reply(405);
+ if(url.search||request.headers.get('Origin')!==url.origin||
+    (request.headers.has('Sec-Fetch-Site')&&request.headers.get('Sec-Fetch-Site')!=='same-origin'))return reply(403);
+ // Aucune donnée libre ni corps de requête. Pas de lecture des en-têtes IP ou User-Agent.
+ if(Number(request.headers.get('Content-Length')||0)!==0)return reply(400);
+ // workerd peut représenter un POST vide par un flux de longueur nulle.
+ if(request.body){
+  const reader=request.body.getReader();
+  try{
+   if(!(await reader.read()).done){reader.cancel().catch(()=>{});return reply(400)}
+  }catch{return reply(400)}
+  finally{reader.releaseLock()}
+ }
+ const db=env.ANALYTICS_DB;
+ try{
+  if(request.headers.has('Authorization')){
+   if(!await authorized(request,env.ANALYTICS_SECRET))return reply(401);
+   const data=await report(db);
+   data.active=env.ANALYTICS_ENABLED==='yes';
+   return reply(200,data);
+  }
+  if(env.ANALYTICS_ENABLED!=='yes'||typeof env.ANALYTICS_SECRET!=='string'||!/^[a-f0-9]{64}$/.test(env.ANALYTICS_SECRET))return reply(404);
+  const metric=request.headers.get('X-ParkLibre-Metric');
+  if(!allowed.has(metric))return reply(400);
+  if(request.headers.get('Sec-GPC')==='1'||request.headers.get('DNT')==='1')return reply(204);
+  await db.batch([db.prepare(purgeSQL),db.prepare(`INSERT INTO audience(day,metric,n)
+   VALUES(date('now'),?,1) ON CONFLICT(day,metric) DO UPDATE SET n=n+1`).bind(metric)]);
+  return reply(204);
+ }catch{return reply(503)}
+}

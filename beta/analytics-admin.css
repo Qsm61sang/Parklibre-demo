@@ -1,0 +1,29 @@
+:root{color-scheme:dark;--mint:#7df2c0;--line:#34485c;background:#0c1625;color:#f2f7fc;font:16px/1.45 system-ui,sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0 auto;width:min(100%,760px);padding:max(18px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(32px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));overflow-wrap:anywhere}
+header,.tools,.stat{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+header{border-bottom:1px solid var(--line);padding-bottom:16px;font-size:1.28rem}
+header span,h1,b,#message{color:var(--mint)}
+small,p{color:#c3d0df;font-size:.92rem}
+h1{font-size:clamp(2rem,7vw,3rem);margin:24px 0 8px;letter-spacing:-.04em}
+h2{font-size:1.12rem;margin:0 0 12px}
+form,article,#totals>div{border:1px solid var(--line);border-radius:18px;background:#152337;padding:16px;min-width:0}
+form{max-width:460px;margin:20px auto}
+button,input{font:inherit;border:1px solid var(--line);border-radius:11px;padding:10px 12px;min-height:46px;color:inherit;background:#203449}
+input,form button{width:100%;margin-top:12px}
+button{font-weight:650;cursor:pointer}
+button:disabled{opacity:.6}
+button:focus-visible,input:focus-visible{outline:3px solid #ffc96b;outline-offset:3px}
+form button,#refresh{color:#09241e;background:var(--mint)}
+#totals,#details{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px}
+#totals b{font-size:1.75rem;line-height:1.2}
+#details{grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}
+article{margin-top:12px}
+.stat{font-variant-numeric:tabular-nums}
+progress{width:100%;height:9px;accent-color:var(--mint);margin:5px 0 12px}
+summary{cursor:pointer;min-height:44px;font-weight:650}
+table{width:100%;font-size:.875rem;font-variant-numeric:tabular-nums;border-collapse:collapse}
+th,td{text-align:right;border-bottom:1px solid var(--line);padding:8px 2px}
+th:first-child,td:first-child{text-align:left}
+@media(max-width:500px){#totals{grid-template-columns:1fr}#totals>div{padding:10px 14px}#daily article{padding:12px 8px}table{font-size:.8rem}}

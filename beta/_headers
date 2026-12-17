@@ -4,3 +4,7 @@
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
   Permissions-Policy: camera=(), microphone=(), geolocation=(self)
+
+/analytics-admin*
+  Cache-Control: private, no-store
+  X-Robots-Tag: noindex, nofollow, noarchive
