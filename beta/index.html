@@ -2,7 +2,7 @@
 <html lang="fr" data-packed="true">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-ZtnDLC58VVR8x3sOfuE//VexggaF6QV9H4DhvIPpQyDiMpegg+loGGS4X3C4WaOL'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-BOMczQH818U2XHypzZlbSEvwTm9pcjReB9B9KHReHwMIE2G3dciKU17M8vKhNxYT'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-zHWpa/4BqrKf3qhZgywpiMpyI6cDrEiiSaaihjd0u5eqAW8wtsISNukmW1ZRPQSL'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-yH+AS1mbPjnYNeY/+DJbhuf9QhWbAQN3bgtb7YbHg9GrqD1pd2sbtdpYzEQTVEDc'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -467,6 +467,12 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
 #searchStatus:not(:empty){margin-top:7px}
 #suggestions .trip-choice button{width:100%;padding:9px 10px}
 #suggestions .route,#destination-picks .route{font-size:.84rem;min-width:56px}
+#car-alert{grid-column:1/-1;display:flex;gap:6px;max-width:640px;width:100%;margin:auto}
+#car-alert button{min-height:44px;padding:5px 10px}
+#car-alert-open{flex:1;background:#ffcf70;color:#172131;font-size:.88rem}
+#car-alert.late #car-alert-open{background:#ffabb4}
+body:has(.view-panel:not([hidden])) #car-alert{display:none}
+#car-alert:not([hidden])~#start-here{display:none}
 #car-clock{padding:10px 12px;border-radius:12px;background:var(--bg)}
 #car-clock progress{display:block;width:100%;height:8px;margin:6px 0;accent-color:var(--green)}
 #car-open.soon{background:#ffcf70;color:#172131}
@@ -545,6 +551,10 @@ body:has(.live-on,.view-panel:not([hidden])) #start-here{display:none}
  <div class="actions">
   <button id="open-filters" aria-haspopup="dialog">Filtres</button>
   <button class="primary" id="compare-button" type="button">Comparer</button>
+ </div>
+ <div id="car-alert" hidden>
+  <button id="car-alert-open" aria-haspopup="dialog"><span role="status" id="car-alert-text"></span></button>
+  <button id="car-alert-hide" aria-label="Masquer ce rappel">×</button>
  </div>
  <div id="charge-bar" hidden><button id="charge-reopen"></button><button id="charge-hide" aria-label="Masquer les bornes">×</button></div>
  <div id="active-place" role="group" aria-label="Destination active" hidden>
@@ -768,6 +778,7 @@ body:has(.live-on,.view-panel:not([hidden])) #start-here{display:none}
      <option value="15">15 minutes avant</option><option value="10">10 minutes avant</option>
      <option value="5">5 minutes avant</option><option value="0">À la fin du minuteur</option>
     </select></label>
+    <small id="car-alarm-preview"></small>
     <button id="car-calendar" type="button">Télécharger le rappel (.ics)</button>
     <small id="car-calendar-status" role="status"></small>
     <small>Importe le fichier pour recevoir l’alerte, même si ParkLibre est fermé. Sans position ni repère. Si tu changes de stationnement, supprime aussi l’ancien rappel dans ton calendrier.</small>
@@ -2911,7 +2922,11 @@ function updateCalendar(end,left){
   if(!changed)calendarStatus.textContent='Ce délai est passé. Vérifie le nouveau délai avant de télécharger.';
  }
 }
-calendarDelay.onchange=()=>{calendarStatus.textContent=''};
+function previewAlarm(){
+ const alarm=calendarEnd-Number(calendarDelay.value)*60000;
+ byId('car-alarm-preview').textContent='Alerte prévue après import · '+new Date(alarm).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'});
+}
+calendarDelay.onchange=()=>{calendarStatus.textContent='';previewAlarm()};
 calendarButton.onclick=()=>{
  const delay=Number(calendarDelay.value);
  const end=parked?.at+parked?.minutes*60000;
@@ -2937,6 +2952,15 @@ calendarButton.onclick=()=>{
  calendarStatus.textContent='Ouvre stationnement.ics dans ton calendrier, ajoute l’événement et vérifie son alerte.';
 };
 
+let dismissedAlert='';
+byId('car-alert-hide').onclick=()=>{
+ dismissedAlert=byId('car-alert').dataset.phase;
+ byId('car-alert').hidden=true;
+};
+byId('car-alert-open').onclick=()=>{
+ openCar();
+ byId('car-clock').scrollIntoView({block:'nearest'});
+};
 function carTick(){
  clearTimeout(carTimer);
  const badge=byId('car-open');
@@ -2945,12 +2969,23 @@ function carTick(){
  const left=end-Date.now();
  const mins=Math.ceil(left/60000);
  const hours=Math.floor(mins/60);
- const time=!total?'':left<=0?'Temps écoulé':hours?hours+' h'+(mins%60?' '+String(mins%60).padStart(2,'0'):''):mins+' min';
+ const time=!total?'':left<=0?'Temps écoulé':left<=60000?Math.ceil(left/1000)+' s':hours?hours+' h'+(mins%60?' '+String(mins%60).padStart(2,'0'):''):mins+' min';
  badge.textContent=time?'Auto · '+time:'Ma voiture';
  badge.setAttribute('aria-label',time?'Ma voiture · '+time:'Ma voiture');
  badge.classList.toggle('late',!!total&&left<=0);
  badge.classList.toggle('soon',left>0&&mins<=10);
+ const alert=byId('car-alert');
+ const phase=!total||left>600000?'':left<=0?'late':left<=60000?'last':'soon';
+ const phaseKey=end+'-'+phase;
+ alert.dataset.phase=phaseKey;
+ alert.hidden=!phase||dismissedAlert===phaseKey;
+ alert.classList.toggle('late',phase==='late');
+ const text=byId('car-alert-text');
+ const message=!phase?'':phase==='late'?'Stationnement · temps écoulé':phase==='last'?'Stationnement · dernière minute':
+  'Stationnement · fin à '+new Date(end).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+ if(text.textContent!==message)text.textContent=message;
  updateCalendar(end,left);
+ if(total&&left>0)previewAlarm();
  const clock=byId('car-clock');
  clock.hidden=!total;
  clock.classList.toggle('urgent',left>0&&mins<=10);
@@ -2960,7 +2995,10 @@ function carTick(){
  progress.max=total||1;
  progress.value=Math.max(0,Math.min(left,total));
  byId('car-end').textContent=total?'Fin du minuteur · '+new Date(end).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'}):'';
- if(left>0&&!document.hidden)carTimer=setTimeout(carTick,(left%60000||60000)+50);
+ if(left>0&&!document.hidden){
+  const step=left<=60000?1000:60000;
+  carTimer=setTimeout(carTick,(left%step||step)+50);
+ }
 }
 function closeCarEdit(){
  byId('car-edit-form').hidden=true;
