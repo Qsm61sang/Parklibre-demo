@@ -26,7 +26,7 @@ export function attachLive(map,L,base){
  const get=id=>document.getElementById(id);
  const info=get('live-info'),state=get('live-state'),counts=get('live-counts'),time=get('live-time');
  const compare=get('live-compare'),sort=get('live-sort'),list=get('live-list');
- const layer=L.markerClusterGroup({maxClusterRadius:z=>z<14?78:56,showCoverageOnHover:false,animate:false,
+ const layer=L.markerClusterGroup({maxClusterRadius:z=>z<14?78:56,zoomToBoundsOnClick:false,spiderfyOnMaxZoom:false,showCoverageOnHover:false,animate:false,
   iconCreateFunction:group=>{
    const all=group.getAllChildMarkers(),known=all.filter(m=>m.options.free!=null);
    const sum=known.reduce((n,m)=>n+m.options.free,0);
@@ -462,6 +462,38 @@ export function attachLive(map,L,base){
  compare.ontoggle=sort.onchange=radius.onchange=ranking;
  get('compare-button').addEventListener('click',()=>{if(active){compare.open=true;queueMicrotask(ranking)}});
 
+ const groupSheet=get('group-sheet'),groupList=get('group-list');
+ let groupIds=null;
+ groupSheet.addEventListener('close',()=>{groupIds=null});
+ function updateGroup(){
+  const sites=rows.filter(p=>groupIds.has(p.id)&&shown(p));
+  if(!sites.length){groupSheet.close();groupIds=null;return}
+  const available=p=>p.status==='available'&&recent(p);
+  sites.sort((a,b)=>Number(available(b))-Number(available(a))||distance(a)-distance(b)||a.name.localeCompare(b.name,'fr'));
+  get('group-title').textContent=sites.length+(sites.length===1?' parking':' parkings');
+  const focused=document.activeElement;
+  const previous=focused?.dataset.site;
+  const buttons=sites.map(p=>{
+   const row=element('button',p.name);
+   row.dataset.site=p.id;
+   const status=element('small',(recent(p)?label(p):labels.unknown)+' · '+displayDistance(distance(p)));
+   if(available(p))status.style.color='var(--green)';
+   row.append(status);
+   row.onclick=()=>{groupSheet.close();focus=null;showDetail(p.id)};
+   return row;
+  });
+  groupList.replaceChildren(element('small',originLabel()),...buttons);
+  if(previous)buttons.find(row=>row.dataset.site===previous)?.focus({preventScroll:true});
+  const zoom=get('group-zoom'),bounds=L.latLngBounds(sites.map(p=>p.coords));
+  zoom.hidden=map.getBoundsZoom(bounds)<=map.getZoom();
+  zoom.onclick=()=>{groupSheet.close();map.fitBounds(bounds)};
+ }
+ layer.on('clusterclick clusterkeypress',event=>{
+  if(event.type==='clusterkeypress'&&event.originalEvent.key!=='Enter')return;
+  groupIds=new Set(event.layer.getAllChildMarkers().map(pin=>pin.options.siteId));
+  updateGroup();
+  if(groupIds){groupSheet.showModal();groupList.scrollTop=0}
+ });
  function render(){
   clearTimeout(expiry);
   const now=Date.now();
@@ -492,7 +524,7 @@ export function attachLive(map,L,base){
    let pin=pins.get(p.id);
    if(pin&&!pin.getLatLng().equals(p.coords)){layer.removeLayer(pin);pin=null}
    if(!pin){
-    pin=L.marker(p.coords,{icon:icon(type,text),title,free:p.free}).addTo(layer);
+    pin=L.marker(p.coords,{icon:icon(type,text),title,free:p.free,siteId:p.id}).addTo(layer);
     pin.on("click",()=>{focus=null;showDetail(p.id)});
     pins.set(p.id,pin);
    }else if(pin.options.title!==title){
@@ -502,6 +534,7 @@ export function attachLive(map,L,base){
   }
   if(detail.open)showDetail(selectedId);
   layer.refreshClusters();
+  if(groupIds&&groupSheet.open)updateGroup();
   near.disabled=!totals.available;
   if(Number.isFinite(next))expiry=setTimeout(render,Math.max(1,next-now));
   const future=rows.filter(p=>p.time>now||p.invalidClock).length;
@@ -527,6 +560,7 @@ export function attachLive(map,L,base){
   ranking();
  }
  function clear(message){
+  if(groupIds){groupSheet.close();groupIds=null}
   clearTimeout(expiry);
   detail.close();near.disabled=true;rows=[];pins.clear();layer.clearLayers();
   state.textContent=message;counts.replaceChildren();time.textContent='';get('live-diagnostics').textContent='';
