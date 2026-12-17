@@ -84,3 +84,6 @@ Nice · [Base nationale des lieux de stationnement](https://www.data.gouv.fr/dat
 ### Angers · complément V0.9.7
 
 [Extrait géographique](data/angers-osm.json) © [contributeurs OpenStreetMap](https://www.openstreetmap.org/copyright), ODbL 1.0, instantané Overpass du 11/12/2026 à 21:21:20 UTC. Distribution séparée des tuiles. Filtrage des attributs par `scripts/angers-snapshot.py`. Le catalogue Angers Loire Métropole reste distinct. Tarifs et horaires exploitants consultés le 14/12/2026, liens dans les fiches.
+
+## Recharge
+Extrait de la [Base nationale IRVE, data.gouv.fr](https://www.data.gouv.fr/datasets/base-nationale-des-irve-data-gouv-infrastructures-de-recharge-pour-vehicules-electriques-donnees-statiques), Licence Ouverte 2.0, consolidation du 17 décembre 2026, ressource 2729b192-40ab-4454-904d-735084dca3a3. Le script tests/import-irve.py sélectionne les stations déclarées en accès libre, non réservées aux deux-roues, avec coordonnées validées. Il regroupe les prises par coordonnées, nom, adresse et indicateur de parking public. Couverture partielle, sans état en temps réel.
