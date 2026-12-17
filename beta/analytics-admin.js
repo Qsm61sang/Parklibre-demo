@@ -49,6 +49,14 @@
    el('totals').append(card);
   }
   el('details').replaceChildren();
+  const retention=node('article');
+  retention.append(node('h2','Purge automatique'));
+  const last=data.purge?.last;
+  retention.append(node('p',last?
+   (data.purge.recent?'Dernier passage confirmé le ':'Vérification nécessaire. Dernier passage enregistré le ')+
+   last.slice(0,10).split('-').reverse().join('/')+' à '+last.slice(11,16)+' UTC.':
+   'Aucun passage confirmé. Vérifie la tâche quotidienne après 00 h 05 UTC.'));
+  el('details').append(retention);
   breakdown('Appareils',data.devices,'Catégories approximatives par visite.');
   breakdown('Villes recherchées',data.towns,'Villes de la liste de référence avec au moins 5 sélections sur la période.');
   breakdown('Recherches',[

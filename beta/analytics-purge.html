@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="fr" translate="no"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8br6Na5njHRSml66boAFW/jUamaqf87GI+jYrXAK2qc='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Purge D1 · ParkLibre</title>
+<style>body{background:#0c1625;color:#eef6fa;font:17px/1.5 system-ui;max-width:520px;margin:auto;padding:20px;overflow-wrap:anywhere}h1{font-size:1.75rem}b,output,h1{color:#7df2c0}li{margin:1em 0}ol{padding-left:22px}button,textarea{width:100%;border:0;border-radius:12px;padding:14px;box-sizing:border-box;font:inherit}button{background:#7df2c0;font-weight:700;color:#09241e}textarea{margin-top:16px;background:#152337;color:white;font:16px monospace}output{display:block}</style>
+<main><b>ParkLibre · Test</b><h1>Purge quotidienne D1</h1>
+<p>Ce code supprime les compteurs antérieurs aux 30 derniers jours UTC. Il ne contient aucune clé et ne lance aucune collecte.</p>
+<button>Copier le code du Worker</button><output></output>
+<details><summary>Lire le code</summary><textarea aria-label="Code du Worker" readonly rows="12">const purgeSQL="DELETE FROM audience WHERE day &lt; date('now','-29 days')";
+// Seul le Worker planifié valide le cycle. Aucune information de visiteur.
+const createCheck="CREATE TABLE IF NOT EXISTS analytics_purge (id INTEGER PRIMARY KEY CHECK(id=1), completed INTEGER NOT NULL)";
+const markCheck="INSERT OR REPLACE INTO analytics_purge VALUES(1,unixepoch())";
+const recentCheck="EXISTS(SELECT 1 FROM analytics_purge WHERE id=1 AND completed BETWEEN unixepoch()-90000 AND unixepoch())";
+export default {
+ async scheduled(controller,env){
+  const db=env.ANALYTICS_DB;
+  await db.prepare(createCheck).run();
+  await db.batch([purgeSQL,markCheck].map(sql=>db.prepare(sql)));
+ }
+};
+</textarea></details>
+<ol>
+<li>Dans Cloudflare, ouvre <b>Travailleurs et pages → Créer une application → Bonjour le monde</b>. Nomme le nouveau Worker <b>parklibre-purge-test</b> et déploie-le.</li>
+<li>Ouvre <b>Modifier le code</b>. Remplace tout le modèle par le code copié ici et déploie. Ce Worker utilise uniquement un déclencheur planifié.</li>
+<li>Dans <b>Liaisons</b>, ajoute une base D1 avec le nom de variable <b>ANALYTICS_DB</b>. Choisis uniquement <b>parklibre-analytics-test</b> et enregistre.</li>
+<li>Dans <b>Paramètres → Événements déclencheurs</b> (Trigger Events), ajoute un déclencheur Cron en mode personnalisé. Saisis <b>5 0 * * *</b> puis enregistre. Vérifie que le calendrier indique chaque jour à 00 h 05 UTC.</li>
+<li>Après le premier passage, ouvre le bilan privé et touche <b>Actualiser</b>. La rubrique Purge automatique doit indiquer une date récente. Laisse la collecte désactivée.</li>
+</ol></main><script>document.querySelector('button').onclick=async()=>{
+ const code=document.querySelector('textarea'),state=document.querySelector('output');
+ try{await navigator.clipboard.writeText(code.value);state.textContent='Code copié. Colle-le dans le nouveau Worker de test.'}
+ catch{code.parentElement.open=true;code.focus();code.select();state.textContent='Maintiens le doigt sur le texte puis choisis Tout sélectionner et Copier.'}
+};</script></html>

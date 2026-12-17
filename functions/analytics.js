@@ -72,13 +72,15 @@ export async function onRequest({request,env}){
   if(request.headers.has('Authorization')){
    if(!await authorized(request,env.ANALYTICS_SECRET))return reply(401);
    const data=await report(db);
-   if(enabled(env)){
-    try{
-     const [check]=await db.batch([db.prepare(`SELECT ${recentCheck} AS ok`)]);
-     data.active=check.results[0].ok===1;
-    }catch{data.active=false}
-    data.purgeBlocked=!data.active;
-   }
+   data.purge={recent:false,last:null};
+   try{
+    const [check]=await db.batch([db.prepare(
+     `SELECT ${recentCheck} AS ok, datetime(completed,'unixepoch') AS last FROM analytics_purge WHERE id=1`)]);
+    const row=check.results[0];
+    if(row)data.purge={recent:row.ok===1,last:row.last};
+   }catch{/* La table technique apparaît après le premier passage du Worker. */}
+   data.active=enabled(env)&&data.purge.recent;
+   data.purgeBlocked=enabled(env)&&!data.purge.recent;
    return reply(200,data);
   }
   if(!enabled(env))return reply(404);

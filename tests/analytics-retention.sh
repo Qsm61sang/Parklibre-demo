@@ -5,6 +5,7 @@ cd "$(dirname "$0")/.."
 umask 077
 wd=$(mktemp -d)
 cp analytics/{purge.js,retention.js,schema.sql} "$wd/"
+node analytics/mobile-purge.mjs --worker > "$wd/purge.js"
 sed 's/REMPLACER_PAR_UUID_D1/00000000-0000-0000-0000-000000000001/' analytics/wrangler.example.toml > "$wd/wrangler.toml"
 cd "$wd"
 export WRANGLER_SEND_METRICS=false WRANGLER_HIDE_BANNER=true
