@@ -40,6 +40,11 @@ async function report(db){
   searches:breakdown('s',{parking:searches.parking,charge:searches.charge}),
   active:false};
 }
+function enabled(env){
+ return env.ANALYTICS_ENABLED==='yes' && env.ANALYTICS_REVIEWED==='yes' &&
+  env.ANALYTICS_NO_IP_RETENTION==='confirmed' &&
+  typeof env.ANALYTICS_SECRET==='string' && /^[a-f0-9]{64}$/.test(env.ANALYTICS_SECRET);
+}
 export async function onRequest({request,env}){
  const url=new URL(request.url);
  if(!env.ANALYTICS_DB||url.protocol!=='https:'||env.ANALYTICS_ORIGIN!==url.origin)return reply(404);
@@ -61,10 +66,10 @@ export async function onRequest({request,env}){
   if(request.headers.has('Authorization')){
    if(!await authorized(request,env.ANALYTICS_SECRET))return reply(401);
    const data=await report(db);
-   data.active=env.ANALYTICS_ENABLED==='yes';
+   data.active=enabled(env);
    return reply(200,data);
   }
-  if(env.ANALYTICS_ENABLED!=='yes'||typeof env.ANALYTICS_SECRET!=='string'||!/^[a-f0-9]{64}$/.test(env.ANALYTICS_SECRET))return reply(404);
+  if(!enabled(env))return reply(404);
   const metric=request.headers.get('X-ParkLibre-Metric');
   if(!allowed.has(metric))return reply(400);
   if(request.headers.get('Sec-GPC')==='1'||request.headers.get('DNT')==='1')return reply(204);

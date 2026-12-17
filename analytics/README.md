@@ -35,7 +35,11 @@ npx wrangler deploy
 
 3. Dans Pages → Paramètres → Liaisons, associer ANALYTICS_DB à cette base D1. Dans Variables et secrets, définir ANALYTICS_ORIGIN à l'origine HTTPS exacte sans barre finale, ANALYTICS_ENABLED à no et ANALYTICS_SECRET en type Secret. Générer ce dernier localement avec `openssl rand -hex 32` et le garder dans un gestionnaire de mots de passe. Ne jamais réutiliser AVIS_SECRET, placer la clé dans une URL, le dépôt, un fichier publié ou un message. Restreindre les droits D1 et Pages. Prévoir rotation et révocation par remplacement puis redéploiement.
 4. Redéployer le projet de test. Vérifier /analytics-admin avec et sans clé. Le secret reste en mémoire pendant la consultation, avec verrouillage manuel, au masquage et après cinq minutes d'inactivité. L'indicateur d'activation concerne l'API seule. Configurer des limites de débit compatibles avec la politique de confidentialité. L'origine peut être imitée par un robot, les chiffres ne sont pas certifiés.
-5. Pour inclure le client après validation, donner à Pages les variables de compilation ANALYTICS_REVIEWED=yes, ANALYTICS_ORIGIN et ANALYTICS_NOTICE (URL HTTPS complète de la notice sur cette origine). Depuis la racine, commande `node analytics/build.mjs analytics-dist`, sortie `analytics-dist` dans un espace de compilation propre. Conserver functions/ à la racine. Le script refuse un répertoire existant et ajuste la politique CSP et le cache hors connexion.
+5. Après revue, renseigner les champs publics de compilation ANALYTICS_CONTROLLER (identité et coordonnées du responsable), ANALYTICS_CONTACT (adresse électronique dédiée) et ANALYTICS_TRANSFERS (situation hors EEE, garanties et accès aux documents). Ne jamais y inscrire de secret. Le script génère /confidentialite-analytics. Vérifier la notice, notamment la durée des sauvegardes et les destinataires. Adapter le modèle analytics/notice.mjs aux conditions réelles.
+
+   La compilation et la fonction Pages exigent toutes deux ANALYTICS_ORIGIN, ANALYTICS_REVIEWED=yes et ANALYTICS_NO_IP_RETENTION=confirmed. Ces deux derniers champs attestent respectivement la validation de la revue et la garantie documentée de non-conservation. Ils ne vérifient pas les pratiques de l'hébergeur. En l’absence de preuves, laisser ces champs vides. Les tests locaux utilisent uniquement des valeurs fictives.
+
+   Depuis la racine, commande `node analytics/build.mjs analytics-dist`, sortie `analytics-dist` dans un espace de compilation propre. Conserver functions/ à la racine. Le script refuse un répertoire existant et ajuste la politique CSP et le cache hors connexion.
 6. Sur cet environnement isolé, passer ANALYTICS_ENABLED à yes et redéployer. Tester refus, accord, arrêt, mode avion, purge et accès privé. Vérifier l'absence de traces côté hébergeur et le coût sur trafic représentatif. Toute publication réelle nécessite une décision distincte après revue.
 
 Pour arrêter, passer ANALYTICS_ENABLED à no et redéployer avec la sortie beta sans commande Analytics. Vérifier que les POST de comptage échouent, y compris depuis les anciens clients en cache. Conserver la purge jusqu'à expiration des données et vérifier les sauvegardes.
@@ -46,9 +50,7 @@ Node 24, Playwright avec WebKit et Chromium système dans /usr/bin/chromium. Le 
 
 ```sh
 node tests/analytics.mjs
-dir=$(mktemp -d)
-ANALYTICS_REVIEWED=yes ANALYTICS_ORIGIN=https://park.test ANALYTICS_NOTICE=https://park.test/privacy node analytics/build.mjs "$dir/site"
-node tests/analytics-mobile.cjs "$dir/site"
+site=$(node tests/analytics-build.mjs) && node tests/analytics-mobile.cjs "$site"
 ```
 
 Les tests couvrent notamment les autorisations, le format des événements, les compteurs SQLite, la purge, le filtrage des villes et l'affichage mobile. Avant publication, compléter sur iPhone réel et sur l'environnement isolé avec les réglages définitifs.

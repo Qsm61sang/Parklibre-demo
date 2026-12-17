@@ -5,13 +5,17 @@ import {createHash} from 'node:crypto';
 import {cities} from './metrics.js';
 import {setupAudience} from './client.js';
 const origin=process.env.ANALYTICS_ORIGIN;
-const notice=new URL(process.env.ANALYTICS_NOTICE);
+import {noticeHTML} from './notice.mjs';
+const notice=new URL('/confidentialite-analytics',origin);
+if(process.env.ANALYTICS_NO_IP_RETENTION!=='confirmed')throw Error('Garantie IP manquante');
+const page=noticeHTML(process.env);
 if(process.env.ANALYTICS_REVIEWED!=='yes'||new URL(origin).origin!==origin||
  !origin.startsWith('https://')||notice.origin!==origin||notice.pathname==='/'||
  notice.username||notice.password||notice.search||notice.hash)throw Error('Vérifier la revue, l’origine HTTPS et la notice.');
 const out=resolve(process.argv[2]||'analytics-dist');
 mkdirSync(out,{recursive:false});
 cpSync(new URL('../beta/',import.meta.url),out,{recursive:true});
+writeFileSync(out+'/confidentialite-analytics.html',page,{flag:'wx'});
 let html=readFileSync(out+'/index.html','utf8');
 function replace(before,after){
  if(html.split(before).length!==2)throw Error('Point d’intégration à vérifier : '+before);

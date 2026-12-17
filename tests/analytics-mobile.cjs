@@ -63,6 +63,9 @@ async function run(engine){
  await p.addInitScript(()=>Object.defineProperty(navigator,'globalPrivacyControl',{value:true}));
  await p.reload({waitUntil:'domcontentloaded'});
  assert.equal(await p.locator('#audience').count(),0);
+ await p.goto(base+'confidentialite-analytics.html');
+ assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ assert.equal(await p.locator('a[href^=mailto]').count(),1);
  await p.clock.install();
  await p.goto(base+'analytics-admin.html');
  await p.fill('#key','mauvaise clé');
