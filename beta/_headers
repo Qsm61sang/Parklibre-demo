@@ -8,3 +8,7 @@
 /analytics-admin*
   Cache-Control: private, no-store
   X-Robots-Tag: noindex, nofollow, noarchive
+
+/analytics-cle*
+  Cache-Control: private, no-store
+  X-Robots-Tag: noindex, nofollow, noarchive

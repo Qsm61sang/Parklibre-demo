@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="fr" translate="no">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NZpSPiKzRvCZBJGa7Q+XdMm4CueO+wbYDoFEc3vfjVs='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Clé privée · ParkLibre Analytics</title>
+<style>
+*{box-sizing:border-box}body{background:#0c1625;color:#f2f7fc;font:17px/1.5 system-ui;margin:auto;max-width:490px;padding:24px 18px;overflow-wrap:anywhere}
+header{border-bottom:1px solid #34485c;padding-bottom:16px;font-weight:700}span,h1,output{color:#7df2c0}
+h1{font-size:2rem;letter-spacing:-.04em}p{color:#c3d0df}
+section{padding:18px;border:1px solid #34485c;border-radius:20px;background:#152337}
+button,input{width:100%;font:inherit;border:0;border-radius:12px;padding:14px;color:inherit;background:#243950;margin:6px 0}
+button{font-weight:650}#generate,#copy{color:#09241e;background:#7df2c0}
+output{display:block;margin-top:12px}input{font:16px monospace}
+</style>
+<header>Park<span>Libre</span> · Analytics</header>
+<main><h1>Ta clé privée</h1>
+<p>Ton appareil crée 64 caractères aléatoires. Cette page ne transmet ni ne sauvegarde ta clé.</p>
+<section>
+<button id="generate" disabled>Générer ma clé</button>
+<div id="controls" hidden>
+<input id="value" aria-label="Clé générée" type="password" readonly autocomplete="off" spellcheck="false">
+<button id="copy">Copier la clé</button>
+<button id="show">Afficher</button>
+<button id="clear">Effacer de la page</button>
+</div>
+<output id="message">Ouvre cette page en HTTPS avec JavaScript activé.</output>
+</section>
+<p>Conserve la clé dans ton gestionnaire de mots de passe. Colle cette même clé dans le secret Cloudflare <code>ANALYTICS_SECRET</code> du projet de test.</p>
+<p>La clé disparaît de la page quand tu changes d’onglet ou après deux minutes. Le presse-papiers conserve sa copie. Une fois terminé, copie un texte ordinaire pour la remplacer.</p>
+</main>
+<script>
+'use strict';
+const get=id=>document.getElementById(id);
+const field=get('value'), msg=get('message');
+let timer;
+function clearKey(){
+ clearTimeout(timer);
+ field.type='password';
+ get('show').textContent='Afficher';
+ field.value='';
+ get('controls').hidden=true;
+ get('generate').hidden=false;
+ msg.textContent='Clé effacée de la page.';
+}
+if(window.crypto?.getRandomValues && isSecureContext){
+ get('generate').disabled=false;
+ msg.textContent='';
+ get('generate').onclick=()=>{
+  const bytes=crypto.getRandomValues(new Uint8Array(32));
+  field.value=Array.from(bytes,n=>n.toString(16).padStart(2,'0')).join('');
+  bytes.fill(0);
+  get('generate').hidden=true;
+  get('controls').hidden=false;
+  msg.textContent='Copie ta clé avant de quitter cette page.';
+  timer=setTimeout(clearKey,120000);
+ };
+}
+get('copy').onclick=async()=>{
+ const current=timer;
+ try{
+  await navigator.clipboard.writeText(field.value);
+  if(current===timer&&field.value)msg.textContent='Clé copiée. Enregistre-la dans ton gestionnaire de mots de passe.';
+ }catch{
+  if(current===timer&&field.value)msg.textContent='Copie bloquée. Appuie sur Afficher, puis maintiens le doigt sur la clé pour tout sélectionner et copier.';
+ }
+};
+get('show').onclick=()=>{
+ field.type=field.type==='text'?'password':'text';
+ get('show').textContent=field.type==='text'?'Masquer':'Afficher';
+ if(field.type==='text'){field.focus();field.select()}
+};
+get('clear').onclick=clearKey;
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&field.value)clearKey()});
+window.addEventListener('pagehide',clearKey);
+</script>
+</html>
