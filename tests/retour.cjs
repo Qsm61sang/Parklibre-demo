@@ -9,6 +9,17 @@ const assert=require('node:assert/strict');
    const errors=[];
    ctx.on('page',p=>p.on('pageerror',err=>errors.push(err.message)));
    await ctx.route('https://tile.openstreetmap.org/**',r=>r.abort());
+   let calls=0;
+   await ctx.route('https://data.geopf.fr/navigation/itineraire?*',r=>{
+    const params=new URL(r.request().url()).searchParams;
+    const start=params.get('start').split(',').map(Number);
+    const end=params.get('end').split(',').map(Number);
+    calls++;
+    if(calls===1)return r.abort();
+    if(start.join(',')!=='2.3522,48.8576'||end.join(',')!==original.coords.slice().reverse().map(n=>Number(n.toFixed(5))).join(','))errors.push('Sens incorrect');
+    return r.fulfill({json:{geometry:{type:'LineString',coordinates:[start,calls===2?[0,0]:end]},
+     distance:480,duration:390,profile:'pedestrian',resource:'bdtopo-osrm',distanceUnit:'meter',timeUnit:'second'}});
+   });
    await ctx.addInitScript(()=>Object.defineProperty(navigator,'geolocation',{value:{
     getCurrentPosition:ok=>ok({coords:{latitude:48.8576,longitude:2.3522,accuracy:window.precision||8}})
    }}));
@@ -37,8 +48,18 @@ const assert=require('node:assert/strict');
    await p.tap('#car-locate');
    assert.match(await p.innerText('#car-distance'),/vers le sud/);
    assert.match(await p.innerText('#car-estimate'),/Départ conseillé.*5 min de marge/);
+   assert.equal(calls,0);
+   for(let i=1;i<=2;i++){
+    await p.tap('#return-route');
+    await p.waitForFunction(()=>document.querySelector('#return-result').textContent.includes('indisponible'));
+    assert.match(await p.innerText('#car-estimate'),/ligne droite/);
+   }
+   await p.tap('#return-route');
+   await p.waitForSelector('#car-estimate:text("Retour IGN")');
+   assert.match(await p.innerText('#car-estimate'),/480 m.*7 min/);
+   assert.equal(calls,3);
    await p.tap('#timer-adjust summary');
-   await p.fill('#timer-duration','1');
+   await p.fill('#timer-duration','6');
    await p.tap('#timer-form .primary');
    assert.match(await p.innerText('#car-estimate'),/ne pas suffire/);
    await p.tap('#timer-adjust summary');
@@ -47,6 +68,7 @@ const assert=require('node:assert/strict');
    await p.clock.setFixedTime(new Date(Date.now()+130000));
    await p.evaluate(()=>window.dispatchEvent(new Event('pageshow')));
    assert.match(await p.innerText('#car-estimate'),/Mesure ancienne/);
+   assert(await p.isHidden('#return-ign'));
    await p.evaluate(()=>window.precision=150);
    await p.tap('#car-locate');
    assert.match(await p.innerText('#car-distance'),/Direction incertaine/);
