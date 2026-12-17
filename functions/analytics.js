@@ -1,5 +1,5 @@
 import {devices,routes,searches,cities} from '../analytics/metrics.js';
-import {purgeSQL} from '../analytics/purge.js';
+import {purgeSQL} from '../analytics/retention.js';
 
 const allowed = new Set([devices,searches,routes].flatMap((labels,i)=>
  Object.keys(labels).map(key=>['v','s','r'][i]+'.'+key)));

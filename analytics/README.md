@@ -64,3 +64,11 @@ Pour créer une nouvelle base de test distante depuis un compte Cloudflare authe
 ## Test complet du compteur en local
 
 Depuis la racine, lancer `bash tests/analytics-local.sh` avec les prérequis des tests mobiles, curl, Bash et Wrangler 4 dans le PATH. Le port local 18931 doit être libre. Le test utilise une base D1 locale neuve, une clé éphémère, une notice fictive et HTTPS sur la boucle locale. Il vérifie dans Chromium et WebKit que le refus laisse le total inchangé et que l’accord suivi d’un arrêt et d’une reprise sur la même page ajoute une seule visite. Il consulte le bilan privé après chaque étape. Le service worker est désactivé pour isoler ce test. Ne jamais publier le répertoire temporaire ou réutiliser ses réglages de simulation.
+
+## Contrôle avant mise en service
+
+Exécuter `bash tests/analytics-retention.sh` avec Wrangler 4 et le port local 18932 libre. Le test démarre le véritable module Worker en local, déclenche deux événements planifiés sans visite et vérifie la suppression à J−30 et la conservation à J−29. Le test Pages local simule aussi 15 visites, 11 recherches et 8 demandes de trajet avant les essais tactiles. Il vérifie le seuil de visibilité des villes.
+
+Le déploiement Pages seul ne programme aucune purge autonome. Pour chaque base, utiliser un Worker distinct avec son propre nom, le nom et l’UUID exacts de la base correspondante. Conserver purge.js et retention.js ensemble. Vérifier la dernière exécution réussie du déclencheur quotidien dans Cloudflare avant activation. Le test local ne valide ni le planificateur distant ni les sauvegardes.
+
+État de la revue — le seuil de cinq ne permet pas de déduire une exemption CNIL. La politique publique Cloudflare ne suffit pas à prouver la non-conservation des IP pour ce compte. Garder les validations désactivées tant que les garanties écrites, la notice réelle et les contrôles ci-dessus manquent. Ne pas transférer la clé ou la base de test au projet public.

@@ -22,7 +22,20 @@ const {chromium,webkit}=require('playwright');
   await p.tap('#lock');
   return visits;
  };
+ if(engine===chromium){
+  const send=headers=>p.request.post(base+'analytics',{headers:{Origin:base.slice(0,-1),...headers}});
+  for(const [code,n] of [['v.phone',12],['v.desktop',3],['s.paris',5],['s.lyon',4],['s.charge',2],['r.walk',6],['r.drive',2]]){
+   const responses=await Promise.all(Array.from({length:n},()=>send({'X-ParkLibre-Metric':code})));
+   assert(responses.every(r=>r.status()===204));
+  }
+  const report=await (await send({Authorization:'Bearer '+key})).json();
+  assert.deepEqual(report.towns,[{label:'Paris',n:5}]);
+  assert.deepEqual(report.devices.map(d=>d.n),[12,3]);
+  assert.deepEqual(report.routes.map(d=>d.n),[6,2]);
+  assert.equal(report.days.reduce((n,d)=>n+d.s,0),11);
+ }
  const before=await login();
+ assert.equal(before,engine===chromium?15:16);
  await p.goto(base,{waitUntil:'domcontentloaded'});
  await p.tap('[data-view=settings]');
  await p.tap('#audience button:last-child');

@@ -9,7 +9,7 @@ cleanup(){
   kill "$server" 2>/dev/null || true
   wait "$server" || true
  fi
- rm -f "$wd/.dev.vars"
+ rm -rf -- "${wd:?}"
 }
 trap cleanup EXIT
 export WRANGLER_SEND_METRICS=false WRANGLER_HIDE_BANNER=true
