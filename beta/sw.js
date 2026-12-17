@@ -2,15 +2,16 @@
 
 const scope = new URL(self.registration.scope);
 const cachePrefix = 'parklibre-shell:'+scope.pathname+':';
-const cacheName = cachePrefix+'v101-fluidite-1';
+const cacheName = cachePrefix+'v101-demarrage-1';
 const shell = [
  './','./partage.js','./favicon.ico','./app.webmanifest','./park-180.png','./park-192.png','./park-512.png','./park-mask.png','./data-policy.js','./parking-model.js','./static-data.js','./offline-map.js',
  './live-rates.mjs?v=101quick','./parklibre-live.mjs?v=101olivet','./parklibre-live-map.mjs?v=101panne','./parklibre-live-start.mjs?v=101panne',
- './data/angers-osm.json','./data/regions/angers.json','./sources.html','./vendor/leaflet.js','./vendor/leaflet.css','./vendor/leaflet.markercluster.js',
+ './sources.html','./vendor/leaflet.js','./vendor/leaflet.css','./vendor/leaflet.markercluster.js',
  './vendor/MarkerCluster.css','./vendor/MarkerCluster.Default.css',
  './vendor/images/layers.png','./vendor/images/layers-2x.png','./vendor/images/marker-icon.png',
  './vendor/images/marker-icon-2x.png','./vendor/images/marker-shadow.png'
 ];
+const localData=new Set(['data/angers-osm.json','data/regions/angers.json'].map(path=>new URL(path,scope).href));
 const shellUrls = new Set(shell.map(file=>new URL(file,scope).href));
 
 // WebKit can lose subresource requests during a network failure. Build one
@@ -22,6 +23,7 @@ async function digest(bytes){
 }
 async function offlineDocument(cache){
  let html=await (await cache.match(scope.href)).text();
+ html=html.replace(/<link rel="preload" as="script" [^>]+>/g,'');
  const assets=html.matchAll(/<script src="([^"]+)" integrity="([^"]+)"><\/script>|<link rel="stylesheet" href="([^"]+)" integrity="([^"]+)">/g);
  for(const [tag,script,scriptHash,css,cssHash] of assets){
   const url=new URL(script || css,scope);
@@ -59,7 +61,7 @@ async function offlineDocument(cache){
 self.addEventListener('install',event=>{
  event.waitUntil((async()=>{
   const cache=await caches.open(cacheName);
-  await cache.addAll([...shellUrls].map(url=>new Request(url,{cache:'reload'})));
+  await cache.addAll([...shellUrls].map(url=>new Request(url,{cache:'no-cache'})));
   await cache.put(offlineKey,await offlineDocument(cache));
   await self.skipWaiting();
  })());
@@ -115,6 +117,26 @@ self.addEventListener('fetch',event=>{
  if(request.mode==='navigate' && key.origin===scope.origin &&
     (key.pathname===scope.pathname || key.pathname===scope.pathname+'index.html')){
   event.respondWith(navigate(request));
+  return;
+ }
+ // Only store these local inventories when the map actually requests them.
+ if(localData.has(request.url)){
+  const cache=caches.open(cacheName);
+  if(self.navigator.onLine===false){
+   event.respondWith(cache.then(c=>c.match(request)));
+   return;
+  }
+  const network=fetch(request);
+  event.waitUntil(network.then(async response=>{
+   if(response.status===200&&response.headers.get('Content-Type')?.includes('application/json')){
+    const copy=response.clone();
+    await (await cache).put(request,copy);
+   }
+  }).catch(()=>{}));
+  event.respondWith(network.then(response=>{
+   if(response.status>=500||response.status===408)throw Error('Indisponible');
+   return response;
+  }).catch(async()=>await (await cache).match(request)||Response.error()));
   return;
  }
  if(!shellUrls.has(request.url)) return;
