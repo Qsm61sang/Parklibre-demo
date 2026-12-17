@@ -2,7 +2,7 @@
 <html lang="fr" data-packed="true">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-BoROa3E1r+w8qs3KPgD97xeyTQX540bcY3KnjQmTLyvmT7l/5aY6o99OuFMr70Zi'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-/OSyeiFu/nzld1Qs3v3B3kPZUgad2Sx3EvmETAKr4igv7TVcSxupIRS6pNIZqO/k'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-ji/m41WkWds8kpYzaCPOv4uyyoLQ2wxoSQgMRYeg+EcEPl9Uf460Cmgov9PBpJ8h'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-BOMczQH818U2XHypzZlbSEvwTm9pcjReB9B9KHReHwMIE2G3dciKU17M8vKhNxYT'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -129,6 +129,7 @@ body:has(.view-panel:not([hidden])) #charge-bar{display:none}
 #charge-map{width:100%;min-height:44px}
 .charge-save[aria-pressed=true]{color:var(--green)}
 #charge-list article{border-top:1px solid var(--line);padding:12px 0;display:grid;gap:7px}
+.charge-comparison{color:var(--green);font-size:.9rem;font-weight:650}
 #charge-list small{color:var(--muted)}
 #charge-sheet a{color:var(--green)}
 #search{display:flex;gap:6px}
@@ -704,6 +705,7 @@ body:has(.live-on,.view-panel:not([hidden])) #start-here{display:none}
  <div class="panel-heading"><h2 id="charge-title">Recharge</h2><button class="icon-button" id="charge-close" aria-label="Fermer">×</button></div>
  <p id="charge-origin"></p>
  <label>Prise <select id="charge-plug"><option value="0">Toutes</option><option value="1">Type 2</option><option value="2">Combo CCS</option><option value="4">CHAdeMO</option><option value="8">Domestique E/F</option></select></label>
+ <label>Trier par <select id="charge-sort"><option value="distance">Distance</option><option value="power">Puissance</option></select></label>
  <label>Minimum <select id="charge-power"><option value="0">Toute puissance</option><option value="22">22 kW</option><option value="50">50 kW · rapide</option><option value="150">150 kW</option><option value="350">350 kW</option></select></label>
  <small>Puissance nominale maximale des points équipés de la prise indiquée. La puissance réelle dépend aussi du véhicule et du partage de la borne.</small>
  <label><input id="charge-parking" type="checkbox"> En parking public uniquement</label>
@@ -3606,11 +3608,11 @@ for(const choice of typeButtons)choice.onclick=()=>{
 };
 {
  const sheet=byId('charge-sheet'),list=byId('charge-list'),status=byId('charge-status');
- const plug=byId('charge-plug'),power=byId('charge-power'),parking=byId('charge-parking');
+ const order=byId('charge-sort'),plug=byId('charge-plug'),power=byId('charge-power'),parking=byId('charge-parking');
  let catalogue,origin,loading,selection=false;
  function selectionMode(value){
   selection=value;
-  for(const field of [plug,power,parking])field.closest('label').hidden=value;
+  for(const field of [plug,power,parking,order])field.closest('label').hidden=value;
  }
  const readCharges=()=>readLocal('charges').filter(c=>typeof c.name==='string'&&typeof c.address==='string'&&
   Math.abs(c.coords[0])<=90&&Math.abs(c.coords[1])<=180&&Number.isInteger(c.ports)&&[0,1].includes(c.publicLot));
@@ -3629,7 +3631,8 @@ for(const choice of typeButtons)choice.onclick=()=>{
   sheet.showModal();
   origin=L.latLng(routeOrigin());
   byId('charge-origin').textContent=originLabel();
-  renderCards(items.map(c=>({...c,d:map.distance(origin,c.coords)})),items.length);
+  if(items[0]?.basis)byId('charge-origin').textContent=items[0].basis;
+  renderCards(items.map(c=>c.basis?c:{...c,d:map.distance(origin,c.coords)}),items.length);
   sheet.scrollTop=0;
  }
  function onMap(items){
@@ -3685,7 +3688,19 @@ for(const choice of typeButtons)choice.onclick=()=>{
    const coords=[lat,lon],d=map.distance(origin,coords);
    if(d<=20000)matches.push({coords,d,name,address,publicLot,ports,powers});
   }
-  matches.sort((a,b)=>a.d-b.d);
+  const byPower=order.value==='power';
+  const powerOf=c=>c.powers?.[index]||0;
+  const nearest=matches.reduce((best,c)=>!best||c.d<best.d||(c.d===best.d&&powerOf(c)>powerOf(best))?c:best,null);
+  matches.sort((a,b)=>byPower?powerOf(b)-powerOf(a)||a.d-b.d:a.d-b.d||powerOf(b)-powerOf(a));
+  const basis=byId('charge-origin').textContent;
+  const type=mask?plug.selectedOptions[0].textContent:'Toutes prises';
+  for(const item of matches.slice(0,12)){
+   const value=powerOf(item);
+   const gap=item.d-nearest.d;
+   item.basis=basis;
+   item.summary=type+' · '+(value?value.toLocaleString('fr-FR')+' kW max.':'puissance inconnue')+
+    (gap===0?' · La plus proche':gap>=1?' · '+displayDistance(gap)+' de plus que la plus proche':'');
+  }
   renderCards(matches.slice(0,12),matches.length,true);
  }
  function renderCards(items,total,search=false){
@@ -3714,13 +3729,20 @@ for(const choice of typeButtons)choice.onclick=()=>{
    }
    const save=button('',()=>toggle(item));
    save.className='charge-save';save.dataset.key=key(item);
-   card.append(title,info,save,links);
+   card.append(title);
+   if(item.summary){
+    const comparison=document.createElement('span');
+    comparison.className='charge-comparison';
+    comparison.textContent=item.summary;
+    card.append(comparison);
+   }
+   card.append(info,save,links);
    if(items.length>1)card.append(button('Voir cette station sur la carte',()=>onMap([item])));
    list.append(card);
   }
   renderSaved();
  }
- power.onchange=plug.onchange=parking.onchange=()=>{hidePins();showStations()};
+ order.onchange=power.onchange=plug.onchange=parking.onchange=()=>{hidePins();showStations()};
  byId('charge-close').onclick=()=>sheet.close();
  byId('find-charge').onclick=async()=>{
   selectionMode(false);
