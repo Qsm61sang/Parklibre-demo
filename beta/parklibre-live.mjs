@@ -582,7 +582,9 @@ export function normalizeRegional(city,r,now=Date.now(),processed=NaN){
  if(fresh&&closed)status='closed';
  else if(fresh&&open&&valid)status=(city==='Rennes Citédia'||Object.hasOwn(ampCities,city))?'reported':n===0?'full':'available';
  if(city==='Lille'&&status==='full'&&r.properties.etat==='LIBRE')status='unknown';
- return {id:city+':'+id,name,location,publicationTime:Object.hasOwn(fallbackSites,city)&&Number.isFinite(processed)?processed:null,invalidClock:inconsistent||t>now,reported:status==='reported'?n:null,updatedAt:Number.isFinite(t)?updatedAt:null,status,
+ return {id:city+':'+id,name,location,
+  ...(city==='Orléans'&&status==='unknown'&&Number.isSafeInteger(capacity)&&capacity>0&&Number.isSafeInteger(n)&&n>capacity?{overCapacity:true}:{}),
+  publicationTime:Object.hasOwn(fallbackSites,city)&&Number.isFinite(processed)?processed:null,invalidClock:inconsistent||t>now,reported:status==='reported'?n:null,updatedAt:Number.isFinite(t)?updatedAt:null,status,
   free:status==='available'||status==='full'?n:null,capacity:valid?capacity:null};
 }
 
@@ -636,6 +638,7 @@ async function verifyRegionalResponse(city,response){
 }
 // INSEE and commune centres: geo.api.gouv.fr/departements/45/communes, 2026-12-15.
 export const orleansTowns={
+ Olivet:['45232',47.8559,1.8913],
  'Fleury-les-Aubrais':['45147',47.9449,1.9223],
  'La Chapelle-Saint-Mesmin':['45075',47.8861,1.8324],
  'Saint-Jean-de-Braye':['45284',47.9216,1.9695],

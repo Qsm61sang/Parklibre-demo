@@ -1,11 +1,11 @@
-import {liveDifferences,measurementTime,scoreEntries,walkMinutes} from './parklibre-live.mjs?v=101quick';
+import {liveDifferences,measurementTime,scoreEntries,walkMinutes} from './parklibre-live.mjs?v=101olivet';
 import {nightSites} from './live-rates.mjs?v=101quick';
 const sites=nightSites();
 const age=t=>{
  const minutes=Math.floor((Date.now()-t)/60000);
  return !Number.isFinite(minutes)||minutes<0?'Heure inconnue':minutes===0?'À l’instant':'Il y a '+minutes+' min';
 };
-import {siteInventory,loadNantes,loadBordeaux,loadRegional,orleansTowns} from './parklibre-live.mjs?v=101quick';
+import {siteInventory,loadNantes,loadBordeaux,loadRegional,orleansTowns} from './parklibre-live.mjs?v=101olivet';
 
 
 const date=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',dateStyle:'short',timeStyle:'short'});
@@ -299,6 +299,7 @@ export function attachLive(map,L,base){
   const when=element('small',(city.value==='Rennes Citédia'?'Publication du lot · ':city.value==='Bordeaux'?'Fiche modifiée · ':'')+age(p.time)+' · '+stamp(p)+(p.time<Date.now()-900000?' · Relevé expiré':''));
   if(afterPublication(p))when.textContent='Heure du relevé postérieure à la publication du lot. Comptage écarté.';
   if(p.inventoryOnly)when.textContent='Emplacement du '+p.inventoryDate+' · disponibilité inconnue.';
+  if(p.overCapacity&&fresh)when.textContent+=' · Comptage écarté car le nombre de places libres dépasse la capacité déclarée.';
   body.replaceChildren(status,when);
   const ref=focus?.id===id?focus:null;
   const distanceNote=element('small',displayDistance(ref?.meters??distance(p))+' · '+(ref?.origin||originLabel()));
@@ -580,7 +581,6 @@ export function attachLive(map,L,base){
   layer.refreshClusters();
   if(groupIds&&groupSheet.open)updateGroup();
   near.disabled=!totals.available;
-  if(Number.isFinite(next))expiry=setTimeout(render,Math.max(1,next-now));
   const future=rows.filter(p=>p.time>now||p.invalidClock).length;
   const staticCount=rows.filter(p=>p.inventoryOnly).length;
   const measured=rows.length-staticCount;
@@ -596,6 +596,13 @@ export function attachLive(map,L,base){
   const old=rows.filter(p=>!p.invalidClock&&Number.isFinite(p.time)&&now-p.time>900000).length;
   const freshness=latest>0?(city.value==='Rennes Citédia'?'Publication du lot · ':'Dernier relevé · ')+age(latest):'Aucun relevé récent';
   time.textContent=[measured&&clockMismatch===measured?'Relevés postérieurs à leur publication':measured&&future===measured?'Heures incohérentes · disponibilité inconnue':freshness,old&&old+' expirés',future&&clockMismatch!==measured&&future+(future===1?' heure écartée':' heures écartées'),city.value==='La Rochelle'&&'Différé',city.value==='Grenoble'&&'Horaires à vérifier',city.value==='Rennes'&&'P+R · solistes',cities[city.value]?.provisional&&'À vérifier'].filter(Boolean).join(' · ');
+  const excess=rows.filter(p=>p.overCapacity&&recent(p)).length;
+  if(excess){
+   const warning=excess+(excess===1?' comptage écarté':' comptages écartés')+' · capacité dépassée';
+   time.textContent=excess===measured?warning:time.textContent+' · '+warning;
+   for(const p of rows)if(p.overCapacity&&recent(p))next=Math.min(next,p.time+900001);
+  }
+  if(Number.isFinite(next))expiry=setTimeout(render,Math.max(1,next-now));
   if(quotaNotice)time.textContent=quotaNotice;
   get('live-diagnostics').textContent=[city.value,quotaNotice||freshness,
    staticCount&&staticCount+' emplacements sans relevé',
