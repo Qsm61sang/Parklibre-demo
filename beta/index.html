@@ -2,7 +2,7 @@
 <html lang="fr" data-packed="true">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-z/eucWM/0OUX9bJu6/kNUGkpYa2UNFaOB2Ncb/ya474G7uYqkocNHtUc386ueRBI'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-Plwf0MXEyPovwkTrvjoMUKvLQLT2n64+JQbMG7FRslF1tT1/wVQ0KbmJthORH4Oz'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-uxDCe8M2gMJpUB+drE64dCxwoOGvzZSEqdisAvsBotnHcFxr0g9ZSdsHPVqT4CSw'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-Plwf0MXEyPovwkTrvjoMUKvLQLT2n64+JQbMG7FRslF1tT1/wVQ0KbmJthORH4Oz'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2756,6 +2756,7 @@ function showView(view,focus = true){
   const target = view === 'search' ? byId('address') :
    view === 'map' ? document.querySelector('[data-view="map"]') : byId(view+'-title');
   target.focus({preventScroll:true});
+  if(view==='search'&&destination&&address.value===destination.label)address.select();
  }
 }
 
@@ -3435,7 +3436,12 @@ async function searchAddress(query,selectFirst,generation){
   if(generation !== searchGeneration) return;
   results.replaceChildren();
   if(!entries.length){
-   announce('searchStatus',places?'Lieu introuvable. Ajoute la ville ou essaie l’onglet Adresse.':'Adresse introuvable. Essaie une ville ou une adresse plus précise.');
+   announce('searchStatus',places?'Aucun lieu trouvé.':'Aucune adresse trouvée.');
+   const retry=button(places?'Chercher comme adresse':'Chercher comme lieu',()=>{
+    searchMode(false,!places,true);
+    searchAddress(query,true,cancelSearch());
+   });
+   results.append(retry);
    return;
   }
   if(selectFirst && entries.length===1&&!kind){
@@ -3490,8 +3496,10 @@ function localSuggestions(){
   pick.append(hint);results.append(routeChoice(item,pick));
  }
 }
-function searchMode(local,places=false){
+function searchMode(local,places=false,keep=false){
  if(local===parkingSearch&&places===placeSearch)return;
+ // Les noms de parkings saisis pour la recherche locale restent sur l’appareil.
+ const text=keep&&!parkingSearch&&!local?address.value:'';
  placeSearch=places;
  placeType='';
  byId('place-types').hidden=!places;
@@ -3501,7 +3509,7 @@ function searchMode(local,places=false){
  parkingSearch=local;
  byId('find-address').setAttribute('aria-pressed',String(!local&&!places));
  byId('find-parking').setAttribute('aria-pressed',String(local));
- address.value='';
+ address.value=text;
  address.placeholder=local?'Nom du parking':places?'Gare, musée, hôpital…':'Ville ou adresse';
  address.setAttribute('aria-label',address.placeholder);
  byId('suggestions').setAttribute('aria-label',local?'Parkings de la zone':places?'Suggestions de lieux':'Suggestions d’adresse');
@@ -3510,11 +3518,12 @@ function searchMode(local,places=false){
  announce('searchStatus',places?'Indique le nom du lieu et sa ville.':'');
  showPlaceShortcuts();
  if(local)localSuggestions();
+ else if(text)address.dispatchEvent(new Event('input'));
  address.focus();
 }
-byId('find-place').onclick=()=>searchMode(false,true);
+byId('find-place').onclick=()=>searchMode(false,true,true);
 byId('find-parking').onclick=()=>searchMode(true);
-byId('find-address').onclick=()=>searchMode(false);
+byId('find-address').onclick=()=>searchMode(false,false,true);
 address.addEventListener('keydown',e=>{
  const first=byId('suggestions').querySelector('button');
  if(e.key==='ArrowDown'&&first){
