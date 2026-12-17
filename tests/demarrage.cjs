@@ -40,6 +40,7 @@ async function run(engine){
  await page.tap('#saved-places button:first-child');
  assert.equal(await page.innerText('#place-center'),'Place du Ralliement');
  assert.equal(await page.getAttribute('#place-star','aria-pressed'),'true');
+ assert.equal(await page.locator('link[rel="modulepreload"]').count(),0);
  assert.deepEqual(errors,[]);
  console.log(engine.name(),'OK');
  }finally{server?.kill();await browser.close()}

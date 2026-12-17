@@ -1,11 +1,11 @@
-import {liveDifferences,measurementTime,scoreEntries,walkMinutes} from './parklibre-live.mjs?v=104repli';
+import {liveDifferences,measurementTime,scoreEntries,walkMinutes} from './parklibre-live.mjs?v=106carte';
 import {nightSites} from './live-rates.mjs?v=101quick';
 const sites=nightSites();
 const age=t=>{
  const minutes=Math.floor((Date.now()-t)/60000);
  return !Number.isFinite(minutes)||minutes<0?'Heure inconnue':minutes===0?'À l’instant':'Il y a '+minutes+' min';
 };
-import {siteInventory,loadNantes,loadBordeaux,loadRegional,orleansTowns} from './parklibre-live.mjs?v=104repli';
+import {siteInventory,loadNantes,loadBordeaux,loadRegional,orleansTowns} from './parklibre-live.mjs?v=106carte';
 
 
 const date=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',dateStyle:'short',timeStyle:'short'});
@@ -187,7 +187,9 @@ export function attachLive(map,L,base){
  const markerObserver=new MutationObserver(arrange);
  const controlsObserver=new ResizeObserver(arrange);
  window.addEventListener('parking-origin',()=>{if(active)ranking()});
- map.on('zoomend resize moveend',()=>{if(active)ranking()});
+ // Leaflet émet moveend après zoomend. Seule la mise en page dépend de la taille.
+ map.on('moveend',()=>{if(active)ranking()});
+ map.on('resize',arrange);
  layer.on('spiderfied unspiderfied',arrange);
  let outage='';
  const filtered=()=>!outage&&only.getAttribute('aria-pressed')==='true';
