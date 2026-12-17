@@ -2,7 +2,7 @@
 <html lang="fr" data-packed="true">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-P7d2+wGjYdoJ2LaUfjTw3hwVHkbCQyS8WSi7vm1guJePSIBOG0GiezYKgqGLKzJ+'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-33D++YmX/OvpPyO9SwwJGYFKS0Mw8nXv8tZHrE3r44joSkBknts30l4BXaJLvlYh'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-k36dkUja8fhwvjhxBf06yShlkSD87B5FuDAclfc0D0jXTOc5CLnKCX5wgfcApvJ8'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-33D++YmX/OvpPyO9SwwJGYFKS0Mw8nXv8tZHrE3r44joSkBknts30l4BXaJLvlYh'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -585,6 +585,8 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
   <div id="compare-fields">
   <label class="compare-duration">Durée <select id="compare-duration"></select></label>
   <label class="compare-duration">Trier par <select id="compare-sort"><option value="price">Prix croissant</option><option value="distance">Distance</option></select></label>
+  <label class="compare-duration">Budget total<select id="compare-budget"><option value="">Tous</option><option value="0">Gratuit</option><option value="2">≤ 2 €</option><option value="5">≤ 5 €</option><option value="10">≤ 10 €</option><option value="20">≤ 20 €</option></select></label>
+  <label class="compare-duration">Rayon<select id="compare-radius"><option value="0">Sans limite</option><option value="250">250 m</option><option value="500">500 m</option><option value="1000">1 km</option><option value="2000">2 km</option></select></label>
   <label class="compare-duration">Arrivée locale <input type="time" id="compare-arrival" aria-describedby="arrival-help"></label>
   <label class="compare-duration">Date facultative <input type="date" id="compare-date" min="2026-01-01" max="2027-12-31"></label>
   </div>
@@ -3506,7 +3508,10 @@ function renderComparison(){
   stay.clockChange && 'Changement d’heure pendant le séjour.',
   'Vérifie les règles locales.'].filter(Boolean).join(' ') : '';
  const special=stay?.holiday || stay?.clockChange;
- const candidates=[...parkings,...streets].filter(matchesFilters);
+ const radius=Number(byId('compare-radius').value);
+ const budget=byId('compare-budget').value;
+ const candidates=[...parkings,...streets].filter(item=>matchesFilters(item)&&
+  (!radius||map.distance(origin,item.coords)<=radius));
  // Without a date, check the earliest possible end without inferring a holiday or a special rate.
  const now=Date.now();
  let validUntil=stay?.end??(now+duration*60000);
@@ -3555,12 +3560,27 @@ function renderComparison(){
  byId('compare-origin').textContent=originLabel();
  const ranked = selected.flatMap(item=>{
   const price = comparablePrice(item,duration);
-  return price === null ? [] : [{item,price,distance:map.distance(origin,item.coords),hours:special ? 'schedule' : comparisonHours(checkedHours(item,validUntil)||item.hours)}];
+  if(price===null||(budget!==''&&price>Number(budget)))return [];
+  return [{item,price,distance:map.distance(origin,item.coords),hours:special ? 'schedule' : comparisonHours(checkedHours(item,validUntil)||item.hours)}];
   }).sort((a,b)=>nearestFirst ? a.distance-b.distance || a.price-b.price :
   a.price-b.price || a.distance-b.distance);
  const results = byId('comparison-results');
  results.replaceChildren();
- if(selected.length && !ranked.length) results.append('Aucun tarif publié et comparable pour cette durée.');
+ if(budget!==''){
+  const summary=document.createElement('p');
+  summary.id='comparison-summary';
+  summary.className='muted';
+  summary.setAttribute('role','status');
+  summary.textContent=(ranked.length?ranked.length+(ranked.length===1?' tarif dans ton budget. ':' tarifs dans ton budget. '):
+   'Aucun tarif confirmé pour ces critères. ')+(budget==='0'?'Seuls les tarifs à 0 € confirmés pour cette durée sont inclus. ':'Tarifs inconnus ou sous conditions exclus. ');
+  results.append(summary);
+  if(!ranked.length)results.append(button('Retirer le budget et le rayon',()=>{
+   byId('compare-budget').value='';
+   byId('compare-radius').value='0';
+   renderComparison();
+   byId('compare-budget').focus();
+  }));
+ }else if(selected.length && !ranked.length) results.append('Aucun tarif publié et comparable pour cette durée.');
  for(const [confirmed,title] of [[true,'Ouverture continue confirmée'],[false,'Horaires à vérifier']]){
   const group = ranked.filter(row=>(row.hours==='confirmed')===confirmed);
   if(!group.length) continue;
@@ -3599,6 +3619,7 @@ function renderComparison(){
   }
   results.append(section);
  }
+ if(budget!=='')return;
  const conditional=selected.flatMap(item=>{
   const quotes=(item.officialQuotes || []).filter(q=>q.minutes===duration);
   if(!quotes.length) return [];
@@ -3742,7 +3763,7 @@ durationSelect.value = '60';
 durationSelect.addEventListener('change',renderComparison);
 byId('compare-date').addEventListener('input',renderComparison);
 byId('compare-arrival').addEventListener('input',renderComparison);
-byId('compare-sort').addEventListener('change',renderComparison);
+for(const id of ['compare-sort','compare-budget','compare-radius'])byId(id).addEventListener('change',renderComparison);
 const compact=matchMedia('(max-width:1100px), (max-height:520px)');
 const filterSheet=byId('filter-sheet');
 // WebKit can deliver the media query change after the first tap on rotation.
