@@ -2,7 +2,7 @@
 <html lang="fr" data-packed="true">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-A8dPyPv65MyJJnFNsZGDMjGuA20lVAlhLCArSSJ/yXow3aQoGhBZozDiR3/drl7f'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-26f/ZBWMBLJAifQCvv10qCWRbuqM5C7cxeBIzQt/I+0uYheZTak1Rp3W+M17wBcG'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-j9KSSBzckBl2cIASl3Exw2Ljtp+5AiCIc9wDmIQKXbbVIO6juDArts4rbtgIO4TE'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-26f/ZBWMBLJAifQCvv10qCWRbuqM5C7cxeBIzQt/I+0uYheZTak1Rp3W+M17wBcG'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3860,6 +3860,16 @@ function renderComparison(){
   a.price-b.price || a.distance-b.distance);
  const results = byId('comparison-results');
  results.replaceChildren();
+ const freeCount=ranked.filter(row=>row.price===0).length;
+ if(freeCount&&budget!=='0'){
+  const onlyFree=button('Voir uniquement les tarifs à 0 € ('+freeCount+')',()=>{
+   byId('compare-budget').value='0';
+   renderComparison();
+   byId('compare-budget').focus();
+  });
+  onlyFree.id='compare-free';
+  results.append(onlyFree);
+ }
  if(budget!==''){
   const summary=document.createElement('p');
   summary.id='comparison-summary';
@@ -3868,7 +3878,16 @@ function renderComparison(){
   summary.textContent=(ranked.length?ranked.length+(ranked.length===1?' tarif dans ton budget. ':' tarifs dans ton budget. '):
    'Aucun tarif confirmé pour ces critères. ')+(budget==='0'?'Seuls les tarifs à 0 € confirmés pour cette durée sont inclus. ':'Tarifs inconnus ou sous conditions exclus. ');
   results.append(summary);
-  if(!ranked.length)results.append(button('Retirer le budget et le rayon',()=>{
+  if(!ranked.length&&radius){
+   const widen=button(budget==='0'?'Chercher à 0 € dans tout le secteur':'Élargir au secteur en gardant mon budget',()=>{
+    byId('compare-radius').value='0';
+    renderComparison();
+    byId('compare-radius').focus();
+   });
+   widen.id='compare-widen';
+   results.append(widen);
+  }
+  if(!ranked.length)results.append(button(radius?'Retirer le budget et le rayon':'Retirer le budget',()=>{
    byId('compare-budget').value='';
    byId('compare-radius').value='0';
    renderComparison();
@@ -3889,6 +3908,8 @@ function renderComparison(){
    warning.textContent = 'Les tarifs sont publiés. Vérifie que le site est ouvert au jour et à l’heure souhaités.';
    section.append(warning);
   }
+  // Compare only prices with the same level of opening-hours confirmation.
+  const minimum=group.reduce((low,row)=>Math.min(low,Math.round(row.price*100)),Infinity);
   for(const {item,price,distance,hours} of group){
    const note = {'days-unknown':'24 h/24, jours non renseignés',schedule:'horaires à vérifier',unknown:'horaires non renseignés'}[hours];
    const suffix = [note,hours==='schedule' && (checkedHours(item,stay?.end)||readableHours(item.hours)),item.possibleDuplicate ? 'doublon possible' : ''].filter(Boolean).join(' · ');
@@ -3903,6 +3924,12 @@ function renderComparison(){
    const detail=document.createElement('small');
    detail.textContent=displayDistance(distance)+(suffix ? ' · '+suffix : '');
    row.append(item.name,amount,detail);
+   const extra=Math.round(price*100)-minimum;
+   if(extra>0){
+    const difference=document.createElement('small');
+    difference.textContent=euros.format(extra/100)+' de plus que le tarif le plus bas de cette rubrique';
+    row.append(difference);
+   }
    const line=document.createElement('div');
    line.className='trip-choice';
    line.append(row);
