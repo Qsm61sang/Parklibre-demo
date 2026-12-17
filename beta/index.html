@@ -2,7 +2,7 @@
 <html lang="fr" data-packed="true">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-zHWpa/4BqrKf3qhZgywpiMpyI6cDrEiiSaaihjd0u5eqAW8wtsISNukmW1ZRPQSL'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-yH+AS1mbPjnYNeY/+DJbhuf9QhWbAQN3bgtb7YbHg9GrqD1pd2sbtdpYzEQTVEDc'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-5lAHxfRzccEnlvHe6JjfjxWnPGcbERW4TkUCSf/S7YDTsKOFZli4a9TaEDzmvTPX'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-IfFlsqSgZ/IrlJvLWgouDQgLAP+90TAWWjjRC1SIRExZvuufhJ6SQ54E3qChyr1W'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -473,6 +473,10 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
 #car-alert.late #car-alert-open{background:#ffabb4}
 body:has(.view-panel:not([hidden])) #car-alert{display:none}
 #car-alert:not([hidden])~#start-here{display:none}
+#timer-adjust summary{color:var(--green);cursor:pointer;padding:12px 0;font-weight:650}
+#timer-shortcuts{display:flex;gap:8px;margin:6px 0}
+#timer-shortcuts button{flex:1}
+#timer-adjust button{min-height:44px}
 #car-clock{padding:10px 12px;border-radius:12px;background:var(--bg)}
 #car-clock progress{display:block;width:100%;height:8px;margin:6px 0;accent-color:var(--green)}
 #car-open.soon{background:#ffcf70;color:#172131}
@@ -784,6 +788,17 @@ body:has(.live-on,.view-panel:not([hidden])) #start-here{display:none}
     <small>Importe le fichier pour recevoir l’alerte, même si ParkLibre est fermé. Sans position ni repère. Si tu changes de stationnement, supprime aussi l’ancien rappel dans ton calendrier.</small>
    </details>
   </div>
+  <details id="timer-adjust">
+   <summary>Régler ou prolonger le minuteur</summary>
+   <small>Ce réglage ne prolonge pas le stationnement payé. Si le minuteur est arrêté ou écoulé, il repart de maintenant.</small>
+   <div id="timer-shortcuts"><button type="button" value="15">+15 min</button><button type="button" value="30">+30 min</button></div>
+   <form id="timer-form">
+    <label>Nouvelle durée à partir de maintenant (minutes)<input id="timer-duration" type="number" inputmode="numeric" min="1" max="10080" step="1" required></label>
+    <button class="primary">Appliquer la durée</button>
+    <button type="button" id="timer-stop">Arrêter le minuteur</button>
+   </form>
+  </details>
+  <small id="timer-message" role="status"></small>
   <div id="car-walk" hidden></div>
   <div id="car-actions"><button id="car-map">Voir sur la carte</button><button id="car-locate">Distance GPS</button></div>
   <div id="car-distance" role="status"></div>
@@ -2901,6 +2916,7 @@ function validCarPoint(c){
 function readCar(){
  try{
   const c=JSON.parse(localStorage.getItem(carKey));
+  if(c&&(!Number.isSafeInteger(c.timerAt)||c.timerAt<=0||c.timerAt>=8640000000000000))delete c.timerAt;
   if(c&&(validCarPoint(c.coords)||(c.coords===null&&c.manual===true&&typeof c.note==="string"&&c.note.trim()))&&typeof c.label==='string'&&typeof c.note==='string'&&
    Number.isSafeInteger(c.at)&&c.at>0&&c.at<8640000000000000&&Number.isInteger(c.minutes)&&c.minutes>=0&&c.minutes<=10080)return c;
  }catch{}
@@ -2929,7 +2945,7 @@ function previewAlarm(){
 calendarDelay.onchange=()=>{calendarStatus.textContent='';previewAlarm()};
 calendarButton.onclick=()=>{
  const delay=Number(calendarDelay.value);
- const end=parked?.at+parked?.minutes*60000;
+ const end=(parked?.timerAt??parked?.at)+parked?.minutes*60000;
  const now=Date.now();
  if(!parked?.minutes||end!==calendarEnd||end-delay*60000<=now){carTick();return}
  // UTC keeps the deadline independent of daylight-saving changes.
@@ -2965,7 +2981,7 @@ function carTick(){
  clearTimeout(carTimer);
  const badge=byId('car-open');
  const total=(parked?.minutes||0)*60000;
- const end=total?parked.at+total:0;
+ const end=total?(parked.timerAt??parked.at)+total:0;
  const left=end-Date.now();
  const mins=Math.ceil(left/60000);
  const hours=Math.floor(mins/60);
@@ -3000,6 +3016,47 @@ function carTick(){
   carTimer=setTimeout(carTick,(left%step||step)+50);
  }
 }
+function resetTimerForm(){
+ byId('timer-adjust').open=false;
+ byId('timer-form').reset();
+ byId('timer-stop').hidden=!parked?.minutes;
+ byId('timer-message').textContent='';
+}
+function adjustTimer(minutes,extend=false){
+ if(!parked||!Number.isInteger(minutes)||minutes<0)return;
+ const message=byId('timer-message');
+ const now=Date.now(),start=parked.timerAt??parked.at;
+ const running=extend&&parked.minutes>0&&start+parked.minutes*60000>now;
+ const next={...parked,minutes:minutes+(running?parked.minutes:0),timerAt:running?start:now};
+ if(next.minutes>10080){
+  message.textContent='Limite de 7 jours. Choisis une nouvelle durée à partir de maintenant.';
+  return;
+ }
+ if(!minutes)delete next.timerAt;
+ if(!carSession)try{
+  localStorage.setItem(carKey,JSON.stringify(next));
+ }catch{
+  message.textContent='Stockage indisponible. Le minuteur précédent est conservé.';
+  return;
+ }
+ const previous=parked.minutes;
+ parked=next;
+ dismissedAlert='';
+ resetTimerForm();
+ carTick();
+ message.textContent=(minutes?'Minuteur mis à jour.':'Minuteur arrêté. Position et repère conservés.')+
+  (carSession?' Pour cette session uniquement.':'')+
+  (previous?' Si tu as importé un rappel, supprime-le de ton calendrier.'+(minutes?' Importe ensuite le nouveau rappel.':''):'');
+ byId('timer-adjust').querySelector('summary').focus();
+}
+for(const preset of document.querySelectorAll('#timer-shortcuts button')){
+ preset.onclick=()=>adjustTimer(Number(preset.value),true);
+}
+byId('timer-form').onsubmit=e=>{
+ e.preventDefault();
+ adjustTimer(byId('timer-duration').valueAsNumber);
+};
+byId('timer-stop').onclick=()=>adjustTimer(0);
 function closeCarEdit(){
  byId('car-edit-form').hidden=true;
  byId('car-edit').setAttribute('aria-expanded','false');
@@ -3100,6 +3157,7 @@ function carWalk(){
  box.hidden=false;
 }
 function displayCar(){
+ resetTimerForm();
  carWalk();
  resetCarDistance();
  carMarker?.remove();carMarker=null;
@@ -3166,7 +3224,7 @@ function clearCandidate(){
 }
 byId('car-open').onclick=openCar;
 byId('car-close').onclick=()=>carDialog.close();
-carDialog.addEventListener('close',()=>{carWalk();clearCandidate();closeCarEdit();resetCarDistance()});
+carDialog.addEventListener('close',()=>{resetTimerForm();carWalk();clearCandidate();closeCarEdit();resetCarDistance()});
 byId('car-manual').onclick=()=>{
  chooseCar(null,'Repère');
  byId('car-note').focus();
