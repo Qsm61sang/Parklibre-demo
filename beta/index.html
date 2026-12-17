@@ -2,7 +2,7 @@
 <html lang="fr" data-packed="true">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-5lAHxfRzccEnlvHe6JjfjxWnPGcbERW4TkUCSf/S7YDTsKOFZli4a9TaEDzmvTPX'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-IfFlsqSgZ/IrlJvLWgouDQgLAP+90TAWWjjRC1SIRExZvuufhJ6SQ54E3qChyr1W'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-OzBfSvltgRPue0L2w/4/uQeUditaWxNl0Xt3wDoMUCXp1W5HEz1P+iWo15/FEGyq'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-LQSa2GWWLiPLA2dAfi12xXNKioEcS5+UxxVgWJ3QbJxjL1xfaULhz9s19mQpbMXB'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -490,7 +490,9 @@ body:has(.view-panel:not([hidden])) #car-alert{display:none}
 #car-clock.late #car-time{color:#ffabb4}
 #car-presets,#car-actions{display:flex;gap:6px}
 #car-presets button,#car-actions button{flex:1;padding:6px;font-size:.88rem}
-#car-distance:empty{display:none}
+#car-estimate{padding:10px 12px;border-left:3px solid var(--green);background:var(--bg);border-radius:8px;line-height:1.45}
+#car-estimate.urgent{border-color:#ffcf70;color:#ffcf70}
+#car-estimate:empty,#car-distance:empty{display:none}
 #car-distance{color:var(--green);font-size:.9rem}
 #car-links{margin:0}
 #car-walk{overflow-wrap:anywhere;margin:12px 0}
@@ -800,8 +802,9 @@ body:has(.live-on,.view-panel:not([hidden])) #start-here{display:none}
   </details>
   <small id="timer-message" role="status"></small>
   <div id="car-walk" hidden></div>
-  <div id="car-actions"><button id="car-map">Voir sur la carte</button><button id="car-locate">Distance GPS</button></div>
+  <div id="car-actions"><button id="car-map">Voir sur la carte</button><button id="car-locate">Retour à pied · GPS</button></div>
   <div id="car-distance" role="status"></div>
+  <div id="car-estimate" role="status"></div>
   <small id="car-return">Retour à pied · le lien transmet le point enregistré au service choisi.</small>
   <div id="car-links"></div>
   <button id="car-delete">Effacer le stationnement</button>
@@ -2983,6 +2986,7 @@ function carTick(){
  const total=(parked?.minutes||0)*60000;
  const end=total?(parked.timerAt??parked.at)+total:0;
  const left=end-Date.now();
+ updateReturn(end,left);
  const mins=Math.ceil(left/60000);
  const hours=Math.floor(mins/60);
  const time=!total?'':left<=0?'Temps écoulé':left<=60000?Math.ceil(left/1000)+' s':hours?hours+' h'+(mins%60?' '+String(mins%60).padStart(2,'0'):''):mins+' min';
@@ -3106,15 +3110,43 @@ function carBearing([lat,lon],[toLat,toLon]){
  const x=Math.cos(lat*rad)*Math.sin(toLat*rad)-Math.sin(lat*rad)*Math.cos(toLat*rad)*Math.cos(delta);
  return ['nord','nord-est','est','sud-est','sud','sud-ouest','ouest','nord-ouest'][(Math.round(Math.atan2(y,x)/rad/45)+8)%8];
 }
-let distanceRequest=0;
+let distanceRequest=0,returnEstimate,returnExpiry;
+function updateReturn(end,left){
+ const estimate=returnEstimate;
+ if(!estimate)return;
+ const output=byId('car-estimate');
+ const age=Date.now()-estimate.at;
+ output.classList.remove('urgent');
+ if(age<0||age>=120000){
+  returnEstimate=null;
+  output.textContent='Mesure ancienne. Actualise le retour à pied avec le GPS.';
+  return;
+ }
+ const minutes=estimate.minutes;
+ const margin=5;
+ let message='Environ '+minutes+' min à pied à 4,5 km/h en ligne droite. Prévois davantage en cas de détour.';
+ if(end){
+  const leave=end-(minutes+margin)*60000;
+  if(left<=0)message+=' Minuteur écoulé.';
+  else if(left<=minutes*60000)message+=' Le temps restant risque de ne pas suffire pour revenir.';
+  else if(leave<=Date.now())message+=' Repars maintenant pour garder le plus de marge possible.';
+  else message+=' Départ conseillé avant '+new Date(leave).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+' (5 min de marge).';
+  output.classList.toggle('urgent',leave<=Date.now());
+ }
+ if(output.textContent!==message)output.textContent=message;
+}
 function resetCarDistance(){
  distanceRequest++;
+ clearTimeout(returnExpiry);
+ returnEstimate=null;
+ byId('car-estimate').textContent='';
  byId('car-distance').textContent='';
  byId('car-locate').disabled=false;
 }
 byId('car-locate').onclick=()=>{
  if(!parked?.coords)return;
- const seq=++distanceRequest;
+ resetCarDistance();
+ const seq=distanceRequest;
  const output=byId('car-distance');
  const finish=text=>{
   if(seq!==distanceRequest||!carDialog.open||!parked)return;
@@ -3135,6 +3167,13 @@ byId('car-locate').onclick=()=>{
   const direction=meters<20&&uncertainty<10?'Point enregistré à proximité':
    meters<=2*uncertainty?'Direction incertaine · refais une mesure':
    'Repère vers le '+carBearing(point,parked.coords)+' · direction indicative, sans tenir compte des obstacles';
+  if(meters>2*uncertainty&&meters>=20&&uncertainty<=100){
+   returnEstimate={minutes:Math.ceil(meters/75),at:Date.now()};
+   returnExpiry=setTimeout(carTick,120050);
+   carTick();
+  }else if(meters>=20){
+   byId('car-estimate').textContent='Précision insuffisante pour estimer la marche. Refais une mesure.';
+  }
   finish(displayDistance(meters)+' à vol d’oiseau'+accuracy+' · '+direction+' · mesuré à '+new Date().toLocaleTimeString('fr-FR',{timeStyle:'short'}));
  },failed,{enableHighAccuracy:true,maximumAge:0,timeout:10000});
 };
