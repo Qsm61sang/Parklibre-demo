@@ -52,6 +52,29 @@ async function run(engine){
  assert.match(await first.innerText(),/Test 9/);
  assert.match(await page.innerText('#live-walk'),/4 min de moins/);
  assert.equal(calls,3);
+ // Un parking à environ 15 m peut nécessiter un détour à pied.
+ end.splice(0,2,-1.5488,47.2184);
+ await page.route('https://data.geopf.fr/navigation/itineraire?*',r=>{
+  const from=new URL(r.request().url()).searchParams.get('start').split(',').map(Number);
+  const close=from[0]===-1.549;
+  if(close&&++shortCalls===1)from[1]-=.0003;
+  return r.fulfill({json:{geometry:{type:'LineString',coordinates:[from,end]},
+   distance:close?230:110,duration:close?180:90,profile:'pedestrian',
+   resource:'bdtopo-osrm',distanceUnit:'meter',timeUnit:'second'}});
+ });
+ let shortCalls=0;
+ await page.evaluate(()=>selectAddress({label:'Sur place',coords:[47.2184,-1.55]}));
+ assert.match(await page.innerText('#live-walk'),/au point de destination/);
+ assert.equal(await page.locator('#live-walk button').count(),0);
+ await page.evaluate(coords=>selectAddress({label:'Entrée',coords}),[end[1],end[0]]);
+ await page.tap('#live-walk button');
+ await page.waitForSelector('#live-walk button:text("Réessayer")');
+ assert.equal(shortCalls,1);
+ assert.match(await first.innerText(),/Test 7/);
+ await page.tap('#live-walk button');
+ await page.waitForSelector('#live-picks [data-fastest]');
+ assert.equal(shortCalls,2);
+ assert.match(await first.innerText(),/Test 9/);
  await first.tap();
  await page.waitForSelector('#live-sheet[open]');
  assert.equal(await page.innerText('#live-name'),'Test 9');

@@ -2,7 +2,7 @@
 <html lang="fr" data-packed="true">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-TojEAYWzab1EQY7BOm8fuoY8rPr3zQkL91aO9csEeqGRFY73+8aIZIMxKQPTZuLz'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-Plwf0MXEyPovwkTrvjoMUKvLQLT2n64+JQbMG7FRslF1tT1/wVQ0KbmJthORH4Oz'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-z/eucWM/0OUX9bJu6/kNUGkpYa2UNFaOB2Ncb/ya474G7uYqkocNHtUc386ueRBI'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-Plwf0MXEyPovwkTrvjoMUKvLQLT2n64+JQbMG7FRslF1tT1/wVQ0KbmJthORH4Oz'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1721,8 +1721,14 @@ function destinationPicks(container,entries,open){
   state={target,key,panel,routes};
   walkOrders.set(container,state);
   panel.replaceChildren();
+  const coincident=shortlist.some(entry=>entry.d===0);
   panel.hidden=shortlist.length<2;
-  if(!panel.hidden){
+  if(!panel.hidden&&coincident){
+   const note=document.createElement('small');
+   note.textContent='Un parking est au point de destination. Vérifie son accès piéton.';
+   panel.append(note);
+  }
+  if(!panel.hidden&&!coincident){
    const hint=document.createElement('small');
    hint.setAttribute('role','status');
    hint.textContent='Envoi des points et de la destination à l’IGN sur demande.';
@@ -1733,10 +1739,12 @@ function destinationPicks(container,entries,open){
     const request=state.request=new AbortController();
     const timeout=setTimeout(()=>request.abort(),8500);
     await Promise.allSettled(shortlist.map(async({item,d})=>{
-     if(d<20||state.routes.has(item.id))return;
+     if(state.routes.has(item.id))return;
      const {data,path}=await footRoute(item.coords,target,request.signal);
-     if(request.signal.aborted||map.distance(path[0],item.coords)>50||
-        map.distance(path.at(-1),target.coords)>50||data.distance<map.distance(path[0],path.at(-1))*0.95)return;
+     // Un décalage de 50 m peut dépasser tout le trajet sur une courte distance.
+     const tolerance=Math.min(50,Math.max(5,d/2));
+     if(request.signal.aborted||map.distance(path[0],item.coords)>tolerance||
+        map.distance(path.at(-1),target.coords)>tolerance||data.distance<map.distance(path[0],path.at(-1))*0.95)return;
      state.routes.set(item.id,{start:item.coords.join(','),distance:data.distance,seconds:data.duration,minutes:Math.ceil(data.duration/60)});
     }));
     clearTimeout(timeout);
