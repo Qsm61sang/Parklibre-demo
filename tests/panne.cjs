@@ -7,12 +7,12 @@ async function run(engine){
  page.setDefaultTimeout(5000);
  const errors=[];
  page.on('pageerror',e=>errors.push(e.message));
- let failure=false,n=9,backup=0;
+ let failure=false,n=9,backup=0,delay=5000;
  await page.route(/tile\.openstreetmap\.org/,r=>r.abort());
  await page.route('https://data.nantesmetropole.fr/**',route=>{
   if(failure)return route.fulfill({status:503,body:''});
   const relay=route.request().url().includes('parcs-relais');
-  const results=[{grp_identifiant:1,grp_nom:relay?'Relais':'Centre',grp_horodatage:new Date(Date.now()-5000).toISOString(),
+  const results=[{grp_identifiant:1,grp_nom:relay?'Relais':'Centre',grp_horodatage:new Date(Date.now()-(relay?5000:delay)).toISOString(),
    grp_statut:5,grp_disponible:relay?backup:n,grp_complet:2,grp_exploitation:15,location:{lat:47.2184,lon:relay?-1.534:-1.55}}];
   return route.fulfill({json:{results}});
  });
@@ -57,6 +57,27 @@ async function run(engine){
  await page.tap('#live-alternative');
  await page.waitForFunction(()=>document.querySelector('#live-name').textContent==='Relais');
  assert.match(await page.innerText('#live-detail'),/6 places libres/);
+ delay=870000;n=9;
+ await refresh();
+ await page.waitForFunction(()=>document.querySelector('#live-counts').textContent.includes('2 disponibles'));
+ await page.tap('#live-close');
+ await page.evaluate(()=>map.setView([47.2184,-1.55],17,{animate:false}));
+ await page.tap('#live-near');
+ await page.waitForSelector('#live-detail :text("Expiration du relevé")');
+ const wake=ms=>page.evaluate(ms=>{
+  const now=Date.now();
+  Date.now=()=>now+ms;
+  window.dispatchEvent(new Event('pageshow'));
+ },ms);
+ await wake(40000);
+ assert.match(await page.innerText('#live-detail'),/Relevé expiré/);
+ assert.doesNotMatch(await page.innerText('#live-detail'),/9 places libres/);
+ assert.equal(await page.locator('#live-detail a.go').count(),0);
+ assert.match(await page.innerText('#live-alternative'),/Relais/);
+ await wake(900000);
+ assert(await page.isDisabled('#live-best'));
+ assert(await page.isHidden('#live-alternative'));
+ assert.match(await page.innerText('#live-state'),/Tous les relevés sont expirés/);
  await page.tap('#live-close');
  await page.selectOption('#live-city','Olivet');
  await page.waitForFunction(()=>document.querySelector('#live-state').textContent.includes('aucun relevé'));
