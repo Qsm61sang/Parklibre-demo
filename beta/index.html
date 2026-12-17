@@ -2,7 +2,7 @@
 <html lang="fr" data-packed="true">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-G+YeRNIOJ+/FVtDVTFTbFlrrU/w6XnMND3XAYf4eRIz1LfqSMv216v8MM9M5JN0M'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-BbqB6b9P6k4FxWHaUoTqi19qigZClDLlL03kURvMMRbzFDq3PEVpZARE4wqhGrQj'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-TKAuzmj4Hq2LrS2LQEJVtC+wjsq/5kteGPo3ldy9qh5qmIUR+bq2O3EniipAMCdv'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-/OSyeiFu/nzld1Qs3v3B3kPZUgad2Sx3EvmETAKr4igv7TVcSxupIRS6pNIZqO/k'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -121,6 +121,13 @@ h3{font-size:.92rem;margin:16px 0 5px}
 #charge-sheet .panel-heading{position:sticky;top:0;background:var(--panel)}
 #charge-sheet label{display:flex;align-items:center;gap:8px;min-height:44px}
 #charge-sheet select{font-size:16px;min-height:44px;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:10px}
+#charge-bar{display:flex;grid-column:1/-1;gap:6px;max-width:640px;width:100%;margin:auto}
+#charge-bar button{min-height:44px}
+#charge-reopen{color:#ffd86a;flex:1}
+body:has(.view-panel:not([hidden])) #charge-bar{display:none}
+.charge-pin{display:grid;place-items:center;background:#ffdb75;color:#132337;border:2px solid #14233a;border-radius:50%;font:bold 17px system-ui;box-shadow:0 2px 6px #0005}
+#charge-map{width:100%;min-height:44px}
+.charge-save[aria-pressed=true]{color:var(--green)}
 #charge-list article{border-top:1px solid var(--line);padding:12px 0;display:grid;gap:7px}
 #charge-list small{color:var(--muted)}
 #charge-sheet a{color:var(--green)}
@@ -538,6 +545,7 @@ body:has(.live-on,.view-panel:not([hidden])) #start-here{display:none}
   <button id="open-filters" aria-haspopup="dialog">Filtres</button>
   <button class="primary" id="compare-button" type="button">Comparer</button>
  </div>
+ <div id="charge-bar" hidden><button id="charge-reopen"></button><button id="charge-hide" aria-label="Masquer les bornes">×</button></div>
  <div id="active-place" role="group" aria-label="Destination active" hidden>
   <button id="place-center"></button>
   <button id="place-star" aria-pressed="false" aria-label="Ajouter la destination aux favoris">☆</button>
@@ -591,6 +599,7 @@ body:has(.live-on,.view-panel:not([hidden])) #start-here{display:none}
  </section>
  <section class="view-panel" id="favorites-panel" aria-labelledby="favorites-title" hidden>
   <div class="panel-heading"><h2 id="favorites-title" tabindex="-1">Favoris</h2><button class="icon-button" data-map aria-label="Retour à la carte">×</button></div>
+  <section id="charge-favorites" hidden><h3>Bornes de recharge</h3><div id="charge-saved" class="results"></div></section>
   <h3>Destinations</h3>
   <div id="saved-places" class="results"></div>
   <p id="places-message" class="status-line" role="status"></p>
@@ -699,6 +708,7 @@ body:has(.live-on,.view-panel:not([hidden])) #start-here{display:none}
  <small>Stations déclarées en accès libre. Disponibilité, coût, horaires et accès PMR à vérifier. Les filtres de la carte ne s’appliquent pas ici.</small>
  <p><a href="https://www.data.gouv.fr/datasets/base-nationale-des-irve-data-gouv-infrastructures-de-recharge-pour-vehicules-electriques-donnees-statiques" target="_blank" rel="noopener noreferrer">Extrait IRVE · data.gouv.fr · 17/12/2026</a></p>
  <p id="charge-status" role="status"></p>
+ <button class="primary" id="charge-map" hidden>Voir sur la carte</button>
  <div id="charge-list"></div>
 </dialog>
 <dialog id="filter-sheet" aria-labelledby="filter-title">
@@ -1095,7 +1105,7 @@ const sheet = byId('parking-sheet');
 let selectedParking;
 let gpsCoords, gpsAccuracy;
 let gpsRequest = 0;
-const storageKeys = {places:'parklibre.beta.places',favorites:'parklibre.beta.favorites',history:'parklibre.beta.history'};
+const storageKeys = {charges:'parklibre.beta.charges',places:'parklibre.beta.places',favorites:'parklibre.beta.favorites',history:'parklibre.beta.history'};
 
 function readLocal(key){
  try{
@@ -3595,9 +3605,75 @@ for(const choice of typeButtons)choice.onclick=()=>{
 {
  const sheet=byId('charge-sheet'),list=byId('charge-list'),status=byId('charge-status');
  const plug=byId('charge-plug'),parking=byId('charge-parking');
- let catalogue,origin;
+ let catalogue,origin,loading,selection=false;
+ function selectionMode(value){
+  selection=value;
+  for(const field of [plug,parking])field.closest('label').hidden=value;
+ }
+ const readCharges=()=>readLocal('charges').filter(c=>typeof c.name==='string'&&typeof c.address==='string'&&
+  Math.abs(c.coords[0])<=90&&Math.abs(c.coords[1])<=180&&Number.isInteger(c.ports)&&[0,1].includes(c.publicLot));
+ let saved=readCharges(),shown=[];
+ const key=c=>JSON.stringify([c.coords,c.name,c.address,c.publicLot]);
+ const bar=byId('charge-bar'),mapButton=byId('charge-map');
+ const layer=L.markerClusterGroup({maxClusterRadius:48,showCoverageOnHover:false,animate:false,
+  iconCreateFunction:g=>L.divIcon({className:'charge-pin',iconSize:[44,44],html:'ϟ '+g.getChildCount()})});
+ function hidePins(){
+  layer.remove();layer.clearLayers();bar.hidden=true;shown=[];
+ }
+ byId('charge-hide').onclick=hidePins;
+ byId('charge-reopen').onclick=()=>openSelection(shown);
+ function openSelection(items){
+  selectionMode(true);
+  sheet.showModal();
+  origin=L.latLng(routeOrigin());
+  byId('charge-origin').textContent=originLabel();
+  renderCards(items.map(c=>({...c,d:map.distance(origin,c.coords)})),items.length);
+  sheet.scrollTop=0;
+ }
+ function onMap(items){
+  sheet.close();showView('map',false);dismissShortcuts();hidePins();
+  shown=items;
+  for(const item of items){
+   const icon=L.divIcon({className:'charge-pin',iconSize:[44,44],html:'ϟ'});
+   const marker=L.marker(item.coords,{title:item.name||item.address,icon,zIndexOffset:2000});
+   marker.on('click',()=>openSelection([item]));
+   layer.addLayer(marker);
+  }
+  bar.hidden=false;
+  byId('charge-reopen').textContent=items.length===1?'ϟ Voir la borne':'ϟ '+items.length+' stations · Liste';
+  layer.addTo(map);
+  map.invalidateSize({pan:false});
+  map.fitBounds(items.map(c=>c.coords),{maxZoom:17,padding:[36,48],animate:false});
+ }
+ function renderSaved(){
+  const box=byId('charge-saved');
+  byId('charge-favorites').hidden=!saved.length;
+  box.replaceChildren(...saved.map(item=>{
+   const row=document.createElement('div');
+   row.className='favorite-row';
+   const remove=button('Retirer',()=>toggle(item));
+   remove.setAttribute('aria-label','Retirer '+(item.name||item.address)+' des favoris');
+   row.append(button(item.name||item.address||'Station de recharge',()=>openSelection([item])),remove);
+   return row;
+  }));
+  for(const btn of list.querySelectorAll('.charge-save')){
+   const active=saved.some(c=>key(c)===btn.dataset.key);
+   btn.textContent=active?'★ Retirer des favoris':'☆ Ajouter aux favoris';
+   btn.setAttribute('aria-pressed',String(active));
+  }
+ }
+ function toggle(item){
+  const {coords,name,address,ports,publicLot}=item;
+  saved=saved.some(c=>key(c)===key(item))?saved.filter(c=>key(c)!==key(item)):[{coords,name,address,ports,publicLot},...saved];
+  if(!writeLocal('charges',saved))announce(sheet.open?'charge-status':'places-message','Stockage indisponible. Modification limitée à cet onglet.');
+  renderSaved();
+ }
+ renderSaved();
+ window.addEventListener('storage',e=>{
+  if(e.key===storageKeys.charges||e.key===null){saved=readCharges();renderSaved()}
+ });
  function showStations(){
-  if(!catalogue||!sheet.open)return;
+  if(!catalogue||!sheet.open||selection)return;
   const mask=Number(plug.value);
   const matches=[];
   for(const [lat,lon,name,address,publicLot,ports] of catalogue){
@@ -3606,9 +3682,14 @@ for(const choice of typeButtons)choice.onclick=()=>{
    if(d<=20000)matches.push({coords,d,name,address,publicLot,ports});
   }
   matches.sort((a,b)=>a.d-b.d);
-  status.textContent=matches.length?'Dans un rayon de 20 km · '+Math.min(matches.length,12)+' sur '+matches.length+' résultats.':'Aucune fiche correspondante dans les 20 km de cet extrait.';
+  renderCards(matches.slice(0,12),matches.length,true);
+ }
+ function renderCards(items,total,search=false){
+  status.textContent=search?(total?'Dans un rayon de 20 km · '+items.length+' sur '+total+' résultats.':'Aucune fiche correspondante dans les 20 km de cet extrait.'):'Sélection enregistrée ou affichée sur la carte.';
+  mapButton.hidden=!items.length;
+  mapButton.onclick=()=>onMap(items);
   list.replaceChildren();
-  for(const item of matches.slice(0,12)){
+  for(const item of items){
    const card=document.createElement('article');
    const title=document.createElement('strong'),info=document.createElement('small');
    title.textContent=displayDistance(item.d)+' · '+(item.name||'Station de recharge');
@@ -3622,24 +3703,34 @@ for(const choice of typeButtons)choice.onclick=()=>{
     a.setAttribute('aria-label',provider+' · itinéraire vers '+(item.name||item.address));
     links.append(a);
    }
-   card.append(title,info,links);list.append(card);
+   const save=button('',()=>toggle(item));
+   save.className='charge-save';save.dataset.key=key(item);
+   card.append(title,info,save,links);
+   if(items.length>1)card.append(button('Voir cette station sur la carte',()=>onMap([item])));
+   list.append(card);
   }
+  renderSaved();
  }
- plug.onchange=parking.onchange=showStations;
+ plug.onchange=parking.onchange=()=>{hidePins();showStations()};
  byId('charge-close').onclick=()=>sheet.close();
  byId('find-charge').onclick=async()=>{
+  selectionMode(false);
   origin=L.latLng(routeOrigin());
   byId('charge-origin').textContent=originLabel();
-  sheet.showModal();sheet.scrollTop=0;
+  if(!sheet.open)sheet.showModal();
+  sheet.scrollTop=0;
+  list.replaceChildren();mapButton.hidden=true;
   if(!catalogue){
    status.textContent='Chargement des stations…';
    try{
-    const response=await fetch('./data/irve-20261217.json',{signal:AbortSignal.timeout(15000)});
-    if(!response.ok)throw Error();
-    const data=await response.json();
+    loading??=fetch('./data/irve-20261217.json',{signal:AbortSignal.timeout(15000)}).then(response=>{
+     if(!response.ok)throw Error();
+     return response.json();
+    });
+    const data=await loading;
     if(!Array.isArray(data))throw Error();
     catalogue=data;
-   }catch{status.textContent='Catalogue indisponible. Vérifie ta connexion et rouvre la recherche.';return}
+   }catch{loading=null;if(!selection)status.textContent='Catalogue indisponible. Vérifie ta connexion et rouvre la recherche.';return}
   }
   showStations();
  };
