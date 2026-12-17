@@ -1,6 +1,8 @@
-import {purgeSQL} from './retention.js';
+import {purgeSQL,createCheck,markCheck} from './retention.js';
 export default {
  async scheduled(controller,env){
-  await env.ANALYTICS_DB.prepare(purgeSQL).run();
+  const db=env.ANALYTICS_DB;
+  await db.prepare(createCheck).run();
+  await db.batch([purgeSQL,markCheck].map(sql=>db.prepare(sql)));
  }
 };

@@ -38,6 +38,9 @@ ANALYTICS_REVIEWED=yes
 ANALYTICS_NO_IP_RETENTION=confirmed
 CONF
 wrangler d1 execute analytics-test --local --file analytics/schema.sql >d1.log 2>&1
+# Simuler le dernier passage du planificateur uniquement dans cette base locale.
+check=$(node --input-type=module -e 'import {createCheck,markCheck} from "./analytics/retention.js";console.log(createCheck+";"+markCheck)')
+wrangler d1 execute analytics-test --local --command="$check" >>d1.log 2>&1
 wrangler pages dev --local-protocol https --port 18931 --ip 127.0.0.1 >pages.log 2>&1 &
 server=$!
 for i in {1..60}; do

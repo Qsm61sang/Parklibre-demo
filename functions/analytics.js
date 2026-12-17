@@ -1,5 +1,5 @@
 import {devices,routes,searches,cities} from '../analytics/metrics.js';
-import {purgeSQL} from '../analytics/retention.js';
+import {purgeSQL,recentCheck} from '../analytics/retention.js';
 
 const allowed = new Set([devices,searches,routes].flatMap((labels,i)=>
  Object.keys(labels).map(key=>['v','s','r'][i]+'.'+key)));
@@ -72,15 +72,23 @@ export async function onRequest({request,env}){
   if(request.headers.has('Authorization')){
    if(!await authorized(request,env.ANALYTICS_SECRET))return reply(401);
    const data=await report(db);
-   data.active=enabled(env);
+   if(enabled(env)){
+    try{
+     const [check]=await db.batch([db.prepare(`SELECT ${recentCheck} AS ok`)]);
+     data.active=check.results[0].ok===1;
+    }catch{data.active=false}
+    data.purgeBlocked=!data.active;
+   }
    return reply(200,data);
   }
   if(!enabled(env))return reply(404);
   const metric=request.headers.get('X-ParkLibre-Metric');
   if(!allowed.has(metric))return reply(400);
   if(request.headers.get('Sec-GPC')==='1'||request.headers.get('DNT')==='1')return reply(204);
-  await db.batch([db.prepare(purgeSQL),db.prepare(`INSERT INTO audience(day,metric,n)
-   VALUES(date('now'),?,1) ON CONFLICT(day,metric) DO UPDATE SET n=n+1`).bind(metric)]);
+  const [,write]=await db.batch([db.prepare(purgeSQL),db.prepare(`INSERT INTO audience(day,metric,n)
+   SELECT date('now'),?,1 WHERE ${recentCheck}
+   ON CONFLICT(day,metric) DO UPDATE SET n=n+1 RETURNING 1 AS counted`).bind(metric)]);
+  if(!write.results?.length)return reply(503);
   return reply(204);
  }catch{return reply(503)}
 }

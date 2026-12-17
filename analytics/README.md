@@ -72,3 +72,11 @@ Exécuter `bash tests/analytics-retention.sh` avec Wrangler 4 et le port local 1
 Le déploiement Pages seul ne programme aucune purge autonome. Pour chaque base, utiliser un Worker distinct avec son propre nom, le nom et l’UUID exacts de la base correspondante. Conserver purge.js et retention.js ensemble. Vérifier la dernière exécution réussie du déclencheur quotidien dans Cloudflare avant activation. Le test local ne valide ni le planificateur distant ni les sauvegardes.
 
 État de la revue — le seuil de cinq ne permet pas de déduire une exemption CNIL. La politique publique Cloudflare ne suffit pas à prouver la non-conservation des IP pour ce compte. Garder les validations désactivées tant que les garanties écrites, la notice réelle et les contrôles ci-dessus manquent. Ne pas transférer la clé ou la base de test au projet public.
+
+## Suspension automatique si la purge cesse de fonctionner
+
+Avant toute activation, déployer séparément le Worker de purge et attendre sa première exécution réussie. Il crée seul la table analytics_purge. Elle contient une ligne technique avec la date de la dernière purge planifiée réussie en secondes UTC. La suppression et la mise à jour de cette date sont atomiques. Ne jamais remplir cette table à la main.
+
+Chaque écriture exige une purge planifiée confirmée dans les 25 dernières heures (24 h entre deux exécutions et une heure de marge). Si la date est absente, future ou trop ancienne, aucune nouvelle mesure n’est enregistrée. Le bilan reste consultable avec la clé et indique la suspension lorsque les autres conditions d'activation sont remplies. Les consultations ne renouvellent jamais la date. La reprise est automatique au prochain succès si toutes les autres conditions restent réunies.
+
+Cette suspension ne supprime pas les données pendant une panne totale. Surveiller les échecs du Worker et rétablir la purge sans attendre. Conserver la collecte désactivée pendant une restauration et vérifier le planificateur et les sauvegardes avant reprise.

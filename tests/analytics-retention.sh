@@ -29,6 +29,8 @@ for i in {1..40}; do
   sql "SELECT metric,n FROM audience ORDER BY day" | node -e '
    const rows=JSON.parse(require("fs").readFileSync(0,"utf8"))[0].results;
    require("assert/strict").deepEqual(rows,[{metric:"r.walk",n:3},{metric:"v.phone",n:12}]);'
+  sql "SELECT COUNT(*) AS n FROM analytics_purge WHERE completed BETWEEN unixepoch()-120 AND unixepoch()" | node -e '
+   require("assert/strict").equal(JSON.parse(require("fs").readFileSync(0,"utf8"))[0].results[0].n,1);'
   echo 'Purge D1 locale OK, deux passages sans trafic'
   exit 0
  fi

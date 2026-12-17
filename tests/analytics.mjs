@@ -43,6 +43,15 @@ await status(call(metric),404);
 assert.equal((await (await call(auth)).json()).active,false);
 env.ANALYTICS_NO_IP_RETENTION='confirmed';
 await status(call(metric,{...env,ANALYTICS_REVIEWED:'no'}),404);
+await status(call(metric),503);
+assert.equal((await (await call(auth)).json()).purgeBlocked,true);
+await purge.scheduled(null,env);
+for(const offset of [-90001,3600]){
+ db.prepare('UPDATE analytics_purge SET completed=unixepoch()+?').run(offset);
+ await status(call(metric),503);
+ assert.equal((await (await call(auth)).json()).purgeBlocked,true);
+}
+await purge.scheduled(null,env);
 assert.equal((await (await call(auth)).json()).active,true);
 await status(call(metric,{...env,ANALYTICS_SECRET:''}),404);
 await status(call(metric,{...env,ANALYTICS_ORIGIN:'https://preview.test'}),404);

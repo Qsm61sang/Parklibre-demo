@@ -67,7 +67,7 @@
   }
   fold.append(table);card.append(fold);el('daily').replaceChildren(card);
   login.hidden=true;panel.hidden=false;
-  message.textContent=data.active?'Collecte activée côté serveur':'Collecte désactivée côté serveur';
+  message.textContent=data.purgeBlocked?'Collecte suspendue. Aucune purge planifiée confirmée depuis 25 heures. Vérifie le Worker de purge.':data.active?'Collecte activée côté serveur':'Collecte désactivée côté serveur';
  }
  async function load(){
   if(request||!token)return;
