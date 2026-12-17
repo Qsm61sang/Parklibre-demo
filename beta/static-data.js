@@ -197,6 +197,7 @@ const supplements=[
  {"city":"toulouse","label":"Toulouse Métropole","box":[43.35,1.15,43.85,1.75]},
  {"city":"antibes","label":"Ville d’Antibes","box":[43.53,7.02,43.65,7.17]},
  {"city":"mont","label":"Établissement public national du Mont-Saint-Michel","box":[48.56,-1.56,48.66,-1.45]},
+ {"city":"tpm","label":"Métropole Toulon Provence Méditerranée","box":[42.99,5.75,43.22,6.25]},
  {"city":"brest","label":"Brest métropole","box":[48.33,-4.62,48.49,-4.30]},
  {"city":"brieuc","label":"Ville de Saint-Brieuc","box":[48.45,-2.84,48.56,-2.66]}
 ];
