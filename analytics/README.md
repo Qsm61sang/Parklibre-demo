@@ -54,3 +54,9 @@ site=$(node tests/analytics-build.mjs) && node tests/analytics-mobile.cjs "$site
 ```
 
 Les tests couvrent notamment les autorisations, le format des événements, les compteurs SQLite, la purge, le filtrage des villes et l'affichage mobile. Avant publication, compléter sur iPhone réel et sur l'environnement isolé avec les réglages définitifs.
+
+## Préparer uniquement la base de test
+
+Depuis la racine avec Node 24 et Wrangler 4 dans le PATH, lancer `node analytics/prepare-test.mjs`. Le script crée une base D1 locale isolée, applique schema.sql, vérifie les trois colonnes et confirme que la table est vide. Le dossier temporaire affiché contient la configuration locale.
+
+Pour créer une nouvelle base de test distante depuis un compte Cloudflare authentifié disposant des droits D1, vérifier le compte avec `wrangler whoami` puis lancer `node analytics/prepare-test.mjs --create-eu-test`. La base parklibre-analytics-test est distincte de celle prévue en production. La commande exige la juridiction européenne. En cas de conflit de nom ou de réponse ambiguë, le script s’arrête. Si la création réussit mais que la vérification échoue, contrôler la base dans D1 avant toute nouvelle tentative. Le script ne supprime rien, ne lie aucun projet Pages et n’active aucune collecte.
