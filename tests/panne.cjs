@@ -1,0 +1,51 @@
+const assert=require('node:assert/strict');
+const {chromium,webkit}=require('playwright');
+async function run(engine){
+ const browser=await engine.launch(engine===chromium?{executablePath:process.env.CHROMIUM||'/usr/bin/chromium'}:{});
+ try{
+ const page=await browser.newPage({viewport:{width:320,height:568},isMobile:true,hasTouch:true,serviceWorkers:'block'});
+ page.setDefaultTimeout(5000);
+ const errors=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ let failure=false,n=9;
+ await page.route(/tile\.openstreetmap\.org/,r=>r.abort());
+ await page.route('https://data.nantesmetropole.fr/**',route=>{
+  if(failure)return route.fulfill({status:503,body:''});
+  const relay=route.request().url().includes('parcs-relais');
+  const results=[{grp_identifiant:1,grp_nom:relay?'Relais':'Centre',grp_horodatage:new Date(Date.now()-5000).toISOString(),
+   grp_statut:5,grp_disponible:relay?0:n,grp_complet:2,grp_exploitation:15,location:{lat:47.2184,lon:relay?-1.534:-1.55}}];
+  return route.fulfill({json:{results}});
+ });
+ await page.route('https://data.orleans-metropole.fr/**',r=>r.abort());
+ await page.goto(process.env.BASE,{waitUntil:'domcontentloaded'});
+ await page.selectOption('#live-city','Nantes');
+ await page.waitForSelector('#live-best:enabled');
+ await page.tap('#live-only');
+ await page.tap('#live-best');
+ await page.waitForSelector('#live-sheet[open]');
+ assert.match(await page.innerText('#live-detail'),/9 places libres/);
+ const refresh=()=>page.evaluate(()=>window.dispatchEvent(new Event('online')));
+ failure=true;
+ await refresh();
+ await page.waitForFunction(()=>document.querySelector('#live-state').textContent.includes('Flux indisponible'));
+ assert.match(await page.innerText('#live-counts'),/2 inconnus/);
+ assert.doesNotMatch(await page.innerText('#live-detail'),/9 places libres/);
+ assert(await page.isDisabled('#live-best'));
+ assert(await page.isDisabled('#live-near'));
+ assert(await page.isDisabled('#live-only'));
+ await page.context().setOffline(true);
+ await page.waitForFunction(()=>document.querySelector('#live-state').textContent.includes('Hors ligne'));
+ failure=false;n=5;
+ await page.context().setOffline(false);
+ await page.waitForSelector('#live-best:enabled');
+ assert.equal(await page.getAttribute('#live-only','aria-pressed'),'true');
+ assert.match(await page.innerText('#live-detail'),/5 places libres/);
+ await page.tap('#live-close');
+ await page.selectOption('#live-city','Olivet');
+ await page.waitForFunction(()=>document.querySelector('#live-state').textContent.includes('aucun relevé'));
+ assert.equal(await page.locator('.live-pin').count(),0);
+ assert.deepEqual(errors,[]);
+ console.log(engine.name(),'OK');
+ }finally{await browser.close()}
+}
+(async()=>{await run(chromium);await run(webkit)})()
