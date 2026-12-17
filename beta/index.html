@@ -2,7 +2,7 @@
 <html lang="fr" data-packed="true">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-EV65cOEiH+94M8OJqZcZKyVwX9lo5h9AFTUjEbiHd8SzBl8EBQX5jglOLkeil7Fu'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-0tDEXtzD2H4bOGjrzv4cbvj0Dclbu51XsLgGPmOgayq4YAFBR0TdytoXFlqOCcz6'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-A8dPyPv65MyJJnFNsZGDMjGuA20lVAlhLCArSSJ/yXow3aQoGhBZozDiR3/drl7f'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-26f/ZBWMBLJAifQCvv10qCWRbuqM5C7cxeBIzQt/I+0uYheZTak1Rp3W+M17wBcG'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -400,10 +400,14 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
 #feedback input{width:20px;height:20px;accent-color:var(--green)}
 #feedback-send{width:100%}
 #feedback-status{overflow-wrap:anywhere}
-#install-guide summary{display:flex;align-items:center;min-height:44px;color:var(--green);font-weight:700;cursor:pointer}
-#install-guide summary:after{content:"＋";margin-left:auto}
-#install-guide[open] summary:after{content:"−"}
+#install-guide>summary{display:flex;align-items:center;min-height:44px;color:var(--green);font-weight:700;cursor:pointer}
+#install-guide>summary:after{content:"＋";margin-left:auto}
+#install-guide[open]>summary:after{content:"−"}
 #car-open,#live-radius,#live-sort,#live-minimum{min-height:44px}
+#install-guide ol{padding-left:22px;line-height:1.55}
+#install-guide li{margin:6px 0}
+#install-guide details summary{cursor:pointer;min-height:44px;padding:12px 0;color:var(--green)}
+#install-now{width:100%;min-height:46px}
 @media(display-mode:standalone){#install-guide{display:none}}
 #compare-fields{display:grid;grid-template-columns:2fr 3fr;gap:8px 10px}
 #compare-fields .compare-duration{display:grid;grid-template-columns:minmax(0,1fr);margin:0;padding:0;background:none;gap:3px}
@@ -588,8 +592,14 @@ body:has(.live-on,.view-panel:not([hidden])) #start-here{display:none}
   <button data-guide aria-controls="quick-guide" aria-haspopup="dialog">Découvrir ParkLibre</button>
   <div class="results"><a href="./decouvrir">Présentation de ParkLibre</a><button type="button" data-share hidden>Partager ParkLibre</button><output role="status"></output></div>
   <details id="install-guide"><summary>Installer ParkLibre · V1.0.1</summary>
-   <p>Sur iPhone, ouvre le site dans Safari puis choisis Partager et Sur l’écran d’accueil. Active le mode app web si proposé.</p>
-   <p>Sur Android, ouvre le menu de Chrome puis Installer l’application ou Ajouter à l’écran d’accueil.</p>
+   <button id="install-now" class="primary" hidden>Installer ParkLibre</button>
+   <div id="install-status" role="status"></div>
+   <details id="install-ios"><summary>iPhone ou iPad · Safari</summary>
+    <ol><li>Ouvre ParkLibre dans <b>Safari</b>.</li><li>Touche <b>Partager</b> (carré avec une flèche vers le haut), puis <b>Sur l’écran d’accueil</b>. Si nécessaire, ouvre d’abord le menu <b>…</b>.</li><li>Active <b>Ouvrir comme app web</b> si proposé, puis touche <b>Ajouter</b>.</li></ol>
+   </details>
+   <details id="install-android"><summary>Android · Chrome</summary>
+    <ol><li>Ouvre ParkLibre dans <b>Chrome</b>.</li><li>Touche <b>⋮</b>, puis <b>Ajouter à l’écran d’accueil</b> ou <b>Installer l’application</b>.</li><li>Choisis <b>Installer</b> si proposé, puis confirme. Un raccourci peut aussi ouvrir le site dans Chrome.</li></ol>
+   </details>
    <p class="muted">Une installation peut avoir son propre stockage. Vérifie tes favoris et ta voiture avant de fermer le navigateur.</p>
   </details>
   <details id="feedback">
@@ -757,6 +767,41 @@ body:has(.live-on,.view-panel:not([hidden])) #start-here{display:none}
 <script src="./offline-map.js" integrity="sha384-JSNKA/BLOmrcEHkxK3IIenOQfuVoZk1I8thXSqk3UiL+2QrE4gXKLSfoC3rz1MFp"></script>
 <script>
 
+
+{
+ const guide=document.getElementById('install-guide');
+ const install=document.getElementById('install-now');
+ const message=document.getElementById('install-status');
+ const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ if(ios)document.getElementById('install-ios').open=true;
+ else if(/Android/.test(navigator.userAgent))document.getElementById('install-android').open=true;
+ guide.hidden=Boolean(navigator.standalone||matchMedia('(display-mode: standalone)').matches);
+ let pending;
+ window.addEventListener('beforeinstallprompt',event=>{
+  if(guide.hidden||typeof event.prompt!=='function')return;
+  event.preventDefault();
+  pending=event;
+  install.hidden=false;
+  message.textContent='';
+ });
+ window.addEventListener('appinstalled',()=>{
+  pending=null;
+  guide.hidden=true;
+ });
+ install.onclick=async()=>{
+  if(!pending)return;
+  const event=pending;
+  pending=null;
+  install.hidden=true;
+  try{
+   await event.prompt();
+   const choice=await event.userChoice;
+   message.textContent=choice?.outcome==='accepted'?'Installation demandée.':'Installation annulée. Tu peux réessayer depuis le menu du navigateur.';
+  }catch{
+   message.textContent='Installation directe indisponible. Utilise le menu du navigateur.';
+  }
+ };
+}
 
 const status = document.getElementById('status');
 
