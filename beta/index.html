@@ -2,7 +2,7 @@
 <html lang="fr" data-packed="true">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-k36dkUja8fhwvjhxBf06yShlkSD87B5FuDAclfc0D0jXTOc5CLnKCX5wgfcApvJ8'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-33D++YmX/OvpPyO9SwwJGYFKS0Mw8nXv8tZHrE3r44joSkBknts30l4BXaJLvlYh'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-0QAbyqi4tosQkkSma17Xh+ZrbNQfAZ5bcOPQw89M1aqmnzoEvnJ4VsWqtjkxlYBV'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-33D++YmX/OvpPyO9SwwJGYFKS0Mw8nXv8tZHrE3r44joSkBknts30l4BXaJLvlYh'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -699,7 +699,7 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
 <script src="./vendor/leaflet.markercluster.js" integrity="sha384-eXVCORTRlv4FUUgS/xmOyr66XBVraen8ATNLMESp92FKXLAMiKkerixTiBvXriZr"></script>
 <script src="./parking-model.js" integrity="sha384-dEPF5RXqbJ9O7PJlV1WzzaPvc5GYLPb9vQ3SWU8T4bBEByPIszW/iOmyKH98Aaxk"></script>
 <script src="./data-policy.js" integrity="sha384-DxzMcK2o7HIVPE/Ndc55vUKMsY/oponp5x4cLIdcgNxK3EfLiOsGR4lDNzwnZ/Xe"></script>
-<script src="./static-data.js" integrity="sha384-/iudxX+f1ZL9Igtj0qau2Bq0HFlYwygD4CTrZUjqXTcUKS0meU9aziAhIwRch169"></script>
+<script src="./static-data.js" integrity="sha384-NT2UZ8B7W8fJJ3JaEw//j90cZGVyoOerf5j0URrRsUj6rfokigFDj8sX7EswTLOb"></script>
 <script src="./offline-map.js" integrity="sha384-JSNKA/BLOmrcEHkxK3IIenOQfuVoZk1I8thXSqk3UiL+2QrE4gXKLSfoC3rz1MFp"></script>
 <script>
 
@@ -1387,6 +1387,12 @@ function parkingDetails(item,origin,quote){
  link.textContent = item.source || (item.id?.startsWith('paris:') ? 'Paris Data' : 'OpenStreetMap');
  const antibes=item.id?.startsWith('antibes:');
  provenance.append(antibes ? 'Source : ' : 'Source · ',link);
+ if(item.id.startsWith('brest:')&&item.rates){
+  const grid=link.cloneNode();
+  grid.href='https://www.brest-park.fr/tarifs-et-abonnements';
+  grid.textContent='Tarifs Brest Park';
+  provenance.append(' · ',grid);
+ }
  if(item.id.startsWith('naolib:')){
   const operator=link.cloneNode();
   operator.href='https://naolib.fr/fr/tarifs/stationnement';

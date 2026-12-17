@@ -197,6 +197,7 @@ const supplements=[
  {"city":"toulouse","label":"Toulouse Métropole","box":[43.35,1.15,43.85,1.75]},
  {"city":"antibes","label":"Ville d’Antibes","box":[43.53,7.02,43.65,7.17]},
  {"city":"mont","label":"Établissement public national du Mont-Saint-Michel","box":[48.56,-1.56,48.66,-1.45]},
+ {"city":"brest","label":"Brest métropole","box":[48.33,-4.62,48.49,-4.30]},
  {"city":"brieuc","label":"Ville de Saint-Brieuc","box":[48.45,-2.84,48.56,-2.66]}
 ];
 function supplementRows(region,signal){
@@ -214,8 +215,23 @@ function supplementRows(region,signal){
         Date.parse(row.tariffExpiry)===Date.parse(row.updated)+180*86400000 : !row.fee))){
    throw new Error('Inventaire local invalide');
   }
-  return rows;
+  return region.city==='brest'?rows.map(brestTariff):rows;
  },signal);
+}
+
+// Brest Park, grille consultée le 17 décembre 2026. Hors forfaits prépayés.
+function brestTariff(row){
+ if(row.restricted)return row;
+ const paid={...row,fee:'paid',tariffExpiry:'2027-03-17T00:00:00Z'};
+ const enclosed=['Coat-ar-Gueven','Jaurès','Liberté','Les Capucins','Les Glacis'];
+ if(enclosed.includes(row.name))return {...paid,
+  prices:{15:0.8,30:1,60:1.8,120:3.4,150:3.4,180:3.4,240:5,480:10,1440:15},
+  rates:'Brest Park · hors forfaits prépayés · 15 min 0,80 € · 30 min 1 € · 1 h 1,80 € · 2 h à 3 h 3,40 € · 4 h 5 € · 8 h 10 € · 24 h 15 €'};
+ if(['Enclos Château','Enclos Sangnier','Enclos Gares','Parc à Chaînes'].includes(row.name)){
+  return {...paid,rates:'Brest Park · en période payante · 1 h 1,80 € · 2 h et 3 h 3,40 € · 4 h 5 €',
+   rateConditions:row.name==='Enclos Gares'?'Tous les jours de 9 h à 20 h. 20 premières minutes gratuites. Deux jours consécutifs maximum.':'Du lundi au samedi de 9 h à 12 h et de 13 h 30 à 19 h.'};
+ }
+ return paid;
 }
 
 function localInventories(center,includeStreets){
