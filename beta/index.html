@@ -2,7 +2,7 @@
 <html lang="fr" data-packed="true">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-RsVuZk1Yf9/QKD1hCNnSc3HS7ajsG6lydHrMCjZZHz/5RVevMatcIX4D8AU4SASn'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-W1pmHA6NMOCv/3f3OFrSvPI0wv32sxH+HE5bn/HEd5uWrtZWRP9TVvpATRJPl8O0'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-P7d2+wGjYdoJ2LaUfjTw3hwVHkbCQyS8WSi7vm1guJePSIBOG0GiezYKgqGLKzJ+'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-33D++YmX/OvpPyO9SwwJGYFKS0Mw8nXv8tZHrE3r44joSkBknts30l4BXaJLvlYh'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -221,6 +221,8 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
 #show-catalogue{display:none}
 .walk-order{padding:0 0 5px}
 .walk-order button{width:100%;min-height:44px;background:#1c3544;color:#82f2c5;font-size:13px;border:1px solid #407664;border-radius:12px}
+.destination-picks button[data-fastest]{border-color:var(--green)}
+.destination-picks button[data-fastest] strong{color:var(--green)}
 .walk-order small{display:block;color:var(--muted);font-size:12px}
 .live-on #destination-walk{display:none}
 #destination-picks:not(:empty)~#live-info #live-picks:empty+#show-catalogue{display:block;width:100%;margin-bottom:4px}
@@ -1648,6 +1650,7 @@ function destinationPicks(container,entries,open){
   panel.hidden=shortlist.length<2;
   if(!panel.hidden){
    const hint=document.createElement('small');
+   hint.setAttribute('role','status');
    hint.textContent='Envoi des points et de la destination à l’IGN sur demande.';
    const action=button('Comparer à pied · '+shortlist.length+' parkings',async()=>{
     if(!navigator.onLine){hint.textContent='Hors connexion · distances à vol d’oiseau.';return}
@@ -1660,13 +1663,12 @@ function destinationPicks(container,entries,open){
      const {data,path}=await footRoute(item.coords,target,request.signal);
      if(request.signal.aborted||map.distance(path[0],item.coords)>50||
         map.distance(path.at(-1),target.coords)>50||data.distance<map.distance(path[0],path.at(-1))*0.95)return;
-     state.routes.set(item.id,{start:item.coords.join(','),distance:data.distance,minutes:Math.ceil(data.duration/60)});
+     state.routes.set(item.id,{start:item.coords.join(','),distance:data.distance,seconds:data.duration,minutes:Math.ceil(data.duration/60)});
     }));
     clearTimeout(timeout);
     if(walkOrders.get(container)!==state||destination!==target)return;
     const complete=state.routes.size===shortlist.length;
-    hint.textContent=complete?'Du plus court au plus long · accès exacts à vérifier.':
-     'Calcul incomplet · ordre à vol d’oiseau conservé. Accès à vérifier.';
+    if(!complete)hint.textContent='Calcul incomplet · ordre à vol d’oiseau conservé. Accès à vérifier.';
     action.disabled=false;
     action.hidden=complete;
     action.textContent='Réessayer les trajets manquants · IGN';
@@ -1676,18 +1678,25 @@ function destinationPicks(container,entries,open){
    });
    if(routes.size===shortlist.length){
     action.hidden=true;
-    hint.textContent='Du plus court au plus long · accès exacts à vérifier.';
+
    }
    panel.append(action,hint);
   }
  }
  state.paint=()=>{
   const ordered=shortlist.slice();
-  if(state.routes.size===ordered.length)ordered.sort((a,b)=>state.routes.get(a.item.id).distance-state.routes.get(b.item.id).distance);
+  const complete=ordered.length>=2&&state.routes.size===ordered.length;
+  if(complete){
+   const routeFor=entry=>state.routes.get(entry.item.id);
+   ordered.sort((a,b)=>routeFor(a).seconds-routeFor(b).seconds||routeFor(a).distance-routeFor(b).distance);
+   const saved=Math.floor((routeFor(shortlist[0]).seconds-routeFor(ordered[0]).seconds)/60);
+   panel.querySelector('small').textContent=(saved>0?'≈ '+saved+' min de moins qu’avec le parking le plus proche à vol d’oiseau. ':'Tri par durée de marche estimée. ')+'Accès à vérifier.';
+  }
   container.replaceChildren(...ordered.map(({item,d,free})=>{
    const route=state.routes.get(item.id);
    const card=button('',()=>open(item));
    const title=document.createElement('strong');
+   if(complete&&item===ordered[0].item)card.dataset.fastest='true';
    title.textContent=displayDistance(route?.distance??d)+' · '+(item.name||'Parking');
    const note=document.createElement('small');
    note.textContent=(route?'IGN ≈ '+route.minutes+' min à pied':'À vol d’oiseau')+' · '+(free==null?'Disponibilité inconnue':free+(free===1?' place libre':' places libres'));
