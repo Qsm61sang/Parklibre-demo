@@ -74,7 +74,23 @@ async function run(engine){
  assert.equal(await panel.locator('li').count(),fixture.portions[0].steps.length);
  assert.match(await panel.innerText(),/Tourne à gauche/);
  assert(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth));
+ await page.tap('#live-sheet .car-here');
+ await page.tap('#car-save');
+ const walk=page.locator('#car-walk');
+ assert.match(await walk.innerText(),/Gare de Nantes/);
+ assert.equal(calls,3);
+ assert.deepEqual(await walk.locator('a').evaluateAll(nodes=>nodes.map(a=>a.href)),links);
+ assert(!await page.evaluate(()=>localStorage.getItem(carKey).includes('Gare de Nantes')));
+ assert(await walk.evaluate(el=>el.scrollWidth<=el.clientWidth));
+ await walk.locator('button').tap();
+ await walk.locator('summary').waitFor();
+ await page.tap('#car-close');
  await page.tap('#live-close');
+ await page.tap('#car-open');
+ assert(await walk.isVisible());
+ assert.equal(await walk.locator('.foot-map').count(),0);
+ await page.tap('#car-delete');
+ assert(await walk.isHidden());
  assert.deepEqual(errors,[]);
  console.log(engine.name(),'OK',calls,fixture.portions[0].steps.length);
  }finally{await browser.close()}

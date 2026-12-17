@@ -2,7 +2,7 @@
 <html lang="fr" data-packed="true">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-uxDCe8M2gMJpUB+drE64dCxwoOGvzZSEqdisAvsBotnHcFxr0g9ZSdsHPVqT4CSw'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-DRSy/7J00/N56z8HcBTINFHhqCOi2bgXSGJaS6Bpo2H05oGKfm3a3meeR5SNOm5y'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-EV65cOEiH+94M8OJqZcZKyVwX9lo5h9AFTUjEbiHd8SzBl8EBQX5jglOLkeil7Fu'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-0tDEXtzD2H4bOGjrzv4cbvj0Dclbu51XsLgGPmOgayq4YAFBR0TdytoXFlqOCcz6'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -461,6 +461,7 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
 #car-distance:empty{display:none}
 #car-distance{color:var(--green);font-size:.9rem}
 #car-links{margin:0}
+#car-walk{overflow-wrap:anywhere;margin:12px 0}
 #car-manual{width:100%;color:#8ef3cb}
 #car-ready{padding:8px 0}
 #car-ready[data-ready=true]{color:#8ef3cb}
@@ -724,6 +725,7 @@ body:has(.live-on,.view-panel:not([hidden])) #start-here{display:none}
     <small>Importe le fichier pour recevoir l’alerte, même si ParkLibre est fermé. Sans position ni repère. Si tu changes de stationnement, supprime aussi l’ancien rappel dans ton calendrier.</small>
    </details>
   </div>
+  <div id="car-walk" hidden></div>
   <div id="car-actions"><button id="car-map">Voir sur la carte</button><button id="car-locate">Distance GPS</button></div>
   <div id="car-distance" role="status"></div>
   <small id="car-return">Retour à pied · le lien transmet le point enregistré au service choisi.</small>
@@ -953,7 +955,7 @@ function pedestrianPanel(dialog,coords){
  const panel=document.createElement('section');
  panel.className='foot-panel';
  const hint=document.createElement('small');
- hint.textContent='Vers '+target.label+' · En calculant, tu transmets les deux points à l’IGN. Fond de carte OpenStreetMap.';
+ hint.textContent=(dialog.id==='car-sheet'?'Depuis le point enregistré':'Vers '+target.label)+' · En calculant, tu transmets les deux points à l’IGN. Fond de carte OpenStreetMap.';
  const message=document.createElement('output');
  const draw=document.createElement('div');
  const control=button('Calculer le trajet à pied',calculate);
@@ -2936,7 +2938,23 @@ byId('car-locate').onclick=()=>{
 for(const preset of document.querySelectorAll('#car-presets button')){
  preset.onclick=()=>{byId('car-minutes').value=preset.value};
 }
+function carWalk(){
+ const box=byId('car-walk');
+ box.hidden=true;
+ box.replaceChildren();
+ if(!carDialog.open||!parked?.coords||!destination){
+  footPanels.get(carDialog)?.dispose();
+  return;
+ }
+ const panel=pedestrianPanel(carDialog,parked.coords);
+ if(!panel.childNodes.length)return;
+ const title=document.createElement('strong');
+ title.textContent='Continuer à pied vers '+destination.label;
+ box.append(title,panel);
+ box.hidden=false;
+}
 function displayCar(){
+ carWalk();
  resetCarDistance();
  carMarker?.remove();carMarker=null;
  byId('car-saved').hidden=!parked;
@@ -2986,7 +3004,7 @@ function openCar(){
  carReadiness();
  byId('car-status').textContent='';
  carTick();
- carDialog.showModal();carDialog.scrollTop=0;
+ carDialog.showModal();carWalk();carDialog.scrollTop=0;
 }
 function carButton(p){
  const b=button('Ma voiture est ici',()=>{
@@ -3002,7 +3020,7 @@ function clearCandidate(){
 }
 byId('car-open').onclick=openCar;
 byId('car-close').onclick=()=>carDialog.close();
-carDialog.addEventListener('close',()=>{clearCandidate();closeCarEdit();resetCarDistance()});
+carDialog.addEventListener('close',()=>{carWalk();clearCandidate();closeCarEdit();resetCarDistance()});
 byId('car-manual').onclick=()=>{
  chooseCar(null,'Repère');
  byId('car-note').focus();
