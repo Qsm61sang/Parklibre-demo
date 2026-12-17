@@ -52,6 +52,13 @@ async function run(engine){
  assert.match(await first.innerText(),/Test 9/);
  assert.match(await page.innerText('#live-walk'),/4 min de moins/);
  assert.equal(calls,3);
+ await page.tap('#compare-button');
+ await page.selectOption('#live-sort','walk');
+ assert.match(await page.innerText('#live-list [data-choice]'),/Test 9/);
+ assert.match(await page.innerText('#live-list'),/4 min de marche en plus/);
+ await page.tap('#live-compact');
+ assert.match(await page.innerText('.compact-row[data-choice]'),/11 min/);
+ await page.tap('[data-view=map]');
  // Un parking à environ 15 m peut nécessiter un détour à pied.
  end.splice(0,2,-1.5488,47.2184);
  await page.route('https://data.geopf.fr/navigation/itineraire?*',r=>{

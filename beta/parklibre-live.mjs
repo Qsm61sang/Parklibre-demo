@@ -738,7 +738,7 @@ export function walkMinutes(meters){
 }
 export function scoreEntries(entries,usePrice,preferWalking=false){
  for(const a of entries)a.score=0;
- const metrics=[a=>a.route?.distance??a.d,a=>-a.p.free];
+ const metrics=[a=>a.route?.seconds??a.route?.distance??a.d,a=>-a.p.free];
  // One rank per criterion. Avoid rewarding negligible differences between poll times.
  const now=Date.now();
  if(entries.some(a=>a.p.status==='available')&&entries.every(a=>a.p.status!=='available'||Number.isFinite(a.p.time))){
@@ -766,6 +766,8 @@ export function liveDifferences(entry, first) {
   if(cents)parts.push((Math.abs(cents)/100).toLocaleString('fr-FR',{style:'currency',currency:'EUR'})+(cents<0?' de moins':' de plus'));
  }
  if(Boolean(entry.route)===Boolean(first.route)){
+  const minutes=entry.route?.minutes-first.route?.minutes;
+  if(Number.isFinite(minutes)&&minutes)parts.push(Math.abs(minutes)+' min de marche en '+(minutes<0?'moins':'plus'));
   const meters=Math.round((entry.route?.distance??entry.d)-(first.route?.distance??first.d));
   if(Number.isFinite(meters)&&meters)parts.push(Math.abs(meters)+' m '+(meters<0?'plus près':'plus loin')+(entry.route?' à pied':' à vol d’oiseau'));
  }

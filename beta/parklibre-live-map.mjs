@@ -1,11 +1,11 @@
-import {liveDifferences,measurementTime,scoreEntries,walkMinutes} from './parklibre-live.mjs?v=101olivet';
+import {liveDifferences,measurementTime,scoreEntries,walkMinutes} from './parklibre-live.mjs?v=103temps';
 import {nightSites} from './live-rates.mjs?v=101quick';
 const sites=nightSites();
 const age=t=>{
  const minutes=Math.floor((Date.now()-t)/60000);
  return !Number.isFinite(minutes)||minutes<0?'Heure inconnue':minutes===0?'À l’instant':'Il y a '+minutes+' min';
 };
-import {siteInventory,loadNantes,loadBordeaux,loadRegional,orleansTowns} from './parklibre-live.mjs?v=101olivet';
+import {siteInventory,loadNantes,loadBordeaux,loadRegional,orleansTowns} from './parklibre-live.mjs?v=103temps';
 
 
 const date=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',dateStyle:'short',timeStyle:'short'});
@@ -349,7 +349,7 @@ export function attachLive(map,L,base){
  const walkOnly=get('walk-only');
  get('live-picks').addEventListener('walk-ready',ranking);
  walkOnly.onchange=ranking;
- const range=a=>a.route?.distance??a.d;
+ const range=a=>a.route?.seconds??a.d;
  const walkLabel=route=>'IGN · '+displayDistance(route.distance)+' · ≈ '+route.minutes+' min à pied';
  const compactButton=get('live-compact');
  let compact=false;
@@ -409,12 +409,12 @@ export function attachLive(map,L,base){
    const more=available.filter(a=>a.p.free>winner.p.free).length;
    const cheaper=available.filter(a=>a.price!==null&&a.price<winner.price).length;
    const factors=[];
-   if(!closer)factors.push(byFoot?'trajet à pied le plus court':'le plus proche');
+   if(!closer)factors.push(byFoot?'trajet à pied le plus rapide':'le plus proche');
    if(!more)factors.push('le plus de places');
    if(winner.price!==null&&!cheaper)factors.push(pricedCount===1?'seul tarif vérifié':'prix vérifié le plus bas');
    const rank=n=>(n+1)+'/'+available.length;
    reason=available.length===1?'Seul parking disponible pour ces critères.':
-    'Conseil · '+(factors.join(' · ')||'distance '+rank(closer)+' · places '+rank(more)+(usePrice?' · prix '+rank(cheaper):''));
+    'Conseil · '+(factors.join(' · ')||(byFoot?'temps à pied ':'distance ')+rank(closer)+' · places '+rank(more)+(usePrice?' · prix '+rank(cheaper):''));
    if(byFoot)reason+=' · '+walkLabel(winner.route)+(walkOnly.checked?' · parmi les trajets calculés':'');
    if(compromise)reason+=' · relevé '+age(winner.p.time).toLowerCase();
    if(walking&&!byFoot)reason+=' · poids double pour la distance · '+walk(winner.d);
@@ -432,11 +432,11 @@ export function attachLive(map,L,base){
   if(!compare.open||get('compare-panel').hidden)return;
   entries.sort((a,b)=>Number(b.p.status==='available')-Number(a.p.status==='available')||
    ordered(a,b));
-  const basis=byFoot?'Distances à pied IGN · rayon à vol d’oiseau.':originLabel()+' Marche estimée à 4,5 km/h.';
+  const basis=byFoot?'Durées à pied estimées par l’IGN · rayon à vol d’oiseau.':originLabel()+' Marche estimée à 4,5 km/h.';
   get('live-origin').textContent=basis+(subset&&!byFoot?' Trajets IGN partiels, non classés.':'')+(walkOnly.checked?' Sélection limitée aux trajets calculés.':'');
   get('live-balance').textContent=available.length+' parking'+(available.length===1?'':'s')+' avec places · '+pricedCount+' tarif'+(pricedCount===1?' vérifié':'s vérifiés');
   const first=entries[0];
-  const note=walking?'Distance comptée deux fois, places une fois.'+(usePrice?' Prix compté une fois.':' Prix exclus.'):budget?'Disponibles avec prix vérifié uniquement · distance, places et prix.':mode==='smart'?(usePrice?'Classement selon la distance, les places et le prix.':'Classement selon la distance et les places libres.'):
+  const note=byFoot?('Durée de marche '+(walking?'comptée deux fois':'comptée une fois')+', places libres comptées une fois. '+(usePrice?'Prix compté une fois.':'Prix exclus.')):walking?'Distance comptée deux fois, places une fois.'+(usePrice?' Prix compté une fois.':' Prix exclus.'):budget?'Disponibles avec prix vérifié uniquement · distance, places et prix.':mode==='smart'?(usePrice?'Classement selon la distance, les places et le prix.':'Classement selon la distance et les places libres.'):
    mode==='price'?'Seuls les tarifs vérifiés sont comparés.':'Les parkings disponibles apparaissent en premier.';
   const coverage=mode==='smart'&&!usePrice&&pricedCount?' Prix exclus ('+pricedCount+'/'+available.length+' vérifiés).':'';
   const period=cities[city.value]?.provisional?' Données en vérification, hors conseil.':city.value==='Nantes'?' Séjour de '+duration.selectedOptions[0].text+' dès '+arrival+'.':'';
@@ -454,7 +454,7 @@ export function attachLive(map,L,base){
     if(entry===winner)row.dataset.choice='true';
     row.append(element('strong',(entry===winner?'★ ':'')+p.name));
     for(const [title,value] of [
-     [byFoot?'À pied':'Distance',displayDistance(range(entry))],
+     [byFoot?'À pied':'Distance',byFoot?'≈ '+entry.route.minutes+' min':displayDistance(entry.d)],
      ['Places',String(p.free)],
      ['Prix',price===null?'Inconnu':euros.format(price)]
     ]){
@@ -481,7 +481,7 @@ export function attachLive(map,L,base){
    }
    if(!choice&&p.status==='available'){
     const badges=[];
-    if((route?.distance??d)===closest)badges.push(byFoot?'Marche la plus courte':'Le plus proche');
+    if(range(entry)===closest)badges.push(byFoot?'Marche la plus rapide':'Le plus proche');
     if(p.free===most)badges.push('Le plus de places');
     if(price!==null&&price===lowest&&priced.length>1)badges.push('Prix vérifié le plus bas');
     if(badges.length)button.append(element('strong',badges.join(' · ')));
