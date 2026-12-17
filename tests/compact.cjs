@@ -13,7 +13,7 @@ async function run(engine){
   requests++;
   const relay=route.request().url().includes('parcs-relais');
   if(relay&&partial)return route.abort();
-  const results=(relay?[0]:[7,4,null,2,8,9]).map((n,i)=>({
+  const results=(relay?[0]:[7,4,null,2,8,12]).map((n,i)=>({
    grp_identifiant:i,grp_nom:'Test '+n,grp_horodatage:new Date(Date.now()-(n===8?910000:n===7?6000:5000)).toISOString(),
    grp_statut:n===4?2:5,grp_disponible:n,grp_complet:2,grp_exploitation:15,location:{lat:47.2184,lon:relay?-1.534:-1.55+i*.001}
   }));
@@ -28,12 +28,22 @@ async function run(engine){
  const cards=page.locator('.compact-row');
  assert.equal(await cards.count(),2);
  await page.selectOption('#live-sort','free');
- assert.match(await cards.first().innerText(),/Test 9/);
+ assert.match(await cards.first().innerText(),/Test 12/);
  assert.match(await cards.first().innerText(),/Inconnu/);
  assert.equal(await cards.filter({hasText:'Test 8'}).count(),0);
  assert.equal(await cards.filter({hasText:'Test 2'}).count(),0);
  assert(await cards.first().evaluate(el=>el.scrollWidth<=el.clientWidth));
  await page.selectOption('#live-sort','distance');
+ await page.selectOption('#live-minimum','10');
+ assert.equal(await cards.count(),1);
+ assert.match(await cards.first().innerText(),/Test 12/);
+ assert.match(await cards.first().innerText(),/7 places/);
+ await page.selectOption('#live-minimum','20');
+ assert.match(await page.innerText('#live-list'),/Réduis le minimum/);
+ assert(await page.isDisabled('#live-best'));
+ assert(await page.isDisabled('#live-near'));
+ await page.selectOption('#live-minimum','0');
+ assert(await page.isEnabled('#live-best'));
  assert.match(await cards.first().innerText(),/Test 7/);
  await page.tap('#live-compact');
  assert(await page.locator('.live-card').count()>3);

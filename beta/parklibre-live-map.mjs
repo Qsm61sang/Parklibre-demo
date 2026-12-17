@@ -203,7 +203,10 @@ export function attachLive(map,L,base){
   map.setView(p.coords,17,{animate:false});
   layer.zoomToShowLayer(pin,()=>{if(layer.hasLayer(pin))showDetail(p.id)});
  }
- const radius=get('live-radius');
+ const radius=get('live-radius'),minimum=get('live-minimum');
+ const clearMinimum=get('clear-minimum');
+ clearMinimum.onclick=()=>{minimum.value='0';minimum.dispatchEvent(new Event('change'))};
+ const meetsMinimum=p=>!Number(minimum.value)||(p.status==='available'&&p.free>=Number(minimum.value));
  const inRange=d=>!Number(radius.value)||d<=Number(radius.value);
  const recent=p=>p.time<=Date.now()&&Date.now()-p.time<=900000;
  const walk=d=>d===0?'au point choisi':'≈ '+walkMinutes(d)+' min à pied';
@@ -216,12 +219,12 @@ export function attachLive(map,L,base){
   near.click();
  },true);
  near.onclick=()=>{
-  const best=rows.filter(p=>p.status==='available'&&recent(p)&&inRange(distance(p))).sort((a,b)=>distance(a)-distance(b))[0];
+  const best=rows.filter(p=>p.status==='available'&&recent(p)&&meetsMinimum(p)&&inRange(distance(p))).sort((a,b)=>distance(a)-distance(b))[0];
   if(best)locate(best);
  };
  best.onclick=()=>{
   const choice=rows.find(p=>p.id===bestId);
-  if(choice?.status==='available'&&recent(choice)&&inRange(distance(choice)))locate(choice);
+  if(choice?.status==='available'&&recent(choice)&&meetsMinimum(choice)&&inRange(distance(choice)))locate(choice);
   else render();
  };
  const duration=get('compare-duration');
@@ -365,7 +368,11 @@ export function attachLive(map,L,base){
    const d=distance(p);
    if(inRange(d))all.push({p,d,price:night(p,minutes,arrival,stay)??null});
   }
-  let entries=budget?all.filter(x=>x.p.status==='available'&&x.price!==null):all;
+  clearMinimum.hidden=!Number(minimum.value);
+  clearMinimum.textContent=minimum.value+' places min. ×';
+  clearMinimum.setAttribute('aria-label','Retirer le minimum de '+minimum.value+' places libres');
+  const eligible=all.filter(x=>meetsMinimum(x.p));
+  let entries=budget?eligible.filter(x=>x.p.status==='available'&&x.price!==null):eligible;
   let available=entries.filter(x=>x.p.status==='available');
   const picks=get('live-picks');
   const walkState=destinationPicks(picks,destination?available.filter(({p})=>recent(p)&&p.free>0)
@@ -390,7 +397,7 @@ export function attachLive(map,L,base){
    mode==='free'?(b.p.free??-1)-(a.p.free??-1):
    mode==='price'?(a.price??Infinity)-(b.price??Infinity):0)||a.d-b.d||b.p.time-a.p.time;
   bestId=available.filter(a=>mode!=='price'||a.price!==null).sort(ordered)[0]?.p.id;
-  nearby.disabled=near.disabled=!all.some(a=>a.p.status==='available');
+  nearby.disabled=near.disabled=!eligible.some(a=>a.p.status==='available');
   best.title=bestId?'Voir le premier choix · '+sort.selectedOptions[0].text:'Aucun conseil pour ces critères';
   const winner=available.find(a=>a.p.id===bestId);
   reason='';
@@ -409,6 +416,13 @@ export function attachLive(map,L,base){
    if(compromise)reason+=' · relevé '+age(winner.p.time).toLowerCase();
    if(walking&&!byFoot)reason+=' · poids double pour la distance · '+walk(winner.d);
    if((walking||mode==='smart')&&!usePrice&&available.length>1)reason+=' · prix exclus du classement';
+  }
+  if(winner&&Number(minimum.value)){
+   const nearest=all.filter(a=>a.p.status==='available').sort((a,b)=>a.d-b.d)[0];
+   reason+=' · Minimum de '+minimum.value+' places';
+   if(nearest&&!meetsMinimum(nearest.p)){
+    reason+=' · Le plus proche ne signale que '+nearest.p.free+(nearest.p.free===1?' place.':' places.');
+   }
   }
   best.disabled=!bestId;
   arrange();
@@ -445,7 +459,7 @@ export function attachLive(map,L,base){
      cell.append(element('small',title),value);
      row.append(cell);
     }
-    row.append(element('small',age(p.time)));
+    row.append(element('small',entry===winner?reason+(compromise?'':' · '+age(p.time)):age(p.time)));
     row.lastChild.style.gridColumn='1/-1';
     row.onclick=()=>{if(recent(p)&&rows.includes(p))locate(p);else render()};
     return row;
@@ -485,11 +499,11 @@ export function attachLive(map,L,base){
    }
    return card;
   });
-  list.replaceChildren(...(items.length?items:[!rows.length?state.textContent:!all.length&&Number(radius.value)?'Aucun résultat dans ce rayon. Élargis la recherche.':budget?'Aucun parking disponible avec tarif vérifié pour ce séjour.':'Aucune place confirmée']));
+  list.replaceChildren(...(items.length?items:[!rows.length?state.textContent:!all.length&&Number(radius.value)?'Aucun résultat dans ce rayon. Élargis la recherche.':!eligible.length&&Number(minimum.value)?'Aucun parking ne signale au moins '+minimum.value+' places libres ici. Réduis le minimum ou élargis le rayon.':budget?'Aucun parking disponible avec tarif vérifié pour ce séjour.':'Aucune place confirmée']));
  }
  duration.addEventListener('change',()=>active&&rows.length?render():ranking());
  compare.ontoggle=ranking;
- sort.onchange=radius.onchange=()=>{list.scrollTop=0;ranking()};
+ sort.onchange=minimum.onchange=radius.onchange=()=>{list.scrollTop=0;ranking()};
  get('compare-button').addEventListener('click',()=>{if(active){compare.open=true;queueMicrotask(ranking)}});
 
  const groupSheet=get('group-sheet'),groupList=get('group-list');
@@ -644,7 +658,7 @@ export function attachLive(map,L,base){
  function startCity(keepView=false,availableOnly=false){
   focus=null;
   only.setAttribute('aria-pressed',String(availableOnly));
-  radius.value='0';
+  radius.value=minimum.value='0';
   generation++;clearInterval(timer);clear('Actualisation…');
   compare.querySelector('summary').textContent=city.value+' · en direct';
   const noPrices=city.value!=='Nantes';
