@@ -1,11 +1,11 @@
-import {liveDifferences,measurementTime,scoreEntries,walkMinutes} from './parklibre-live.mjs?v=103temps';
+import {liveDifferences,measurementTime,scoreEntries,walkMinutes} from './parklibre-live.mjs?v=104repli';
 import {nightSites} from './live-rates.mjs?v=101quick';
 const sites=nightSites();
 const age=t=>{
  const minutes=Math.floor((Date.now()-t)/60000);
  return !Number.isFinite(minutes)||minutes<0?'Heure inconnue':minutes===0?'À l’instant':'Il y a '+minutes+' min';
 };
-import {siteInventory,loadNantes,loadBordeaux,loadRegional,orleansTowns} from './parklibre-live.mjs?v=103temps';
+import {siteInventory,loadNantes,loadBordeaux,loadRegional,orleansTowns} from './parklibre-live.mjs?v=104repli';
 
 
 const date=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',dateStyle:'short',timeStyle:'short'});
@@ -290,7 +290,7 @@ export function attachLive(map,L,base){
  }
  function showDetail(id){
   const p=rows.find(item=>item.id===id);
-  if(!p||!shown(p)){detail.close();return}
+  if(!p||(!shown(p)&&!(detail.open&&selectedId===id))){detail.close();return}
   selectedId=id;
   const fresh=p.time<=Date.now()&&Date.now()-p.time<=900000;
   const expanded=detail.open&&body.querySelector('details')?.open;
@@ -302,7 +302,25 @@ export function attachLive(map,L,base){
   if(p.inventoryOnly)when.textContent='Emplacement du '+p.inventoryDate+' · disponibilité inconnue.';
   if(p.sessionOnly)when.textContent='Emplacement conservé pendant cette session. Aucun comptage actuel.';
   if(p.overCapacity&&fresh)when.textContent+=' · Comptage écarté car le nombre de places libres dépasse la capacité déclarée.';
+  status.setAttribute('role','status');
   body.replaceChildren(status,when);
+  if(fresh&&['full','threshold','closed'].includes(p.status)){
+   const next=rows.find(item=>item.id===bestId&&item.id!==id&&item.status==='available'&&recent(item)&&item.free>0);
+   if(next){
+    const alternative=element('button','Voir '+next.name+' · '+label(next));
+    alternative.id='live-alternative';
+    alternative.className='go';
+    alternative.onclick=()=>{
+     if(next.id!==bestId||!rows.includes(next)||!recent(next)||next.status!=='available'||!pins.has(next.id)){
+      render();
+      return;
+     }
+     detail.close();
+     locate(next);
+    };
+    body.append(alternative,element('small',sort.selectedOptions[0].text+' · '+displayDistance(distance(next))+' à vol d’oiseau · '+age(next.time)));
+   }else body.append(element('small','Aucune autre disponibilité confirmée pour ces critères.'));
+  }
   const ref=focus?.id===id?focus:null;
   const distanceNote=element('small',displayDistance(ref?.meters??distance(p))+' · '+(ref?.origin||originLabel()));
   distanceNote.className='trip';
@@ -579,7 +597,7 @@ export function attachLive(map,L,base){
     pin.setIcon(icon(type,text));
    }
   }
-  if(detail.open)showDetail(selectedId);
+
   layer.refreshClusters();
   if(groupIds&&groupSheet.open)updateGroup();
   near.disabled=!totals.available;
@@ -614,6 +632,7 @@ export function attachLive(map,L,base){
    unlocated.length&&'Sans coordonnées : '+unlocated.join(', '),
    future&&future+(future===1?' horodatage écarté':' horodatages écartés'),old&&old+' expirés',city.value==='La Rochelle'&&'La Rochelle · différé',Object.hasOwn(orleansTowns,city.value)?city.value:city.value==='Orléans'&&'Orléans Métropole',city.value==='Poitiers'&&'Grand Poitiers',city.value==='Grenoble'&&'SMMAG · horaires à vérifier',city.value==='Rennes'&&'P+R · solistes',cities[city.value]?.provisional&&'Comptages à vérifier'].filter(Boolean).join(' · ');
   ranking();
+  if(detail.open)showDetail(selectedId);
  }
  function setOutage(message){
   outage=message;

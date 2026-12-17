@@ -7,13 +7,13 @@ async function run(engine){
  page.setDefaultTimeout(5000);
  const errors=[];
  page.on('pageerror',e=>errors.push(e.message));
- let failure=false,n=9;
+ let failure=false,n=9,backup=0;
  await page.route(/tile\.openstreetmap\.org/,r=>r.abort());
  await page.route('https://data.nantesmetropole.fr/**',route=>{
   if(failure)return route.fulfill({status:503,body:''});
   const relay=route.request().url().includes('parcs-relais');
   const results=[{grp_identifiant:1,grp_nom:relay?'Relais':'Centre',grp_horodatage:new Date(Date.now()-5000).toISOString(),
-   grp_statut:5,grp_disponible:relay?0:n,grp_complet:2,grp_exploitation:15,location:{lat:47.2184,lon:relay?-1.534:-1.55}}];
+   grp_statut:5,grp_disponible:relay?backup:n,grp_complet:2,grp_exploitation:15,location:{lat:47.2184,lon:relay?-1.534:-1.55}}];
   return route.fulfill({json:{results}});
  });
  await page.route('https://data.orleans-metropole.fr/**',r=>r.abort());
@@ -40,6 +40,23 @@ async function run(engine){
  await page.waitForSelector('#live-best:enabled');
  assert.equal(await page.getAttribute('#live-only','aria-pressed'),'true');
  assert.match(await page.innerText('#live-detail'),/5 places libres/);
+ n=0;
+ await refresh();
+ await page.waitForSelector('#live-detail .full');
+ assert.match(await page.innerText('#live-detail'),/Aucune autre disponibilité/);
+ assert.equal(await page.locator('#live-detail a.go').count(),0);
+ backup=8;
+ await refresh();
+ await page.waitForSelector('#live-alternative');
+ assert.match(await page.innerText('#live-alternative'),/Relais.*8 places/);
+ backup=2;
+ await refresh();
+ await page.waitForSelector('#live-alternative',{state:'detached'});
+ backup=6;
+ await refresh();
+ await page.tap('#live-alternative');
+ await page.waitForFunction(()=>document.querySelector('#live-name').textContent==='Relais');
+ assert.match(await page.innerText('#live-detail'),/6 places libres/);
  await page.tap('#live-close');
  await page.selectOption('#live-city','Olivet');
  await page.waitForFunction(()=>document.querySelector('#live-state').textContent.includes('aucun relevé'));
