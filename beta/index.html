@@ -2,7 +2,7 @@
 <html lang="fr" data-packed="true">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-TKAuzmj4Hq2LrS2LQEJVtC+wjsq/5kteGPo3ldy9qh5qmIUR+bq2O3EniipAMCdv'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-/OSyeiFu/nzld1Qs3v3B3kPZUgad2Sx3EvmETAKr4igv7TVcSxupIRS6pNIZqO/k'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-BoROa3E1r+w8qs3KPgD97xeyTQX540bcY3KnjQmTLyvmT7l/5aY6o99OuFMr70Zi'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-/OSyeiFu/nzld1Qs3v3B3kPZUgad2Sx3EvmETAKr4igv7TVcSxupIRS6pNIZqO/k'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -704,6 +704,8 @@ body:has(.live-on,.view-panel:not([hidden])) #start-here{display:none}
  <div class="panel-heading"><h2 id="charge-title">Recharge</h2><button class="icon-button" id="charge-close" aria-label="Fermer">×</button></div>
  <p id="charge-origin"></p>
  <label>Prise <select id="charge-plug"><option value="0">Toutes</option><option value="1">Type 2</option><option value="2">Combo CCS</option><option value="4">CHAdeMO</option><option value="8">Domestique E/F</option></select></label>
+ <label>Minimum <select id="charge-power"><option value="0">Toute puissance</option><option value="22">22 kW</option><option value="50">50 kW · rapide</option><option value="150">150 kW</option><option value="350">350 kW</option></select></label>
+ <small>Puissance nominale maximale des points équipés de la prise indiquée. La puissance réelle dépend aussi du véhicule et du partage de la borne.</small>
  <label><input id="charge-parking" type="checkbox"> En parking public uniquement</label>
  <small>Stations déclarées en accès libre. Disponibilité, coût, horaires et accès PMR à vérifier. Les filtres de la carte ne s’appliquent pas ici.</small>
  <p><a href="https://www.data.gouv.fr/datasets/base-nationale-des-irve-data-gouv-infrastructures-de-recharge-pour-vehicules-electriques-donnees-statiques" target="_blank" rel="noopener noreferrer">Extrait IRVE · data.gouv.fr · 17/12/2026</a></p>
@@ -3604,11 +3606,11 @@ for(const choice of typeButtons)choice.onclick=()=>{
 };
 {
  const sheet=byId('charge-sheet'),list=byId('charge-list'),status=byId('charge-status');
- const plug=byId('charge-plug'),parking=byId('charge-parking');
+ const plug=byId('charge-plug'),power=byId('charge-power'),parking=byId('charge-parking');
  let catalogue,origin,loading,selection=false;
  function selectionMode(value){
   selection=value;
-  for(const field of [plug,parking])field.closest('label').hidden=value;
+  for(const field of [plug,power,parking])field.closest('label').hidden=value;
  }
  const readCharges=()=>readLocal('charges').filter(c=>typeof c.name==='string'&&typeof c.address==='string'&&
   Math.abs(c.coords[0])<=90&&Math.abs(c.coords[1])<=180&&Number.isInteger(c.ports)&&[0,1].includes(c.publicLot));
@@ -3663,8 +3665,8 @@ for(const choice of typeButtons)choice.onclick=()=>{
   }
  }
  function toggle(item){
-  const {coords,name,address,ports,publicLot}=item;
-  saved=saved.some(c=>key(c)===key(item))?saved.filter(c=>key(c)!==key(item)):[{coords,name,address,ports,publicLot},...saved];
+  const {coords,name,address,ports,publicLot,powers}=item;
+  saved=saved.some(c=>key(c)===key(item))?saved.filter(c=>key(c)!==key(item)):[{coords,name,address,ports,publicLot,powers},...saved];
   if(!writeLocal('charges',saved))announce(sheet.open?'charge-status':'places-message','Stockage indisponible. Modification limitée à cet onglet.');
   renderSaved();
  }
@@ -3674,12 +3676,14 @@ for(const choice of typeButtons)choice.onclick=()=>{
  });
  function showStations(){
   if(!catalogue||!sheet.open||selection)return;
-  const mask=Number(plug.value);
+  const mask=Number(plug.value),minimum=Number(power.value);
+  const index=mask?Math.log2(mask)+1:0;
   const matches=[];
-  for(const [lat,lon,name,address,publicLot,ports] of catalogue){
+  for(const [lat,lon,name,address,publicLot,ports,powers] of catalogue){
    if((parking.checked&&!publicLot)||(mask&&!(mask&ports))||Math.abs(lat-origin.lat)>.19)continue;
+   if(minimum&&!(powers?.[index]>=minimum))continue;
    const coords=[lat,lon],d=map.distance(origin,coords);
-   if(d<=20000)matches.push({coords,d,name,address,publicLot,ports});
+   if(d<=20000)matches.push({coords,d,name,address,publicLot,ports,powers});
   }
   matches.sort((a,b)=>a.d-b.d);
   renderCards(matches.slice(0,12),matches.length,true);
@@ -3693,8 +3697,13 @@ for(const choice of typeButtons)choice.onclick=()=>{
    const card=document.createElement('article');
    const title=document.createElement('strong'),info=document.createElement('small');
    title.textContent=displayDistance(item.d)+' · '+(item.name||'Station de recharge');
-   const types=['Type 2','Combo CCS','CHAdeMO','E/F','Autre'].filter((_,i)=>item.ports&(1<<i));
-   info.textContent=[item.address,item.publicLot?'Parking public':'',types.join(', ')||'Prises non précisées'].filter(Boolean).join(' · ');
+   const kw=i=>{
+    const value=item.powers?.[i];
+    return Number.isFinite(value)&&value>0?value.toLocaleString('fr-FR')+' kW':'puissance inconnue';
+   };
+   const types=['Type 2','Combo CCS','CHAdeMO','E/F','Autre'].flatMap((name,i)=>
+    item.ports&(1<<i)?[name+' · '+kw(i+1)]:[]);
+   info.textContent=[item.address,item.publicLot?'Parking public':'',types.join(' / ')||'Prises non précisées · '+kw(0)].filter(Boolean).join(' · ');
    const links=document.createElement('div');
    links.className='foot-links';
    for(const [provider,url] of routeLinks(item.coords)){
@@ -3711,7 +3720,7 @@ for(const choice of typeButtons)choice.onclick=()=>{
   }
   renderSaved();
  }
- plug.onchange=parking.onchange=()=>{hidePins();showStations()};
+ power.onchange=plug.onchange=parking.onchange=()=>{hidePins();showStations()};
  byId('charge-close').onclick=()=>sheet.close();
  byId('find-charge').onclick=async()=>{
   selectionMode(false);
@@ -3723,7 +3732,7 @@ for(const choice of typeButtons)choice.onclick=()=>{
   if(!catalogue){
    status.textContent='Chargement des stations…';
    try{
-    loading??=fetch('./data/irve-20261217.json',{signal:AbortSignal.timeout(15000)}).then(response=>{
+    loading??=fetch('./data/irve-20261217.json?v=2',{signal:AbortSignal.timeout(15000)}).then(response=>{
      if(!response.ok)throw Error();
      return response.json();
     });

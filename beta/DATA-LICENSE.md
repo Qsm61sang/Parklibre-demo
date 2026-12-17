@@ -87,3 +87,4 @@ Nice · [Base nationale des lieux de stationnement](https://www.data.gouv.fr/dat
 
 ## Recharge
 Extrait de la [Base nationale IRVE, data.gouv.fr](https://www.data.gouv.fr/datasets/base-nationale-des-irve-data-gouv-infrastructures-de-recharge-pour-vehicules-electriques-donnees-statiques), Licence Ouverte 2.0, consolidation du 17 décembre 2026, ressource 2729b192-40ab-4454-904d-735084dca3a3. Le script tests/import-irve.py sélectionne les stations déclarées en accès libre, non réservées aux deux-roues, avec coordonnées validées. Il regroupe les prises par coordonnées, nom, adresse et indicateur de parking public. Couverture partielle, sans état en temps réel.
+Puissances en kW par station et par famille de prises, maximum nominal des points déclarant cette prise. Les valeurs absentes, non positives ou supérieures à 1 000 kW sont écartées. Le seuil exclut les puissances inconnues.
