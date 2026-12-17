@@ -14,6 +14,7 @@ async function run(engine){
  const p=await browser.newPage({viewport:{width:320,height:568},hasTouch:true,isMobile:true,serviceWorkers:'block'});
  p.setDefaultTimeout(7500);
  const calls=[],errors=[];
+ let authCalls=0;
  p.on('pageerror',err=>errors.push(err.message));
  await p.context().addCookies([{name:'test',value:'non-transmis',url:base}]);
  await p.route('**/*',async r=>{
@@ -24,6 +25,7 @@ async function run(engine){
   if(url.pathname==='/analytics'){
    const h=await req.allHeaders();
    if(h.cookie||req.postData()||url.search||h.origin!==url.origin||req.method()!=='POST')errors.push('Requête inattendue');
+   if(h.authorization)authCalls++;
    if(h.authorization)return h.authorization==='Bearer '+key?r.fulfill({json:report}):r.fulfill({status:401,body:''});
    calls.push(h['x-parklibre-metric']);
    return r.fulfill({status:204,body:''});
@@ -72,6 +74,7 @@ async function run(engine){
  await p.tap('#login button');
  await p.waitForSelector('#message:text("refusée")');
  assert(await p.isHidden('#panel'));
+ assert.equal(authCalls,0);
  const unlock=async()=>{
   await p.fill('#key',key);await p.tap('#login button');await p.waitForSelector('#totals b');
   assert.equal(await p.inputValue('#key'),'');

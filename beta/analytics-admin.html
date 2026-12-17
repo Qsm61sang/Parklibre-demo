@@ -17,7 +17,8 @@
 <p id="message" role="status"></p>
 <form id="login" autocomplete="off">
 <label for="key">Clé d’administration Analytics</label>
-<input id="key" type="password" maxlength="64" required autocomplete="off" autocapitalize="off" spellcheck="false">
+<p id="key-help">Colle la clé de 64 caractères enregistrée dans Mots de passe pour ce site. Garde ton mot de passe Cloudflare pour la connexion à Cloudflare.</p>
+<input id="key" type="password" aria-describedby="key-help" required autocomplete="off" autocapitalize="off" spellcheck="false">
 <button>Consulter les statistiques</button>
 <p>La clé reste en mémoire pendant la consultation. Verrouillage après cinq minutes d’inactivité ou dès que la page est masquée.</p>
 </form>

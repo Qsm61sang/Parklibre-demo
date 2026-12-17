@@ -88,6 +88,17 @@
    if(request===current){request=null;login.querySelector('button').disabled=el('refresh').disabled=false}
   }
  }
- login.onsubmit=e=>{e.preventDefault();token=input.value.trim();input.value='';touch();load()};
+ login.onsubmit=e=>{
+  e.preventDefault();
+  const candidate=input.value.trim();
+  input.value='';
+  if(!/^[a-f0-9]{64}$/.test(candidate)){
+   lock('Clé refusée. Colle les 64 caractères de ta clé Analytics. Aucun envoi effectué.');
+   return;
+  }
+  token=candidate;
+  touch();
+  load();
+ };
  el('refresh').onclick=load;
 })();
