@@ -2,7 +2,7 @@
 <html lang="fr" data-packed="true">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-PhKFlmV6DxI1vXRLSuVIi5S6nwWIYJCj0XZCD+Np4NSFeRdL7N6rj0lZDFdSksTF'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-33D++YmX/OvpPyO9SwwJGYFKS0Mw8nXv8tZHrE3r44joSkBknts30l4BXaJLvlYh'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-naLFQr4MEDvgAFBqyRJo16orgj3r1wGrXfqR6fTJjWvET0cq6rNGPan/fFKr2sFw'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-+/TV1dKok29D0QqwfGWbUOUUPoAGQfgpxkoAD27do6yv4OA8+tfzvwCRvbNikFYm'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -471,6 +471,12 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
 #quick-guide small{grid-column:2;font-weight:400;font-size:.88rem;line-height:1.45;color:#d2deed}
 #quick-guide li button::after{content:'›';grid-column:3;grid-row:1/3;font-size:22px}
 #quick-guide p{font-size:.88rem;line-height:1.45}
+#start-here{grid-column:1/-1;display:flex;gap:6px;max-width:540px;width:100%;margin:auto}
+#start-here button{font-size:.85rem;padding:6px;min-height:44px}
+#start-here button:not(.icon-button){flex:1;background:#183c3c;color:var(--green);border:1px solid #347466}
+#start-here .icon-button{width:44px;font-size:20px}
+body:has(.live-on,.view-panel:not([hidden])) #start-here{display:none}
+@media(max-height:500px){#start-here{display:none}}
 </style>
 </head>
 <body>
@@ -496,6 +502,11 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
  <div class="actions">
   <button id="open-filters" aria-haspopup="dialog">Filtres</button>
   <button class="primary" id="compare-button" type="button">Comparer</button>
+ </div>
+ <div id="start-here" role="group" aria-label="Trouver un parking" hidden>
+  <button id="start-gps" aria-label="Chercher autour de moi avec le GPS">Autour de moi</button>
+  <button id="start-search">Destination</button>
+  <button id="start-close" class="icon-button" aria-label="Masquer les raccourcis">×</button>
  </div>
 </header>
 <main class="map-area">
@@ -3082,19 +3093,48 @@ byId('clear-history').addEventListener('click',()=>{
  announce('settingsStatus',removed ? 'Historique effacé.' : 'Historique effacé pour cette session.');
 });
 
-function locate(){
+const shortcuts=byId('start-here');
+const startKey='parklibre.beta.shortcutsDismissed';
+try{shortcuts.hidden=localStorage.getItem(startKey)==='1'||Boolean(historyItems.length||favorites.length)}catch{shortcuts.hidden=false}
+function cancelLocation(){
+ gpsRequest++;
+ byId('gps').disabled=byId('start-gps').disabled=false;
+ byId('start-gps').textContent='Autour de moi';
+ announce('gpsStatus','');
+}
+function dismissShortcuts(){
+ if(byId('start-gps').disabled)cancelLocation();
+ shortcuts.hidden=true;
+ try{localStorage.setItem(startKey,'1')}catch{}
+}
+byId('start-close').onclick=()=>{dismissShortcuts();byId('guide-open').focus()};
+byId('start-search').onclick=()=>{dismissShortcuts();showView('search')};
+byId('start-gps').onclick=()=>locate(true);
+function locate(quick=false){
+ const shortcut=quick===true;
+ const fallback=()=>{
+  if(!shortcut||activeView!=='map'||shortcuts.hidden||document.querySelector('dialog[open],.live-on'))return;
+  showView('search');
+  announce('searchStatus','GPS indisponible. Saisis une ville ou une adresse pour continuer.');
+ };
  const gps = byId('gps');
  if(!navigator.geolocation){
   announce('gpsStatus','La localisation GPS est indisponible dans ce navigateur.');
+  fallback();
   return;
  }
  // A second explicit request can refine a coarse fix without a background watch.
  const refine=Boolean(gpsCoords && gpsAccuracy>100);
  const id = ++gpsRequest;
- gps.disabled = true;
+ gps.disabled = byId('start-gps').disabled = true;
+ if(shortcut)byId('start-gps').textContent='Localisation…';
  announce('gpsStatus','Recherche de ta position…',true);
  navigator.geolocation.getCurrentPosition(position=>{
   if(id !== gpsRequest) return;
+  if(shortcut&&(activeView!=='map'||shortcuts.hidden||document.querySelector('dialog[open],.live-on'))){
+   cancelLocation();
+   return;
+  }
   resetDestination();
   gpsCoords = [position.coords.latitude,position.coords.longitude];
   gpsAccuracy=Number.isFinite(position.coords.accuracy) && position.coords.accuracy>0 ? Math.ceil(position.coords.accuracy) : undefined;
@@ -3105,27 +3145,33 @@ function locate(){
   // Les requêtes utilisent le centre arrondi de la carte. Le calcul de distance reste local.
   focusDestination(gpsCoords.map(value=>Number(value.toFixed(3))));
   updateSheetDistance();
-  gps.disabled = false;
+  gps.disabled = byId('start-gps').disabled = false;
+  byId('start-gps').textContent='Autour de moi';
   announce('gpsStatus',gpsAccuracy ? 'Précision GPS estimée à '+gpsAccuracy+' m.'+
    (gpsAccuracy>100 ? ' Appuie à nouveau sur GPS pour affiner.' : '') : '');
+  if(shortcut){
+   dismissShortcuts();
+   nearest();
+  }
  },error=>{
   if(id !== gpsRequest) return;
-  gps.disabled = false;
+  gps.disabled = byId('start-gps').disabled = false;
+  byId('start-gps').textContent='Autour de moi';
   announce('gpsStatus',error.code === 1 ? 'Position refusée. Vérifie les autorisations du navigateur.' :
    error.code === 3 ? 'Délai GPS dépassé. Réessaie.' : 'Position GPS introuvable.');
+  fallback();
  },{maximumAge:refine ? 0 : 30000,enableHighAccuracy:refine,timeout:10000});
 }
 
 byId('forget-gps').addEventListener('click',()=>{
- gpsRequest++;
+ cancelLocation();
  gpsCoords = undefined;
  gpsAccuracy = undefined;
  restoredView=undefined;
  try{sessionStorage.removeItem(viewKey);}catch{}
  positionMarker?.remove();
  positionMarker = undefined;
- byId('gps').disabled = false;
- announce('gpsStatus','');
+
  announce('settingsStatus','Position GPS effacée de cette session.');
  updateSheetDistance();
 });
@@ -3146,9 +3192,9 @@ function nearest(focus = true){
  byId('nearestOrigin').textContent = originLabel()+' Parmi les résultats chargés autour de la carte.';
  const list = byId('nearest');
  list.replaceChildren();
- if(!items.length) list.append('Aucun résultat chargé pour ces filtres.');
+ if(!items.length) list.append(!parkingsLoaded&&(!streetsLoaded)&&(activeLoad||currentSector()!==displayedArea)?'Recherche en cours…':'Aucun résultat chargé pour ces filtres.');
  for(const {item,distance} of items){
-  list.append(button((item.name || missing)+' — '+displayDistance(distance)+(item.possibleDuplicate ? ' · doublon possible' : ''),()=>{
+  list.append(button((item.name || missing)+' — '+displayDistance(distance)+(item.kind==='street'?' · En rue':' · Parking')+(item.possibleDuplicate ? ' · doublon possible' : ''),()=>{
    showView('map',false);
    map.setView(item.coords,18);
    if(item.id) parkingDetails(item,origin);
@@ -3180,6 +3226,7 @@ function focusDestination(coords){
 }
 
 function selectAddress(item){
+ if(byId('gps').disabled)cancelLocation();
  let saved=true;
  if(rememberHistory.checked){
   historyItems=[item,...historyItems.filter(entry=>entry.label!==item.label ||
