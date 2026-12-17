@@ -2,7 +2,7 @@
 <html lang="fr" data-packed="true">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-j9KSSBzckBl2cIASl3Exw2Ljtp+5AiCIc9wDmIQKXbbVIO6juDArts4rbtgIO4TE'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-26f/ZBWMBLJAifQCvv10qCWRbuqM5C7cxeBIzQt/I+0uYheZTak1Rp3W+M17wBcG'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-N4i88j4USfbLFU/85Njd+QceTjQ9+a0Tm5K1NUF3wRm5ITFYti4WIhCmcyNvmktw'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-O7Oyoz8iE4avF7oTyPuOg3OGJB4tJDEpVw4T4p3i1R4zKRel2VMoFZ359afd2zbG'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -150,8 +150,10 @@ summary{cursor:pointer;min-height:44px;padding:10px;font-weight:700}
 .criteria{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;max-width:1120px;margin:6px auto 0}
 .criteria label,.compare-duration{display:inline-flex;align-items:center;gap:6px;color:var(--text);font-size:.85rem}
 .criteria input[type=checkbox]{width:21px;height:21px;accent-color:var(--green)}
-.criteria input[type=number]{width:5.2rem}
-.criteria input[type=number],.compare-duration select,.compare-duration input{min-height:44px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:4px 7px}
+#height-filter{width:5.2rem}
+#access-info{flex-basis:100%;line-height:1.4}
+#height-filter[aria-invalid=true]{border-color:#ff939e}
+#height-filter,.compare-duration select,.compare-duration input{min-height:44px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:4px 7px}
 .criteria label:first-child{min-height:44px}
 .criteria button{margin-left:auto}
 .street-pin{border-radius:50%;font-size:12px}
@@ -187,7 +189,7 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
 #apply-filters{width:100%;margin-top:12px}
 #open-filters[data-active]{border-color:var(--green);color:var(--green)}
 .compare-duration{display:flex;justify-content:space-between;padding:8px 12px;background:var(--bg);border-radius:15px}
-.compare-duration select,.compare-duration input,.criteria input[type=number]{font-size:16px}
+.compare-duration select,.compare-duration input,#height-filter{font-size:16px}
 .comparison-group button small{display:block;white-space:normal;overflow-wrap:anywhere}
 .comparison-group{gap:9px;grid-template-columns:minmax(0,1fr)}
 .comparison-group h3{margin-top:8px}
@@ -518,8 +520,9 @@ body:has(.live-on,.view-panel:not([hidden])) #start-here{display:none}
   </div>
  </div>
  <div class="criteria">
-  <label><input id="pmr-filter" type="checkbox"> PMR</label>
-  <label>Hauteur véhicule <input id="height-filter" type="number" min="0.1" max="10" step="0.01" inputmode="decimal" aria-label="Hauteur du véhicule en mètres" placeholder="m"></label>
+  <label><input id="pmr-filter" type="checkbox"> Places PMR</label>
+  <label>Hauteur totale (m) <input id="height-filter" type="text" aria-describedby="access-info" inputmode="decimal" aria-label="Hauteur du véhicule en mètres" placeholder="1,90"></label>
+  <small id="access-info" role="status" hidden></small>
  </div>
  </div>
  </div>
@@ -899,14 +902,24 @@ function filterFee(value){
 function matchesFilters(item){
  return matchesVisibleFilters(visibleTariff(item));
 }
+function vehicleHeight(){
+ const text=byId('height-filter').value.trim();
+ if(!text)return 0;
+ const value=Number(text.replace(',','.'));
+ return /^\d{1,2}([.,]\d{1,2})?$/.test(text)&&value>=0.1&&value<=10?value:NaN;
+}
+function hasReservedSpace(item){
+ const count=String(item.accessibleSpaces??'').trim();
+ return item.pmrOnly===true||/^yes$/i.test(count)||(/^\d+$/.test(count)&&Number(count)>0);
+}
 function matchesVisibleFilters(item){
- const requestedHeight = byId('height-filter').valueAsNumber;
+ const requestedHeight=vehicleHeight();
  const height = heightInMeters(item.maxHeight || '');
  return (mode === 'all' || mode === item.kind) &&
   PARKLIBRE_DATA.matchesFee(item,feeMode) &&
   (!item.pmrOnly || byId('pmr-filter').checked) &&
-  (!byId('pmr-filter').checked || item.pmr === true) &&
-  (!(requestedHeight > 0) || (height !== null && height >= requestedHeight));
+  (!byId('pmr-filter').checked || hasReservedSpace(item)) &&
+  (requestedHeight===0 || (height !== null && height<=10 && height >= requestedHeight));
 }
 
 const distanceFormat = new Intl.NumberFormat('fr',{maximumFractionDigits:1});
@@ -1449,7 +1462,7 @@ function parkingDetails(item,origin,quote){
   ...(item.town?[['Commune',item.town]]:[]),
   ...(item.accessNotice?[['Accès indiqué par la métropole',item.accessNotice+' · à vérifier sur place']]:[]),
   ...(item.id.startsWith('tpm:')&&item.type==='Parc relais'?[['Parc relais','Vérifie les conditions d’accès du réseau de transport.']]:[]),
-  ['Capacité totale',item.capacity],['Places PMR',item.accessibleSpaces??(item.pmr?'Signalées, nombre inconnu':missing)],
+  ['Capacité totale',item.capacity],['Places PMR',hasReservedSpace(item)?(/^\d+$/.test(item.accessibleSpaces)?item.accessibleSpaces:'Signalées, nombre inconnu'):item.pmr?'Accès fauteuil signalé, places réservées non confirmées':item.accessibleSpaces??missing],
   ...(item.maxStay ? [['Durée maximale renseignée',item.maxStay]] : []),
   ...(item.kind==='street'||item.type&&item.type!==missing ? [['Type',item.kind==='street'?'Stationnement en rue':item.type]] : []),['Hauteur maximale autorisée',item.maxHeight],
   ...(item.side ? [['Côté (sens du tracé OSM)',item.side === 'left' ? 'Gauche' : 'Droite']] : []),
@@ -1834,6 +1847,10 @@ function destinationPicks(container,entries,open){
    title.textContent=displayDistance(route?.distance??d)+' · '+(item.name||'Parking');
    const note=document.createElement('small');
    note.textContent=(route?'IGN ≈ '+route.minutes+' min à pied':'À vol d’oiseau')+' · '+(free==null?'Disponibilité inconnue':free+(free===1?' place libre':' places libres'));
+   if(container.id==='destination-picks'&&vehicleHeight()>0){
+    const limit=heightInMeters(item.maxHeight);
+    note.textContent+=' · Max. '+limit.toLocaleString('fr-FR')+' m'+(limit===vehicleHeight()?' · sans marge':'');
+   }
    card.append(title,note);
    card.setAttribute('aria-label',title.textContent+' de '+target.label+' · '+note.textContent);
    return container.id==='destination-picks'?routeChoice(item,card):card;
@@ -1852,7 +1869,7 @@ function suggestParkings(visible){
  destinationPicks(list,entries,item=>parkingDetails(item,origin));
 }
 function updateResults(freshlyPublished=false){
- const count=[mode!=='all',feeMode!=='all',byId('pmr-filter').checked,byId('height-filter').valueAsNumber>0].filter(Boolean).length;
+ const count=[mode!=='all',feeMode!=='all',byId('pmr-filter').checked,vehicleHeight()!==0].filter(Boolean).length;
  const trigger=byId('open-filters');
  trigger.textContent=count ? 'Filtres · '+count : 'Filtres';
  trigger.toggleAttribute('data-active',count>0);
@@ -1860,6 +1877,17 @@ function updateResults(freshlyPublished=false){
  // must still recheck expiry. Never carry a price cache across renders.
  const rows=[...parkings,...streets];
  const visible=(freshlyPublished===true ? rows : rows.map(visibleTariff)).filter(matchesVisibleFilters);
+ const h=vehicleHeight(),pmr=byId('pmr-filter').checked;
+ const info=byId('access-info');
+ byId('height-filter').setAttribute('aria-invalid',String(Number.isNaN(h)));
+ info.hidden=!pmr&&h===0;
+ if(!info.hidden){
+  info.textContent=Number.isNaN(h)?'Indique la hauteur en mètres, par exemple 1,90 (de 0,10 à 10 m).':
+   [parkingsLoaded?visible.length+(visible.length===1?' résultat':' résultats'):'',pmr?'Places réservées signalées, disponibilité inconnue.':'',
+    h?'Hauteurs inconnues exclues. Vérifie le panneau à l’entrée, accessoires compris.':'',
+    h&&visible.some(item=>heightInMeters(item.maxHeight)===h)?'Attention, au moins une limite égale ta hauteur.':'',
+    'Filtres hors mode Live.'].filter(Boolean).join(' ');
+ }
  suggestParkings(visible);
  // Preserve cluster membership for unchanged pins, but refresh their detail data.
  const next=new Map(),add=[],remove=[];
@@ -4104,6 +4132,7 @@ byId('open-filters').onclick=()=>{
 };
 byId('close-filters').onclick=()=>filterSheet.close();
 byId('apply-filters').onclick=()=>{
+ if(Number.isNaN(vehicleHeight())){byId('height-filter').focus();return}
  filterSheet.close();
  showView('map');
 };
