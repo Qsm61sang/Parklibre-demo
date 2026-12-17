@@ -2,7 +2,7 @@
 <html lang="fr" data-packed="true">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-FegY3U/qmcYpdMWwc4qbMTj9aikcXyCbObl2abkDDVcqhG1pxpOwBMV8waHT2Jl2'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-33D++YmX/OvpPyO9SwwJGYFKS0Mw8nXv8tZHrE3r44joSkBknts30l4BXaJLvlYh'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-PhKFlmV6DxI1vXRLSuVIi5S6nwWIYJCj0XZCD+Np4NSFeRdL7N6rj0lZDFdSksTF'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-33D++YmX/OvpPyO9SwwJGYFKS0Mw8nXv8tZHrE3r44joSkBknts30l4BXaJLvlYh'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2571,7 +2571,8 @@ async function loadCurrentArea(force = false){
     rememberArea(sector,freshEntries(new Map([...previous,...current])));
 
    }
-   if(sources.length>1) publish();
+   // The final render below already includes the last response.
+   if(current.size+failed.size<sources.length) publish();
   }catch(error){
    if(!signal.aborted) failed.set(source.key,source.label+' ('+failureReason(error)+')');
   }
@@ -2645,12 +2646,16 @@ map.on('moveend',()=>{
   announce('parkingStatus','Chargement du secteur…',true);
   announce('status','');
   clearAreaResults();
- }else if(!refreshPending && !areaAbort.signal.aborted && renderSector){
+ }else if(!refreshPending && !areaAbort?.signal.aborted && renderSector){
   renderSector();
   return;
  }
  const hit=cache.get('osm:'+sector.replace(':false:',':true:')) || cache.get('osm:'+sector);
- scheduleArea(offline || (hit && Date.now()-hit.time<300000) ? 0 : 650);
+ // Bundled sectors use local tiles. Keep the longer debounce for external providers.
+ const bundled=sector&&!sector.endsWith(':legacy');
+ const ready=offline||!sector||(hit&&Date.now()-hit.time<300000)||
+  (bundled&&freshEntries(lastValidAreas.get(sector)||[]).size>0);
+ scheduleArea(ready?0:bundled?90:650);
 });
 
 // Keep Leaflet layout writes outside the browser's resize notification cycle.
