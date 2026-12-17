@@ -345,6 +345,9 @@ export function attachLive(map,L,base){
  walkOnly.onchange=ranking;
  const range=a=>a.route?.distance??a.d;
  const walkLabel=route=>'IGN · '+displayDistance(route.distance)+' · ≈ '+route.minutes+' min à pied';
+ const compactButton=get('live-compact');
+ let compact=false;
+ compactButton.onclick=()=>{compact=!compact;list.scrollTop=0;ranking()};
  function ranking(){
   if(!active)return;
   if(rows.some(p=>p.status==='available'&&!recent(p))){render();return}
@@ -423,6 +426,32 @@ export function attachLive(map,L,base){
   get('live-method').textContent=(partial&&rows.length?'Flux partiel. ':'')+note+coverage+period+(compromise?' Fraîcheur comptée une fois par rang (moins de 5 min, 5 à moins de 10 min, 10 à 15 min).':'')+' '+(byFoot?basis:originLabel()+' '+assumption)+' Hors filtres classiques.';
   const closest=Math.min(...available.map(range)),most=Math.max(...available.map(a=>a.p.free));
   const priced=available.filter(a=>a.price!==null),lowest=Math.min(...priced.map(a=>a.price));
+  compactButton.hidden=!available.length;
+  compactButton.textContent=compact?'Voir les fiches détaillées':'Comparer les disponibles en bref';
+  if(compact&&available.length){
+   const choices=entries.filter(a=>a.p.status==='available');
+   list.replaceChildren(...choices.map(entry=>{
+    const {p,price}=entry;
+    const row=element('button','');
+    row.className='compact-row';
+    if(entry===winner)row.dataset.choice='true';
+    row.append(element('strong',(entry===winner?'★ ':'')+p.name));
+    for(const [title,value] of [
+     [byFoot?'À pied':'Distance',displayDistance(range(entry))],
+     ['Places',String(p.free)],
+     ['Prix',price===null?'Inconnu':euros.format(price)]
+    ]){
+     const cell=element('span','');
+     cell.append(element('small',title),value);
+     row.append(cell);
+    }
+    row.append(element('small',age(p.time)));
+    row.lastChild.style.gridColumn='1/-1';
+    row.onclick=()=>{if(recent(p)&&rows.includes(p))locate(p);else render()};
+    return row;
+   }));
+   return;
+  }
   const items=entries.map((entry,i)=>{
    const {p,d,price,route}=entry;
    const choice=i===0&&first.p.status==='available'&&(mode!=='price'||price!==null);
@@ -459,7 +488,8 @@ export function attachLive(map,L,base){
   list.replaceChildren(...(items.length?items:[!rows.length?state.textContent:!all.length&&Number(radius.value)?'Aucun résultat dans ce rayon. Élargis la recherche.':budget?'Aucun parking disponible avec tarif vérifié pour ce séjour.':'Aucune place confirmée']));
  }
  duration.addEventListener('change',()=>active&&rows.length?render():ranking());
- compare.ontoggle=sort.onchange=radius.onchange=ranking;
+ compare.ontoggle=ranking;
+ sort.onchange=radius.onchange=()=>{list.scrollTop=0;ranking()};
  get('compare-button').addEventListener('click',()=>{if(active){compare.open=true;queueMicrotask(ranking)}});
 
  const groupSheet=get('group-sheet'),groupList=get('group-list');

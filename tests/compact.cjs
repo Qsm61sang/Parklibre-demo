@@ -1,0 +1,44 @@
+const assert=require('node:assert/strict');
+const {chromium,webkit}=require('playwright');
+async function run(engine){
+ const browser=await engine.launch(engine===chromium?{executablePath:process.env.CHROMIUM||'/usr/bin/chromium'}:{});
+ try{
+ const page=await browser.newPage({viewport:{width:320,height:568},isMobile:true,hasTouch:true,serviceWorkers:'block'});
+ page.setDefaultTimeout(5000);
+ const errors=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ let partial=false,requests=0;
+ await page.route(/tile\.openstreetmap\.org/,r=>r.abort());
+ if(!process.env.REAL)await page.route('https://data.nantesmetropole.fr/**',route=>{
+  requests++;
+  const relay=route.request().url().includes('parcs-relais');
+  if(relay&&partial)return route.abort();
+  const results=(relay?[0]:[7,4,null,2,8,9]).map((n,i)=>({
+   grp_identifiant:i,grp_nom:'Test '+n,grp_horodatage:new Date(Date.now()-(n===8?910000:n===7?6000:5000)).toISOString(),
+   grp_statut:n===4?2:5,grp_disponible:n,grp_complet:2,grp_exploitation:15,location:{lat:47.2184,lon:relay?-1.534:-1.55+i*.001}
+  }));
+  return route.fulfill({json:{results}});
+ });
+ await page.goto(process.env.BASE||'http://127.0.0.1:8797/',{waitUntil:'domcontentloaded'});
+ await page.waitForSelector('#live-toggle');
+ await page.selectOption('#live-city','Nantes');
+ await page.waitForSelector('#nearby-button:enabled');
+ await page.tap('#compare-button');
+ await page.tap('#live-compact');
+ const cards=page.locator('.compact-row');
+ assert.equal(await cards.count(),2);
+ await page.selectOption('#live-sort','free');
+ assert.match(await cards.first().innerText(),/Test 9/);
+ assert.match(await cards.first().innerText(),/Inconnu/);
+ assert.equal(await cards.filter({hasText:'Test 8'}).count(),0);
+ assert.equal(await cards.filter({hasText:'Test 2'}).count(),0);
+ assert(await cards.first().evaluate(el=>el.scrollWidth<=el.clientWidth));
+ await page.selectOption('#live-sort','distance');
+ assert.match(await cards.first().innerText(),/Test 7/);
+ await page.tap('#live-compact');
+ assert(await page.locator('.live-card').count()>3);
+ assert.deepEqual(errors,[]);
+ console.log(engine.name(),'OK');
+ }finally{await browser.close()}
+}
+(async()=>{await run(chromium);await run(webkit)})()
