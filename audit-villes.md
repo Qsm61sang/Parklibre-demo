@@ -164,3 +164,14 @@ Les dix fiches [C-Park](https://www.c-park.fr/parking/) ont été recoupées ave
 Neuf grilles couvrent 15, 30, 60, 90, 120, 180 et 240 minutes entièrement de jour (7 h à 21 h) ou de nuit (21 h à 7 h). À Kennedy, les deux sources concordent pour 15 et 30 minutes gratuites et une heure à 0,70 € entre 8 h et 20 h. Après une heure, les montants divergent. La nuit, le flux ne fournit pas de tarif pour Kennedy. Aucune estimation sur ces créneaux, les jours fériés ou à partir du 1er janvier 2027 sans nouveau contrôle.
 
 Le plafond porte sur le séjour entier et écarte les prix inconnus, y compris pour le bouton Proche et les alternatives. En priorité marche avec plafond, le classement utilise les temps IGN si tous les candidats disponibles ont un trajet comparable, sinon la distance à vol d’oiseau. Le prix départage les égalités. Un changement de ville réinitialise le plafond.
+
+### Lyon — contrôle du 18 décembre 2026
+
+Le [flux métropolitain LPA](https://download.data.grandlyon.com/files/rdata/lpa_mobilite.donnees/parking_temps_reel.json) est rapproché de la [grille du 1er octobre 2026](https://www.lpa.fr/wp-content/uploads/2026/10/LPA26_PLAQUETTE-TARIFS26_OCT_BAT3-web.pdf). Les estimations voiture hors abonnement et remise reposent sur le quart d’heure commencé.
+
+- 0,85 € par quart et plafond de nuit de 7,70 € pour Hôtel de Ville de Lyon, Terreaux, Antonin Poncet, Célestins, Cordeliers, Grolée, République, Saint Antoine et Tony Garnier.
+- 0,80 € par quart et plafond de nuit de 7,20 € pour Marché Gare – La Confluence, Bonnel Servient, Fosse aux Ours, Les Halles, Croix Rousse, Gros Caillou, Cité Internationale P0 et P2, Berthelot et Hôtel de Ville Villeurbanne.
+
+Le plafond s’applique de 20 h à 9 h, dès 19 h à P0. Les séjours mixtes, jours fériés et départs à partir du 1er janvier 2027 restent sans estimation. Les autres sites du flux sont exclus de ce calcul.
+
+Les fiches de parkings complets proposent jusqu’à deux alternatives selon les critères du comparateur. La marche indiquée utilise le point de référence du classement. La sélection est revérifiée au toucher. Les tests lyon.cjs simulent les changements de disponibilité avec un plafond de 5 € pour 90 minutes.
