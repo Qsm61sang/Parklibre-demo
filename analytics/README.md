@@ -103,3 +103,16 @@ Avec Node 24, `node tests/analytics-load.mjs` synchronise huit producteurs et un
 La suite mobile simule sur Chromium et WebKit une base SQLite en lecture seule après une visite acceptée. La recherche d’adresse avec géocodage fictif doit afficher son résultat malgré le code HTTP 503 du compteur. Après rétablissement, la demande d’itinéraire suivante est comptée. La recherche perdue reste absente pour éviter une file de suivi différé. Les chiffres peuvent donc être sous-estimés pendant une panne.
 
 Le test rend ensuite la table temporairement inaccessible pendant une actualisation du tableau privé. Il vérifie le verrouillage, la disparition des chiffres et le retour des totaux après reconnexion. Ces scénarios ne sollicitent aucune base distante.
+
+### Temps de démarrage et de recherche
+
+Lancer `site=$(node tests/analytics-build.mjs) && node tests/analytics-perf.cjs "$site"` depuis la racine. Le test compare la page beta et sa variante facultative dans des contextes neufs de 375 × 720, sans service worker. Il alterne l’ordre de passage sur six paires par moteur. Les données et le géocodage sont locaux. Les réponses aux deux requêtes Analytics après acceptation restent en attente jusqu’au résultat de recherche.
+
+Médianes en millisecondes sur la machine de test, code applicatif de 3c1c889. Le démarrage va du début de navigation au constat du chargement des parkings terminé. La recherche va du clic simulé à la trame suivant la détection du bouton de favori affiché.
+
+| Moteur | Démarrage sans / avec | Recherche sans / avec |
+| --- | --- | --- |
+| Chromium | 377,7 / 371,4 | 44,9 / 42,6 |
+| WebKit | 232 / 221,5 | 65 / 66 |
+
+La page HTML passe de 71 637 à 73 628 octets avec gzip local. Les écarts de temps restent faibles au regard de la dispersion des essais. Ces mesures ne démontrent aucun gain de vitesse et ne prédisent pas les performances sur un téléphone physique en réseau mobile. Les douze recherches avec participation ont affiché un résultat avant la réponse des compteurs.
