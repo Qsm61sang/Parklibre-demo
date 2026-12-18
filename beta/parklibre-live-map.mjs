@@ -2,6 +2,7 @@ import {fresherChoice,liveDifferences,measurementTime,scoreEntries,walkMinutes} 
 import {nightSites} from './live-rates.mjs?v=101quick';
 // Annuaires municipaux et fiches des exploitants vérifiés le 18 décembre 2026.
 const providers=new Map([
+ ['Marseille',['EFFIA','https://www.effia.com/parking/']],
  ['Rennes Citédia',['C-Park','https://www.c-park.fr/parking/']],
  ['Strasbourg',['Parcus','https://www.parcus.com/parkings/']],
  ['Lille',['EFFIA','https://www.effia.com/parking/']],
@@ -9,6 +10,11 @@ const providers=new Map([
  ['Poitiers',['Grand Poitiers','https://www.grandpoitiers.fr/au-quotidien/deplacements/se-stationner-dans-les-parkings-de-poitiers/liste-des-parkings#c22283']]
 ]);
 const verifiedSites=new Map([
+ ["Marseille:Monthyon@43.290933678662,5.3752835750873", ["Monthyon", "parking-marseille-monthyon-effia", 43.290933678662, 5.3752835750873]],
+ ["Marseille:Baret Saint-Ferreol@43.29176415,5.379313044", ["Baret Saint-Ferreol", "parking-marseille-baret-effia", 43.29176415, 5.379313044]],
+ ["Marseille:Cours Julien@43.293540005612,5.3832685947418", ["Cours Julien", "parking-marseille-cours-julien-effia", 43.293540005612, 5.3832685947418]],
+ ["Marseille:Gambetta@43.299009952998,5.3831022977829", ["Gambetta", "parking-marseille-gambetta-effia", 43.299009952998, 5.3831022977829]],
+ ["Marseille:Corderie@43.290178145014,5.3691279888153", ["Corderie", "parking-marseille-corderie-effia", 43.290178145014, 5.3691279888153]],
  ["Rennes Citédia:1503", ["Colombier", "parking-colombier/", 48.10476254246226, -1.6786245223418863]],
  ["Rennes Citédia:4765", ["Gare-Sud", "gare-sud/", 48.10217565565667, -1.6727864239904116]],
  ["Rennes Citédia:2", ["Chezy-Dinan", "parking-chezy-dinan/", 48.11366158304597, -1.686105588634842]],
@@ -60,6 +66,7 @@ const metparkRates=new Map([
 const parkingClock=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',hour:'2-digit',minute:'2-digit',weekday:'short'});
 // Renouveler chaque ville indépendamment après contrôle de ses grilles.
 const rateExpiry={
+ Marseille:Date.parse('2027-01-01T00:00:00+01:00'),
  Lyon:Date.parse('2027-01-01T00:00:00+01:00'),
  'Rennes Citédia':Date.parse('2027-01-01T00:00:00+01:00'),
  Bordeaux:Date.parse('2027-01-01T00:00:00+01:00'),
@@ -185,6 +192,14 @@ export function lyonPrice(p,minutes,stay,now=Date.now()){
  if(end<=540||(start>=evening&&end<=1980))return Math.min(cents,site[3]===85?770:720)/100;
  return null;
 }
+// EFFIA Marseille, voiture sans réservation. Durées publiées uniquement.
+const marseilleRates=new Map([[15,0],[30,0],[60,240],[180,720],[360,1170],[720,1550]]);
+export function marseillePrice(p,minutes,stay,now=Date.now()){
+ if(!p.id.startsWith('Marseille:')||!verifiedSite(p)||now<Date.parse('2026-12-18T15:05Z'))return null;
+ const start=localStart(p,minutes,stay,now);
+ if(start===null||start+minutes>=1440||!marseilleRates.has(minutes))return null;
+ return marseilleRates.get(minutes)/100;
+}
 export function lillePrice(p,minutes,stay,now=Date.now()){
  const cents=lilleRates.get(p.id)?.[lilleDurations.indexOf(minutes)];
  if(cents===undefined||!verifiedSite(p))return null;
@@ -250,10 +265,10 @@ const labels={reported:'Comptage à confirmer',full:'Complet',threshold:'Seuil d
 const expired=p=>!p.invalidClock&&Number.isFinite(p.time)&&Date.now()-p.time>900000;
 const expiryWarning=p=>{
  const left=900000-(Date.now()-p.time);
- if(p.status!=='available'||left<0||left>300000)return '';
+ if(!['available','reported','full'].includes(p.status)||left<0||left>300000)return '';
  return left<60000?'Expiration du relevé dans moins d’une minute':'Expiration du relevé dans 5 min ou moins';
 };
-const label=p=>p.conflict?'Relevés contradictoires · disponibilité inconnue':expired(p)?'Relevé expiré · disponibilité inconnue':p.time>Date.now()?'Heure future · disponibilité inconnue':p.invalidClock?'Horodatage incohérent · disponibilité inconnue':p.status==='reported'?'Annonce à vérifier · '+p.reported+' places libres':p.status==='available'?p.free+(p.free===1?' place libre':' places libres'):labels[p.status];
+const label=p=>p.regressed?'Relevé plus ancien écarté · disponibilité inconnue':p.conflict?'Relevés contradictoires · disponibilité inconnue':expired(p)?'Relevé expiré · disponibilité inconnue':p.time>Date.now()?'Heure future · disponibilité inconnue':p.invalidClock?'Horodatage incohérent · disponibilité inconnue':p.status==='reported'?'Annonce à vérifier · '+p.reported+' places libres':p.status==='available'?p.free+(p.free===1?' place libre':' places libres'):labels[p.status];
 const kind=p=>expired(p)&&!p.conflict?'expired':p.status==='reported'?'unknown':['restricted','closed','threshold'].includes(p.status)?'limited':p.status;
 const afterPublication=p=>Number.isFinite(p.publicationTime)&&p.time>p.publicationTime;
 const stamp=p=>Number.isFinite(p.time)?date.format(p.time)+' · Paris':'Heure inconnue';
@@ -517,6 +532,7 @@ export function attachLive(map,L,base){
   return link;
  }
  function livePrice(p,minutes,arrival,stay){
+  if(p.id.startsWith('Marseille:'))return marseillePrice(p,minutes,stay);
   if(p.id.startsWith('Lyon:'))return lyonPrice(p,minutes,stay);
   if(p.id.startsWith('Rennes Citédia:'))return rennesPrice(p,minutes,stay);
   if(p.id.startsWith('Poitiers:'))return poitiersPrice(p,minutes,stay);
@@ -645,8 +661,8 @@ export function attachLive(map,L,base){
   const price=livePrice(p,minutes,arrival,plannedStay(local.slice(0,10),arrival,minutes));
   const facts=element('div','');
   facts.className='facts';
-  if(price!==null&&/^(Lyon|Rennes Citédia|Strasbourg|Lille|Poitiers):/.test(p.id)){
-   const label=p.id.startsWith('Lyon:')?'Grille LPA · PDF':p.id.startsWith('Rennes Citédia:')?'Grille C-Park':p.id.startsWith('Poitiers:')?'Tarifs de Grand Poitiers':p.id.startsWith('Lille:')?'Grille EFFIA sans réservation':
+  if(price!==null&&/^(Marseille|Lyon|Rennes Citédia|Strasbourg|Lille|Poitiers):/.test(p.id)){
+   const label=p.id.startsWith('Lyon:')?'Grille LPA · PDF':p.id.startsWith('Rennes Citédia:')?'Grille C-Park':p.id.startsWith('Poitiers:')?'Tarifs de Grand Poitiers':/^(Marseille|Lille):/.test(p.id)?'Grille EFFIA sans réservation':
     arrival<'02:00'||arrival>='20:00'&&!(p.id==='Strasbourg:1703_DEP_27'&&arrival<'21:00')?'Forfait soirée Parcus':
     arrival<'07:00'?'Forfait nuit Parcus':'Grille de jour Parcus';
    facts.append(element('strong',euros.format(price)+' · '+duration.selectedOptions[0].text+' dès '+arrival),
@@ -790,13 +806,13 @@ export function attachLive(map,L,base){
   get('live-origin').textContent=basis+(subset&&!byFoot?' Trajets IGN partiels, non classés.':'')+(walkOnly.checked?' Sélection limitée aux trajets calculés.':'');
   get('live-balance').textContent=available.length+' parking'+(available.length===1?'':'s')+' avec places · '+pricedCount+' tarif'+(pricedCount===1?' vérifié':'s vérifiés');
   const first=entries[0];
-  if(city.value==='Rennes Citédia')get('live-balance').textContent=entries.filter(a=>a.price!==null).length+' tarifs · places à confirmer';
+  if(['Rennes Citédia','Marseille'].includes(city.value))get('live-balance').textContent=entries.filter(a=>a.price!==null).length+' tarifs · places à confirmer';
   if(capped)get('live-balance').textContent+=' · '+(eligible.length-withinBudget.length)+' hors budget ou sans prix';
   const note=shortest?(byFoot?'Trajet IGN le plus rapide dans le budget.':'Distance à vol d’oiseau dans le budget. Prix le plus bas à distance égale.'):
-   city.value==='Rennes Citédia'?'Les places restent à confirmer auprès du parking.':byFoot?('Durée de marche '+(walking?'comptée deux fois':'comptée une fois')+', places libres comptées une fois. '+(usePrice?'Prix compté une fois.':'Prix exclus.')):walking?'Distance comptée deux fois, places une fois.'+(usePrice?' Prix compté une fois.':' Prix exclus.'):budget?'Disponibles avec prix vérifié uniquement · distance, places et prix.':mode==='smart'?(usePrice?'Classement selon la distance, les places et le prix.':'Classement selon la distance et les places libres.'):
+   ['Rennes Citédia','Marseille'].includes(city.value)?'Les places restent à confirmer auprès du parking.':byFoot?('Durée de marche '+(walking?'comptée deux fois':'comptée une fois')+', places libres comptées une fois. '+(usePrice?'Prix compté une fois.':'Prix exclus.')):walking?'Distance comptée deux fois, places une fois.'+(usePrice?' Prix compté une fois.':' Prix exclus.'):budget?'Disponibles avec prix vérifié uniquement · distance, places et prix.':mode==='smart'?(usePrice?'Classement selon la distance, les places et le prix.':'Classement selon la distance et les places libres.'):
    mode==='price'?'Seuls les tarifs vérifiés sont comparés.':'Les parkings disponibles apparaissent en premier.';
   const coverage=mode==='smart'&&!usePrice&&pricedCount?' Prix exclus ('+pricedCount+'/'+available.length+' vérifiés).':'';
-  const period=cities[city.value]?.provisional?' Données en vérification, hors conseil.':['Nantes','Bordeaux','Strasbourg','Lille','Poitiers','Rennes Citédia','Lyon'].includes(city.value)?' Séjour de '+duration.selectedOptions[0].text+' dès '+arrival+'.':'';
+  const period=cities[city.value]?.provisional?' Données en vérification, hors conseil.':['Nantes','Bordeaux','Strasbourg','Lille','Poitiers','Rennes Citédia','Lyon','Marseille'].includes(city.value)?' Séjour de '+duration.selectedOptions[0].text+' dès '+arrival+'.':'';
   const freshnessRule=mode==='smart'?' À un point près, un relevé de moins de 5 min peut remplacer un relevé de 10 à 15 min. Maximum 200 m de plus à vol d’oiseau ou 3 min de plus avec les trajets IGN. Au moins 5 places ou autant que le premier si celui-ci en a moins. Un tarif connu doit rester égal ou baisser.':'';
   get('live-method').textContent=(partial&&rows.length?'Flux partiel. ':'')+note+coverage+period+(Date.now()>=rateExpiry[city.value]?' Tarifs en attente de vérification.':'')+(compromise?' Fraîcheur comptée une fois par rang (moins de 5 min, 5 à moins de 10 min, 10 à 15 min).':'')+' '+(byFoot?basis:originLabel()+' '+assumption)+freshnessRule+' Hors filtres classiques.';
   const closest=Math.min(...available.map(range)),most=Math.max(...available.map(a=>a.p.free));
@@ -822,7 +838,7 @@ export function attachLive(map,L,base){
   function comparisonContext(entry){
    const {route,d,price,p}=entry;
    const distance=route?displayDistance(route.distance)+' à pied':displayDistance(d)+' à vol d’oiseau';
-   return distance+(price===null?'':' · '+duration.selectedOptions[0].text+(city.value==='Lyon'?' · estimation LPA':city.value==='Poitiers'?' · Grand Poitiers 2025':city.value==='Lille'?' · estimation EFFIA':city.value==='Strasbourg'?' · estimation Parcus':city.value==='Bordeaux'?' · estimation METPARK dès '+arrival:' · nuit Naolib'))+(entry===winner&&compromise?'':' · '+age(p.time));
+   return distance+(price===null?'':' · '+duration.selectedOptions[0].text+(city.value==='Lyon'?' · estimation LPA':city.value==='Poitiers'?' · Grand Poitiers 2025':['Marseille','Lille'].includes(city.value)?' · estimation EFFIA':city.value==='Strasbourg'?' · estimation Parcus':city.value==='Bordeaux'?' · estimation METPARK dès '+arrival:' · nuit Naolib'))+(entry===winner&&compromise?'':' · '+age(p.time));
   }
   if(compact&&available.length){
    const choices=entries.filter(a=>a.p.status==='available');
@@ -864,7 +880,7 @@ export function attachLive(map,L,base){
    }else{
     button.append(p.name,element('span',' · '+label(p)),
      element('small',displayDistance(d)+' · '+walk(d)+(city.value==='Rennes Citédia'?' · Lot publié · ':' · ')+(afterPublication(p)?'Heure incohérente':age(p.time))),
-     element('small',(operator(p)||isBassins(p))&&Date.now()>=priceCutoff()?expiryNotice:operator(p)?'Tarifs METPARK sur la fiche':isBassins(p)?'Grille EFFIA sur la fiche':price===null?'Tarif non vérifié':euros.format(price)+(city.value==='Rennes Citédia'?' · estimation C-Park':city.value==='Lyon'?' · estimation LPA':city.value==='Poitiers'?' · Grand Poitiers 2025':city.value==='Lille'?' · estimation EFFIA':city.value==='Strasbourg'?' · estimation Parcus':city.value==='Bordeaux'?' · estimation METPARK':' · nuit Naolib')));
+     element('small',(operator(p)||isBassins(p))&&Date.now()>=priceCutoff()?expiryNotice:operator(p)?'Tarifs METPARK sur la fiche':isBassins(p)?'Grille EFFIA sur la fiche':price===null?'Tarif non vérifié':euros.format(price)+(city.value==='Rennes Citédia'?' · estimation C-Park':city.value==='Lyon'?' · estimation LPA':city.value==='Poitiers'?' · Grand Poitiers 2025':['Marseille','Lille'].includes(city.value)?' · estimation EFFIA':city.value==='Strasbourg'?' · estimation Parcus':city.value==='Bordeaux'?' · estimation METPARK':' · nuit Naolib')));
    }
    const differences=liveDifferences(entry,winner);
    if(differences.length){
@@ -993,6 +1009,8 @@ export function attachLive(map,L,base){
   if(measured&&old===measured)state.textContent=old===1?'Relevé expiré':'Tous les relevés sont expirés';
   const freshness=outage?'Disponibilités inconnues':latest>0?(city.value==='Rennes Citédia'?'Publication du lot · ':'Dernier relevé · ')+age(latest):'Aucun relevé récent';
   time.textContent=[measured&&clockMismatch===measured?'Relevés postérieurs à leur publication':measured&&future===measured?'Heures incohérentes · disponibilité inconnue':freshness,future&&clockMismatch!==measured&&future+(future===1?' heure écartée':' heures écartées'),city.value==='La Rochelle'&&'Différé',city.value==='Grenoble'&&'Horaires à vérifier',city.value==='Rennes'&&'P+R · solistes',cities[city.value]?.provisional&&'À vérifier'].filter(Boolean).join(' · ');
+  const regressions=rows.filter(p=>p.regressed&&!expired(p)).length;
+  if(regressions)time.textContent+=' · '+regressions+(regressions===1?' relevé plus ancien écarté':' relevés plus anciens écartés');
   const excess=rows.filter(p=>p.overCapacity&&recent(p)).length;
   if(excess){
    const warning=excess+(excess===1?' comptage écarté':' comptages écartés')+' · capacité dépassée';
@@ -1038,6 +1056,8 @@ export function attachLive(map,L,base){
   state.textContent=message;counts.replaceChildren();time.textContent='';get('live-diagnostics').textContent='';
   list.replaceChildren();ranking();
  }
+ // Un lot en cache peut arriver après un relevé plus récent.
+ const latestSeen=new Map();
  async function refresh(){
   if(document.hidden)return;
   const run=++generation;
@@ -1086,6 +1106,13 @@ export function attachLive(map,L,base){
    },Math.max(1000,quota.retryAt-Date.now()+250));
   }
   if(!records.size)return unavailable('Flux indisponible');
+  for(const [id,t] of latestSeen)if(now-t>900000||t>now)latestSeen.delete(id);
+  for(const p of records.values()){
+   if(!validClock(p)||now-p.time>900000||p.conflict)continue;
+   if(p.time<latestSeen.get(p.id)){
+    Object.assign(p,{regressed:true,status:'unknown',free:null,reported:null});
+   }else if(!p.inventoryOnly)latestSeen.set(p.id,p.time);
+  }
   // Garder uniquement la position de la fiche ouverte si son relevé disparaît.
   if(detail.open&&!records.has(selectedId)){
    const previous=rows.find(p=>p.id===selectedId);
@@ -1103,18 +1130,19 @@ export function attachLive(map,L,base){
   else clear(quotaNotice||'Disponibilité inconnue · aucun relevé');
  }
  function startCity(keepView=false,availableOnly=false){
+  latestSeen.clear();
   comparisonCenter=null;
   focus=null;
   only.setAttribute('aria-pressed',String(availableOnly));
   radius.value=minimum.value='0';
   quotaNotice='';
   generation++;clearInterval(timer);clear('Actualisation…');
-  compare.querySelector('summary').textContent=city.value+(city.value==='Rennes Citédia'?' · places à confirmer':' · en direct');
-  const noPrices=!['Nantes','Bordeaux','Strasbourg','Lille','Poitiers','Rennes Citédia','Lyon'].includes(city.value);
+  compare.querySelector('summary').textContent=city.value+(['Rennes Citédia','Marseille'].includes(city.value)?' · places à confirmer':' · en direct');
+  const noPrices=!['Nantes','Bordeaux','Strasbourg','Lille','Poitiers','Rennes Citédia','Lyon','Marseille'].includes(city.value);
   sort.querySelector('[value=price]').disabled=noPrices;
   cap.value='';
   get('live-cap-label').hidden=noPrices;
-  const reportedOnly=city.value==='Rennes Citédia';
+  const reportedOnly=['Rennes Citédia','Marseille'].includes(city.value);
   sort.querySelector('[value=budget]').disabled=noPrices||reportedOnly;
   for(const key of ['smart','free'])sort.querySelector('[value='+key+']').disabled=reportedOnly;
   minimum.disabled=reportedOnly;

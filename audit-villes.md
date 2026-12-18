@@ -175,3 +175,13 @@ Le [flux métropolitain LPA](https://download.data.grandlyon.com/files/rdata/lpa
 Le plafond s’applique de 20 h à 9 h, dès 19 h à P0. Les séjours mixtes, jours fériés et départs à partir du 1er janvier 2027 restent sans estimation. Les autres sites du flux sont exclus de ce calcul.
 
 Les fiches de parkings complets proposent jusqu’à deux alternatives selon les critères du comparateur. La marche indiquée utilise le point de référence du classement. La sélection est revérifiée au toucher. Les tests lyon.cjs simulent les changements de disponibilité avec un plafond de 5 € pour 90 minutes.
+
+### Marseille — vérification du 18 décembre 2026
+
+Les données de la [Métropole Aix-Marseille-Provence](https://data.ampmetropole.fr/explore/dataset/disponibilites-des-places-de-parkings/) permettent de rapprocher les noms et coordonnées de cinq parkings des fiches EFFIA de [Monthyon](https://www.effia.com/parking/parking-effia-marseille-monthyon), [Baret Saint-Ferréol](https://www.effia.com/parking/parking-effia-marseille-baret), [Cours Julien](https://www.effia.com/parking/parking-marseille-cours-julien-effia), [Gambetta](https://www.effia.com/parking/parking-effia-marseille-gambetta) et [Corderie](https://www.effia.com/parking/parking-effia-marseille-corderie).
+
+Les tarifs voiture sans réservation sont identiques pour les durées publiées. Les séjours de 15 et 30 minutes sont gratuits. Une heure coûte 2,40 €, trois heures 7,20 €, six heures 11,70 € et douze heures 15,50 €. Aucune interpolation. Les séjours qui passent minuit, les jours fériés et les départs à partir du 1er janvier 2027 restent sans estimation. Les cinq fiches Q-Park consultées ne publiaient pas leurs tarifs horaires. Les comptages marseillais restent à confirmer et ne déclenchent aucune recommandation de place libre.
+
+### Relevés arrivés dans le désordre
+
+Pendant la consultation d’une ville, la carte conserve en mémoire le dernier horodatage valide de chaque parking pendant sa fenêtre de fraîcheur de quinze minutes. Un lot plus ancien ne peut pas rétablir un nombre de places périmé. Le comptage redevient éligible lorsque la source rejoint ou dépasse le dernier horodatage, sous réserve des autres contrôles. Les tests marseille.cjs simulent le retour en arrière, la reprise et l’expiration au retour sur la page.
