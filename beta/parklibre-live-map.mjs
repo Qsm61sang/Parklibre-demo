@@ -1,5 +1,26 @@
 import {liveDifferences,measurementTime,scoreEntries,walkMinutes} from './parklibre-live.mjs?v=110fraicheur';
 import {nightSites} from './live-rates.mjs?v=101quick';
+// Annuaire municipal et fiches Parcus vérifiés le 18 décembre 2026.
+const parcus=new Map([
+ ["Strasbourg:1375_DEP_1", ["Parking Austerlitz", "austerlitz", 48.57796, 7.7518]],
+ ["Strasbourg:1385_DEP_11", ["Parking P2 Sebastopol", "halles-p2-sebastopol", 48.58679, 7.74215]],
+ ["Strasbourg:1382_DEP_8", ["Parking Gare Wodli", "wodli", 48.58738, 7.73677]],
+ ["Strasbourg:1383_DEP_9", ["Parking Gutenberg", "gutenberg", 48.58156, 7.74828]],
+ ["Strasbourg:1390_DEP_16", ["Parking Centre historique Petite France", "centre-historique-petite-france", 48.5792, 7.73526]],
+ ["Strasbourg:1377_DEP_3", ["Parking Bateliers", "bateliers", 48.581, 7.75605]],
+ ["Strasbourg:1386_DEP_12", ["Parking P3 Wilson", "halles-p3-wilson", 48.58796, 7.74015]],
+ ["Strasbourg:2413_DEP_59", ["Parking Coubertin", "coubertin", 48.60022, 7.76834]],
+ ["Strasbourg:1378_DEP_4", ["Parking Centre Opéra Broglie", "opera-broglie", 48.58569, 7.74927]],
+ ["Strasbourg:1703_DEP_27", ["P1 Esplanade - Centre commercial", "p1-esplanade-centre-commercial", 48.5775, 7.77159]],
+]);
+export function checkParkingUrl(p,online){
+ if(!online||p.status!=='unknown'||p.conflict)return null;
+ const site=parcus.get(p.id);
+ if(!site)return null;
+ const [name,slug,lat,lon]=site;
+ if(p.name!==name||!(Math.abs(p.coords?.[0]-lat)<0.001&&Math.abs(p.coords?.[1]-lon)<0.001))return null;
+ return 'https://www.parcus.com/parkings/'+slug+'/';
+}
 const sites=nightSites();
 const age=t=>{
  const minutes=Math.floor((Date.now()-t)/60000);
@@ -317,6 +338,16 @@ export function attachLive(map,L,base){
   if(p.overCapacity&&fresh)when.textContent+=' · Comptage écarté car le nombre de places libres dépasse la capacité déclarée.';
   status.setAttribute('role','status');
   body.replaceChildren(status,when);
+  const checkUrl=checkParkingUrl(p,navigator.onLine);
+  if(checkUrl){
+   const check=element('a','Vérifier auprès du parking');
+   check.className='route';
+   check.href=checkUrl;
+   check.target='_blank';
+   check.rel='noopener noreferrer';
+   check.setAttribute('aria-label','Vérifier auprès du parking · '+p.name+' · Parcus, nouvel onglet');
+   body.append(check,element('small','Site officiel Parcus · nouvel onglet'));
+  }
   if(expiryWarning(p))body.append(element('div',expiryWarning(p)));
   if(expired(p)||(fresh&&['full','threshold','closed'].includes(p.status))){
    const next=rows.find(item=>item.id===bestId&&item.id!==id&&item.status==='available'&&recent(item)&&item.free>0);

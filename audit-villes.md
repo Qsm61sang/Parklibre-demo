@@ -90,3 +90,11 @@ La [fiche nationale](https://www.data.gouv.fr/datasets/mobilite-stationnement-de
 ### Critères pour ajouter un flux
 
 Vérifier la licence de réutilisation, l’accès depuis le navigateur, les limites de requêtes et la correspondance des parkings. Exiger une heure de mesure avec fuseau explicite, cohérente avec la publication et récente de 15 minutes au plus. Contrôler les statuts de fermeture et les capacités sur plusieurs cycles avant de recommander un parking.
+
+## Liens Parcus vérifiés le 18 décembre 2026
+
+Le bouton « Vérifier auprès du parking » ouvre dans un nouvel onglet la fiche officielle de l’exploitant. Il apparaît en ligne lorsque la disponibilité est inconnue, sauf conflit entre relevés simultanés. La liste fixe du module de carte exige une correspondance de l’identifiant, du nom et de la position. Aucun chiffre du site externe n’est importé.
+
+Les dix fiches retenues après comparaison avec l’annuaire municipal sont Austerlitz, P2 Sébastopol, Gare Wodli, Gutenberg, Centre historique Petite France, Bateliers, P3 Wilson, Coubertin, Centre Opéra Broglie et P1 Esplanade. Les pages peuvent indiquer une fermeture. Revoir ces liens en cas de changement de nom ou d’adresse. Europe Wacken présente une adresse différente, Rivetoile un nom différent et Gare courte durée ne présentait pas de comptage exploitable. Danube Bleu n’avait pas de correspondance dans le flux consulté.
+
+Avec le dossier beta servi localement et BASE définie sur son adresse, lancer `node tests/parcus.cjs` pour contrôler les dix correspondances et le parcours mobile sur Austerlitz.
