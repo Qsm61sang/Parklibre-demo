@@ -156,3 +156,11 @@ Le samedi entre 8 h et 19 h, seuls les séjours gratuits de 90 minutes maximum s
 ### Renouvellement 2027
 
 Les grilles de Bordeaux, Strasbourg, Lille et Poitiers expirent indépendamment à minuit le 1er janvier 2027 à Paris. Avant de modifier une échéance dans rateExpiry, vérifier les fiches de chaque site de la ville, les exceptions et les jours fériés locaux. Actualiser les prix, les dates affichées, les tests de limite et la version du cache. Les tests poitiers.cjs simulent le comparateur avant et après expiration avec des données de disponibilité fictives.
+
+### Rennes Citédia — tarifs du 18 décembre 2026
+
+Les dix fiches [C-Park](https://www.c-park.fr/parking/) ont été recoupées avec [le jeu de données de Rennes Métropole](https://data.rennesmetropole.fr/explore/dataset/export-api-parking-citedia/). Le lot publié ne date pas chaque compteur. Les prix et distances sont comparables, les disponibilités restent à confirmer. Les parcs relais STAR demeurent séparés.
+
+Neuf grilles couvrent 15, 30, 60, 90, 120, 180 et 240 minutes entièrement de jour (7 h à 21 h) ou de nuit (21 h à 7 h). À Kennedy, les deux sources concordent pour 15 et 30 minutes gratuites et une heure à 0,70 € entre 8 h et 20 h. Après une heure, les montants divergent. La nuit, le flux ne fournit pas de tarif pour Kennedy. Aucune estimation sur ces créneaux, les jours fériés ou à partir du 1er janvier 2027 sans nouveau contrôle.
+
+Le plafond porte sur le séjour entier et écarte les prix inconnus, y compris pour le bouton Proche et les alternatives. En priorité marche avec plafond, le classement utilise les temps IGN si tous les candidats disponibles ont un trajet comparable, sinon la distance à vol d’oiseau. Le prix départage les égalités. Un changement de ville réinitialise le plafond.

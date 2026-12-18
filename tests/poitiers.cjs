@@ -26,6 +26,11 @@ async function run(engine){
     const choice=page.locator('.live-card [data-choice]');
     assert.match(await choice.innerText(),/NOTRE DAME/i);
     assert.match(await choice.innerText(),/1,60/);
+    await page.selectOption('#live-cap','1');
+    assert(await page.isDisabled('#nearby-button'));
+    assert(await page.isDisabled('#live-best'));
+    await page.selectOption('#live-cap','2');
+    assert(await page.isEnabled('#nearby-button'));
     await choice.tap();
     await page.waitForSelector('#live-detail .facts');
     assert.match(await page.innerText('#live-detail'),/Grille 2025/);
