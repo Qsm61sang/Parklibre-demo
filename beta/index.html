@@ -2,7 +2,7 @@
 <html lang="fr" data-packed="true">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-XAx6sN6gFd0vX2/aEEZucoItH+QQj/m/OngLKrWMibNuFLvNAVpOkFXFJqBVLpJS'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-Lj6tIrJgCM++Gk6JYMn5XJuFwy3KGBFD0H361u/1L+Y5Iu5dAKj4ZsHEIlC7FA/z'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-gxotisLQRnkjwmMgan8G6UP6Sb5yAZV8CfjsWGPeySMuaPYqyXiWxnPFNsbECgD2'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-hu1DJJ0AaFAVsiaMupOQ60OZHbyL8LqJ+5LPfNlwicdyt75qKWyWP4iEWrcfqOqw'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -531,6 +531,9 @@ body:has(.view-panel:not([hidden])) #car-alert{display:none}
 #quick-guide small{grid-column:2;font-weight:400;font-size:.88rem;line-height:1.45;color:#d2deed}
 #quick-guide li button::after{content:'›';grid-column:3;grid-row:1/3;font-size:22px}
 #quick-guide p{font-size:.88rem;line-height:1.45}
+#home-place{grid-column:1/-1;width:100%;max-width:540px;margin:auto;min-height:44px;background:#183c3c;color:var(--green);border:1px solid #347466}
+#home-choice select{display:block;width:100%;min-width:0;max-width:100%;margin:6px 0;min-height:44px;font-size:16px}
+body:has(.live-on,.view-panel:not([hidden]),#active-place:not([hidden])) #home-place,#home-place:not([hidden])~#start-here{display:none}
 #start-here{grid-column:1/-1;display:flex;gap:6px;max-width:540px;width:100%;margin:auto}
 #start-here button{font-size:.85rem;padding:6px;min-height:44px}
 #start-here button:not(.icon-button){flex:1;background:#183c3c;color:var(--green);border:1px solid #347466}
@@ -595,6 +598,7 @@ body:has(.live-on,.view-panel:not([hidden])) #start-here{display:none}
   <button id="car-alert-hide" aria-label="Masquer ce rappel">×</button>
  </div>
  <div id="charge-bar" hidden><button id="charge-reopen"></button><button id="charge-hide" aria-label="Masquer les bornes">×</button></div>
+ <button id="home-place" hidden>★ Ma destination épinglée</button>
  <div id="active-place" role="group" aria-label="Destination active" hidden>
   <button id="place-center"></button>
   <button id="place-star" aria-pressed="false" aria-label="Ajouter la destination aux favoris">☆</button>
@@ -650,6 +654,7 @@ body:has(.live-on,.view-panel:not([hidden])) #start-here{display:none}
   <div class="panel-heading"><h2 id="favorites-title" tabindex="-1">Favoris</h2><button class="icon-button" data-map aria-label="Retour à la carte">×</button></div>
   <section id="charge-favorites" hidden><h3>Bornes de recharge</h3><div id="charge-saved" class="results"></div></section>
   <h3>Destinations</h3>
+  <label id="home-choice" hidden>Raccourci sur l’accueil<select id="home-select"></select></label>
   <div id="saved-places" class="results"></div>
   <p id="places-message" class="status-line" role="status"></p>
   <h3>Parkings</h3>
@@ -3472,7 +3477,28 @@ function showPlaceShortcuts(){
  panel.hidden=parkingSearch||!matches.length;
  list.replaceChildren(...matches.map(p=>button('★ '+p.label,()=>selectAddress(p))));
 }
+function updateHomePlace(){
+ const pinned=savedPlaces.findIndex(p=>p.pinned===true);
+ byId('home-place').hidden=pinned<0;
+ byId('home-choice').hidden=!savedPlaces.length;
+ const pick=byId('home-select');
+ pick.replaceChildren(new Option('Aucun raccourci',''),...savedPlaces.map((p,i)=>new Option(p.label,String(i))));
+ pick.value=pinned<0?'':String(pinned);
+}
+byId('home-select').onchange=event=>{
+ const choice=event.target.value;
+ savedPlaces=savedPlaces.map(({label,coords},i)=>String(i)===choice?{label,coords,pinned:true}:{label,coords});
+ const saved=writeLocal('places',savedPlaces);
+ updateHomePlace();
+ announce('places-message',saved?(choice?'Destination épinglée sur l’accueil.':'Raccourci retiré.'):'Modification limitée à cet onglet.');
+};
+byId('home-place').onclick=()=>{
+ const item=savedPlaces.find(p=>p.pinned===true);
+ if(item)selectAddress({label:item.label,coords:item.coords});
+};
+updateHomePlace();
 function renderPlaces(){
+ updateHomePlace();
  byId('active-place').hidden=!destination;
  if(destination){
   const center=byId('place-center'),star=byId('place-star');
