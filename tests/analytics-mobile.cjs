@@ -8,7 +8,13 @@ const key=randomBytes(32).toString('hex');
 const report={active:true,days:Array.from({length:30},(_,i)=>({date:new Date(Date.UTC(2026,10,i+1)).toISOString().slice(0,10),v:2,s:3,r:1})),
  towns:[{label:'Clermont-Ferrand',n:10}],routes:[{label:'Plans ou Google Maps · voiture',n:30}],
  devices:[{label:'Indéterminé',n:60}],searches:[]};
-async function run(engine){
+async function run(engine,integrated=false){
+ const {db,env}=require('./analytics-db.mjs').localDatabase();
+ const {onRequest}=require('../functions/analytics.js');
+ if(integrated){
+  Object.assign(env,{ANALYTICS_SECRET:key,ANALYTICS_ENABLED:'yes',ANALYTICS_REVIEWED:'yes',ANALYTICS_NO_IP_RETENTION:'confirmed'});
+  await require('../analytics/purge.js').default.scheduled(null,env);
+ }
  const browser=await engine.launch(engine===chromium?{executablePath:'/usr/bin/chromium'}:{});
  try{
  const p=await browser.newPage({viewport:{width:320,height:568},hasTouch:true,isMobile:true,serviceWorkers:'block'});
@@ -28,6 +34,13 @@ async function run(engine){
    if(/adresse-test|48[.]8566|2[.]3522|prive-test/.test(JSON.stringify(h)))errors.push('Détail privé transmis');
    if(h.cookie||req.postData()||url.search||h.origin!==url.origin||req.method()!=='POST')errors.push('Requête inattendue');
    if(h.authorization)authCalls++;
+   if(integrated){
+    const request=new Request(req.url(),{method:req.method(),headers:h});
+    const response=await onRequest({request,env});
+    if(!h.authorization)calls.push(h['x-parklibre-metric']);
+    if(response.status!==(h.authorization?200:204))errors.push('HTTP '+response.status);
+    return r.fulfill({status:response.status,headers:Object.fromEntries(response.headers),body:await response.text()});
+   }
    if(h.authorization)return h.authorization==='Bearer '+key?r.fulfill({json:report}):r.fulfill({status:401,body:''});
    calls.push(h['x-parklibre-metric']);
    return r.fulfill({status:204,body:''});
@@ -83,6 +96,22 @@ async function run(engine){
  await p.waitForTimeout(200);
  assert.equal(calls.length,3);
  assert(!await p.evaluate(()=>Object.keys(localStorage).some(k=>/analytics|audience/i.test(k))));
+ if(integrated){
+  // Compléter le parcours après un nouveau consentement sur la même page.
+  // Tester la limite d'affichage de Paris et une ville sous le seuil.
+  await p.tap('#audience button:first-child');
+  const more=p.waitForRequest(req=>req.headers()['x-parklibre-metric']==='r.drive');
+  await p.evaluate(()=>{
+   for(let i=0;i<4;i++)audience.city('Paris');
+   audience.city('Lyon');
+   audience.send('s.charge');
+   audience.send('s.parking');
+   audience.send('r.drive');
+  });
+  await more;
+  await p.waitForFunction(()=>performance.getEntriesByType('resource').filter(e=>e.name.endsWith('/analytics')).length>=11);
+  assert.equal(calls.length,11);
+ }
  await p.addInitScript(()=>Object.defineProperty(navigator,'globalPrivacyControl',{value:true}));
  await p.reload({waitUntil:'domcontentloaded'});
  await p.waitForFunction(()=>parkingsLoaded&&!activeLoad);
@@ -100,7 +129,16 @@ async function run(engine){
  const unlock=async()=>{
   await p.fill('#key',key);await p.tap('#login button');await p.waitForSelector('#totals b');
   assert.equal(await p.inputValue('#key'),'');
-  assert.equal(await p.locator('#totals b').first().innerText(),'60');
+  if(integrated){
+   assert.deepEqual(await p.locator('#totals b').allTextContents(),['1','8','2']);
+   const details=await p.innerText('#details');
+   assert.match(details,/Paris/);
+   assert.doesNotMatch(details,/Lyon/);
+   assert.match(details,/Recharge/);
+   assert.match(details,/Parking local/);
+   assert.deepEqual(Object.fromEntries(db.prepare('SELECT metric,sum(n) n FROM audience GROUP BY metric').all().map(row=>[row.metric,row.n])),
+    {[calls[0]]:1,'s.paris':5,'s.lyon':1,'s.charge':1,'s.parking':1,'r.walk':1,'r.drive':1});
+  }else assert.equal(await p.locator('#totals b').first().innerText(),'60');
   assert.equal(await p.locator('tbody tr').count(),30);
  };
  await unlock();
@@ -113,7 +151,7 @@ async function run(engine){
  assert(await p.isHidden('#panel'));
  assert(!await p.evaluate(token=>JSON.stringify([localStorage,sessionStorage]).includes(token),key));
  assert.deepEqual(errors,[]);
- console.log(engine.name(),'Analytics mobile OK');
- }finally{await browser.close()}
+ console.log(engine.name(),integrated?'Parcours SQLite OK':'Analytics mobile OK');
+ }finally{db.close();await browser.close()}
 }
-(async()=>{await run(chromium);await run(webkit)})()
+(async()=>{for(const engine of [chromium,webkit]){await run(engine);await run(engine,true)}})()
