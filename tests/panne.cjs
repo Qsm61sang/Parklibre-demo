@@ -10,8 +10,8 @@ async function run(engine){
  let failure=false,n=9,backup=0,delay=5000,elapsed=0;
  await page.route(/tile\.openstreetmap\.org/,r=>r.abort());
  await page.route('https://data.nantesmetropole.fr/**',route=>{
-  if(failure)return route.fulfill({status:503,body:''});
   const relay=route.request().url().includes('parcs-relais');
+  if(failure===true||(failure==='relay'&&relay)||(failure==='centre'&&!relay))return route.fulfill({status:503,body:''});
   const results=[{grp_identifiant:1,grp_nom:relay?'Relais':'Centre',grp_horodatage:new Date(Date.now()+elapsed-(relay?5000:delay)).toISOString(),
    grp_statut:5,grp_disponible:relay?backup:n,grp_complet:2,grp_exploitation:15,location:{lat:47.2184,lon:relay?-1.534:-1.55}}];
   return route.fulfill({json:{results}});
@@ -25,6 +25,12 @@ async function run(engine){
  await page.waitForSelector('#live-sheet[open]');
  assert.match(await page.innerText('#live-detail'),/9 places libres/);
  const refresh=()=>page.evaluate(()=>window.dispatchEvent(new Event('online')));
+ failure='relay';
+ await refresh();
+ await page.waitForFunction(()=>document.querySelector('#live-state').textContent.includes('flux partiel'));
+ assert.match(await page.innerText('#live-counts'),/1 disponible.*0 complets.*1 inconnu/s);
+ assert.match(await page.innerText('#live-detail'),/9 places libres/);
+ assert(await page.isEnabled('#live-best'));
  failure=true;
  await refresh();
  await page.waitForFunction(()=>document.querySelector('#live-state').textContent.includes('Flux indisponible'));
@@ -40,6 +46,13 @@ async function run(engine){
  await page.waitForSelector('#live-best:enabled');
  assert.equal(await page.getAttribute('#live-only','aria-pressed'),'true');
  assert.match(await page.innerText('#live-detail'),/5 places libres/);
+ failure='centre';
+ await refresh();
+ await page.waitForFunction(()=>document.querySelector('#live-state').textContent.includes('flux partiel'));
+ assert.doesNotMatch(await page.innerText('#live-detail'),/5 places libres/);
+ assert.match(await page.innerText('#live-detail'),/Aucun comptage actuel/);
+ assert(await page.isDisabled('#live-best'));
+ failure=false;
  n=0;
  await refresh();
  await page.waitForSelector('#live-detail .full');

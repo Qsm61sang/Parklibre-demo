@@ -1196,6 +1196,9 @@ export function attachLive(map,L,base){
   only.disabled=Boolean(message);
   only.textContent=message?'Filtre en pause':'Disponibles';
  }
+ function locationOnly({id,name,coords,sourceIndex}){
+  return {id,name,coords,sourceIndex,time:NaN,status:'unknown',free:null,inventoryOnly:true,sessionOnly:true};
+ }
  function unavailable(message){
   // Keep only locations from this city, never previous counts or advice.
   focus=null;
@@ -1204,8 +1207,8 @@ export function attachLive(map,L,base){
   const locations=new Map(siteInventory(city.value).map(site=>[site.id,{
    ...site,coords:[site.location.lat,site.location.lon],time:NaN
   }]));
-  for(const {id,name,coords} of rows){
-   if(!locations.has(id))locations.set(id,{id,name,coords,time:NaN,status:'unknown',free:null,inventoryOnly:true,sessionOnly:true});
+  for(const p of rows){
+   if(!locations.has(p.id))locations.set(p.id,locationOnly(p));
   }
   if(!locations.size)return clear(quotaNotice||message+' · aucun relevé');
   rows=[...locations.values()];
@@ -1242,7 +1245,7 @@ export function attachLive(map,L,base){
   const records=new Map();
   const now=Date.now();
   const validClock=p=>Number.isFinite(p.time)&&p.time<=now&&!p.invalidClock;
-  for(const result of results){
+  for(const [sourceIndex,result] of results.entries()){
    if(result.status!=='fulfilled')continue;
    for(const p of result.value){
     const {lat,lon}=p.location||{};
@@ -1264,7 +1267,7 @@ export function attachLive(map,L,base){
       }
      }
     }
-    records.set(p.id,{...p,name:p.name||'Parking',coords:[lat,lon],time});
+    records.set(p.id,{...p,sourceIndex,name:p.name||'Parking',coords:[lat,lon],time});
    }
   }
   const quota=results.find(x=>x.reason?.message==='quota')?.reason;
@@ -1285,12 +1288,20 @@ export function attachLive(map,L,base){
     Object.assign(p,{regressed:true,status:'unknown',free:null,reported:null});
    }else if(!p.inventoryOnly)latestSeen.set(p.id,p.time);
   }
+  // Les flux nantais ont un ordre fixe. Seule la source en panne conserve ses positions.
+  if(city.value==='Nantes'&&partial){
+   for(const p of rows){
+    const source=results[p.sourceIndex];
+    if(!records.has(p.id)&&source&&(source.status==='rejected'||!source.value.length)){
+     records.set(p.id,locationOnly(p));
+    }
+   }
+  }
   // Garder uniquement la position de la fiche ouverte si son relevé disparaît.
   if(detail.open&&!records.has(selectedId)){
    const previous=rows.find(p=>p.id===selectedId);
    if(previous){
-    const {id,name,coords}=previous;
-    records.set(id,{id,name,coords,status:'unknown',time:NaN,free:null,inventoryOnly:true,sessionOnly:true});
+    records.set(previous.id,locationOnly(previous));
     partial=true;
    }
   }
