@@ -66,3 +66,27 @@ La date HTTP borne la réponse de Strasbourg. Elle peut être inaccessible au na
 Les heures portent un suffixe UTC explicite. Aucune preuve ne permet de soustraire une heure ni de remplacer l’heure de mesure par celle du téléchargement. Conserver la disponibilité inconnue. Demander aux producteurs de préciser la convention de mesure, la gestion de l’heure d’été et la synchronisation avec la publication avant toute conversion.
 
 Le test local `node tests/horloges-villes.mjs` rejoue ces horaires avec des capacités fictives. Il vérifie le refus, la reprise avec une publication cohérente, les fuseaux explicites et la limite de quinze minutes. Il ne prouve pas une correction des flux externes.
+
+## Sources alternatives examinées le 18 décembre 2026
+
+Aucun flux de remplacement validé pendant cette vérification. Les résultats décrivent les réponses observées et peuvent évoluer. Les capacités et les dates de modification des fiches ne constituent pas des mesures de disponibilité.
+
+### Lille
+
+La [fiche MEL sur data.gouv.fr](https://www.data.gouv.fr/datasets/disponibilite-temps-reel-des-parkings-mel-3) propose plusieurs accès. La [collection OGC GeoServer](https://data.lillemetropole.fr/geoserver/ogc/features/v1/collections/mel_mobilite_et_transport:parking/items?f=json&limit=100) a renvoyé 29 lignes avec la même heure de mesure que le WFS, 02 h 08 UTC, encore future à 01 h 22 UTC. Les deux autres liens OGC sous /data/ogcapi ont répondu HTTP 404 avec les paramètres f=json et limit=100. Changer de format ne résout donc pas le problème constaté.
+
+Le [flux ilévia des parcs relais](https://data.lillemetropole.fr/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=dsp_ilevia:parking_relais&outputFormat=application/json&srsName=EPSG:4326) contient 12 fiches. Le champ nb_places_dispo était nul sur les 12. Recontrôler pendant les horaires de service. Ne jamais convertir une valeur absente en zéro.
+
+### Strasbourg
+
+L’[annuaire municipal](https://data.strasbourg.eu/api/explore/v2.1/catalog/datasets/parkings/records?limit=100) contient 39 fiches avec un champ idsurfs renseigné, dont 34 avec un champ websiteurl renseigné. Il ne contient pas de compteur en direct. La [fiche Parcus Austerlitz](https://www.parcus.com/parkings/austerlitz/) distingue explicitement places libres et capacité mais la page consultée ne donne pas d’heure de mesure associée au chiffre. Impossible de vérifier son âge ou son indépendance par rapport au flux municipal.
+
+Piste utile en cas de panne du flux municipal — proposer un lien vers la fiche de l’exploitant après vérification de la correspondance par identifiant, nom et adresse et validation du domaine. Ne pas recopier le chiffre affiché dans les recommandations.
+
+### Poitiers
+
+La [fiche nationale](https://www.data.gouv.fr/datasets/mobilite-stationnement-des-parkings-en-temps-reel) renvoie au jeu Grand Poitiers déjà utilisé. Les 13 lignes du [répertoire des parcs relais](https://data.grandpoitiers.fr/data-fair/api/v1/datasets/parcrelais-45/lines?size=100) décrivent des équipements avec une capacité. Elles ne fournissent pas de comptage horodaté des places libres et ne permettent pas de localiser par simple analogie les parkings manquants.
+
+### Critères pour ajouter un flux
+
+Vérifier la licence de réutilisation, l’accès depuis le navigateur, les limites de requêtes et la correspondance des parkings. Exiger une heure de mesure avec fuseau explicite, cohérente avec la publication et récente de 15 minutes au plus. Contrôler les statuts de fermeture et les capacités sur plusieurs cycles avant de recommander un parking.
