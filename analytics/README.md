@@ -8,7 +8,7 @@ Branche `feature/parklibre-analytics`, issue de `pages-beta` au commit `fe5dd0b`
 - Une recherche correspond au choix d'une adresse, d'un parking local ou au lancement de la recherche de recharge. Les frappes, l'historique et les favoris sont exclus. Seule une ville structurée parmi les 29 de metrics.js est reconnue, sinon la recherche entre dans le total sans ville nommée. Le rapport affiche une ville à partir de cinq recherches sur 30 jours. Les petites valeurs restent dans les compteurs quotidiens D1. Le seuil ne garantit pas l'anonymat.
 - Les itinéraires comptent les demandes IGN et les clics vers Plans ou Google Maps. Un clic ne prouve ni le succès ni l’arrivée. Le type d’appareil est estimé localement à partir du User-Agent après accord. Certains iPad peuvent être classés comme ordinateurs.
 - La table audience conserve uniquement jour UTC, code et total. Aucun croisement ville/appareil, aucun profil ni identifiant. Le navigateur envoie un code autorisé par POST sans corps, paramètres d’URL ou cookies. L'origine seule sert de référent. Les en-têtes HTTP ordinaires et l'IP restent visibles par l'infrastructure. Le module ne lit ni ne journalise l'IP et n'enregistre aucun User-Agent, adresse saisie, GPS ou empreinte. Examiner séparément les services cartographiques existants.
-- Aucun envoi rétroactif ou en file d'attente. Refuser laisse le service disponible. Arrêter interrompt les envois en cours sans effacer les agrégats déjà reçus. DNT et GPC sont respectés lorsqu'ils sont signalés. Les erreurs réseau sont ignorées et l'attente limitée à trois secondes. Des pertes sont possibles.
+- Aucun envoi rétroactif ou en file d'attente. Refuser laisse le service disponible. Une coupure réseau met fin à la participation. Le retour en ligne exige un nouvel accord et le démarrage depuis le cache hors connexion masque le module. Arrêter interrompt les envois en cours sans effacer les agrégats déjà reçus. DNT et GPC sont respectés lorsqu'ils sont signalés. Les erreurs réseau sont ignorées et l'attente limitée à trois secondes. Des pertes sont possibles.
 - Suppression des jours antérieurs à J−29 à chaque écriture ou rapport et par tâche quotidienne à 00 h 05 UTC. Surveiller les échecs du planificateur. Les copies de restauration [Time Travel](https://developers.cloudflare.com/d1/reference/time-travel/) peuvent persister sept jours supplémentaires sur Free. Relancer la purge après restauration.
 
 ## Conditions préalables bloquantes
@@ -50,6 +50,7 @@ Node 24, Playwright avec WebKit et Chromium système dans /usr/bin/chromium. Le 
 
 ```sh
 node tests/analytics.mjs
+node tests/analytics-offline.mjs
 site=$(node tests/analytics-build.mjs) && node tests/analytics-mobile.cjs "$site"
 ```
 

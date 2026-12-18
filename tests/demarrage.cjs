@@ -5,7 +5,7 @@ async function run(engine){
  let server;
  try{
  const base='http://127.0.0.1:18794/';
- server=require('node:child_process').spawn('python3',['-m','http.server','18794','--bind','127.0.0.1'],{cwd:__dirname+'/../beta',stdio:'ignore'});
+ server=require('node:child_process').spawn('python3',['-m','http.server','18794','--bind','127.0.0.1'],{cwd:process.argv[2]||__dirname+'/../beta',stdio:'ignore'});
  for(let i=0;i<50;i++){
   try{if((await fetch(base)).ok)break}catch{}
   await new Promise(resolve=>setTimeout(resolve,50));
@@ -21,6 +21,7 @@ async function run(engine){
   const shell=(await caches.keys()).find(n=>n.startsWith('parklibre-shell:'));
   return (await (await caches.open(shell)).keys()).filter(r=>r.url.includes('angers')).length;
  });
+ if(process.argv[2])assert.equal(await page.locator('#audience').count(),1);
  assert.equal(await saved(),0);
  assert(await page.evaluate(()=>parkings.length>0&&streets.length>0));
  await page.evaluate(()=>map.setView([47.4675,-.5625],15,{animate:false}));
@@ -48,6 +49,7 @@ async function run(engine){
  await stopped;
  await page.goto(base,{waitUntil:"domcontentloaded"});
  await page.waitForFunction(()=>loadedFromOfflineShell&&parkings.some(p=>p.id.startsWith("angers:")));
+ assert.equal(await page.locator('#audience').count(),0);
  assert.equal(await page.evaluate(async()=>(await (await fetch('./data/angers-osm.json')).json()).elements.length),4159);
  await page.tap('[data-view=favorites]');
  await page.tap('#saved-places button:first-child');

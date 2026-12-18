@@ -1,13 +1,13 @@
 // Ce module est incorporé uniquement dans la sortie de compilation volontaire.
 export function setupAudience(origin,notice,cities){
- if(location.origin!==origin||document.documentElement.hasAttribute('data-offline'))return null;
+ if(location.origin!==origin||loadedFromOfflineShell||offline)return null;
  const blocked=()=>navigator.globalPrivacyControl===true||navigator.doNotTrack==='1';
  if(blocked())return null;
  const root=document.createElement('section');
  root.id='audience';
  root.innerHTML=`<h3>Mesure d’audience facultative</h3>
  <p>Pour améliorer ParkLibre, participer au comptage de cette ouverture, du type d’appareil, des recherches choisies, de leur ville et des demandes d’itinéraires ?</p>
- <p>Totaux sur 30 jours. Aucun identifiant, texte saisi ou point GPS envoyé à Analytics. Choix valable jusqu’au rechargement. Tu peux arrêter ici à tout moment. <a target="_blank" rel="noopener noreferrer">Confidentialité et droits</a></p>
+ <p>Totaux sur 30 jours. Aucun identifiant, texte saisi ou point GPS envoyé à Analytics. La participation s’arrête au rechargement ou à la perte de connexion. Tu peux arrêter ici à tout moment. <a target="_blank" rel="noopener noreferrer">Confidentialité et droits</a></p>
  <div class="filter-group"><button type="button">Accepter</button><button type="button">Refuser</button></div><p role="status"></p>`;
  root.querySelector('a').href=notice;
  document.getElementById('settings-title').parentElement.after(root);
@@ -28,13 +28,21 @@ export function setupAudience(origin,notice,cities){
  function stop(){
   enabled=false;
   for(const request of pending)request.abort();
-  accept.disabled=false;
+  accept.disabled=!navigator.onLine;
   decline.textContent='Refuser';
   status.textContent='Participation désactivée.';
  }
+ window.addEventListener('offline',()=>{
+  stop();
+  status.textContent='Hors connexion. Participation désactivée.';
+ });
+ window.addEventListener('online',()=>{
+  accept.disabled=blocked();
+  status.textContent='Connexion rétablie. Participation désactivée.';
+ });
  decline.onclick=stop;
  accept.onclick=()=>{
-  if(enabled||blocked())return;
+  if(enabled||blocked()||offline||!navigator.onLine)return;
   enabled=true;
   accept.disabled=true;
   decline.textContent='Arrêter';

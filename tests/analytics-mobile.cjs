@@ -52,10 +52,29 @@ async function run(engine){
  await p.waitForTimeout(300);
  assert.match(calls[0],/^v\.(phone|tablet|desktop|other)$/);
  assert.deepEqual(calls.slice(1).sort(),['r.walk','s.paris']);
+ // Simuler une requête de recherche bloquée au moment de la coupure.
+ await p.evaluate(()=>{
+  const original=window.fetch;
+  window.fetch=(url,options)=>{
+   if(url!=='/analytics')return original(url,options);
+   window.fetch=original;
+   return new Promise((resolve,reject)=>options.signal.addEventListener('abort',()=>{
+    window.requestCancelled=true;
+    reject(new Error('offline'));
+   }));
+  };
+  audience.city('Paris');
+ });
  await p.context().setOffline(true);
  await p.waitForFunction(()=>!navigator.onLine);
+ await p.waitForFunction(()=>window.requestCancelled);
+ assert(await p.isDisabled('#audience button:first-child'));
  await p.evaluate(()=>audience.send('r.back'));
  await p.context().setOffline(false);
+ await p.waitForFunction(()=>navigator.onLine&&!document.querySelector('#audience button').disabled);
+ await p.evaluate(()=>audience.city('Lyon'));
+ await p.waitForTimeout(150);
+ assert.equal(calls.length,3);
  await p.tap('[data-view=settings]');
  await p.tap('#audience button:last-child');
  await p.evaluate(()=>audience.send('r.drive'));

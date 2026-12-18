@@ -21,7 +21,7 @@ function replace(before,after){
  if(html.split(before).length!==2)throw Error('Point d’intégration à vérifier : '+before);
  html=html.replace(before,()=>after);
 }
-const hook="const status = document.getElementById('status');";
+const hook="let offline = !navigator.onLine || Boolean(loadedFromOfflineShell);";
 replace(hook,hook+'\nconst audience=('+setupAudience.toString()+')('+[origin,notice.href,cities].map(x=>JSON.stringify(x)).join(',')+');');
 for(const [anchor,metric] of [
  ["control.disabled=true;\n  message.textContent='Calcul en cours…';",'r.ign'],
