@@ -118,3 +118,15 @@ Les fiches individuelles EFFIA et METPARK donnent des informations pratiques san
 ### Bordeaux — forfait de nuit METPARK
 
 Les sept fiches ci-dessus indiquent 7 € pour un séjour entièrement compris entre 20 h et 7 h, strictement au-delà de 1 h 45 à Victor Hugo, de 2 h 30 à Porte de Bordeaux et Grand Parc, et de 2 h dans les quatre autres parkings. À la durée exacte du seuil ou en dessous, le comparateur laisse le prix inconnu. Même précaution pour les séjours mixtes, les jours fériés et les séjours touchant le week-end à Grand Parc. Les mêmes contrôles de date et d’identité que le jour s’appliquent.
+
+### Strasbourg — dix grilles voiture Parcus vérifiées le 18 décembre 2026
+
+Les fiches individuelles sont accessibles dans le comparateur. Les montants ci-dessous sont en centimes par quart d’heure, par tranches successives.
+
+- Austerlitz et Bateliers appliquent 50 jusqu’à 3 h, 40 jusqu’à 8 h puis 20. Aux Halles P2 Sébastopol et P3 Wilson, la première tranche s’arrête à 2 h.
+- Gutenberg et Centre Opéra Broglie appliquent 80. Coubertin applique 40 jusqu’à 4 h puis 30.
+- P1 Esplanade applique 40 jusqu’à 1 h 30, 30 jusqu’à 3 h puis 10.
+- Petite France offre 30 minutes puis applique 50 jusqu’à 2 h, 40 jusqu’à 5 h puis 10.
+- Gare Wodli offre 30 minutes puis facture 180 pour le quart suivant, 60 jusqu’à 2 h, 50 jusqu’à 4 h, 40 jusqu’à 6 h puis 20.
+
+Seuls les séjours en quarts d’heure entiers entre 7 h et 20 h (21 h à P1 Esplanade) sont estimés, hors jours fériés, y compris le 26 décembre. Par précaution, les estimations expirent le 1er janvier 2027, en attendant une nouvelle vérification. Les tests parcus-price couvrent les calculs et les deux vues mobiles avec disponibilités simulées.
