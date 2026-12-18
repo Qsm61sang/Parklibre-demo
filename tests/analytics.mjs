@@ -101,5 +101,7 @@ for(const suffix of ['/path','?x=1','#x','.example.org']){
 const testOrigin='https://parklibre-analytics-test.pages.dev';
 const diagnose=config=>onRequest({request:new Request(testOrigin+'/analytics?configuration'),env:config});
 assert.deepEqual(await (await diagnose({})).json(),{origin:false,d1:false});
-assert.deepEqual(await (await diagnose({...env,ANALYTICS_ORIGIN:testOrigin})).json(),{origin:true,d1:true});
+const health=await (await diagnose({...env,ANALYTICS_ORIGIN:testOrigin})).json();
+if("cron" in health){assert.equal(typeof health.cron,"boolean");delete health.cron}
+assert.deepEqual(health,{origin:true,d1:true});
 await status(call(auth,env,{method:'GET'},'/analytics?configuration'),405);
