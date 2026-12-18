@@ -195,3 +195,13 @@ Le PDF de la Métropole couvre les abonnements. Les prix SMMAG n’ont pas pu ê
 La [Métropole](https://www.grenoblealpesmetropole.fr/129-se-garer.htm) annonce trois heures offertes au Stade des Alpes jusqu’au 24 décembre inclus. Pour la période restant après vérification, Estacade, Hoche et Sainte-Claire offrent le stationnement à partir de 19 h les 18 et 19 décembre. Par prudence, aucun calcul pour les séjours dépassant la plage gratuite du Stade ou passant minuit.
 
 Le sélecteur de durée du comparateur en direct reste synchronisé avec celui du comparateur classique. Les tests grenoble.cjs vérifient les filtres à 320 pixels de large, avec des comptages simulés.
+
+### La Rochelle — contrôle du 18 décembre 2026
+
+Les dix parkings automobiles du [flux de l’agglomération](https://opendata.agglo-larochelle.fr/sites/default/files/dataset/5ab/f904f-38c3-4fae-b510-49ce1a60f7bd/od_parking_dispo.csv) sont associés aux deux catégories du [simulateur municipal](https://www.larochelle.fr/vie-quotidienne/stationnement/stationnement-parkings). Les enclos regroupent Encan 1 et 2, Vieux-Port Ouest, Verdun en surface, Cacaud, Maubec, Les Salines et Jean Moulin. Les souterrains sont Verdun et Vieux-Port Sud. Les abonnements Yélo ne sont pas pris en compte.
+
+La page de la Ville affiche 3,10 € pour 2 h dans son tableau. Son simulateur donne 1,90 € pour 2 h le samedi 19 et le lundi 21 décembre 2026 à 9 h. ParkLibre utilise les simulations comme estimations locales, sans envoyer les recherches des utilisateurs. La première heure est gratuite en décembre. Pour 1 h 30, 2 h, 2 h 30, 3 h et 4 h, le simulateur renvoie respectivement 1,10 €, 1,90 €, 2,70 €, 3,50 € et 4,70 €. Pour 7 h et 8 h il renvoie 7,20 € et 8 € en enclos, 7,10 € et 7,90 € en souterrain.
+
+Les estimations de journée sont limitées à 8 h – 20 h en enclos et 8 h – 19 h en souterrain. Les enclos sont gratuits de 20 h à 8 h. En souterrain, ParkLibre applique le forfait de 1 € pour 2 h ou 3 h entièrement dans la plage 19 h – 6 h des soirées du jeudi au dimanche. Les périodes non couvertes, jours fériés et départs à compter du 1er janvier 2027 restent sans estimation.
+
+Les groupes de la carte affichent le statut, le prix estimé pour la durée sélectionnée et la marche depuis le point de référence. Les tests rochelle.cjs utilisent deux comptages simulés à Verdun pour contrôler le budget, la distinction des deux sites et la largeur de la liste à 320 pixels.
