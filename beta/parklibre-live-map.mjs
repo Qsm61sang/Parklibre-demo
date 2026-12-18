@@ -1091,6 +1091,8 @@ export function attachLive(map,L,base){
   const previous=focused?.dataset.site;
   const local=parisWallTime(Date.now()+60000),arrival=local.slice(11);
   const minutes=Number(duration.value),stay=plannedStay(local.slice(0,10),arrival,minutes);
+  // Le premier choix est trié en tête seulement s’il appartient à ce groupe.
+  let reference;
   const buttons=(groupAvailable?sites.filter(available):sites).map(p=>{
    const groupName=p.id==='La Rochelle:17300-P-007'&&p.name==='Verdun'?'Verdun (souterrain)':p.name;
    const row=element('button',groupName);
@@ -1112,7 +1114,16 @@ export function attachLive(map,L,base){
    line.className='group-trip';
    if(!withinCap(price))line.textContent+=price===null?' · budget non vérifiable':' · hors budget';
    row.append(line);
-   row.setAttribute('aria-label',(recommended(p)?'Premier choix · ':'')+groupName+' · '+status.textContent+' · '+line.textContent);
+   const entry={p,price,route,d:distance(p)};
+   if(recommended(p))reference=entry;
+   const differences=available(p)?liveDifferences(entry,reference):[];
+   const comparison=differences.length?'Écart avec le premier choix · '+differences.join(' · '):'';
+   if(comparison){
+    const detail=element('small',comparison);
+    detail.className='live-difference';
+    row.append(detail);
+   }
+   row.setAttribute('aria-label',[recommended(p)&&'Premier choix',groupName,status.textContent,line.textContent,comparison].filter(Boolean).join(' · '));
    row.onclick=()=>{groupSheet.close();focus=null;showDetail(p.id)};
    return row;
   });

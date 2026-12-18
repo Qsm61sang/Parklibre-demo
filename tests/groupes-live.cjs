@@ -42,6 +42,11 @@ async function run(engine){
  assert(await page.evaluate(()=>document.querySelector('#group-list').scrollWidth<=document.querySelector('#group-list').clientWidth));
  assert.match(await list.filter({hasText:'Test 8'}).innerText(),/inconnue/);
  for(const id of [32,33])assert.match(await list.filter({hasText:'Test '+id}).innerText(),/contradictoires.*inconnue/);
+ const delta=page.locator('#group-list .live-difference');
+ assert.equal(await delta.count(),1);
+ assert.match(await delta.innerText(),/à vol d’oiseau.*2 places de (plus|moins)/);
+ assert.doesNotMatch(await delta.innerText(),/€|à pied/);
+ assert((await delta.locator('..').getAttribute('aria-label')).includes(await delta.innerText()));
  const total=await list.count();
  assert.equal(await page.innerText('#group-free'),'Disponibles (2)');
  await page.tap('#group-free');
@@ -71,6 +76,7 @@ async function run(engine){
  await page.context().setOffline(true);
  await page.waitForFunction(()=>!navigator.onLine&&!document.querySelector('.live-pin.preferred,.live-pin.available'));
  assert.doesNotMatch(await page.innerText('#group-list'),/Premier choix|[1-9] places? libres?/i);
+ assert.equal(await delta.count(),0);
  assert.match(await page.innerText('#group-list'),/inconnue/i);
  assert.deepEqual(errors,[]);
  console.log(engine.name(),'OK');
