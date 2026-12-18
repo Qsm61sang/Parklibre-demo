@@ -1058,21 +1058,40 @@ export function attachLive(map,L,base){
  get('compare-button').addEventListener('click',()=>{if(active){compare.open=true;queueMicrotask(ranking)}});
 
  const groupSheet=get('group-sheet'),groupList=get('group-list');
- let groupIds=null;
- groupSheet.addEventListener('close',()=>{groupIds=null});
+ const groupFilter=get('group-filter'),groupAll=get('group-all'),groupFree=get('group-free');
+ let groupIds=null,groupAvailable=false;
+ groupSheet.addEventListener('close',()=>{
+  groupIds=null;
+  groupAvailable=false;
+  groupFilter.hidden=true;
+ });
+ for(const control of [groupAll,groupFree]){
+  control.onclick=()=>{
+   if(!groupIds)return;
+   groupAvailable=control===groupFree;
+   updateGroup();
+   groupList.scrollTop=0;
+  };
+ }
  function updateGroup(){
   const sites=rows.filter(p=>groupIds.has(p.id)&&shown(p));
   if(!sites.length){groupSheet.close();groupIds=null;return}
   const available=p=>p.status==='available'&&recent(p);
   const recommended=p=>available(p)&&p.id===bestId;
   const count=sites.filter(available).length;
+  groupFilter.hidden=count===0||count===sites.length;
+  if(groupFilter.hidden)groupAvailable=false;
+  groupAll.textContent='Tous ('+sites.length+')';
+  groupFree.textContent='Disponibles ('+count+')';
+  groupAll.setAttribute('aria-pressed',String(!groupAvailable));
+  groupFree.setAttribute('aria-pressed',String(groupAvailable));
   sites.sort((a,b)=>Number(recommended(b))-Number(recommended(a))||Number(available(b))-Number(available(a))||distance(a)-distance(b)||a.name.localeCompare(b.name,'fr'));
   get('group-title').textContent=sites.length+(sites.length===1?' parking':' parkings');
   const focused=document.activeElement;
   const previous=focused?.dataset.site;
   const local=parisWallTime(Date.now()+60000),arrival=local.slice(11);
   const minutes=Number(duration.value),stay=plannedStay(local.slice(0,10),arrival,minutes);
-  const buttons=sites.map(p=>{
+  const buttons=(groupAvailable?sites.filter(available):sites).map(p=>{
    const groupName=p.id==='La Rochelle:17300-P-007'&&p.name==='Verdun'?'Verdun (souterrain)':p.name;
    const row=element('button',groupName);
    row.dataset.site=p.id;

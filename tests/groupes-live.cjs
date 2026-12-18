@@ -42,6 +42,16 @@ async function run(engine){
  assert(await page.evaluate(()=>document.querySelector('#group-list').scrollWidth<=document.querySelector('#group-list').clientWidth));
  assert.match(await list.filter({hasText:'Test 8'}).innerText(),/inconnue/);
  for(const id of [32,33])assert.match(await list.filter({hasText:'Test '+id}).innerText(),/contradictoires.*inconnue/);
+ const total=await list.count();
+ assert.equal(await page.innerText('#group-free'),'Disponibles (2)');
+ await page.tap('#group-free');
+ assert.equal(await list.count(),2);
+ assert.equal(await page.getAttribute('#group-free','aria-pressed'),'true');
+ assert.equal(await page.getAttribute('#live-only','aria-pressed'),'false');
+ assert.doesNotMatch(await page.innerText('#group-list'),/inconnue|expiré|complet/i);
+ assert(await page.locator('#group-sheet').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+ await page.tap('#group-all');
+ assert.equal(await list.count(),total);
  const names=await list.evaluateAll(nodes=>nodes.map(node=>node.innerText.match(/Test (?:null|\d+)/)[0]));
  assert(names.length>=6);
  for(const [index,name] of names.entries()){
@@ -57,6 +67,7 @@ async function run(engine){
  assert.equal(await list.filter({hasText:'Test 8'}).count(),0);
  assert.equal(await list.filter({hasText:'Test 4'}).count(),0);
  assert.equal(await list.filter({hasText:/Test 3[23]/}).count(),0);
+ assert(await page.isHidden('#group-filter'));
  await page.context().setOffline(true);
  await page.waitForFunction(()=>!navigator.onLine&&!document.querySelector('.live-pin.preferred,.live-pin.available'));
  assert.doesNotMatch(await page.innerText('#group-list'),/Premier choix|[1-9] places? libres?/i);
