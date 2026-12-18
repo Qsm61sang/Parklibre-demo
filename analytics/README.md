@@ -53,6 +53,7 @@ Node 24, Playwright avec WebKit et Chromium système dans /usr/bin/chromium. Le 
 ```sh
 node tests/analytics.mjs
 node tests/analytics-privacy.mjs
+node tests/analytics-load.mjs
 node tests/analytics-offline.mjs
 site=$(node tests/analytics-build.mjs) && node tests/analytics-mobile.cjs "$site"
 ```
@@ -92,3 +93,7 @@ Cette suspension ne supprime pas les données pendant une panne totale. Surveill
 La publication reste bloquée. La politique de Cloudflare ne garantit pas à elle seule une conservation nulle des adresses IP pour ce service. Vérifier la configuration effective et les engagements contractuels avant toute activation, ainsi que les conditions CNIL documentées ci-dessus.
 
 Voir la [revue de confidentialité et la demande de clarification](confidentialite.md).
+
+### Charge locale
+
+Avec Node 24, `node tests/analytics-load.mjs` synchronise huit producteurs et une tâche de purge sur dix vagues. Chaque connexion utilise le même fichier SQLite temporaire en mode WAL. Le test vérifie les lectures pendant la charge puis compare les totaux de l’API privée et de la base aux 8 000 visites, 1 600 recherches et 800 demandes d’itinéraire prévues. Les 160 requêtes supplémentaires avec DNT ou GPC doivent rester sans effet. SQLite sérialise les écritures. Ce test local sans réseau ne mesure ni les délais ni la capacité de Cloudflare D1.

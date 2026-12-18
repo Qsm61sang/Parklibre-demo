@@ -1,8 +1,9 @@
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
 import {randomBytes} from 'node:crypto';
-export function localDatabase(){
- const db=new DatabaseSync(':memory:');
+export function localDatabase(file=':memory:'){
+ const db=new DatabaseSync(file);
+ db.exec('PRAGMA busy_timeout=10000');
  db.exec(readFileSync(new URL('../analytics/schema.sql',import.meta.url),'utf8'));
  const env={
   ANALYTICS_DB:{
