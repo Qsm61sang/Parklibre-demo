@@ -596,6 +596,8 @@ export function attachLive(map,L,base){
  only.onclick=()=>{only.setAttribute('aria-pressed',String(!filtered()));if(rows.length)render()};
  let comparisonCenter=null;
  let focus=null,reason='';
+ // Une page restaurée depuis le cache attend la confirmation du retour du réseau.
+ const connected=()=>navigator.onLine&&!(typeof offline!=='undefined'&&offline);
  function locate(p){
   const pin=pins.get(p.id);
   if(!pin)return;
@@ -723,7 +725,7 @@ export function attachLive(map,L,base){
   if(p.overCapacity&&fresh)when.textContent+=' · Comptage écarté car le nombre de places libres dépasse la capacité déclarée.';
   status.setAttribute('role','status');
   body.replaceChildren(status,when);
-  const checkUrl=checkParkingUrl(p,navigator.onLine);
+  const checkUrl=checkParkingUrl(p,connected());
   if(checkUrl){
    const check=element('a','Vérifier auprès du parking');
    check.className='route';
@@ -795,7 +797,7 @@ export function attachLive(map,L,base){
     arrival<'07:00'?'Forfait nuit Parcus':'Grille de jour Parcus';
    facts.append(element('strong',euros.format(price)+' · '+duration.selectedOptions[0].text+' dès '+arrival),
     element('small',orleans&&price===0?(offer?'Première heure offerte le jeudi jusqu’au 31 janvier 2027.':'Moins de 30 min seulement. Dès 30 min, tout le séjour est facturé.'):rochelle?'Simulation municipale du 18/12/2026 · hors abonnement Yélo · à confirmer sur place':grenoble?(price===0?'Gratuité de décembre 2026 pour ce séjour':'Estimation SMMAG du 18/12/2026 · à confirmer sur place'):p.id.startsWith('Poitiers:')?'Grille 2025 consultée le 18/12/2026 · chaque quart d’heure commencé est dû':'Estimation voiture sans abonnement · tarifs vérifiés le 18/12/2026'));
-   if(navigator.onLine&&(orleans||rochelle||grenoble||p.status!=='unknown'||p.id.startsWith('Lyon:'))){
+   if(connected()&&(orleans||rochelle||grenoble||p.status!=='unknown'||p.id.startsWith('Lyon:'))){
     const source=element('a',label);
     source.href=orleans?(offer?thursdaySource:orleansSource):rochelle?rochelleSource:grenoble?(price===0?grenobleOffers:grenobleSource):p.id.startsWith('Lyon:')?lyonSource:p.id.startsWith('Poitiers:')?poitiersSource:verifiedUrl(p);source.target='_blank';source.rel='noopener noreferrer';
     facts.append(source);
@@ -1251,7 +1253,7 @@ export function attachLive(map,L,base){
   // Le retour au premier plan et la reconnexion peuvent arriver ensemble.
   if(document.hidden||loadingGeneration===generation)return;
   const run=++generation;
-  if(!navigator.onLine)return unavailable('Hors ligne');
+  if(!connected())return unavailable('Hors ligne');
   if(!rows.length)state.textContent='Actualisation…';
   loadingGeneration=run;
   let results;
@@ -1382,7 +1384,7 @@ export function attachLive(map,L,base){
  };
  window.addEventListener('offline',()=>{if(active){generation++;unavailable('Hors ligne')}});
  window.addEventListener('pageshow',()=>{if(active&&rows.length)render()});
- window.addEventListener('online',()=>{if(active)refresh()});
+ for(const event of ['online','parklibre-origin-online'])window.addEventListener(event,()=>{if(active)refresh()});
  document.addEventListener('visibilitychange',()=>{
   if(active&&!document.hidden){
    if(rows.length)render();
