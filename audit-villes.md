@@ -146,3 +146,13 @@ Seules les durées publiées intégralement comprises entre 7 h et 19 h sont com
 | [Nouveau Siècle](https://www.effia.com/parking/parking-lille-nouveau-siecle-effia) | 1,00 € | 1,70 € | 2,10 € | 5,70 € | 10,10 € |
 
 Lille Flandres reste sans estimation, la dernière consultation ne permettant pas de confirmer la grille voiture.
+
+### Poitiers — consultation du 18 décembre 2026
+
+La [page de Grand Poitiers](https://www.grandpoitiers.fr/au-quotidien/deplacements/se-stationner-dans-les-parkings-de-poitiers/informations-sur-la-gamme-tarifaire-des-parkings-de-grand-poitiers) renvoie aux PDF de 2025 pour le stationnement horaire et les forfaits. Les estimations prennent en compte chaque quart d’heure commencé. Du lundi au vendredi de 8 h à 19 h, hors jours fériés, pour huit heures maximum, les trois premières heures coûtent 0,50 € par quart, la quatrième 0,40 €, les suivantes 0,30 € à Blossac Tison, Gare Toumaï, Hôtel de Ville et Théâtre. À Notre-Dame, les prix correspondants sont 0,40 €, 1 € et 0,40 €.
+
+Le samedi entre 8 h et 19 h, seuls les séjours gratuits de 90 minutes maximum sont estimés, sauf à Gare Toumaï. Les autres cas restent sans estimation pour éviter de combiner forfaits et gratuité. Palais de Justice ne figure pas dans la grille horaire consultée.
+
+### Renouvellement 2027
+
+Les grilles de Bordeaux, Strasbourg, Lille et Poitiers expirent indépendamment à minuit le 1er janvier 2027 à Paris. Avant de modifier une échéance dans rateExpiry, vérifier les fiches de chaque site de la ville, les exceptions et les jours fériés locaux. Actualiser les prix, les dates affichées, les tests de limite et la version du cache. Les tests poitiers.cjs simulent le comparateur avant et après expiration avec des données de disponibilité fictives.
