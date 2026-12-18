@@ -2,7 +2,7 @@
 <html lang="fr" data-packed="true">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-isiTfPrUUqbd9namNcKDOy4VipKfv1YFGGj9OhTlyLkZyUOKhkaLYZbfg/PDMgVs'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-Gi++skM7nYeIrZJ5mWpEEND3JgRVUWlhwOBcPiVALI7h413tBse0XeuSHmXYjNbb'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-XAx6sN6gFd0vX2/aEEZucoItH+QQj/m/OngLKrWMibNuFLvNAVpOkFXFJqBVLpJS'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-Lj6tIrJgCM++Gk6JYMn5XJuFwy3KGBFD0H361u/1L+Y5Iu5dAKj4ZsHEIlC7FA/z'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -513,7 +513,10 @@ body:has(.view-panel:not([hidden])) #car-alert{display:none}
 #car-manual{width:100%;color:#8ef3cb}
 #car-ready{padding:8px 0}
 #car-ready[data-ready=true]{color:#8ef3cb}
-#car-place{font-size:1.12rem}
+#car-place{font-size:1.12rem;overflow-wrap:anywhere}
+#car-levels:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#car-sheet #car-levels label{margin:0;min-width:0}
+#car-levels input{min-width:0;box-sizing:border-box}
 #car-sheet .panel-heading{position:sticky;top:-16px;background:var(--panel);padding:8px 0;z-index:1}
 #guide-open{color:var(--green);font-size:.84rem;padding:6px 9px}
 @media(max-width:440px),(min-width:540px) and (max-width:620px){
@@ -798,7 +801,7 @@ body:has(.live-on,.view-panel:not([hidden])) #start-here{display:none}
   <small id="car-info"></small>
   <button id="car-edit" aria-controls="car-edit-form" aria-expanded="false">Modifier le repère</button>
   <form id="car-edit-form" hidden>
-   <label>Étage, allée ou numéro de place<input id="car-landmark" maxlength="64" autocomplete="off"></label>
+   <label>Étage, allée ou numéro de place<input id="car-landmark" maxlength="128" autocomplete="off"></label>
    <button class="primary">Enregistrer le repère</button>
    <button type="button" id="car-cancel">Annuler</button>
    <small role="status" id="car-edit-error"></small>
@@ -859,7 +862,12 @@ body:has(.live-on,.view-panel:not([hidden])) #start-here{display:none}
  <button id="car-manual">Repère sans GPS</button>
  <form id="car-form" hidden>
   <strong id="car-point"></strong>
-  <label><span id="car-note-label">Repère facultatif</span><input id="car-note" maxlength="64" placeholder="Étage, allée, numéro…"></label>
+  <div id="car-levels" hidden>
+   <label>Niveau<input id="car-level" placeholder="-2" maxlength="8" autocomplete="off"></label>
+   <label>Zone<input id="car-zone" placeholder="B" maxlength="12" autocomplete="off"></label>
+   <label>Place<input id="car-space" placeholder="214" maxlength="10" autocomplete="off"></label>
+  </div>
+  <label><span id="car-note-label">Repère facultatif</span><input id="car-note" autocomplete="off" maxlength="64" placeholder="Étage, allée, numéro…"></label>
   <label>Minuteur en minutes · facultatif<input id="car-minutes" type="number" inputmode="numeric" min="1" max="10080" placeholder="Ex. 60"></label>
   <div id="car-presets" role="group" aria-label="Durée du minuteur">
    <button type="button" value="30">30 min</button><button type="button" value="60">1 h</button><button type="button" value="120">2 h</button>
@@ -3336,10 +3344,11 @@ function chooseCar(coords,label,accuracy){
  const manual=coords===null;
  if(!manual&&!validCarPoint(coords))return;
  carCandidate=manual?{coords:null,manual:true,label}:{coords:coords.slice(),label};
- byId('car-note').required=manual;
- byId('car-note-label').textContent=manual?'Repère obligatoire':'Repère facultatif';
+ byId('car-levels').hidden=!manual;
+ byId('car-note-label').textContent=manual?'Autre repère':'Repère facultatif';
+ byId('car-note').placeholder=manual?'Ex. près de l’ascenseur bleu':'Étage, allée, numéro…';
  if(Number.isFinite(accuracy)&&accuracy>0)carCandidate.accuracy=accuracy;
- byId('car-point').textContent=manual?'Sans GPS · indique l’étage, l’allée ou la place':label+' · '+coords.map(n=>n.toFixed(5)).join(', ');
+ byId('car-point').textContent=manual?'Sans GPS · un seul champ suffit':label+' · '+coords.map(n=>n.toFixed(5)).join(', ');
  byId('car-save').textContent=parked?'Remplacer le stationnement':'Enregistrer ma voiture';
  byId('car-status').textContent='';
  byId('car-form').hidden=false;
@@ -3381,7 +3390,7 @@ byId('car-close').onclick=()=>carDialog.close();
 carDialog.addEventListener('close',()=>{resetTimerForm();carWalk();clearCandidate();closeCarEdit();resetCarDistance()});
 byId('car-manual').onclick=()=>{
  chooseCar(null,'Repère');
- byId('car-note').focus();
+ byId('car-level').focus();
 };
 byId('car-center').onclick=()=>{
  const {lat,lng}=map.getCenter();
@@ -3400,7 +3409,15 @@ byId('car-gps').onclick=()=>{
 byId('car-form').onsubmit=e=>{
  e.preventDefault();
  if(!carCandidate)return;
- const next={...carCandidate,at:Date.now(),note:byId('car-note').value.trim(),minutes:Number(byId('car-minutes').value)};
+ const parts=[];
+ if(carCandidate.manual){
+  for(const [id,title] of [['car-level','Niveau'],['car-zone','Zone'],['car-space','Place']]){
+   const value=byId(id).value.trim();
+   if(value)parts.push(title+' '+value);
+  }
+ }
+ parts.push(byId('car-note').value.trim());
+ const next={...carCandidate,at:Date.now(),note:parts.filter(Boolean).join(' · '),minutes:Number(byId('car-minutes').value)};
  if(!next.coords&&!next.note){
   byId('car-status').textContent='Indique un repère pour retrouver ta voiture.';
   byId('car-note').focus();
