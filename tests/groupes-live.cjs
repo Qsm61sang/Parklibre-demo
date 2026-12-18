@@ -32,6 +32,8 @@ async function run(engine){
  const group=page.locator('.live-pin.group').first();
  await page.waitForSelector('.live-pin.group.preferred[aria-label]');
  assert.match(await group.getAttribute('aria-label'),/parkings.*places libres.*premier choix/);
+ assert.match(await group.getAttribute('aria-label'),/1 relevé expiré/);
+ assert.match(await page.innerText('#live-counts'),/1 expiré/);
  await group.tap();
  const list=page.locator('#group-list button');
  await list.first().waitFor();

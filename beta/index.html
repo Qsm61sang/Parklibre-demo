@@ -2,7 +2,7 @@
 <html lang="fr" data-packed="true">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-R7AXhnUEN8/G11fNTALmzcifxnxYzyGvWLRGXYI58k2nlTQkcCD3NCt+9HdU637i'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-LQSa2GWWLiPLA2dAfi12xXNKioEcS5+UxxVgWJ3QbJxjL1xfaULhz9s19mQpbMXB'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-R7AXhnUEN8/G11fNTALmzcifxnxYzyGvWLRGXYI58k2nlTQkcCD3NCt+9HdU637i'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-QzaXlLQxoNqp/xXDTkgY0qyydi+BB9P4Gn8aT79FjHna/44btvj++dTjzHaBdTq8'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -15,8 +15,8 @@
 <link rel="preload" as="script" href="./static-data.js">
 <link rel="preload" as="script" href="./offline-map.js">
 <link rel="preload" as="script" href="./partage.js">
-<link rel="modulepreload" href="./parklibre-live-start.mjs?v=124operateurs">
-<link rel="modulepreload" href="./parklibre-live-map.mjs?v=124operateurs">
+<link rel="modulepreload" href="./parklibre-live-start.mjs?v=125fraicheur">
+<link rel="modulepreload" href="./parklibre-live-map.mjs?v=125fraicheur">
 <link rel="modulepreload" href="./parklibre-live.mjs?v=110fraicheur">
 <link rel="modulepreload" href="./live-rates.mjs?v=101quick">
 <link rel="manifest" href="./app.webmanifest">
@@ -265,6 +265,8 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
 #live-counts{display:flex;flex-wrap:wrap;gap:0 12px;font-weight:700}
 #live-info small{color:#c1cee0;font-size:.76rem}
 .live-pin{display:grid;place-items:center;border:2px solid white;border-radius:22px;box-shadow:0 2px 6px #10182766;font:bold 14px system-ui;color:white;background:#46566c}
+.live-pin.expired,.live-pin.group.expired{background:#603895;border-style:dashed}
+.live-pin.group.expired svg{display:block;width:17px;height:17px;margin:auto;color:white}
 .live-pin.available{background:#087448}
 .live-pin.full{background:#ba2536}
 .live-pin.limited{background:#974606}
@@ -760,7 +762,7 @@ body:has(.live-on,.view-panel:not([hidden])) #start-here{display:none}
  <p>Pour chercher une adresse, utilise Recherche. Pour voir les places signalées, choisis une ville dans le menu de la carte.</p>
  <form method="dialog"><button class="primary">Retour à la carte</button></form>
 </dialog>
-<dialog id="legend-sheet"  aria-labelledby="legend-title"><h2 id="legend-title">Lire la carte</h2><p id="live-diagnostics" class="muted"></p><p>★ Premier choix selon tes critères de comparaison. Le minimum de places s’applique au comparateur, aux conseils et au bouton « Plus proche ». Un groupe étoilé contient ce parking.</p><p><b>P</b> indique le nombre de parkings regroupés. Touche un groupe pour voir les parkings disponibles en premier. Le nombre en dessous additionne les places libres signalées.</p><p><b>≥</b> indique une somme partielle. Certains parkings du groupe ne donnent aucun comptage utilisable.</p><p>Vert · places signalées libres<br>0 · complet<br>! · accès limité, fermeture ou seuil de saturation<br>? · disponibilité inconnue ou périmée</p><p>Au-delà de 15 minutes ou en cas de date future, la disponibilité est inconnue. À Rennes, seules les places solistes des parcs relais STAR sont comptées. Les relevés ne garantissent pas une place à votre arrivée.</p><form method="dialog"><button class="primary">Fermer</button></form></dialog>
+<dialog id="legend-sheet"  aria-labelledby="legend-title"><h2 id="legend-title">Lire la carte</h2><p id="live-diagnostics" class="muted"></p><p>★ Premier choix selon tes critères de comparaison. Le minimum de places s’applique au comparateur, aux conseils et au bouton « Plus proche ». Un groupe étoilé contient ce parking.</p><p><b>P</b> indique le nombre de parkings regroupés. Touche un groupe pour voir les parkings disponibles en premier. Le nombre en dessous additionne les places libres signalées.</p><p><b>≥</b> indique une somme partielle. Certains parkings du groupe ne donnent aucun comptage utilisable.</p><p>Vert · places signalées libres<br>0 · complet<br>! · accès limité, fermeture ou seuil de saturation<br>◷ · relevé de plus de 15 minutes, disponibilité inconnue<br>? · disponibilité inconnue ou à vérifier</p><p>Au-delà de 15 minutes ou en cas de date future, la disponibilité est inconnue. À Rennes, seules les places solistes des parcs relais STAR sont comptées. Les relevés ne garantissent pas une place à votre arrivée.</p><form method="dialog"><button class="primary">Fermer</button></form></dialog>
 <dialog id="car-sheet" aria-labelledby="car-title">
  <div class="panel-heading"><h2 id="car-title">Ma voiture</h2><button class="icon-button" id="car-close" aria-label="Fermer">×</button></div>
  <small id="car-ready" role="status"></small>
@@ -4651,6 +4653,6 @@ if('serviceWorker' in navigator && !loadedFromOfflineShell){
 }
 
 </script>
-<script type="module" src="./parklibre-live-start.mjs?v=124operateurs"></script>
+<script type="module" src="./parklibre-live-start.mjs?v=125fraicheur"></script>
 </body>
 </html>

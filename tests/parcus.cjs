@@ -60,6 +60,7 @@ async function run(engine){
   await page.selectOption('#live-city','Strasbourg');
   await page.waitForFunction(()=>document.querySelectorAll('.live-pin').length>0);
   await page.evaluate(()=>{map.setView([48.57796,7.7518],18,{animate:false})});
+  await page.waitForSelector('.live-pin.expired[aria-label*="expiré"] svg');
   await page.locator('.live-pin[title^="Parking Austerlitz"]').tap();
   const link=page.getByRole('link',{name:/Vérifier auprès du parking/});
   await link.waitFor();

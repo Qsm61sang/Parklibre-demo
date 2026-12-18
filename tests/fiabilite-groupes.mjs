@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {groupReading} from '../beta/parklibre-live-map.mjs';
+const full={options:{free:0}},free={options:{free:7}};
+const old={options:{free:null,expired:true}},missing={options:{free:null}};
+assert.equal(groupReading([full,full]).text,'0');
+assert.equal(groupReading([free,full]).text,'7');
+assert.equal(groupReading([free,missing,old]).text,'≥7');
+assert.equal(groupReading([full,old]).text,'?');
+assert.equal(groupReading([missing,old]).text,'?');
+const expired=groupReading([old,old]);
+assert(expired.allExpired);
+assert.match(expired.text,/<svg/);
+assert.match(expired.summary,/2 relevés expirés/);
+console.log('Totaux et fraîcheur des groupes OK');

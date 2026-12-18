@@ -61,13 +61,27 @@ const expiryWarning=p=>{
  return left<60000?'Expiration du relevé dans moins d’une minute':'Expiration du relevé dans 5 min ou moins';
 };
 const label=p=>p.conflict?'Relevés contradictoires · disponibilité inconnue':expired(p)?'Relevé expiré · disponibilité inconnue':p.time>Date.now()?'Heure future · disponibilité inconnue':p.invalidClock?'Horodatage incohérent · disponibilité inconnue':p.status==='reported'?'Annonce à vérifier · '+p.reported+' places libres':p.status==='available'?p.free+(p.free===1?' place libre':' places libres'):labels[p.status];
-const kind=p=>p.status==='reported'?'unknown':['restricted','closed','threshold'].includes(p.status)?'limited':p.status;
+const kind=p=>expired(p)&&!p.conflict?'expired':p.status==='reported'?'unknown':['restricted','closed','threshold'].includes(p.status)?'limited':p.status;
 const afterPublication=p=>Number.isFinite(p.publicationTime)&&p.time>p.publicationTime;
 const stamp=p=>Number.isFinite(p.time)?date.format(p.time)+' · Paris':'Heure inconnue';
 function element(tag,text){
  const node=document.createElement(tag);
  node.textContent=text;
  return node;
+}
+const clockIcon='<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg>';
+export function groupReading(markers){
+ const known=markers.filter(m=>m.options.free!=null);
+ const stale=markers.filter(m=>m.options.expired).length;
+ const sum=known.reduce((n,m)=>n+m.options.free,0);
+ const partial=known.length<markers.length;
+ const allExpired=stale===markers.length;
+ const showTotal=!partial||sum>0;
+ const text=showTotal?(partial?'≥':'')+sum:allExpired?clockIcon:'?';
+ let summary=markers.length+' parkings · '+(showTotal?
+  (partial?'au moins ':'')+sum+(sum===1?' place libre':' places libres'):'disponibilité inconnue');
+ if(stale)summary+=' · '+stale+(stale===1?' relevé expiré':' relevés expirés');
+ return {text,summary,allExpired};
 }
 function icon(type,text){
  return L.divIcon({className:'live-pin '+type,html:String(text),iconSize:[44,40]});
@@ -78,14 +92,14 @@ export function attachLive(map,L,base){
  const compare=get('live-compare'),sort=get('live-sort'),list=get('live-list');
  const layer=L.markerClusterGroup({maxClusterRadius:z=>z<14?78:56,zoomToBoundsOnClick:false,spiderfyOnMaxZoom:false,showCoverageOnHover:false,animate:false,
   iconCreateFunction:group=>{
-   const all=group.getAllChildMarkers(),known=all.filter(m=>m.options.free!=null);
-   const sum=known.reduce((n,m)=>n+m.options.free,0);
-   const text=known.length?(known.length<all.length?'≥':'')+sum:'?';
+   const all=group.getAllChildMarkers();
+   const {text,summary,allExpired}=groupReading(all);
    const content=element('span',all.length+' P');
-   content.append(element('b',text));
-   content.dataset.summary=all.length+' parkings · '+(known.length?
-    (known.length<all.length?'au moins ':'')+sum+(sum===1?' place libre':' places libres'):'disponibilité inconnue');
-   return L.divIcon({className:'live-pin group',iconSize:map.getZoom()<14?[52,44]:[55,46],html:content});
+   const value=element('b',text===clockIcon?'':text);
+   if(text===clockIcon)value.innerHTML=clockIcon;
+   content.append(value);
+   content.dataset.summary=summary;
+   return L.divIcon({className:'live-pin group'+(allExpired?' expired':''),iconSize:map.getZoom()<14?[52,44]:[55,46],html:content});
   }});
  const pins=new Map();
  let unlocated=[],quotaNotice='';
@@ -191,6 +205,7 @@ export function attachLive(map,L,base){
     node.classList.toggle('preferred',node===target);
     const summary=node.firstElementChild?.dataset.summary;
     if(summary)node.setAttribute('aria-label',summary+(node===target?' · contient le premier choix':'')+' · ouvrir la liste');
+    else if(node.title)node.setAttribute('aria-label',node.title);
     node.style.translate='none';node.classList.remove('shifted');node.style.visibility='';
    }
    const positions=nodes.map(node=>({node,r:node.getBoundingClientRect()}))
@@ -619,7 +634,9 @@ export function attachLive(map,L,base){
     row.dataset.choice='true';
     row.prepend(element('span','★ Premier choix · '+sort.selectedOptions[0].text));
    }
-   const status=element('small',label(p)+' · '+displayDistance(distance(p)));
+   const measured=['available','full'].includes(p.status)&&recent(p);
+   const status=element('small',label(p)+(measured?' · '+age(p.time):'')+' · '+displayDistance(distance(p)));
+   if(kind(p)==='expired')status.style.color='#d8beff';
    if(available(p))status.style.color='var(--green)';
    row.append(status);
    row.setAttribute('aria-label',(recommended(p)?'Premier choix · ':'')+p.name+' · '+status.textContent);
@@ -643,7 +660,7 @@ export function attachLive(map,L,base){
   const now=Date.now();
   let next=reviewed()&&gridEnd-now<900001?gridEnd:Infinity,latest=-Infinity;
   if(city.value==='Bordeaux'&&now<priceCutoff())next=Math.min(next,priceCutoff());
-  const totals={available:0,full:0,limited:0,unknown:0};
+  const totals={available:0,full:0,limited:0,expired:0,unknown:0};
   const ids=new Set(rows.map(p=>p.id));
   for(const [id,pin] of pins){
    if(!ids.has(id)){layer.removeLayer(pin);pins.delete(id)}
@@ -657,23 +674,26 @@ export function attachLive(map,L,base){
      latest=Math.max(latest,p.time);
     }
    }
+   if(p.status==='unknown'&&!p.invalidClock&&p.time<=now&&now-p.time<=900000)next=Math.min(next,p.time+900001);
    const type=kind(p);
    totals[type==='uncounted'?'unknown':type]++;
    if(!shown(p)){
     if(pins.has(p.id)){layer.removeLayer(pins.get(p.id));pins.delete(p.id)}
     continue;
    }
-   const text=({available:p.free,full:'0',limited:'!'})[type]??'?';
+   const text=({available:p.free,full:'0',limited:'!',expired:clockIcon})[type]??'?';
    const title=p.name+' · '+label(p);
    let pin=pins.get(p.id);
    if(pin&&!pin.getLatLng().equals(p.coords)){layer.removeLayer(pin);pin=null}
    if(!pin){
-    pin=L.marker(p.coords,{icon:icon(type,text),title,free:p.free,siteId:p.id}).addTo(layer);
+    pin=L.marker(p.coords,{icon:icon(type,text),title,expired:type==='expired',free:p.free,siteId:p.id}).addTo(layer);
     pin.on("click",()=>{focus=null;showDetail(p.id)});
     pins.set(p.id,pin);
    }else if(pin.options.title!==title){
-    pin.options.title=title;pin.options.free=p.free;
+    pin.options.title=title;pin.options.expired=type==='expired';pin.options.free=p.free;
     pin.setIcon(icon(type,text));
+    const node=pin.getElement();
+    if(node){node.title=title;node.setAttribute('aria-label',title)}
    }
   }
 
@@ -693,12 +713,13 @@ export function attachLive(map,L,base){
   if(!partial&&measured&&clockMismatch===measured)state.textContent=measured+(measured===1?' relevé · ':' relevés · ')+'horaires incohérents';
   counts.replaceChildren(...[
    ['#64edb5',totals.available+' disponible'+(totals.available===1?'':'s')],['#ff939e',totals.full+' complet'+(totals.full===1?'':'s')],
-   ['#ffd493','! '+totals.limited+' limités/fermés'],['#d7e1ef','? '+totals.unknown+' inconnu'+(totals.unknown===1?'':'s')]
+   ['#ffd493','! '+totals.limited+' limités/fermés'],['#d7e1ef','? '+totals.unknown+' inconnu'+(totals.unknown===1?'':'s')],
+   ...(totals.expired?[['#d8beff','◷ '+totals.expired+' expiré'+(totals.expired===1?'':'s')]]:[])
   ].map(([color,text])=>{const span=element('span',text);span.style.color=color;return span}));
-  const old=rows.filter(p=>!p.invalidClock&&Number.isFinite(p.time)&&now-p.time>900000).length;
+  const old=totals.expired;
   if(measured&&old===measured)state.textContent=old===1?'Relevé expiré':'Tous les relevés sont expirés';
   const freshness=outage?'Disponibilités inconnues':latest>0?(city.value==='Rennes Citédia'?'Publication du lot · ':'Dernier relevé · ')+age(latest):'Aucun relevé récent';
-  time.textContent=[measured&&clockMismatch===measured?'Relevés postérieurs à leur publication':measured&&future===measured?'Heures incohérentes · disponibilité inconnue':freshness,old&&old+(old===1?' relevé expiré':' relevés expirés'),future&&clockMismatch!==measured&&future+(future===1?' heure écartée':' heures écartées'),city.value==='La Rochelle'&&'Différé',city.value==='Grenoble'&&'Horaires à vérifier',city.value==='Rennes'&&'P+R · solistes',cities[city.value]?.provisional&&'À vérifier'].filter(Boolean).join(' · ');
+  time.textContent=[measured&&clockMismatch===measured?'Relevés postérieurs à leur publication':measured&&future===measured?'Heures incohérentes · disponibilité inconnue':freshness,future&&clockMismatch!==measured&&future+(future===1?' heure écartée':' heures écartées'),city.value==='La Rochelle'&&'Différé',city.value==='Grenoble'&&'Horaires à vérifier',city.value==='Rennes'&&'P+R · solistes',cities[city.value]?.provisional&&'À vérifier'].filter(Boolean).join(' · ');
   const excess=rows.filter(p=>p.overCapacity&&recent(p)).length;
   if(excess){
    const warning=excess+(excess===1?' comptage écarté':' comptages écartés')+' · capacité dépassée';
@@ -710,7 +731,7 @@ export function attachLive(map,L,base){
   get('live-diagnostics').textContent=[city.value,quotaNotice||freshness,
    staticCount&&staticCount+' emplacements sans relevé',
    unlocated.length&&'Sans coordonnées : '+unlocated.join(', '),
-   future&&future+(future===1?' horodatage écarté':' horodatages écartés'),old&&old+(old===1?' relevé expiré':' relevés expirés'),city.value==='La Rochelle'&&'La Rochelle · différé',Object.hasOwn(orleansTowns,city.value)?city.value:city.value==='Orléans'&&'Orléans Métropole',city.value==='Poitiers'&&'Grand Poitiers',city.value==='Grenoble'&&'SMMAG · horaires à vérifier',city.value==='Rennes'&&'P+R · solistes',cities[city.value]?.provisional&&'Comptages à vérifier'].filter(Boolean).join(' · ');
+   future&&future+(future===1?' horodatage écarté':' horodatages écartés'),city.value==='La Rochelle'&&'La Rochelle · différé',Object.hasOwn(orleansTowns,city.value)?city.value:city.value==='Orléans'&&'Orléans Métropole',city.value==='Poitiers'&&'Grand Poitiers',city.value==='Grenoble'&&'SMMAG · horaires à vérifier',city.value==='Rennes'&&'P+R · solistes',cities[city.value]?.provisional&&'Comptages à vérifier'].filter(Boolean).join(' · ');
   ranking();
   if(groupIds&&groupSheet.open)updateGroup();
   if(detail.open)showDetail(selectedId);

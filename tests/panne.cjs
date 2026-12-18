@@ -71,6 +71,8 @@ async function run(engine){
  },ms);
  await wake(40000);
  assert.match(await page.innerText('#live-detail'),/Relevé expiré/);
+ assert.match(await page.innerText('#live-counts'),/1 expiré/);
+ assert.equal(await page.locator(".live-pin.available[title^=Centre]").count(),0);
  assert.doesNotMatch(await page.innerText('#live-detail'),/9 places libres/);
  assert.equal(await page.locator('#live-detail a.go').count(),0);
  assert.match(await page.innerText('#live-alternative'),/Relais/);
@@ -78,6 +80,7 @@ async function run(engine){
  assert(await page.isDisabled('#live-best'));
  assert(await page.isHidden('#live-alternative'));
  assert.match(await page.innerText('#live-state'),/Tous les relevés sont expirés/);
+ assert.match(await page.innerText('#live-counts'),/2 expirés/);
  await page.tap('#live-close');
  await page.selectOption('#live-city','Olivet');
  await page.waitForFunction(()=>document.querySelector('#live-state').textContent.includes('aucun relevé'));
