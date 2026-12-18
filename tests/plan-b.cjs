@@ -14,7 +14,7 @@ async function run(engine){
    const relay=url.pathname.includes('parcs-relais');
    if(!relay&&missing)return route.fulfill({status:503,body:''});
    return route.fulfill({json:{results:[{grp_identifiant:1,grp_nom:relay?'Relais':'Centre',
-    grp_horodatage:new Date(Date.now()-delay).toISOString(),grp_statut:relay?5:main,
+    grp_horodatage:new Date(Date.now()-delay-(relay?1000:0)).toISOString(),grp_statut:relay?5:main,
     grp_disponible:relay?other:spaces,grp_complet:2,grp_exploitation:15,
     location:{lat:47.2184,lon:relay?lon:-1.5512}}]}});
   });
@@ -23,7 +23,7 @@ async function run(engine){
   await page.selectOption('#live-city','Nantes');
   await page.waitForSelector('#live-best:enabled');
   await page.evaluate(()=>{
-   map.setView([47.2184,-1.5536],16,{animate:false});
+   map.setView([47.2184,-1.553],16,{animate:false});
    for(const [id,value] of [['live-radius','250'],['live-minimum','5']]){
     const el=document.getElementById(id);
     el.value=value;el.dispatchEvent(new Event('change'));
@@ -34,13 +34,26 @@ async function run(engine){
   delay=120000;spaces=7;await refresh();
   await page.waitForFunction(()=>document.querySelector('.live-pin.available')?.textContent.includes('7')||document.querySelector('#live-time').textContent.includes('2 min'));
   assert.equal(await page.textContent('#live-change'),'');
-  delay=60000;spaces=5;await refresh();
+  // Centre est le plus proche. Les deux parkings ont le même score.
+  await page.evaluate(()=>{map.setView([47.2184,-1.553],16,{animate:false})});
+  delay=60000;spaces=5;other=6;await refresh();
+  await page.waitForFunction(()=>document.querySelector('#live-counts').textContent.includes('2 disponibles'));
+  await page.tap('#live-best');
+  await page.waitForSelector('#live-sheet[open]');
+  assert.equal(await page.innerText('#live-name'),'Relais');
+  assert.match(await page.innerText('#live-detail'),/baisse rapide à Centre/);
+  await page.tap('#live-close');
+  await page.evaluate(()=>{
+   map.setView([47.2184,-1.553],16,{animate:false});
+   const sort=document.getElementById('live-sort');
+   sort.value='distance';sort.dispatchEvent(new Event('change'));
+  });
   await page.waitForFunction(()=>document.querySelector('#live-change').textContent.includes('9 à 5'));
   await page.tap('#live-best');
   await page.waitForSelector('#live-sheet[open]');
   assert.match(await page.innerText('#live-detail'),/Risque de saturation/);
   await page.tap('#live-close');
-  await page.evaluate(()=>{map.setView([47.2184,-1.5536],16,{animate:false})});
+  await page.evaluate(()=>{map.setView([47.2184,-1.553],16,{animate:false})});
   delay=5000;spaces=0;other=6;
   await refresh();
   await replacement.waitFor();
@@ -59,7 +72,7 @@ async function run(engine){
   assert.equal(await page.textContent('#live-change'),'');
   main=5;spaces=9;other=0;
   // Revenir au centre initial pour retrouver le même rayon de 250 m après le zoom.
-  await page.evaluate(()=>{map.setView([47.2184,-1.5536],16,{animate:false})});
+  await page.evaluate(()=>{map.setView([47.2184,-1.553],16,{animate:false})});
   await page.context().setOffline(false);
   await page.waitForSelector('#live-best:enabled');
   await page.tap('#live-best');

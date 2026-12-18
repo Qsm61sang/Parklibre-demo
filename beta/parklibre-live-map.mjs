@@ -430,6 +430,19 @@ export function vacancyWarning(p,now=Date.now()){
     now<p.time||now-p.time>=300000||p.samples[0].free-p.free<3)return '';
  return 'Risque de saturation · de '+p.samples[0].free+' à '+p.free+' places libres en 10 min ou moins.';
 }
+// Les entrées sont déjà filtrées par budget, rayon et nombre minimal de places.
+export function saturationChoice(sorted,now=Date.now()){
+ const first=sorted[0];
+ if(!vacancyWarning(first?.p,now))return null;
+ return sorted.find(a=>{
+  const age=now-a.p.time;
+  if(a.p.status!=='available'||!(age>=0&&age<300000)||vacancyWarning(a.p,now))return false;
+  if(!(a.p.free>first.p.free&&a.score<=first.score+1))return false;
+  if(first.price!=null&&!(a.price!=null&&a.price<=first.price))return false;
+  if(first.route)return Number.isFinite(a.route?.seconds)&&a.route.seconds<=first.route.seconds+180;
+  return !a.route&&a.d<=first.d+200;
+ })??null;
+}
 export function attachLive(map,L,base){
  const get=id=>document.getElementById(id);
  const info=get('live-info'),state=get('live-state'),counts=get('live-counts'),time=get('live-time');
@@ -944,7 +957,9 @@ export function attachLive(map,L,base){
   if(compromise)scoreEntries(entries,usePrice,walking);
   // A missing price is never treated as zero. Break equal ranks by freshness.
   const smartOrder=(a,b)=>a.score-b.score||b.p.time-a.p.time||range(a)-range(b)||a.p.id.localeCompare(b.p.id);
-  const preferred=mode==='smart'?fresherChoice(available.slice().sort(smartOrder)):null;
+  const sorted=mode==='smart'?available.slice().sort(smartOrder):[];
+  const safer=saturationChoice(sorted);
+  const preferred=safer||fresherChoice(sorted);
   const shortest=capped&&walking;
   const ordered=(a,b)=>shortest?(range(a)-range(b)||a.price-b.price||b.p.time-a.p.time):compromise?(Number(b===preferred)-Number(a===preferred)||smartOrder(a,b)):(
    mode==='free'?(b.p.free??-1)-(a.p.free??-1):
@@ -968,7 +983,8 @@ export function attachLive(map,L,base){
    const rank=n=>(n+1)+'/'+available.length;
    reason=available.length===1?'Seul parking disponible pour ces critères.':
     'Conseil · '+(factors.join(' · ')||(byFoot?'temps à pied ':'distance ')+rank(closer)+' · places '+rank(more)+(usePrice?' · prix '+rank(cheaper):''));
-   if(preferred)reason+=' · Relevé plus récent privilégié à score proche';
+   if(safer)reason+=' · Plus de places libres après une baisse rapide à '+sorted[0].p.name;
+   else if(preferred)reason+=' · Relevé plus récent privilégié à score proche';
    if(byFoot)reason+=' · '+walkLabel(winner.route)+(walkOnly.checked?' · parmi les trajets calculés':'');
    if(compromise)reason+=' · relevé '+age(winner.p.time).toLowerCase();
 
@@ -999,7 +1015,7 @@ export function attachLive(map,L,base){
    mode==='price'?(city.value==='La Rochelle'?'Estimations du simulateur municipal hors abonnement Yélo.':indicative?'Prix indicatifs du SMMAG et gratuités de la Métropole.':'Seuls les tarifs vérifiés sont comparés.'):'Les parkings disponibles apparaissent en premier.';
   const coverage=mode==='smart'&&!usePrice&&pricedCount?' Prix exclus ('+pricedCount+'/'+available.length+(indicative?' estimés).':' vérifiés).'):'';
   const period=cities[city.value]?.provisional?' Données en vérification, hors conseil.':['Nantes','Bordeaux','Strasbourg','Lille','Poitiers','Rennes Citédia','Lyon','Marseille','Grenoble','La Rochelle','Orléans','Fleury-les-Aubrais'].includes(city.value)?' Séjour de '+duration.selectedOptions[0].text+' dès '+arrival+'.':'';
-  const freshnessRule=mode==='smart'?' À un point près, un relevé de moins de 5 min peut remplacer un relevé de 10 à 15 min. Maximum 200 m de plus à vol d’oiseau ou 3 min de plus avec les trajets IGN. Au moins 5 places ou autant que le premier si celui-ci en a moins. Un tarif connu doit rester égal ou baisser.':'';
+  const freshnessRule=mode==='smart'?' À un point près, un relevé de moins de 5 min peut remplacer un relevé de 10 à 15 min. Maximum 200 m de plus à vol d’oiseau ou 3 min de plus avec les trajets IGN. Au moins 5 places ou autant que le premier si celui-ci en a moins. En cas de baisse rapide, à un point près et avec le même détour maximal, priorité à un parking sans alerte avec plus de places et un relevé de moins de 5 min. Un tarif connu doit rester égal ou baisser.':'';
   get('live-method').textContent=(partial&&rows.length?'Flux partiel. ':'')+note+coverage+period+(Date.now()>=rateExpiry[city.value]?' Tarifs en attente de vérification.':'')+(compromise?' Fraîcheur comptée une fois par rang (moins de 5 min, 5 à moins de 10 min, 10 à 15 min).':'')+' '+(byFoot?basis:originLabel()+' '+assumption)+freshnessRule+' Hors filtres classiques.';
   const closest=Math.min(...available.map(range)),most=Math.max(...available.map(a=>a.p.free));
   const priced=available.filter(a=>a.price!==null),lowest=Math.min(...priced.map(a=>a.price));

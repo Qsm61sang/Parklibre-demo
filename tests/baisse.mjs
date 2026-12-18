@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {vacancySamples,vacancyWarning} from '../beta/parklibre-live-map.mjs';
+import {vacancySamples,vacancyWarning,saturationChoice} from '../beta/parklibre-live-map.mjs';
 function read(previous,minute,free,extra={}){
  const p={id:'A',capacity:50,status:'available',time:minute*60000,free,...extra};
  p.samples=vacancySamples(p,previous,p.time);
@@ -17,3 +17,17 @@ for(const p of [b,read(b,5,5),read(b,11,4),read(b,9,6),read(c,11,5),read(c,11,8)
 for(const flag of ['conflict','regressed','invalidClock']){
  assert.deepEqual(read(b,10,4,{[flag]:true}).samples,[]);
 }
+
+const first={p:c,score:1,price:3,d:150};
+const other={p:{...read(null,10,6),id:'B'},score:2,price:3,d:350};
+const choose=(changes={},base=first)=>saturationChoice([base,{...other,...changes}],c.time);
+assert.equal(choose().p.id,'B');
+for(const change of [{score:3},{price:3.01},{price:null},{d:351},{route:{seconds:60}},
+ {p:read(null,10,5)},{p:read(null,5,8)},{p:read(null,11,8)},{p:{...other.p,status:'unknown'}}]){
+ assert.equal(choose(change),null);
+}
+const foot={...first,route:{seconds:120}};
+assert.equal(choose({route:{seconds:300}},foot).p.id,'B');
+assert.equal(choose({route:{seconds:301}},foot),null);
+assert.equal(choose({},foot),null);
+assert.equal(choose({},{...first,p:b}),null);
