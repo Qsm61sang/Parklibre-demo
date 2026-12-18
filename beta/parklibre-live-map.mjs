@@ -66,6 +66,8 @@ const metparkRates=new Map([
 const parkingClock=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',hour:'2-digit',minute:'2-digit',weekday:'short'});
 // Renouveler chaque ville indépendamment après contrôle de ses grilles.
 const rateExpiry={
+ 'Orléans':Date.parse('2027-02-01T00:00:00+01:00'),
+ 'Fleury-les-Aubrais':Date.parse('2027-01-01T00:00:00+01:00'),
  'La Rochelle':Date.parse('2027-01-01T00:00:00+01:00'),
  Grenoble:Date.parse('2027-01-01T00:00:00+01:00'),
  Marseille:Date.parse('2027-01-01T00:00:00+01:00'),
@@ -116,7 +118,7 @@ const lilleRates=new Map([
  ['Lille:LIL0014',[100,170,210,570,1010]]
 ]);
 function localStart(p,minutes,stay,now){
- if(p.conflict||!Number.isInteger(minutes)||minutes<=0||(!/^(Poitiers|Lyon|Grenoble|La Rochelle):/.test(p.id)&&minutes%15)||
+ if(p.conflict||!Number.isInteger(minutes)||minutes<=0||(!/^(Poitiers|Lyon|Grenoble|La Rochelle|Orléans):/.test(p.id)&&minutes%15)||
     !stay||stay.error||stay.holiday||stay.clockChange||
     !(now>=Date.parse('2026-12-18T11:37:00Z')&&stay.start>=now&&stay.end<rateExpiry[p.id.split(':')[0]]&&stay.end-stay.start===minutes*60000))return null;
  const parts=Object.fromEntries(parkingClock.formatToParts(stay.start).map(x=>[x.type,x.value]));
@@ -193,6 +195,52 @@ export function lyonPrice(p,minutes,stay,now=Date.now()){
  if(start>=540&&end<=evening)return cents/100;
  if(end<=540||(start>=evening&&end<=1980))return Math.min(cents,site[3]===85?770:720)/100;
  return null;
+}
+// Orléans Gestion, grilles 2026. Le groupe 3 correspond aux deux parcs de la gare des Aubrais.
+const orleansSites=new Map([
+ ["Orléans:0c147f8f-2072-4758-9c4f-0e445302190f", ["Halles Châtelet", 47.8985062, 1.9060689, 1]],
+ ["Orléans:bcda6d19-39f5-4e8b-9eac-e3c896c6b0c2", ["Médiathèque", 47.9066841, 1.8999696, 2]],
+ ["Orléans:c41e3f53-c1f4-4f5c-8584-69a7b3427a64", ["Carmes", 47.9011352, 1.900785, 2]],
+ ["Orléans:6b7426a0-9fea-4422-8037-81d066b72ed9", ["Hôtel de Ville", 47.903311, 1.910044, 1]],
+ ["Orléans:1827fec0-d6c6-4bae-b479-c4cc195fac9a", ["Saint-Paul", 47.89961260585062, 1.901363663373761, 2]],
+ ["Orléans:ec71875d-789d-4e50-a0c5-e0ec024716b3", ["Cheval Rouge", 47.900263836282605, 1.9024776386922277, 1]],
+ ["Orléans:a1f39854-7dfd-4dae-a575-ac9d2655bc05", ["Gare des Aubrais - enclos", 47.926092, 1.908697, 3]],
+ ["Orléans:41d1350d-6dd7-48c3-8021-a35629cbdea8", ["Cathédrale", 47.901405, 1.910913, 1]],
+ ["Orléans:25c683ac-75d0-4ea7-89fd-9367db8dba2a", ["Gare des Aubrais - ouvrage", 47.9260053, 1.9082201, 3]],
+ ["Orléans:c00c7d65-8ae0-4d8c-87d8-395fb24b04e0", ["Münster", 47.910992, 1.905502, 1]],
+ ["Orléans:ffdb5371-fe38-4204-b8ad-23dfdb9e76a6", ["Halles Charpenterie", 47.898559873206025, 1.909292707758393, 1]],
+]);
+const orleansSource='https://www.stationnement-orleans.fr/stationnement-dans-les-parkings/tarif-horaire/';
+const thursdaySource='https://www.stationnement-orleans.fr/2026/11/27/une-heure-de-stationnement-offerte-tous-les-jeudis-dans-les-parkings-carmes-et-hotel-de-ville/';
+const orleansDay=[
+ [],
+ [0,70,140,200,260,320,380,440,500,550,600,650,700,750,790,820,830],
+ [0,60,120,170,220,270,320,370,420,470,520,570,620,670,720,750,780,810,830]
+];
+export function orleansPrice(p,minutes,stay,now=Date.now()){
+ const site=orleansSites.get(p.id);
+ if(!site||site[0]!==p.name||now<Date.parse('2026-12-18T16:24Z')||
+    !(Math.abs(p.coords?.[0]-site[1])<0.001&&Math.abs(p.coords?.[1]-site[2])<0.001))return null;
+ const start=localStart(p,minutes,stay,now);
+ if(start===null)return null;
+ const end=start+minutes,group=site[3],units=Math.ceil(minutes/15);
+ const thursday=['Hôtel de Ville','Carmes'].includes(p.name)&&
+  parkingClock.formatToParts(stay.start).some(x=>x.type==='weekday'&&x.value.startsWith('jeu'));
+ if(thursday)return minutes<=60&&end<1440?0:null;
+ if(stay.end>=Date.parse('2027-01-01T00:00:00+01:00'))return null;
+ if(group===3){
+  if(minutes<30)return 0;
+  if(minutes>=720)return null;
+  return (Math.min(units,21)*20+Math.max(0,units-21)*10)/100;
+ }
+ if(p.name!=='Saint-Paul'){
+  if(end<=300||start>=1080&&end<=1740)return p.name==='Münster'&&minutes<30?null:3;
+  if(start<300||end>1080)return null;
+ }
+ if(p.name==='Münster'&&minutes<30)return 0;
+ if(minutes>480)return null;
+ const rates=orleansDay[group],last=rates.length-1;
+ return (rates[Math.min(units,last)]+Math.max(0,units-last)*10)/100;
 }
 // Simulateur municipal de décembre 2026, voiture hors abonnement Yélo.
 const rochelleSource='https://www.larochelle.fr/vie-quotidienne/stationnement/stationnement-parkings';
@@ -605,6 +653,7 @@ export function attachLive(map,L,base){
   return link;
  }
  function livePrice(p,minutes,arrival,stay){
+  if(p.id.startsWith('Orléans:'))return orleansPrice(p,minutes,stay);
   if(p.id.startsWith('La Rochelle:'))return rochellePrice(p,minutes,stay);
   if(p.id.startsWith('Grenoble:'))return grenoblePrice(p,minutes,stay);
   if(p.id.startsWith('Marseille:'))return marseillePrice(p,minutes,stay);
@@ -736,17 +785,19 @@ export function attachLive(map,L,base){
   const price=livePrice(p,minutes,arrival,plannedStay(local.slice(0,10),arrival,minutes));
   const facts=element('div','');
   facts.className='facts';
-  if(price!==null&&/^(La Rochelle|Grenoble|Marseille|Lyon|Rennes Citédia|Strasbourg|Lille|Poitiers):/.test(p.id)){
+  if(price!==null&&/^(Orléans|La Rochelle|Grenoble|Marseille|Lyon|Rennes Citédia|Strasbourg|Lille|Poitiers):/.test(p.id)){
    const grenoble=p.id.startsWith('Grenoble:');
    const rochelle=p.id.startsWith('La Rochelle:');
-   const label=rochelle?'Simulateur de La Rochelle':grenoble?(price===0?'Offre de Grenoble Alpes Métropole':'Données tarifaires SMMAG'):p.id.startsWith('Lyon:')?'Grille LPA · PDF':p.id.startsWith('Rennes Citédia:')?'Grille C-Park':p.id.startsWith('Poitiers:')?'Tarifs de Grand Poitiers':/^(Marseille|Lille):/.test(p.id)?'Grille EFFIA sans réservation':
+   const orleans=p.id.startsWith('Orléans:');
+   const offer=orleans&&price===0&&['Carmes','Hôtel de Ville'].includes(p.name);
+   const label=orleans?(offer?'Offre du jeudi · Orléans Gestion':'Tarifs Orléans Gestion'):rochelle?'Simulateur de La Rochelle':grenoble?(price===0?'Offre de Grenoble Alpes Métropole':'Données tarifaires SMMAG'):p.id.startsWith('Lyon:')?'Grille LPA · PDF':p.id.startsWith('Rennes Citédia:')?'Grille C-Park':p.id.startsWith('Poitiers:')?'Tarifs de Grand Poitiers':/^(Marseille|Lille):/.test(p.id)?'Grille EFFIA sans réservation':
     arrival<'02:00'||arrival>='20:00'&&!(p.id==='Strasbourg:1703_DEP_27'&&arrival<'21:00')?'Forfait soirée Parcus':
     arrival<'07:00'?'Forfait nuit Parcus':'Grille de jour Parcus';
    facts.append(element('strong',euros.format(price)+' · '+duration.selectedOptions[0].text+' dès '+arrival),
-    element('small',rochelle?'Simulation municipale du 18/12/2026 · hors abonnement Yélo · à confirmer sur place':grenoble?(price===0?'Gratuité de décembre 2026 pour ce séjour':'Estimation SMMAG du 18/12/2026 · à confirmer sur place'):p.id.startsWith('Poitiers:')?'Grille 2025 consultée le 18/12/2026 · chaque quart d’heure commencé est dû':'Estimation voiture sans abonnement · tarifs vérifiés le 18/12/2026'));
-   if(navigator.onLine&&(rochelle||grenoble||p.status!=='unknown'||p.id.startsWith('Lyon:'))){
+    element('small',orleans&&price===0?(offer?'Première heure offerte le jeudi jusqu’au 31 janvier 2027.':'Moins de 30 min seulement. Dès 30 min, tout le séjour est facturé.'):rochelle?'Simulation municipale du 18/12/2026 · hors abonnement Yélo · à confirmer sur place':grenoble?(price===0?'Gratuité de décembre 2026 pour ce séjour':'Estimation SMMAG du 18/12/2026 · à confirmer sur place'):p.id.startsWith('Poitiers:')?'Grille 2025 consultée le 18/12/2026 · chaque quart d’heure commencé est dû':'Estimation voiture sans abonnement · tarifs vérifiés le 18/12/2026'));
+   if(navigator.onLine&&(orleans||rochelle||grenoble||p.status!=='unknown'||p.id.startsWith('Lyon:'))){
     const source=element('a',label);
-    source.href=rochelle?rochelleSource:grenoble?(price===0?grenobleOffers:grenobleSource):p.id.startsWith('Lyon:')?lyonSource:p.id.startsWith('Poitiers:')?poitiersSource:verifiedUrl(p);source.target='_blank';source.rel='noopener noreferrer';
+    source.href=orleans?(offer?thursdaySource:orleansSource):rochelle?rochelleSource:grenoble?(price===0?grenobleOffers:grenobleSource):p.id.startsWith('Lyon:')?lyonSource:p.id.startsWith('Poitiers:')?poitiersSource:verifiedUrl(p);source.target='_blank';source.rel='noopener noreferrer';
     facts.append(source);
    }
   }else if(price!==null&&p.id.startsWith('bordeaux:')){
@@ -784,7 +835,15 @@ export function attachLive(map,L,base){
  walkOnly.onchange=ranking;
  const range=a=>a.route?.seconds??a.d;
  const walkLabel=route=>'IGN · '+displayDistance(route.distance)+' · ≈ '+route.minutes+' min à pied';
- const cap=get('live-cap');
+ const cap=get('live-cap'),zero=get('live-zero');
+ let previousBudget='';
+ zero.onclick=()=>{
+  if(cap.value==='0')cap.value=previousBudget;
+  else{previousBudget=cap.value;cap.value='0'}
+  list.scrollTop=0;
+  ranking();
+ };
+ cap.addEventListener('change',()=>{previousBudget=''});
  const withinCap=price=>cap.value===''||(price!==null&&price<=Number(cap.value));
  function meetsCap(p){
   if(cap.value==='')return true;
@@ -817,6 +876,10 @@ export function attachLive(map,L,base){
   clearMinimum.textContent=minimum.value+' places min. ×';
   clearMinimum.setAttribute('aria-label','Retirer le minimum de '+minimum.value+' places libres');
   const eligible=all.filter(x=>meetsMinimum(x.p));
+  const freeSites=eligible.filter(a=>a.price===0);
+  const freeCount=freeSites.filter(a=>a.p.status==='available'&&recent(a.p)).length;
+  zero.setAttribute('aria-pressed',String(cap.value==='0'));
+  zero.textContent=(cap.value==='0'?'✓ ':'')+'Gratuit pour '+duration.selectedOptions[0].text+' · '+(freeCount?freeCount+' avec places':freeSites.length?'places à vérifier':'aucun tarif gratuit');
   const withinBudget=eligible.filter(x=>withinCap(x.price));
   let entries=budget?withinBudget.filter(x=>x.p.status==='available'&&x.price!==null):withinBudget;
   let available=entries.filter(x=>x.p.status==='available');
@@ -891,7 +954,7 @@ export function attachLive(map,L,base){
    ['Rennes Citédia','Marseille'].includes(city.value)?'Les places restent à confirmer auprès du parking.':byFoot?('Durée de marche '+(walking?'comptée deux fois':'comptée une fois')+', places libres comptées une fois. '+(usePrice?'Prix compté une fois.':'Prix exclus.')):walking?'Distance comptée deux fois, places une fois.'+(usePrice?' Prix compté une fois.':' Prix exclus.'):budget?'Disponibles avec prix connu uniquement · distance, places et prix.':mode==='smart'?(usePrice?'Classement selon la distance, les places et le prix.':'Classement selon la distance et les places libres.'):
    mode==='price'?(city.value==='La Rochelle'?'Estimations du simulateur municipal hors abonnement Yélo.':indicative?'Prix indicatifs du SMMAG et gratuités de la Métropole.':'Seuls les tarifs vérifiés sont comparés.'):'Les parkings disponibles apparaissent en premier.';
   const coverage=mode==='smart'&&!usePrice&&pricedCount?' Prix exclus ('+pricedCount+'/'+available.length+(indicative?' estimés).':' vérifiés).'):'';
-  const period=cities[city.value]?.provisional?' Données en vérification, hors conseil.':['Nantes','Bordeaux','Strasbourg','Lille','Poitiers','Rennes Citédia','Lyon','Marseille','Grenoble','La Rochelle'].includes(city.value)?' Séjour de '+duration.selectedOptions[0].text+' dès '+arrival+'.':'';
+  const period=cities[city.value]?.provisional?' Données en vérification, hors conseil.':['Nantes','Bordeaux','Strasbourg','Lille','Poitiers','Rennes Citédia','Lyon','Marseille','Grenoble','La Rochelle','Orléans','Fleury-les-Aubrais'].includes(city.value)?' Séjour de '+duration.selectedOptions[0].text+' dès '+arrival+'.':'';
   const freshnessRule=mode==='smart'?' À un point près, un relevé de moins de 5 min peut remplacer un relevé de 10 à 15 min. Maximum 200 m de plus à vol d’oiseau ou 3 min de plus avec les trajets IGN. Au moins 5 places ou autant que le premier si celui-ci en a moins. Un tarif connu doit rester égal ou baisser.':'';
   get('live-method').textContent=(partial&&rows.length?'Flux partiel. ':'')+note+coverage+period+(Date.now()>=rateExpiry[city.value]?' Tarifs en attente de vérification.':'')+(compromise?' Fraîcheur comptée une fois par rang (moins de 5 min, 5 à moins de 10 min, 10 à 15 min).':'')+' '+(byFoot?basis:originLabel()+' '+assumption)+freshnessRule+' Hors filtres classiques.';
   const closest=Math.min(...available.map(range)),most=Math.max(...available.map(a=>a.p.free));
@@ -917,7 +980,7 @@ export function attachLive(map,L,base){
   function comparisonContext(entry){
    const {route,d,price,p}=entry;
    const distance=route?displayDistance(route.distance)+' à pied':displayDistance(d)+' à vol d’oiseau';
-   return distance+(price===null?'':' · '+duration.selectedOptions[0].text+(city.value==='La Rochelle'?' · simulation municipale':['Grenoble','La Rochelle'].includes(city.value)?(price===0?' · offre de décembre':' · estimation SMMAG'):city.value==='Lyon'?' · estimation LPA':city.value==='Poitiers'?' · Grand Poitiers 2025':['Marseille','Lille'].includes(city.value)?' · estimation EFFIA':city.value==='Strasbourg'?' · estimation Parcus':city.value==='Bordeaux'?' · estimation METPARK dès '+arrival:' · nuit Naolib'))+(entry===winner&&compromise?'':' · '+age(p.time));
+   return distance+(price===null?'':' · '+duration.selectedOptions[0].text+(['Orléans','Fleury-les-Aubrais'].includes(city.value)?' · Orléans Gestion':city.value==='La Rochelle'?' · simulation municipale':['Grenoble','La Rochelle'].includes(city.value)?(price===0?' · offre de décembre':' · estimation SMMAG'):city.value==='Lyon'?' · estimation LPA':city.value==='Poitiers'?' · Grand Poitiers 2025':['Marseille','Lille'].includes(city.value)?' · estimation EFFIA':city.value==='Strasbourg'?' · estimation Parcus':city.value==='Bordeaux'?' · estimation METPARK dès '+arrival:' · nuit Naolib'))+(entry===winner&&compromise?'':' · '+age(p.time));
   }
   if(compact&&available.length){
    const choices=entries.filter(a=>a.p.status==='available');
@@ -959,7 +1022,7 @@ export function attachLive(map,L,base){
    }else{
     button.append(p.name,element('span',' · '+label(p)),
      element('small',displayDistance(d)+' · '+walk(d)+(city.value==='Rennes Citédia'?' · Lot publié · ':' · ')+(afterPublication(p)?'Heure incohérente':age(p.time))),
-     element('small',(operator(p)||isBassins(p))&&Date.now()>=priceCutoff()?expiryNotice:operator(p)?'Tarifs METPARK sur la fiche':isBassins(p)?'Grille EFFIA sur la fiche':price===null?'Tarif non vérifié':euros.format(price)+(city.value==='Rennes Citédia'?' · estimation C-Park':city.value==='La Rochelle'?' · simulation municipale':['Grenoble','La Rochelle'].includes(city.value)?(price===0?' · offre de décembre':' · estimation SMMAG'):city.value==='Lyon'?' · estimation LPA':city.value==='Poitiers'?' · Grand Poitiers 2025':['Marseille','Lille'].includes(city.value)?' · estimation EFFIA':city.value==='Strasbourg'?' · estimation Parcus':city.value==='Bordeaux'?' · estimation METPARK':' · nuit Naolib')));
+     element('small',(operator(p)||isBassins(p))&&Date.now()>=priceCutoff()?expiryNotice:operator(p)?'Tarifs METPARK sur la fiche':isBassins(p)?'Grille EFFIA sur la fiche':price===null?'Tarif non vérifié':euros.format(price)+(city.value==='Rennes Citédia'?' · estimation C-Park':['Orléans','Fleury-les-Aubrais'].includes(city.value)?' · Orléans Gestion':city.value==='La Rochelle'?' · simulation municipale':['Grenoble','La Rochelle'].includes(city.value)?(price===0?' · offre de décembre':' · estimation SMMAG'):city.value==='Lyon'?' · estimation LPA':city.value==='Poitiers'?' · Grand Poitiers 2025':['Marseille','Lille'].includes(city.value)?' · estimation EFFIA':city.value==='Strasbourg'?' · estimation Parcus':city.value==='Bordeaux'?' · estimation METPARK':' · nuit Naolib')));
    }
    const differences=liveDifferences(entry,winner);
    if(differences.length){
@@ -974,7 +1037,7 @@ export function attachLive(map,L,base){
    }
    return card;
   });
-  list.replaceChildren(...(items.length?items:[!rows.length?state.textContent:!all.length&&Number(radius.value)?'Aucun résultat dans ce rayon. Élargis la recherche.':!eligible.length&&Number(minimum.value)?'Aucun parking ne signale au moins '+minimum.value+' places libres ici. Réduis le minimum ou élargis le rayon.':capped&&!withinBudget.length?'Aucun prix connu dans ce budget. Sélectionne « Tous » pour revoir les autres parkings.':budget?'Aucun parking disponible avec prix connu pour ce séjour.':'Aucune place confirmée']));
+  list.replaceChildren(...(items.length?items:[!rows.length?state.textContent:!all.length&&Number(radius.value)?'Aucun résultat dans ce rayon. Élargis la recherche.':!eligible.length&&Number(minimum.value)?'Aucun parking ne signale au moins '+minimum.value+' places libres ici. Réduis le minimum ou élargis le rayon.':cap.value==='0'&&!withinBudget.length?'Aucune gratuité confirmée pour toute cette durée. Retire le filtre pour voir les autres tarifs.':capped&&!withinBudget.length?'Aucun prix connu dans ce budget. Sélectionne « Tous » pour revoir les autres parkings.':budget?'Aucun parking disponible avec prix connu pour ce séjour.':'Aucune place confirmée']));
  }
  const liveDuration=get('live-duration');
  liveDuration.replaceChildren(...Array.from(duration.options,o=>o.cloneNode(true)));
@@ -1239,10 +1302,10 @@ export function attachLive(map,L,base){
   quotaNotice='';
   generation++;clearInterval(timer);clear('Actualisation…');
   compare.querySelector('summary').textContent=city.value+(['Rennes Citédia','Marseille'].includes(city.value)?' · places à confirmer':' · en direct');
-  const noPrices=!['Nantes','Bordeaux','Strasbourg','Lille','Poitiers','Rennes Citédia','Lyon','Marseille','Grenoble','La Rochelle'].includes(city.value);
+  const noPrices=!['Nantes','Bordeaux','Strasbourg','Lille','Poitiers','Rennes Citédia','Lyon','Marseille','Grenoble','La Rochelle','Orléans','Fleury-les-Aubrais'].includes(city.value);
   sort.querySelector('[value=price]').textContent=['Grenoble','La Rochelle'].includes(city.value)?'Prix indicatif croissant':'Le moins cher vérifié';
   sort.querySelector('[value=price]').disabled=noPrices;
-  cap.value='';
+  cap.value=previousBudget='';
   get('live-stay').hidden=noPrices;
   const reportedOnly=['Rennes Citédia','Marseille'].includes(city.value);
   sort.querySelector('[value=budget]').disabled=noPrices||reportedOnly;

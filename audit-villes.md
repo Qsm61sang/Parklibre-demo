@@ -205,3 +205,13 @@ La page de la Ville affiche 3,10 € pour 2 h dans son tableau. Son simulateur d
 Les estimations de journée sont limitées à 8 h – 20 h en enclos et 8 h – 19 h en souterrain. Les enclos sont gratuits de 20 h à 8 h. En souterrain, ParkLibre applique le forfait de 1 € pour 2 h ou 3 h entièrement dans la plage 19 h – 6 h des soirées du jeudi au dimanche. Les périodes non couvertes, jours fériés et départs à compter du 1er janvier 2027 restent sans estimation.
 
 Les groupes de la carte affichent le statut, le prix estimé pour la durée sélectionnée et la marche depuis le point de référence. Les tests rochelle.cjs utilisent deux comptages simulés à Verdun pour contrôler le budget, la distinction des deux sites et la largeur de la liste à 320 pixels.
+
+### Orléans et Fleury-les-Aubrais — contrôle du 18 décembre 2026
+
+Les [grilles d’Orléans Gestion](https://www.stationnement-orleans.fr/stationnement-dans-les-parkings/tarif-horaire/) ont été rapprochées du [flux de la Métropole](https://data.orleans-metropole.fr/explore/dataset/om-mobilite-parcs-stationnement/). Chaque quart d’heure commencé est dû. Les estimations ordinaires vont jusqu’au 31 décembre 2026, hors jours fériés, remises et abonnements.
+
+- Cathédrale, Cheval Rouge, Halles Châtelet, Halles Charpenterie, Hôtel de Ville et Münster coûtent 2,60 € pour une heure en journée. Carmes, Médiathèque et Saint-Paul coûtent 2,20 €. Le [tarif du soir](https://www.stationnement-orleans.fr/stationnement-dans-les-parkings/nos-offres-et-services/) est de 3 € de 18 h à 5 h, sauf à Saint-Paul. Pas d’estimation pour les séjours mixtes ou les durées ordinaires au-delà de huit heures en journée.
+- À Münster en journée et aux deux parkings de la gare des Aubrais, la gratuité concerne les séjours strictement inférieurs à 30 minutes. À 30 minutes, le prix est de 1,40 € à Münster et 0,40 € aux Aubrais. À Münster, les courts séjours du soir restent sans estimation. Le flux attribue l’enclos des Aubrais à EFFIA et ne publie aucun comptage en direct. La fiche tarifaire d’Orléans Gestion identifie bien cet enclos au 16 rue Louis Labonne.
+- L’[offre du jeudi](https://www.stationnement-orleans.fr/2026/11/27/une-heure-de-stationnement-offerte-tous-les-jeudis-dans-les-parkings-carmes-et-hotel-de-ville/) à Carmes et Hôtel de Ville est valable jusqu’au 31 janvier 2027. Seule la première heure est confirmée gratuite. Le prix reste inconnu pour un séjour plus long ce jour-là.
+
+Le raccourci de gratuité se limite aux séjours dont le coût total estimé est nul. Son compteur inclut uniquement les parkings avec disponibilité récente. Désactiver le raccourci restaure le plafond précédent. Les tests orleans.cjs utilisent des comptages simulés, dont une fermeture et une absence de comptage.
