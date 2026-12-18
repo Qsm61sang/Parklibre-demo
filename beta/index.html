@@ -2,7 +2,7 @@
 <html lang="fr" data-packed="true">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-gxotisLQRnkjwmMgan8G6UP6Sb5yAZV8CfjsWGPeySMuaPYqyXiWxnPFNsbECgD2'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-CUNkHY+M4ppzIu4JLCb4dBM6AyCNdgF7XpITqekfqwKeq5wO2eSTIZanbaEcv4dV'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-gxotisLQRnkjwmMgan8G6UP6Sb5yAZV8CfjsWGPeySMuaPYqyXiWxnPFNsbECgD2'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-EouOz+uVtqCOP9GwY4IikcV5et+Yf2ji2m0TwsG31bQIjkqSv3w3fRLofIQwnCBX'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -15,8 +15,8 @@
 <link rel="preload" as="script" href="./static-data.js">
 <link rel="preload" as="script" href="./offline-map.js">
 <link rel="preload" as="script" href="./partage.js">
-<link rel="modulepreload" href="./parklibre-live-start.mjs?v=151priorite">
-<link rel="modulepreload" href="./parklibre-live-map.mjs?v=151priorite">
+<link rel="modulepreload" href="./parklibre-live-start.mjs?v=152relais">
+<link rel="modulepreload" href="./parklibre-live-map.mjs?v=152relais">
 <link rel="modulepreload" href="./parklibre-live.mjs?v=142quota">
 <link rel="modulepreload" href="./live-rates.mjs?v=101quick">
 <link rel="manifest" href="./app.webmanifest">
@@ -347,6 +347,8 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
 @media(max-width:480px){.live-pin.group{font-size:11px}.live-pin.group b{font-size:12px}}
 #live-tools{display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:4px;float:none}
 #live-tools button{min-width:0;padding:3px;font-size:12px;min-height:44px}
+#live-change:not(:empty){display:block;color:#ffda82;margin-top:5px;overflow-wrap:anywhere}
+#live-replace{width:100%;margin:4px 0;min-height:44px;background:#183c3c;color:var(--green);overflow-wrap:anywhere}
 #live-best{background:#ffcf70;color:#172131;font-weight:750}
 #live-best:disabled{background:var(--surface);color:var(--muted)}
 #live-info #live-key{margin-left:6px;min-height:26px}
@@ -626,7 +628,7 @@ body:has(.live-on,.view-panel:not([hidden])) #start-here{display:none}
  <div class="map-status" tabindex="0" aria-label="État des données">
   <div id="destination-picks" class="destination-picks" role="group" aria-label="Parkings près de la destination"></div>
   <div class="walk-order" id="destination-walk" hidden></div>
-  <div id="live-info" hidden><div id="live-picks" class="destination-picks" role="group" aria-label="Places signalées près de la destination"></div><button id="show-catalogue">Voir les parkings hors direct</button><div class="walk-order" id="live-walk" hidden></div><div id="live-tools"><button id="clear-minimum" hidden></button><button id="live-only" aria-pressed="false" aria-label="Disponibles uniquement">Disponibles</button><button id="live-near">Plus proche</button><button id="live-best" aria-label="Afficher le parking recommandé" disabled>★ Conseil</button></div><strong id="live-state" role="status"></strong><div id="offline-find" hidden><label for="offline-name">Rechercher parmi les emplacements connus</label><input id="offline-name" type="search" placeholder="Nom du parking" autocomplete="off" maxlength="100"><span id="offline-total" role="status"></span><div id="offline-results"></div></div><div id="live-counts"></div><small id="live-time"></small><button id="live-key" aria-haspopup="dialog">Légende</button></div>
+  <div id="live-info" hidden><div id="live-picks" class="destination-picks" role="group" aria-label="Places signalées près de la destination"></div><button id="show-catalogue">Voir les parkings hors direct</button><div class="walk-order" id="live-walk" hidden></div><div id="live-tools"><button id="clear-minimum" hidden></button><button id="live-only" aria-pressed="false" aria-label="Disponibles uniquement">Disponibles</button><button id="live-near">Plus proche</button><button id="live-best" aria-label="Afficher le parking recommandé" disabled>★ Conseil</button></div><strong id="live-state" role="status"></strong><div id="live-change" role="status"></div><button id="live-replace" hidden></button><div id="offline-find" hidden><label for="offline-name">Rechercher parmi les emplacements connus</label><input id="offline-name" type="search" placeholder="Nom du parking" autocomplete="off" maxlength="100"><span id="offline-total" role="status"></span><div id="offline-results"></div></div><div id="live-counts"></div><small id="live-time"></small><button id="live-key" aria-haspopup="dialog">Légende</button></div>
   <button id="catalogue-key" aria-haspopup="dialog" aria-controls="catalogue-guide">Légende</button>
   <div class="count-line"><span><span id="parkingCount">—</span> parkings</span><span><span id="streetCount">—</span> zones en rue</span></div>
   <p class="status-line" id="parkingStatus" role="status">Chargement…</p>
@@ -4782,6 +4784,6 @@ if('serviceWorker' in navigator && !loadedFromOfflineShell){
 }
 
 </script>
-<script type="module" src="./parklibre-live-start.mjs?v=151priorite"></script>
+<script type="module" src="./parklibre-live-start.mjs?v=152relais"></script>
 </body>
 </html>

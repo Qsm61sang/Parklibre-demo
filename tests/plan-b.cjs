@@ -7,7 +7,7 @@ async function run(engine){
   page.setDefaultTimeout(6000);
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
-  let main=5,other=0,missing=false,lon=-1.556;
+  let main=5,spaces=9,other=0,missing=false,lon=-1.556;
   await page.route(/^https:/,route=>{
    const url=new URL(route.request().url());
    if(url.hostname!=='data.nantesmetropole.fr')return route.abort();
@@ -15,7 +15,7 @@ async function run(engine){
    if(!relay&&missing)return route.fulfill({status:503,body:''});
    return route.fulfill({json:{results:[{grp_identifiant:1,grp_nom:relay?'Relais':'Centre',
     grp_horodatage:new Date(Date.now()-5000).toISOString(),grp_statut:relay?5:main,
-    grp_disponible:relay?other:9,grp_complet:2,grp_exploitation:15,
+    grp_disponible:relay?other:spaces,grp_complet:2,grp_exploitation:15,
     location:{lat:47.2184,lon:relay?lon:-1.5512}}]}});
   });
   await page.goto(process.env.BASE,{waitUntil:'domcontentloaded'});
@@ -29,9 +29,31 @@ async function run(engine){
     el.value=value;el.dispatchEvent(new Event('change'));
    }
   });
+  const refresh=()=>page.evaluate(()=>window.dispatchEvent(new Event('online')));
+  const replacement=page.locator('#live-replace');
+  spaces=0;other=6;
+  await refresh();
+  await replacement.waitFor();
+  assert.match(await page.innerText('#live-change'),/Centre est complet/);
+  assert.match(await replacement.innerText(),/Relais.*6 places/);
+  other=4;await refresh();
+  await replacement.waitFor({state:'hidden'});
+  assert.match(await page.innerText('#live-change'),/Aucune alternative/);
+  other=7;await refresh();
+  await replacement.tap();
+  await page.waitForSelector('#live-sheet[open]');
+  assert.equal(await page.innerText('#live-name'),'Relais');
+  await page.tap('#live-close');
+  await page.context().setOffline(true);
+  await replacement.waitFor({state:'hidden'});
+  assert.equal(await page.textContent('#live-change'),'');
+  main=5;spaces=9;other=0;
+  // Revenir au centre initial pour retrouver le même rayon de 250 m après le zoom.
+  await page.evaluate(()=>{map.setView([47.2184,-1.5536],16,{animate:false})});
+  await page.context().setOffline(false);
+  await page.waitForSelector('#live-best:enabled');
   await page.tap('#live-best');
   await page.waitForSelector('#live-sheet[open]');
-  const refresh=()=>page.evaluate(()=>window.dispatchEvent(new Event('online')));
   const plan=page.locator('#live-alternative');
   main=2;other=6;
   await refresh();

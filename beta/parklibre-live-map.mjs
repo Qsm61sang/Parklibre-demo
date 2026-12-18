@@ -831,7 +831,22 @@ export function attachLive(map,L,base){
   }
   if(!detail.open){detail.showModal();detail.scrollTop=0}
  }
- let bestId,lastWalk,rankedChoices=[];
+ let bestId,lastWalk,rankedChoices=[],fullChoice;
+ const changeNotice=get('live-change'),replacement=get('live-replace');
+ function updateReplacement(previous,winner){
+  const full=id=>rows.find(p=>p.id===id&&p.status==='full'&&recent(p));
+  const former=full(previous)||full(fullChoice);
+  fullChoice=former?.id;
+  const next=former&&winner?.p;
+  const message=former?former.name+' est complet.'+(next?'':' Aucune alternative confirmée pour ces critères.'):'';
+  if(changeNotice.textContent!==message)changeNotice.textContent=message;
+  replacement.hidden=!next;
+  replacement.textContent=next?'Plan B · Voir '+next.name+' · '+label(next):'';
+  replacement.onclick=next?()=>{
+   if(!full(former.id)||bestId!==next.id||!rows.includes(next))return render();
+   best.click();
+  }:null;
+ }
  const walkOnly=get('walk-only');
  get('live-picks').addEventListener('walk-ready',ranking);
  walkOnly.onchange=ranking;
@@ -910,7 +925,9 @@ export function attachLive(map,L,base){
    mode==='free'?(b.p.free??-1)-(a.p.free??-1):
    mode==='price'?(a.price??Infinity)-(b.price??Infinity):0)||a.d-b.d||b.p.time-a.p.time;
   rankedChoices=available.filter(a=>mode!=='price'||a.price!==null).sort(ordered);
+  const previousBest=bestId;
   bestId=rankedChoices[0]?.p.id;
+  updateReplacement(previousBest,rankedChoices[0]);
   nearby.disabled=near.disabled=!withinBudget.some(a=>a.p.status==='available');
   best.title=bestId?'Voir le premier choix · '+sort.selectedOptions[0].text:'Aucun conseil pour ces critères';
   const winner=available.find(a=>a.p.id===bestId);
@@ -1300,6 +1317,9 @@ export function attachLive(map,L,base){
   render();
  }
  function clear(message){
+  fullChoice=undefined;
+  bestId=undefined;
+  updateReplacement();
   setOutage('');
   if(groupIds){groupSheet.close();groupIds=null}
   clearTimeout(expiry);
