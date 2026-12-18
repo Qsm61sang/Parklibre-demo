@@ -108,3 +108,9 @@ Les correspondances utilisent un identifiant, un nom et une position vérifiés.
 - Poitiers — la [rubrique des disponibilités de Grand Poitiers](https://www.grandpoitiers.fr/au-quotidien/deplacements/se-stationner-dans-les-parkings-de-poitiers/liste-des-parkings#c22283) est commune à Blossac Tison, Notre-Dame, Hôtel de Ville, Théâtre, Gare Toumaï et Palais de Justice. Le site annonce une à deux mises à jour par heure. Arrêt minute reste exclu faute de correspondance distincte établie.
 
 Les fiches individuelles EFFIA et METPARK donnent des informations pratiques sans garantie de comptage instantané. Le test tests/parcus.cjs contrôle les correspondances des quatre villes et les parcours mobiles Gambetta et Austerlitz avec des données simulées.
+
+### Bordeaux — estimation voiture de jour, vérification du 18 décembre 2026
+
+- 0,80 € par quart d’heure pendant trois heures à [République](https://www.mtpk.fr/parking/parking-republique/), [Gambetta](https://www.mtpk.fr/parking/parking-gambetta/), [Victoire](https://www.mtpk.fr/parking/parking-victoire/), [8 Mai 1945](https://www.mtpk.fr/parking/parking-8-mai-1945/) et [Victor Hugo](https://www.mtpk.fr/parking/parking-victor-hugo/).
+- 0,70 € par quart d’heure pendant trois heures à [Porte de Bordeaux](https://www.mtpk.fr/parking/parking-porte-de-bordeaux/) et [Grand Parc](https://www.mtpk.fr/parking/parking-grand-parc/). Grand Parc est exclu le week-end en raison des deux heures gratuites.
+- Ensuite, 0,60 € par quart d’heure pour les sept sites. Le comparateur limite ses estimations aux quarts d’heure entiers, jusqu’à huit heures, entre 7 h et 20 h à Paris, hors jours fériés, remises et abonnements. Par précaution, les estimations expirent le 1er janvier 2027 à minuit à Paris, en attendant une nouvelle vérification.

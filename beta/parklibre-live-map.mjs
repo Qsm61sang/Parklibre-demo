@@ -36,6 +36,31 @@ const verifiedSites=new Map([
  ["Strasbourg:1378_DEP_4", ["Parking Centre Opéra Broglie", "opera-broglie", 48.58569, 7.74927]],
  ["Strasbourg:1703_DEP_27", ["P1 Esplanade - Centre commercial", "p1-esplanade-centre-commercial", 48.5775, 7.77159]],
 ]);
+// Grilles voiture METPARK consultées le 18/12/2026. Centimes par quart d'heure.
+const metparkRates=new Map([
+ ['bordeaux:225',['Republique',44.83459,-0.58004,80,'republique']],
+ ['bordeaux:222',['Gambetta',44.84001,-0.58301,80,'gambetta']],
+ ['bordeaux:216',['Victoire',44.83103,-0.57190,80,'victoire']],
+ ['bordeaux:231',['Porte De Bordeaux',44.83307,-0.59781,70,'porte-de-bordeaux']],
+ ['bordeaux:221',['Huit Mai 45',44.83629,-0.58577,80,'8-mai-1945']],
+ ['bordeaux:593',['Grand Parc',44.86320,-0.57851,70,'grand-parc']],
+ ['bordeaux:215',['Victor Hugo',44.83513,-0.57215,80,'victor-hugo']]
+]);
+const metparkClock=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',hour:'2-digit',minute:'2-digit',weekday:'short'});
+const metparkEnd=Date.parse('2027-01-01T00:00:00+01:00');
+export function metparkDay(p,minutes,stay,now=Date.now()){
+ const rate=metparkRates.get(p.id);
+ if(!rate||!p.operatorUrl?.startsWith('https://www.mtpk.fr/')||rate[0]!==p.name||
+    !(Math.abs(p.coords?.[0]-rate[1])<0.001&&Math.abs(p.coords?.[1]-rate[2])<0.001))return null;
+ if(!Number.isInteger(minutes)||minutes<=0||minutes>480||minutes%15||!stay||stay.error||stay.holiday||stay.clockChange||
+    !(now>=Date.parse('2026-12-18T11:15:00Z')&&stay.start>=now&&stay.end<metparkEnd&&stay.end-stay.start===minutes*60000))return null;
+ const parts=Object.fromEntries(metparkClock.formatToParts(stay.start).map(x=>[x.type,x.value]));
+ const start=Number(parts.hour)*60+Number(parts.minute);
+ if(start<420||start+minutes>1200)return null;
+ if(p.id==='bordeaux:593'&&/^(sam|dim)/.test(parts.weekday))return null;
+ const units=minutes/15;
+ return (Math.min(units,12)*rate[3]+Math.max(0,units-12)*60)/100;
+}
 export function checkParkingUrl(p,online){
  if(!online||p.status!=='unknown'||p.conflict)return null;
  const site=verifiedSites.get(p.id);
@@ -323,7 +348,8 @@ export function attachLive(map,L,base){
   link.className='go';
   return link;
  }
- function night(p,minutes,arrival,stay){
+ function livePrice(p,minutes,arrival,stay){
+  if(p.id.startsWith('bordeaux:'))return metparkDay(p,minutes,stay);
   const site=sites[p.id.split(':')[1]];
   const clean=s=>normalized(s).replace(/[^a-z0-9]/g,'');
   if(!site||!p.id.startsWith('244400404_parkings-publics-')||
@@ -331,7 +357,7 @@ export function attachLive(map,L,base){
   return naolibNight(site,minutes,arrival,stay)?.price??null;
  }
  const effia='https://www.effia.com/parking/parking-bordeaux-bassins-flot-effia';
- const gridEnd=Date.parse('2027-01-01T00:00:00+01:00');
+ const gridEnd=metparkEnd;
  // Live arrival is rounded up to the next minute, as in ranking().
  const priceCutoff=()=>gridEnd-(Number(duration.value)+1)*60000;
  const expiryNotice='Tarif à vérifier · séjour non couvert jusqu’au départ';
@@ -358,7 +384,7 @@ export function attachLive(map,L,base){
   if(Date.now()>=priceCutoff()){facts.append(' · '+expiryNotice);return}
   const more=element('details','');
   more.open=!!expanded;
-  more.append(element('summary','Tarifs METPARK · vérifiés le 14/12/2026'),
+  more.append(element('summary','Tarifs METPARK · vérifiés le '+(metparkRates.has(p.id)?'18':'14')+'/12/2026'),
    slug==='camille-jullian'?'15 min · 1,20 €   /   30 min · 2,40 €\n1 h · 3,20 €   /   2 h · 6,90 €   /   24 h · 29,90 €\n':
    'Voiture, jour · '+rate+' € par 15 min jusqu’à 3 h, puis 0,60 € par 15 min.\nNuit · 7 € de 20 h à 7 h au-delà de '+limit+' de stationnement.\n');
   if(['republique','gambetta','victor-hugo'].includes(slug))more.append('Jour · de 9 h à 24 h de stationnement, 24 €.\n');
@@ -439,10 +465,17 @@ export function attachLive(map,L,base){
 
   const local=parisWallTime(Date.now()+60000),arrival=local.slice(11);
   const minutes=Number(duration.value);
-  const price=night(p,minutes,arrival,plannedStay(local.slice(0,10),arrival,minutes));
+  const price=livePrice(p,minutes,arrival,plannedStay(local.slice(0,10),arrival,minutes));
   const facts=element('div','');
   facts.className='facts';
-  if(operator(p))operatorFacts(p,facts,expanded);
+  if(price!==null&&p.id.startsWith('bordeaux:')){
+   const quote=element('strong',euros.format(price)+' · '+duration.selectedOptions[0].text+' dès '+arrival);
+   const source=element('a','Grille METPARK · voiture en journée');
+   source.href='https://www.mtpk.fr/parking/parking-'+metparkRates.get(p.id)[4]+'/';
+   source.target='_blank';source.rel='noopener noreferrer';
+   facts.append(quote,element('small','Estimation hors abonnement et remise · tarifs vérifiés le 18/12/2026'),source);
+   if(operator(p))operatorFacts(p,facts,expanded);
+  }else if(operator(p))operatorFacts(p,facts,expanded);
   else if(isBassins(p)&&Date.now()>=priceCutoff())facts.append('Parking ouvert 24 h/24, 7 j/7 · '+expiryNotice);
   else if(isBassins(p)){
    facts.append('Parking ouvert 24 h/24, 7 j/7\nVoiture sans réservation · 1 h à 2,80 €');
@@ -488,7 +521,7 @@ export function attachLive(map,L,base){
   for(const p of rows){
    if(!shown(p))continue;
    const d=distance(p);
-   if(inRange(d))all.push({p,d,price:night(p,minutes,arrival,stay)??null});
+   if(inRange(d))all.push({p,d,price:livePrice(p,minutes,arrival,stay)??null});
   }
   clearMinimum.hidden=!Number(minimum.value);
   clearMinimum.textContent=minimum.value+' places min. ×';
@@ -561,7 +594,7 @@ export function attachLive(map,L,base){
   const note=byFoot?('Durée de marche '+(walking?'comptée deux fois':'comptée une fois')+', places libres comptées une fois. '+(usePrice?'Prix compté une fois.':'Prix exclus.')):walking?'Distance comptée deux fois, places une fois.'+(usePrice?' Prix compté une fois.':' Prix exclus.'):budget?'Disponibles avec prix vérifié uniquement · distance, places et prix.':mode==='smart'?(usePrice?'Classement selon la distance, les places et le prix.':'Classement selon la distance et les places libres.'):
    mode==='price'?'Seuls les tarifs vérifiés sont comparés.':'Les parkings disponibles apparaissent en premier.';
   const coverage=mode==='smart'&&!usePrice&&pricedCount?' Prix exclus ('+pricedCount+'/'+available.length+' vérifiés).':'';
-  const period=cities[city.value]?.provisional?' Données en vérification, hors conseil.':city.value==='Nantes'?' Séjour de '+duration.selectedOptions[0].text+' dès '+arrival+'.':'';
+  const period=cities[city.value]?.provisional?' Données en vérification, hors conseil.':['Nantes','Bordeaux'].includes(city.value)?' Séjour de '+duration.selectedOptions[0].text+' dès '+arrival+'.':'';
   const freshnessRule=mode==='smart'?' À un point près, un relevé de moins de 5 min peut remplacer un relevé de 10 à 15 min. Maximum 200 m de plus à vol d’oiseau ou 3 min de plus avec les trajets IGN. Au moins 5 places ou autant que le premier si celui-ci en a moins. Un tarif connu doit rester égal ou baisser.':'';
   get('live-method').textContent=(partial&&rows.length?'Flux partiel. ':'')+note+coverage+period+(compromise?' Fraîcheur comptée une fois par rang (moins de 5 min, 5 à moins de 10 min, 10 à 15 min).':'')+' '+(byFoot?basis:originLabel()+' '+assumption)+freshnessRule+' Hors filtres classiques.';
   const closest=Math.min(...available.map(range)),most=Math.max(...available.map(a=>a.p.free));
@@ -587,7 +620,7 @@ export function attachLive(map,L,base){
   function comparisonContext(entry){
    const {route,d,price,p}=entry;
    const distance=route?displayDistance(route.distance)+' à pied':displayDistance(d)+' à vol d’oiseau';
-   return distance+(price===null?'':' · '+duration.selectedOptions[0].text+' · nuit Naolib')+(entry===winner&&compromise?'':' · '+age(p.time));
+   return distance+(price===null?'':' · '+duration.selectedOptions[0].text+(city.value==='Bordeaux'?' · estimation METPARK dès '+arrival:' · nuit Naolib'))+(entry===winner&&compromise?'':' · '+age(p.time));
   }
   if(compact&&available.length){
    const choices=entries.filter(a=>a.p.status==='available');
@@ -629,7 +662,7 @@ export function attachLive(map,L,base){
    }else{
     button.append(p.name,element('span',' · '+label(p)),
      element('small',displayDistance(d)+' · '+walk(d)+(city.value==='Rennes Citédia'?' · Lot publié · ':' · ')+(afterPublication(p)?'Heure incohérente':age(p.time))),
-     element('small',(operator(p)||isBassins(p))&&Date.now()>=priceCutoff()?expiryNotice:operator(p)?'Tarifs METPARK sur la fiche':isBassins(p)?'Grille EFFIA sur la fiche':price===null?'Tarif non vérifié':euros.format(price)+' · nuit Naolib'));
+     element('small',(operator(p)||isBassins(p))&&Date.now()>=priceCutoff()?expiryNotice:operator(p)?'Tarifs METPARK sur la fiche':isBassins(p)?'Grille EFFIA sur la fiche':price===null?'Tarif non vérifié':euros.format(price)+(city.value==='Bordeaux'?' · estimation METPARK':' · nuit Naolib')));
    }
    const differences=liveDifferences(entry,winner);
    if(differences.length){
@@ -696,7 +729,7 @@ export function attachLive(map,L,base){
   clearTimeout(expiry);
   const now=Date.now();
   let next=reviewed()&&gridEnd-now<900001?gridEnd:Infinity,latest=-Infinity;
-  if(city.value==='Bordeaux'&&now<priceCutoff())next=Math.min(next,priceCutoff());
+  if(city.value==='Bordeaux'&&now<priceCutoff())next=Math.min(next,priceCutoff(),now+60000-now%60000);
   const totals={available:0,full:0,limited:0,expired:0,unknown:0};
   const ids=new Set(rows.map(p=>p.id));
   for(const [id,pin] of pins){
@@ -874,7 +907,7 @@ export function attachLive(map,L,base){
   quotaNotice='';
   generation++;clearInterval(timer);clear('Actualisation…');
   compare.querySelector('summary').textContent=city.value+' · en direct';
-  const noPrices=city.value!=='Nantes';
+  const noPrices=!['Nantes','Bordeaux'].includes(city.value);
   sort.querySelector('[value=price]').disabled=noPrices;
   sort.querySelector('[value=budget]').disabled=noPrices;
   if(noPrices&&['price','budget'].includes(sort.value))sort.value='smart';
