@@ -1,6 +1,6 @@
 // N'écrit jamais dans beta/. Utiliser uniquement après examen de conformité.
 import {readFileSync,writeFileSync,cpSync,mkdirSync} from 'node:fs';
-import {resolve} from 'node:path';
+import {resolve,basename} from 'node:path';
 import {createHash} from 'node:crypto';
 import {cities,allowed} from './metrics.js';
 import {setupAudience} from './client.js';
@@ -14,7 +14,9 @@ if(process.env.ANALYTICS_REVIEWED!=='yes'||new URL(origin).origin!==origin||
  notice.username||notice.password||notice.search||notice.hash)throw Error('Vérifier la revue, l’origine HTTPS et la notice.');
 const out=resolve(process.argv[2]||'analytics-dist');
 mkdirSync(out,{recursive:false});
-cpSync(new URL('../beta/',import.meta.url),out,{recursive:true});
+cpSync(new URL('../beta/',import.meta.url),out,{recursive:true,
+ filter:src=>!['analytics-cle.html','analytics-purge.html'].includes(basename(src))
+});
 writeFileSync(out+'/confidentialite-analytics.html',page,{flag:'wx'});
 let html=readFileSync(out+'/index.html','utf8');
 function replace(before,after){

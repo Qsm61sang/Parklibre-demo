@@ -20,4 +20,12 @@ const notice=readFileSync(out+'/confidentialite-analytics.html','utf8');
 assert.match(notice,/Test &amp; Démo/);
 assert.doesNotMatch(notice,/never-publish|<script/i);
 assert.match(readFileSync(out+'/index.html','utf8'),/https:\/\/park.test\/confidentialite-analytics/);
+for(const file of ['analytics-cle.html','analytics-purge.html']){
+ assert(!existsSync(out+'/'+file),file);
+}
+for(const file of ['index.html','analytics-admin.html','analytics-admin.js','sw.js']){
+ assert(!readFileSync(out+'/'+file,'utf8').includes('never-publish'),file);
+}
+assert.match(readFileSync(out+'/sw.js','utf8'),/-audience-/);
+assert.doesNotMatch(readFileSync('beta/index.html','utf8'),/setupAudience|X-ParkLibre-Metric/);
 console.log(out);
