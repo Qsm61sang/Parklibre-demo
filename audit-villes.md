@@ -114,3 +114,7 @@ Les fiches individuelles EFFIA et METPARK donnent des informations pratiques san
 - 0,80 € par quart d’heure pendant trois heures à [République](https://www.mtpk.fr/parking/parking-republique/), [Gambetta](https://www.mtpk.fr/parking/parking-gambetta/), [Victoire](https://www.mtpk.fr/parking/parking-victoire/), [8 Mai 1945](https://www.mtpk.fr/parking/parking-8-mai-1945/) et [Victor Hugo](https://www.mtpk.fr/parking/parking-victor-hugo/).
 - 0,70 € par quart d’heure pendant trois heures à [Porte de Bordeaux](https://www.mtpk.fr/parking/parking-porte-de-bordeaux/) et [Grand Parc](https://www.mtpk.fr/parking/parking-grand-parc/). Grand Parc est exclu le week-end en raison des deux heures gratuites.
 - Ensuite, 0,60 € par quart d’heure pour les sept sites. Le comparateur limite ses estimations aux quarts d’heure entiers, jusqu’à huit heures, entre 7 h et 20 h à Paris, hors jours fériés, remises et abonnements. Par précaution, les estimations expirent le 1er janvier 2027 à minuit à Paris, en attendant une nouvelle vérification.
+
+### Bordeaux — forfait de nuit METPARK
+
+Les sept fiches ci-dessus indiquent 7 € pour un séjour entièrement compris entre 20 h et 7 h, strictement au-delà de 1 h 45 à Victor Hugo, de 2 h 30 à Porte de Bordeaux et Grand Parc, et de 2 h dans les quatre autres parkings. À la durée exacte du seuil ou en dessous, le comparateur laisse le prix inconnu. Même précaution pour les séjours mixtes, les jours fériés et les séjours touchant le week-end à Grand Parc. Les mêmes contrôles de date et d’identité que le jour s’appliquent.

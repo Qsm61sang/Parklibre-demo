@@ -38,26 +38,32 @@ const verifiedSites=new Map([
 ]);
 // Grilles voiture METPARK consultées le 18/12/2026. Centimes par quart d'heure.
 const metparkRates=new Map([
- ['bordeaux:225',['Republique',44.83459,-0.58004,80,'republique']],
- ['bordeaux:222',['Gambetta',44.84001,-0.58301,80,'gambetta']],
- ['bordeaux:216',['Victoire',44.83103,-0.57190,80,'victoire']],
- ['bordeaux:231',['Porte De Bordeaux',44.83307,-0.59781,70,'porte-de-bordeaux']],
- ['bordeaux:221',['Huit Mai 45',44.83629,-0.58577,80,'8-mai-1945']],
- ['bordeaux:593',['Grand Parc',44.86320,-0.57851,70,'grand-parc']],
- ['bordeaux:215',['Victor Hugo',44.83513,-0.57215,80,'victor-hugo']]
+ ['bordeaux:225',['Republique',44.83459,-0.58004,80,'republique',120]],
+ ['bordeaux:222',['Gambetta',44.84001,-0.58301,80,'gambetta',120]],
+ ['bordeaux:216',['Victoire',44.83103,-0.57190,80,'victoire',120]],
+ ['bordeaux:231',['Porte De Bordeaux',44.83307,-0.59781,70,'porte-de-bordeaux',150]],
+ ['bordeaux:221',['Huit Mai 45',44.83629,-0.58577,80,'8-mai-1945',120]],
+ ['bordeaux:593',['Grand Parc',44.86320,-0.57851,70,'grand-parc',150]],
+ ['bordeaux:215',['Victor Hugo',44.83513,-0.57215,80,'victor-hugo',105]]
 ]);
 const metparkClock=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',hour:'2-digit',minute:'2-digit',weekday:'short'});
 const metparkEnd=Date.parse('2027-01-01T00:00:00+01:00');
-export function metparkDay(p,minutes,stay,now=Date.now()){
+export function metparkPrice(p,minutes,stay,now=Date.now()){
  const rate=metparkRates.get(p.id);
  if(!rate||!p.operatorUrl?.startsWith('https://www.mtpk.fr/')||rate[0]!==p.name||
     !(Math.abs(p.coords?.[0]-rate[1])<0.001&&Math.abs(p.coords?.[1]-rate[2])<0.001))return null;
- if(!Number.isInteger(minutes)||minutes<=0||minutes>480||minutes%15||!stay||stay.error||stay.holiday||stay.clockChange||
+ if(!Number.isInteger(minutes)||minutes<=0||minutes>660||minutes%15||!stay||stay.error||stay.holiday||stay.clockChange||
     !(now>=Date.parse('2026-12-18T11:15:00Z')&&stay.start>=now&&stay.end<metparkEnd&&stay.end-stay.start===minutes*60000))return null;
  const parts=Object.fromEntries(metparkClock.formatToParts(stay.start).map(x=>[x.type,x.value]));
  const start=Number(parts.hour)*60+Number(parts.minute);
- if(start<420||start+minutes>1200)return null;
- if(p.id==='bordeaux:593'&&/^(sam|dim)/.test(parts.weekday))return null;
+ const end=start+minutes;
+ if(p.id==='bordeaux:593'&&(/^(sam|dim)/.test(parts.weekday)||(end>=1440&&parts.weekday.startsWith('ven'))))return null;
+ // Forfait strictement au-delà du seuil de la fiche, en minutes.
+ if(start>=1200||start<420){
+  const closing=start>=1200?1440+420:420;
+  return end<=closing&&minutes>rate[5]?7:null;
+ }
+ if(end>1200||minutes>480)return null;
  const units=minutes/15;
  return (Math.min(units,12)*rate[3]+Math.max(0,units-12)*60)/100;
 }
@@ -349,7 +355,7 @@ export function attachLive(map,L,base){
   return link;
  }
  function livePrice(p,minutes,arrival,stay){
-  if(p.id.startsWith('bordeaux:'))return metparkDay(p,minutes,stay);
+  if(p.id.startsWith('bordeaux:'))return metparkPrice(p,minutes,stay);
   const site=sites[p.id.split(':')[1]];
   const clean=s=>normalized(s).replace(/[^a-z0-9]/g,'');
   if(!site||!p.id.startsWith('244400404_parkings-publics-')||
@@ -470,7 +476,7 @@ export function attachLive(map,L,base){
   facts.className='facts';
   if(price!==null&&p.id.startsWith('bordeaux:')){
    const quote=element('strong',euros.format(price)+' · '+duration.selectedOptions[0].text+' dès '+arrival);
-   const source=element('a','Grille METPARK · voiture en journée');
+   const source=element('a',arrival>='20:00'||arrival<'07:00'?'Forfait nuit METPARK · 20 h à 7 h':'Grille METPARK · voiture en journée');
    source.href='https://www.mtpk.fr/parking/parking-'+metparkRates.get(p.id)[4]+'/';
    source.target='_blank';source.rel='noopener noreferrer';
    facts.append(quote,element('small','Estimation hors abonnement et remise · tarifs vérifiés le 18/12/2026'),source);
