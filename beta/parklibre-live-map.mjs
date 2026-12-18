@@ -414,6 +414,22 @@ export function groupReading(markers){
 function icon(type,text){
  return L.divIcon({className:'live-pin '+type,html:String(text),iconSize:[44,40]});
 }
+// Trois observations au maximum, uniquement pendant la consultation de cette ville.
+export function vacancySamples(p,previous,now){
+ if(p.status!=='available'||p.invalidClock||p.conflict||p.regressed||
+    !Number.isSafeInteger(p.free)||p.free<=0||!Number.isFinite(p.time)||p.time>now||now-p.time>=300000)return [];
+ const sample={time:p.time,free:p.free};
+ if(!previous||previous.id!==p.id||previous.capacity!==p.capacity||!previous.samples?.length)return [sample];
+ const last=previous.samples.at(-1);
+ if(last.time===p.time&&last.free===p.free)return previous.samples;
+ if(last.time>=p.time||last.free<=p.free)return [sample];
+ return [...previous.samples.slice(-2).filter(x=>p.time-x.time<=600000),sample];
+}
+export function vacancyWarning(p,now=Date.now()){
+ if(p?.status!=='available'||p.samples?.length!==3||p.free>5||
+    now<p.time||now-p.time>=300000||p.samples[0].free-p.free<3)return '';
+ return 'Risque de saturation · de '+p.samples[0].free+' à '+p.free+' places libres en 10 min ou moins.';
+}
 export function attachLive(map,L,base){
  const get=id=>document.getElementById(id);
  const info=get('live-info'),state=get('live-state'),counts=get('live-counts'),time=get('live-time');
@@ -725,6 +741,13 @@ export function attachLive(map,L,base){
   if(p.overCapacity&&fresh)when.textContent+=' · Comptage écarté car le nombre de places libres dépasse la capacité déclarée.';
   status.setAttribute('role','status');
   body.replaceChildren(status,when);
+  const warning=vacancyWarning(p);
+  if(warning){
+   const alert=element('strong',warning);
+   alert.style.color='#ffda82';
+   alert.setAttribute('role','status');
+   body.append(alert);
+  }
   const checkUrl=checkParkingUrl(p,connected());
   if(checkUrl){
    const check=element('a','Vérifier auprès du parking');
@@ -838,7 +861,9 @@ export function attachLive(map,L,base){
   const former=full(previous)||full(fullChoice);
   fullChoice=former?.id;
   const next=former&&winner?.p;
-  const message=former?former.name+' est complet.'+(next?'':' Aucune alternative confirmée pour ces critères.'):'';
+  const warning=vacancyWarning(winner?.p);
+  const message=[former&&former.name+' est complet.'+(next?'':' Aucune alternative confirmée pour ces critères.'),
+   warning&&winner.p.name+' · '+warning].filter(Boolean).join(' ');
   if(changeNotice.textContent!==message)changeNotice.textContent=message;
   replacement.hidden=!next;
   replacement.textContent=next?'Plan B · Voir '+next.name+' · '+label(next):'';
@@ -1385,12 +1410,14 @@ export function attachLive(map,L,base){
    },Math.max(1000,quota.retryAt-Date.now()+250));
   }
   if(!records.size)return unavailable('Flux indisponible');
+  const previousRows=new Map(rows.map(p=>[p.id,p]));
   for(const [id,t] of latestSeen)if(now-t>900000||t>now)latestSeen.delete(id);
   for(const p of records.values()){
    if(!validClock(p)||now-p.time>900000||p.conflict)continue;
    if(p.time<latestSeen.get(p.id)){
     Object.assign(p,{regressed:true,status:'unknown',free:null,reported:null});
    }else if(!p.inventoryOnly)latestSeen.set(p.id,p.time);
+   p.samples=vacancySamples(p,previousRows.get(p.id),now);
   }
   // Les flux nantais ont un ordre fixe. Seule la source en panne conserve ses positions.
   if(city.value==='Nantes'&&partial){

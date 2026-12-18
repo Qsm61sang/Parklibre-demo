@@ -7,14 +7,14 @@ async function run(engine){
   page.setDefaultTimeout(6000);
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
-  let main=5,spaces=9,other=0,missing=false,lon=-1.556;
+  let delay=180000,main=5,spaces=9,other=0,missing=false,lon=-1.556;
   await page.route(/^https:/,route=>{
    const url=new URL(route.request().url());
    if(url.hostname!=='data.nantesmetropole.fr')return route.abort();
    const relay=url.pathname.includes('parcs-relais');
    if(!relay&&missing)return route.fulfill({status:503,body:''});
    return route.fulfill({json:{results:[{grp_identifiant:1,grp_nom:relay?'Relais':'Centre',
-    grp_horodatage:new Date(Date.now()-5000).toISOString(),grp_statut:relay?5:main,
+    grp_horodatage:new Date(Date.now()-delay).toISOString(),grp_statut:relay?5:main,
     grp_disponible:relay?other:spaces,grp_complet:2,grp_exploitation:15,
     location:{lat:47.2184,lon:relay?lon:-1.5512}}]}});
   });
@@ -31,7 +31,17 @@ async function run(engine){
   });
   const refresh=()=>page.evaluate(()=>window.dispatchEvent(new Event('online')));
   const replacement=page.locator('#live-replace');
-  spaces=0;other=6;
+  delay=120000;spaces=7;await refresh();
+  await page.waitForFunction(()=>document.querySelector('.live-pin.available')?.textContent.includes('7')||document.querySelector('#live-time').textContent.includes('2 min'));
+  assert.equal(await page.textContent('#live-change'),'');
+  delay=60000;spaces=5;await refresh();
+  await page.waitForFunction(()=>document.querySelector('#live-change').textContent.includes('9 à 5'));
+  await page.tap('#live-best');
+  await page.waitForSelector('#live-sheet[open]');
+  assert.match(await page.innerText('#live-detail'),/Risque de saturation/);
+  await page.tap('#live-close');
+  await page.evaluate(()=>{map.setView([47.2184,-1.5536],16,{animate:false})});
+  delay=5000;spaces=0;other=6;
   await refresh();
   await replacement.waitFor();
   assert.match(await page.innerText('#live-change'),/Centre est complet/);
