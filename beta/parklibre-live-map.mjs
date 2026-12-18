@@ -80,19 +80,52 @@ const parcusBands=new Map([
  ['coubertin',[[240,40],[780,30]]],
  ['p1-esplanade-centre-commercial',[[90,40],[180,30],[840,10]]]
 ]);
-export function parcusPrice(p,minutes,stay,now=Date.now()){
- if(!p.id.startsWith('Strasbourg:')||p.conflict||!Number.isInteger(minutes)||minutes<=0||minutes%15||
-    !stay||stay.error||stay.holiday||stay.clockChange||stay.finish?.startsWith('2026-12-26')||
+// EFFIA Lille : uniquement les durées publiées sans réservation, en centimes.
+const lilleDurations=[15,30,60,180,360];
+const lilleRates=new Map([
+ ['Lille:LIL0001',[90,160,210,700,1340]],
+ ['Lille:LIL0009',[100,170,210,620,1240]],
+ ['Lille:LIL0014',[100,170,210,570,1010]]
+]);
+function localStart(p,minutes,stay,now){
+ if(p.conflict||!Number.isInteger(minutes)||minutes<=0||minutes%15||
+    !stay||stay.error||stay.holiday||stay.clockChange||
     !(now>=Date.parse('2026-12-18T11:37:00Z')&&stay.start>=now&&stay.end<rateExpiry&&stay.end-stay.start===minutes*60000))return null;
+ const parts=Object.fromEntries(parkingClock.formatToParts(stay.start).map(x=>[x.type,x.value]));
+ return Number(parts.hour)*60+Number(parts.minute);
+}
+export function lillePrice(p,minutes,stay,now=Date.now()){
+ const cents=lilleRates.get(p.id)?.[lilleDurations.indexOf(minutes)];
+ if(cents===undefined||!verifiedSite(p))return null;
+ const start=localStart(p,minutes,stay,now);
+ return start!==null&&start>=420&&start+minutes<=1140?cents/100:null;
+}
+export function parcusPrice(p,minutes,stay,now=Date.now()){
+ if(!p.id.startsWith('Strasbourg:'))return null;
  const slug=verifiedSite(p)?.[1],bands=parcusBands.get(slug);
  if(!bands)return null;
- const parts=Object.fromEntries(parkingClock.formatToParts(stay.start).map(x=>[x.type,x.value]));
- const start=Number(parts.hour)*60+Number(parts.minute);
- if(start<420||start+minutes>(slug==='p1-esplanade-centre-commercial'?1260:1200))return null;
+ const start=localStart(p,minutes,stay,now);
+ if(start===null||stay.finish?.startsWith('2026-12-26')||
+    (stay.start>=Date.parse('2026-12-26T00:00+01:00')&&stay.start<Date.parse('2026-12-27T00:00+01:00')))return null;
+ const evening=slug==='p1-esplanade-centre-commercial'?1260:1200;
+ const end=start+minutes;
+ let forfait=null;
+ if(start<420||end>evening){
+  if(slug==='wodli')return null;
+  if((start>=evening&&end<=1560)||(start<120&&end<=120)){
+   forfait=['coubertin','gutenberg','opera-broglie'].includes(slug)?400:200;
+  }else if(start>=120&&end<=420){
+   forfait=slug==='coubertin'?400:200;
+  }else return null;
+ }
  let previous=0,cents=0;
  for(const [until,rate] of bands){
   cents+=(Math.min(minutes,until)-previous)/15*rate;
-  if(minutes<=until)return cents/100;
+  if(minutes<=until){
+   // Pour un court séjour, le forfait et un plafond peuvent donner deux prix différents.
+   if(forfait!==null)return cents>=forfait?forfait/100:null;
+   return cents/100;
+  }
   previous=until;
  }
  return null;
@@ -393,6 +426,7 @@ export function attachLive(map,L,base){
   return link;
  }
  function livePrice(p,minutes,arrival,stay){
+  if(p.id.startsWith('Lille:'))return lillePrice(p,minutes,stay);
   if(p.id.startsWith('Strasbourg:'))return parcusPrice(p,minutes,stay);
   if(p.id.startsWith('bordeaux:'))return metparkPrice(p,minutes,stay);
   const site=sites[p.id.split(':')[1]];
@@ -513,11 +547,14 @@ export function attachLive(map,L,base){
   const price=livePrice(p,minutes,arrival,plannedStay(local.slice(0,10),arrival,minutes));
   const facts=element('div','');
   facts.className='facts';
-  if(price!==null&&p.id.startsWith('Strasbourg:')){
+  if(price!==null&&/^(Strasbourg|Lille):/.test(p.id)){
+   const label=p.id.startsWith('Lille:')?'Grille EFFIA sans réservation':
+    arrival<'02:00'||arrival>='20:00'&&!(p.id==='Strasbourg:1703_DEP_27'&&arrival<'21:00')?'Forfait soirée Parcus':
+    arrival<'07:00'?'Forfait nuit Parcus':'Grille de jour Parcus';
    facts.append(element('strong',euros.format(price)+' · '+duration.selectedOptions[0].text+' dès '+arrival),
-    element('small','Estimation Parcus · voiture sans abonnement · tarifs vérifiés le 18/12/2026'));
+    element('small','Estimation voiture sans abonnement · tarifs vérifiés le 18/12/2026'));
    if(navigator.onLine&&p.status!=='unknown'){
-    const source=element('a','Grille de jour Parcus');
+    const source=element('a',label);
     source.href=verifiedUrl(p);source.target='_blank';source.rel='noopener noreferrer';
     facts.append(source);
    }
@@ -647,7 +684,7 @@ export function attachLive(map,L,base){
   const note=byFoot?('Durée de marche '+(walking?'comptée deux fois':'comptée une fois')+', places libres comptées une fois. '+(usePrice?'Prix compté une fois.':'Prix exclus.')):walking?'Distance comptée deux fois, places une fois.'+(usePrice?' Prix compté une fois.':' Prix exclus.'):budget?'Disponibles avec prix vérifié uniquement · distance, places et prix.':mode==='smart'?(usePrice?'Classement selon la distance, les places et le prix.':'Classement selon la distance et les places libres.'):
    mode==='price'?'Seuls les tarifs vérifiés sont comparés.':'Les parkings disponibles apparaissent en premier.';
   const coverage=mode==='smart'&&!usePrice&&pricedCount?' Prix exclus ('+pricedCount+'/'+available.length+' vérifiés).':'';
-  const period=cities[city.value]?.provisional?' Données en vérification, hors conseil.':['Nantes','Bordeaux','Strasbourg'].includes(city.value)?' Séjour de '+duration.selectedOptions[0].text+' dès '+arrival+'.':'';
+  const period=cities[city.value]?.provisional?' Données en vérification, hors conseil.':['Nantes','Bordeaux','Strasbourg','Lille'].includes(city.value)?' Séjour de '+duration.selectedOptions[0].text+' dès '+arrival+'.':'';
   const freshnessRule=mode==='smart'?' À un point près, un relevé de moins de 5 min peut remplacer un relevé de 10 à 15 min. Maximum 200 m de plus à vol d’oiseau ou 3 min de plus avec les trajets IGN. Au moins 5 places ou autant que le premier si celui-ci en a moins. Un tarif connu doit rester égal ou baisser.':'';
   get('live-method').textContent=(partial&&rows.length?'Flux partiel. ':'')+note+coverage+period+(compromise?' Fraîcheur comptée une fois par rang (moins de 5 min, 5 à moins de 10 min, 10 à 15 min).':'')+' '+(byFoot?basis:originLabel()+' '+assumption)+freshnessRule+' Hors filtres classiques.';
   const closest=Math.min(...available.map(range)),most=Math.max(...available.map(a=>a.p.free));
@@ -673,7 +710,7 @@ export function attachLive(map,L,base){
   function comparisonContext(entry){
    const {route,d,price,p}=entry;
    const distance=route?displayDistance(route.distance)+' à pied':displayDistance(d)+' à vol d’oiseau';
-   return distance+(price===null?'':' · '+duration.selectedOptions[0].text+(city.value==='Strasbourg'?' · estimation Parcus':city.value==='Bordeaux'?' · estimation METPARK dès '+arrival:' · nuit Naolib'))+(entry===winner&&compromise?'':' · '+age(p.time));
+   return distance+(price===null?'':' · '+duration.selectedOptions[0].text+(city.value==='Lille'?' · estimation EFFIA':city.value==='Strasbourg'?' · estimation Parcus':city.value==='Bordeaux'?' · estimation METPARK dès '+arrival:' · nuit Naolib'))+(entry===winner&&compromise?'':' · '+age(p.time));
   }
   if(compact&&available.length){
    const choices=entries.filter(a=>a.p.status==='available');
@@ -715,7 +752,7 @@ export function attachLive(map,L,base){
    }else{
     button.append(p.name,element('span',' · '+label(p)),
      element('small',displayDistance(d)+' · '+walk(d)+(city.value==='Rennes Citédia'?' · Lot publié · ':' · ')+(afterPublication(p)?'Heure incohérente':age(p.time))),
-     element('small',(operator(p)||isBassins(p))&&Date.now()>=priceCutoff()?expiryNotice:operator(p)?'Tarifs METPARK sur la fiche':isBassins(p)?'Grille EFFIA sur la fiche':price===null?'Tarif non vérifié':euros.format(price)+(city.value==='Strasbourg'?' · estimation Parcus':city.value==='Bordeaux'?' · estimation METPARK':' · nuit Naolib')));
+     element('small',(operator(p)||isBassins(p))&&Date.now()>=priceCutoff()?expiryNotice:operator(p)?'Tarifs METPARK sur la fiche':isBassins(p)?'Grille EFFIA sur la fiche':price===null?'Tarif non vérifié':euros.format(price)+(city.value==='Lille'?' · estimation EFFIA':city.value==='Strasbourg'?' · estimation Parcus':city.value==='Bordeaux'?' · estimation METPARK':' · nuit Naolib')));
    }
    const differences=liveDifferences(entry,winner);
    if(differences.length){
@@ -782,7 +819,7 @@ export function attachLive(map,L,base){
   clearTimeout(expiry);
   const now=Date.now();
   let next=reviewed()&&gridEnd-now<900001?gridEnd:Infinity,latest=-Infinity;
-  if(['Bordeaux','Strasbourg'].includes(city.value)&&now<priceCutoff())next=Math.min(next,priceCutoff(),now+60000-now%60000);
+  if(['Bordeaux','Strasbourg','Lille'].includes(city.value)&&now<priceCutoff())next=Math.min(next,priceCutoff(),now+60000-now%60000);
   const totals={available:0,full:0,limited:0,expired:0,unknown:0};
   const ids=new Set(rows.map(p=>p.id));
   for(const [id,pin] of pins){
@@ -960,7 +997,7 @@ export function attachLive(map,L,base){
   quotaNotice='';
   generation++;clearInterval(timer);clear('Actualisation…');
   compare.querySelector('summary').textContent=city.value+' · en direct';
-  const noPrices=!['Nantes','Bordeaux','Strasbourg'].includes(city.value);
+  const noPrices=!['Nantes','Bordeaux','Strasbourg','Lille'].includes(city.value);
   sort.querySelector('[value=price]').disabled=noPrices;
   sort.querySelector('[value=budget]').disabled=noPrices;
   if(noPrices&&['price','budget'].includes(sort.value))sort.value='smart';

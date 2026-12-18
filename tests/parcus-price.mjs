@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {parcusPrice} from '../beta/parklibre-live-map.mjs';
+import {parcusPrice,lillePrice} from '../beta/parklibre-live-map.mjs';
 import {siteInventory} from '../beta/parklibre-live.mjs';
 import model from '../beta/parking-model.js';
 const sites=siteInventory('Strasbourg').map(p=>({...p,coords:[p.location.lat,p.location.lon]}));
@@ -20,3 +20,23 @@ assert.equal(quote(1703,60,'20:00'),1.6);
 assert.equal(quote(1375,20),null);
 for(const date of ['2026-12-25','2026-12-26','2027-01-04'])assert.equal(quote(1375,60,'10:00',date),null);
 for(const change of [{name:'Autre'},{coords:[0,0]},{conflict:true}])assert.equal(quote(1375,60,'10:00','2026-12-21',change),null);
+for(const [id,evening,night] of [[1375,2,2],[1377,2,2],[1385,2,2],[1386,2,2],[1382,null,null],[1390,2,2],[1383,4,2],[1378,4,2],[2413,4,4],[1703,2,2]]){
+ assert.equal(quote(id,180,'23:00'),evening);
+ assert.equal(quote(id,180,'02:00'),night);
+ assert.equal(quote(id,180,'23:01'),null);
+ assert.equal(quote(id,180,'04:01'),null);
+}
+assert.equal(quote(1375,60,'00:30'),2);
+assert.equal(quote(1375,30,'20:00'),null);
+assert.equal(quote(1375,180,'23:00','2026-12-26'),null);
+assert.equal(quote(1703,180,'20:00'),null);
+assert.equal(quote(1703,180,'21:00'),2);
+for(const [id,expected] of [['LIL0001',7],['LIL0009',6.2],['LIL0014',5.7],['LIL0005',null]]){
+ const site=siteInventory('Lille').find(p=>p.id==='Lille:'+id);
+ const p={...site,coords:[site.location.lat,site.location.lon]};
+ for(const [minutes,time,price] of [[180,'16:00',expected],[180,'16:01',null],[120,'10:00',null]]){
+  const stay=model.plannedStay('2026-12-21',time,minutes);
+  assert.equal(lillePrice(p,minutes,stay,stay.start-30000),price);
+  assert.equal(lillePrice({...p,name:'Autre'},minutes,stay,stay.start-30000),null);
+ }
+}

@@ -130,3 +130,19 @@ Les fiches individuelles sont accessibles dans le comparateur. Les montants ci-d
 - Gare Wodli offre 30 minutes puis facture 180 pour le quart suivant, 60 jusqu’à 2 h, 50 jusqu’à 4 h, 40 jusqu’à 6 h puis 20.
 
 Seuls les séjours en quarts d’heure entiers entre 7 h et 20 h (21 h à P1 Esplanade) sont estimés, hors jours fériés, y compris le 26 décembre. Par précaution, les estimations expirent le 1er janvier 2027, en attendant une nouvelle vérification. Les tests parcus-price couvrent les calculs et les deux vues mobiles avec disponibilités simulées.
+
+### Strasbourg — soirée et nuit du 18 décembre 2026
+
+Les fiches Parcus indiquent deux créneaux distincts. La soirée va de 20 h à 2 h (21 h à P1 Esplanade), la nuit de 2 h à 7 h. Les forfaits sont de 2 € chacun, sauf à Coubertin (4 € chacun) et à Gutenberg et Opéra Broglie (4 € en soirée et 2 € la nuit). Wodli ne publie pas ces forfaits. Pour éviter une estimation excessive si le forfait est un plafond, ParkLibre laisse le prix inconnu quand la grille horaire donnerait moins. Les séjours qui traversent la limite entre deux créneaux sont exclus, y compris à 2 h.
+
+### Lille — voiture sans réservation, vérification du 18 décembre 2026
+
+Seules les durées publiées intégralement comprises entre 7 h et 19 h sont comparées, hors jours fériés et avant le 1er janvier 2027. Les forfaits de soirée dépendent des conditions du parking.
+
+| Fiche EFFIA | 15 min | 30 min | 1 h | 3 h | 6 h |
+|---|---:|---:|---:|---:|---:|
+| [République](https://www.effia.com/parking/parking-effia-lille-republique-beaux-arts) | 0,90 € | 1,60 € | 2,10 € | 7,00 € | 13,40 € |
+| [Opéra](https://www.effia.com/parking/parking-effia-lille-opera) | 1,00 € | 1,70 € | 2,10 € | 6,20 € | 12,40 € |
+| [Nouveau Siècle](https://www.effia.com/parking/parking-lille-nouveau-siecle-effia) | 1,00 € | 1,70 € | 2,10 € | 5,70 € | 10,10 € |
+
+Lille Flandres reste sans estimation, la dernière consultation ne permettant pas de confirmer la grille voiture.
