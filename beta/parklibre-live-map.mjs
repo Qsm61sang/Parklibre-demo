@@ -1,4 +1,4 @@
-import {liveDifferences,measurementTime,scoreEntries,walkMinutes} from './parklibre-live.mjs?v=110fraicheur';
+import {fresherChoice,liveDifferences,measurementTime,scoreEntries,walkMinutes} from './parklibre-live.mjs?v=126choix';
 import {nightSites} from './live-rates.mjs?v=101quick';
 // Annuaires municipaux et fiches des exploitants vérifiés le 18 décembre 2026.
 const providers=new Map([
@@ -49,7 +49,7 @@ const age=t=>{
  const minutes=Math.floor((Date.now()-t)/60000);
  return !Number.isFinite(minutes)||minutes<0?'Heure inconnue':minutes===0?'À l’instant':'Il y a '+minutes+' min';
 };
-import {siteInventory,loadNantes,loadBordeaux,loadRegional,orleansTowns} from './parklibre-live.mjs?v=110fraicheur';
+import {siteInventory,loadNantes,loadBordeaux,loadRegional,orleansTowns} from './parklibre-live.mjs?v=126choix';
 
 
 const date=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',dateStyle:'short',timeStyle:'short'});
@@ -500,7 +500,8 @@ export function attachLive(map,L,base){
   if(compromise)scoreEntries(entries,usePrice,walking);
   // A missing price is never treated as zero. Break equal ranks by freshness.
   const smartOrder=(a,b)=>a.score-b.score||b.p.time-a.p.time||range(a)-range(b)||a.p.id.localeCompare(b.p.id);
-  const ordered=(a,b)=>compromise?smartOrder(a,b):(
+  const preferred=mode==='smart'?fresherChoice(available.slice().sort(smartOrder)):null;
+  const ordered=(a,b)=>compromise?(Number(b===preferred)-Number(a===preferred)||smartOrder(a,b)):(
    mode==='free'?(b.p.free??-1)-(a.p.free??-1):
    mode==='price'?(a.price??Infinity)-(b.price??Infinity):0)||a.d-b.d||b.p.time-a.p.time;
   bestId=available.filter(a=>mode!=='price'||a.price!==null).sort(ordered)[0]?.p.id;
@@ -519,6 +520,7 @@ export function attachLive(map,L,base){
    const rank=n=>(n+1)+'/'+available.length;
    reason=available.length===1?'Seul parking disponible pour ces critères.':
     'Conseil · '+(factors.join(' · ')||(byFoot?'temps à pied ':'distance ')+rank(closer)+' · places '+rank(more)+(usePrice?' · prix '+rank(cheaper):''));
+   if(preferred)reason+=' · Relevé plus récent privilégié à score proche';
    if(byFoot)reason+=' · '+walkLabel(winner.route)+(walkOnly.checked?' · parmi les trajets calculés':'');
    if(compromise)reason+=' · relevé '+age(winner.p.time).toLowerCase();
 
@@ -545,7 +547,8 @@ export function attachLive(map,L,base){
    mode==='price'?'Seuls les tarifs vérifiés sont comparés.':'Les parkings disponibles apparaissent en premier.';
   const coverage=mode==='smart'&&!usePrice&&pricedCount?' Prix exclus ('+pricedCount+'/'+available.length+' vérifiés).':'';
   const period=cities[city.value]?.provisional?' Données en vérification, hors conseil.':city.value==='Nantes'?' Séjour de '+duration.selectedOptions[0].text+' dès '+arrival+'.':'';
-  get('live-method').textContent=(partial&&rows.length?'Flux partiel. ':'')+note+coverage+period+(compromise?' Fraîcheur comptée une fois par rang (moins de 5 min, 5 à moins de 10 min, 10 à 15 min).':'')+' '+(byFoot?basis:originLabel()+' '+assumption)+' Hors filtres classiques.';
+  const freshnessRule=mode==='smart'?' À un point près, un relevé de moins de 5 min peut remplacer un relevé de 10 à 15 min. Maximum 200 m de plus à vol d’oiseau ou 3 min de plus avec les trajets IGN. Au moins 5 places ou autant que le premier si celui-ci en a moins. Un tarif connu doit rester égal ou baisser.':'';
+  get('live-method').textContent=(partial&&rows.length?'Flux partiel. ':'')+note+coverage+period+(compromise?' Fraîcheur comptée une fois par rang (moins de 5 min, 5 à moins de 10 min, 10 à 15 min).':'')+' '+(byFoot?basis:originLabel()+' '+assumption)+freshnessRule+' Hors filtres classiques.';
   const closest=Math.min(...available.map(range)),most=Math.max(...available.map(a=>a.p.free));
   const priced=available.filter(a=>a.price!==null),lowest=Math.min(...priced.map(a=>a.price));
   compactButton.hidden=!available.length;

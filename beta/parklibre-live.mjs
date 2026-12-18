@@ -757,6 +757,21 @@ export function scoreEntries(entries,usePrice,preferWalking=false){
  }
 }
 
+// Candidats déjà filtrés et triés par score. Ne pas modifier les tris explicites.
+export function fresherChoice(sorted,now=Date.now()){
+ const first=sorted[0];
+ if(!first||first.p.status!=='available'||!(now-first.p.time>=600000&&now-first.p.time<=900000))return null;
+ const walking=Number.isFinite(first.route?.seconds);
+ return sorted.find(a=>{
+  const age=now-a.p.time;
+  if(a.p.status!=='available'||!(age>=0&&age<300000)||a.score>first.score+1)return false;
+  if(!(a.p.free>=Math.min(5,first.p.free)))return false;
+  if(first.price!=null&&!(a.price!=null&&a.price<=first.price))return false;
+  return walking?Number.isFinite(a.route?.seconds)&&a.route.seconds<=first.route.seconds+180:
+   !Number.isFinite(a.route?.seconds)&&a.d<=first.d+200;
+ })??null;
+}
+
 // Compare only like-for-like measurements from the current filtered list.
 export function liveDifferences(entry, first) {
  if(!first || first===entry || [entry,first].some(x=>x.p.status!=='available'))return [];
