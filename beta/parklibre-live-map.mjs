@@ -1191,7 +1191,28 @@ export function attachLive(map,L,base){
   if(groupIds&&groupSheet.open)updateGroup();
   if(detail.open)showDetail(selectedId);
  }
+ const offlineFind=get('offline-find'),offlineName=get('offline-name'),offlineResults=get('offline-results');
+ const foldName=value=>value.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+ function searchKnown(){
+  const query=foldName(offlineName.value);
+  const words=query.split(' ');
+  const matches=query?rows.filter(p=>{
+   const name=foldName(p.name);
+   return words.every(word=>name.includes(word));
+  }).sort((a,b)=>a.name.localeCompare(b.name,'fr')):[];
+  get('offline-total').textContent=!query?'':matches.length?matches.length+(matches.length===1?' emplacement':' emplacements')+' · disponibilité inconnue':'Aucun emplacement connu pour ce nom';
+  offlineResults.replaceChildren(...matches.map(p=>{
+   const button=element('button',p.name);
+   button.onclick=()=>{if(outage&&rows.includes(p))locate(p)};
+   return button;
+  }));
+  offlineResults.scrollTop=0;
+ }
+ offlineName.oninput=searchKnown;
  function setOutage(message){
+  offlineFind.hidden=!message;
+  if(!message)offlineName.value='';
+  searchKnown();
   outage=message;
   only.disabled=Boolean(message);
   only.textContent=message?'Filtre en pause':'Disponibles';
