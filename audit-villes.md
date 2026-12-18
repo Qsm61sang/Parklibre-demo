@@ -50,3 +50,19 @@ Instantané des réponses reçues depuis cet environnement. Les caches interméd
 13. [data.strasbourg.eu](https://data.strasbourg.eu/api/explore/v2.1/catalog/datasets/occupation-parkings-temps-reel/records?limit=100) — HTTP 200 · Fri, 18 Dec 2026 01:16:22 GMT
 14. [data.rennesmetropole.fr](https://data.rennesmetropole.fr/api/explore/v2.1/catalog/datasets/export-api-parking-citedia/records?limit=100) — HTTP 200 · Fri, 18 Dec 2026 01:16:22 GMT
 15. [data.ampmetropole.fr](https://data.ampmetropole.fr/api/explore/v2.1/catalog/datasets/disponibilites-des-places-de-parkings) — HTTP 200 · Fri, 18 Dec 2026 01:16:25 GMT
+
+## Vérification des horloges le 18 décembre 2026
+
+Deux lectures à 01 h 17 min 29 s et 01 h 18 min 08 s UTC ont renvoyé les mêmes heures de mesure. Les références ci-dessous sont celles de la première lecture. Les numéros renvoient aux liens de cet audit.
+
+| Flux | Heure de mesure UTC | Référence UTC | Constat |
+|---|---|---|---|
+| Lille (4) | 02 h 08 | Lot WFS à 01 h 17 min 29 s | 29 lignes en avance |
+| Strasbourg (13) | 02 h 09 min 30 s | Réponse HTTP à 01 h 17 min 29 s | 36 lignes en avance |
+| Poitiers (8) | 01 h 23 min 42 à 44 s | Mise à jour à 01 h 17 min 16 s | 9 lignes en avance dont 7 localisables |
+
+La date HTTP borne la réponse de Strasbourg. Elle peut être inaccessible au navigateur selon les règles CORS. À Poitiers, GARE EFFIA et CORDELIERS sont sans coordonnées dans le champ utilisé par la carte. Cela explique le flux partiel indépendamment des dates.
+
+Les heures portent un suffixe UTC explicite. Aucune preuve ne permet de soustraire une heure ni de remplacer l’heure de mesure par celle du téléchargement. Conserver la disponibilité inconnue. Demander aux producteurs de préciser la convention de mesure, la gestion de l’heure d’été et la synchronisation avec la publication avant toute conversion.
+
+Le test local `node tests/horloges-villes.mjs` rejoue ces horaires avec des capacités fictives. Il vérifie le refus, la reprise avec une publication cohérente, les fuseaux explicites et la limite de quinze minutes. Il ne prouve pas une correction des flux externes.
