@@ -98,3 +98,13 @@ Le bouton « Vérifier auprès du parking » ouvre dans un nouvel onglet la fich
 Les dix fiches retenues après comparaison avec l’annuaire municipal sont Austerlitz, P2 Sébastopol, Gare Wodli, Gutenberg, Centre historique Petite France, Bateliers, P3 Wilson, Coubertin, Centre Opéra Broglie et P1 Esplanade. Les pages peuvent indiquer une fermeture. Revoir ces liens en cas de changement de nom ou d’adresse. Europe Wacken présente une adresse différente, Rivetoile un nom différent et Gare courte durée ne présentait pas de comptage exploitable. Danube Bleu n’avait pas de correspondance dans le flux consulté.
 
 Avec le dossier beta servi localement et BASE définie sur son adresse, lancer `node tests/parcus.cjs` pour contrôler les dix correspondances et le parcours mobile sur Austerlitz.
+
+## Extension du 18 décembre 2026
+
+Les correspondances utilisent un identifiant, un nom et une position vérifiés. Les URL sont définies dans le code. Les consultations manuelles ne fournissent aucun chiffre au classement de ParkLibre.
+
+- Lille — quatre fiches [EFFIA](https://www.effia.com/ville/lille) pour République Beaux-Arts, Lille Flandres, Opéra et Nouveau Siècle.
+- Bordeaux — six fiches [METPARK](https://www.mtpk.fr/) pour 8 Mai 1945, Centre commercial Mériadeck, Grand Parc, République, Porte de Bordeaux et Gambetta.
+- Poitiers — la [rubrique des disponibilités de Grand Poitiers](https://www.grandpoitiers.fr/au-quotidien/deplacements/se-stationner-dans-les-parkings-de-poitiers/liste-des-parkings#c22283) est commune à Blossac Tison, Notre-Dame, Hôtel de Ville, Théâtre, Gare Toumaï et Palais de Justice. Le site annonce une à deux mises à jour par heure. Arrêt minute reste exclu faute de correspondance distincte établie.
+
+Les fiches individuelles EFFIA et METPARK donnent des informations pratiques sans garantie de comptage instantané. Le test tests/parcus.cjs contrôle les correspondances des quatre villes et les parcours mobiles Gambetta et Austerlitz avec des données simulées.

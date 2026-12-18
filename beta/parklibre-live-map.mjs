@@ -1,7 +1,30 @@
 import {liveDifferences,measurementTime,scoreEntries,walkMinutes} from './parklibre-live.mjs?v=110fraicheur';
 import {nightSites} from './live-rates.mjs?v=101quick';
-// Annuaire municipal et fiches Parcus vérifiés le 18 décembre 2026.
-const parcus=new Map([
+// Annuaires municipaux et fiches des exploitants vérifiés le 18 décembre 2026.
+const providers=new Map([
+ ['Strasbourg',['Parcus','https://www.parcus.com/parkings/']],
+ ['Lille',['EFFIA','https://www.effia.com/parking/']],
+ ['bordeaux',['METPARK','https://www.mtpk.fr/parking/']],
+ ['Poitiers',['Grand Poitiers','https://www.grandpoitiers.fr/au-quotidien/deplacements/se-stationner-dans-les-parkings-de-poitiers/liste-des-parkings#c22283']]
+]);
+const verifiedSites=new Map([
+ ["Poitiers:0", ["BLOSSAC TISON", "", 46.57505317559496, 0.337126307915689]],
+ ["Poitiers:1", ["NOTRE DAME", "", 46.58349874703973, 0.3450022616476489]],
+ ["Poitiers:2", ["HOTEL DE VILLE", "", 46.5793235337795, 0.3385507838016221]],
+ ["Poitiers:3", ["THEATRE", "", 46.58383455409422, 0.33779491061805567]],
+ ["Poitiers:9", ["GARE TOUMAI", "", 46.58358353103216, 0.3348348830917244]],
+ ["Poitiers:12", ["PALAIS DE JUSTICE", "", 46.58595804860371, 0.3512954265806957]],
+ ["Lille:LIL0001", ["République", "parking-effia-lille-republique-beaux-arts", 50.6310274343908, 3.06272406077835]],
+ ["Lille:LIL0005", ["Lille Flandres", "parking-effia-gare-de-lille-flandres", 50.6348364543564, 3.07243273529372]],
+ ["Lille:LIL0009", ["Opéra", "parking-effia-lille-opera", 50.6393046764454, 3.0665484219941]],
+ ["Lille:LIL0014", ["Nouveau Siècle", "parking-lille-nouveau-siecle-effia", 50.63730545319, 3.05939676781771]],
+ ["bordeaux:221", ["Huit Mai 45", "parking-8-mai-1945/", 44.8362853, -0.5857737]],
+ ["bordeaux:220", ["Centre Commercial Meriadeck", "parking-centre-commercial-meriadeck/", 44.8391646, -0.5839712]],
+ ["bordeaux:593", ["Grand Parc", "parking-grand-parc/", 44.8631962, -0.5785125]],
+ ["bordeaux:225", ["Republique", "parking-republique/", 44.8345879, -0.5800428]],
+ ["bordeaux:231", ["Porte De Bordeaux", "parking-porte-de-bordeaux/", 44.8330679, -0.5978106]],
+ ["bordeaux:222", ["Gambetta", "parking-gambetta/", 44.8400091, -0.5830064]],
+
  ["Strasbourg:1375_DEP_1", ["Parking Austerlitz", "austerlitz", 48.57796, 7.7518]],
  ["Strasbourg:1385_DEP_11", ["Parking P2 Sebastopol", "halles-p2-sebastopol", 48.58679, 7.74215]],
  ["Strasbourg:1382_DEP_8", ["Parking Gare Wodli", "wodli", 48.58738, 7.73677]],
@@ -15,11 +38,11 @@ const parcus=new Map([
 ]);
 export function checkParkingUrl(p,online){
  if(!online||p.status!=='unknown'||p.conflict)return null;
- const site=parcus.get(p.id);
+ const site=verifiedSites.get(p.id);
  if(!site)return null;
  const [name,slug,lat,lon]=site;
- if(p.name!==name||!(Math.abs(p.coords?.[0]-lat)<0.001&&Math.abs(p.coords?.[1]-lon)<0.001))return null;
- return 'https://www.parcus.com/parkings/'+slug+'/';
+ if(p.name?.trim()!==name||!(Math.abs(p.coords?.[0]-lat)<0.001&&Math.abs(p.coords?.[1]-lon)<0.001))return null;
+ return providers.get(p.id.split(':')[0])[1]+slug+(p.id.startsWith('Strasbourg:')?'/':'');
 }
 const sites=nightSites();
 const age=t=>{
@@ -345,8 +368,11 @@ export function attachLive(map,L,base){
    check.href=checkUrl;
    check.target='_blank';
    check.rel='noopener noreferrer';
-   check.setAttribute('aria-label','Vérifier auprès du parking · '+p.name+' · Parcus, nouvel onglet');
-   body.append(check,element('small','Site officiel Parcus · nouvel onglet'));
+   const [provider]=providers.get(p.id.split(':')[0]);
+   const note=provider==='Grand Poitiers'?'Liste commune · 1 à 2 mises à jour par heure':
+    provider==='Parcus'?'Site officiel':'Fiche et contact · disponibilité à confirmer';
+   check.setAttribute('aria-label','Vérifier auprès du parking · '+p.name+' · '+provider+', nouvel onglet');
+   body.append(check,element('small',provider+' · '+note+' · nouvel onglet'));
   }
   if(expiryWarning(p))body.append(element('div',expiryWarning(p)));
   if(expired(p)||(fresh&&['full','threshold','closed'].includes(p.status))){
