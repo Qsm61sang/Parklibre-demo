@@ -1054,7 +1054,38 @@ export function attachLive(map,L,base){
   if(active&&rows.length)render();else ranking();
  });
  compare.ontoggle=ranking;
- cap.onchange=sort.onchange=minimum.onchange=radius.onchange=()=>{list.scrollTop=0;ranking()};
+ const rememberSort=get('remember-sort'),sortFeedback=get('sort-feedback');
+ const sortKey='parklibre.beta.liveSort';
+ let priority='smart';
+ try{
+  const saved=localStorage.getItem(sortKey);
+  if(Array.from(sort.options).some(option=>option.value===saved)){
+   priority=saved;
+   rememberSort.checked=true;
+  }
+ }catch{}
+ function savePriority(){
+  sortFeedback.textContent='';
+  try{
+   if(rememberSort.checked)localStorage.setItem(sortKey,priority);
+   else localStorage.removeItem(sortKey);
+  }catch{
+   sortFeedback.textContent=rememberSort.checked?'Tri valable dans cet onglet uniquement.':'Effacement impossible. Le tri précédent peut revenir à la réouverture.';
+   rememberSort.checked=false;
+  }
+ }
+ rememberSort.onchange=()=>{
+  priority=sort.value;
+  savePriority();
+ };
+ cap.onchange=minimum.onchange=radius.onchange=()=>{list.scrollTop=0;ranking()};
+ sort.onchange=()=>{
+  priority=sort.value;
+  sortFeedback.textContent='';
+  if(rememberSort.checked)savePriority();
+  list.scrollTop=0;
+  ranking();
+ };
  get('compare-button').addEventListener('click',()=>{if(active){compare.open=true;queueMicrotask(ranking)}});
 
  const groupSheet=get('group-sheet'),groupList=get('group-list');
@@ -1383,8 +1414,10 @@ export function attachLive(map,L,base){
   sort.querySelector('[value=budget]').disabled=noPrices||reportedOnly;
   for(const key of ['smart','free'])sort.querySelector('[value='+key+']').disabled=reportedOnly;
   minimum.disabled=reportedOnly;
-  if(reportedOnly)sort.value='price';
-  if(noPrices&&['price','budget'].includes(sort.value))sort.value='smart';
+  // Un tri de remplacement reste limité à la ville où il est nécessaire.
+  const preferredOption=Array.from(sort.options).find(option=>option.value===priority);
+  sort.value=preferredOption.disabled?(reportedOnly?'price':'smart'):priority;
+  sortFeedback.textContent=preferredOption.disabled?'Ton tri habituel est indisponible ici. Tri temporaire · '+sort.selectedOptions[0].text+'.':'';
   if(!keepView)map.setView(cities[city.value].center,12,{animate:false});
   refresh();timer=setInterval(()=>{if(rows.length)render();refresh()},60000);
  }
