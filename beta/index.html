@@ -2,7 +2,7 @@
 <html lang="fr" data-packed="true">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-R7AXhnUEN8/G11fNTALmzcifxnxYzyGvWLRGXYI58k2nlTQkcCD3NCt+9HdU637i'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-QzaXlLQxoNqp/xXDTkgY0qyydi+BB9P4Gn8aT79FjHna/44btvj++dTjzHaBdTq8'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-R4lTworFdLDXx1M7cmS0tNcPhl3hR+BOgMtQBeu4VyFBcADm4iNsmkAmmZYAY1GE'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-31aNfiHSneIb6fU2e1vTzJeDbDqdwfffhUZ/CX9wq1fkQCATXV4YvnzQyYV0eei/'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -354,8 +354,9 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
 #map .marker-cluster div{background:#243d64;color:white;border:1px solid #fff;border-radius:11px;display:grid;place-items:center}
 #map .marker-cluster span{font:700 13px system-ui}
 #map .marker-cluster span:after{content:'×';font-size:10px;margin-left:1px}
-#place-types{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
-#place-types button{font-size:13px;min-height:44px;padding:6px 9px;border-radius:12px}
+#place-types{display:grid;grid-template-columns:1fr 1.2fr 1.7fr;gap:5px;margin:6px 0 10px}
+#suggestions .more-places{color:var(--green);text-align:center;min-height:44px}
+#place-types button{font-size:13px;min-height:44px;padding:5px 3px;border-radius:12px;min-width:0;overflow-wrap:anywhere}
 #place-types [aria-pressed=true]{background:var(--green);color:var(--bg)}
 #search-modes{display:flex;gap:4px;background:#0c1423;padding:4px;border-radius:15px;margin-bottom:10px}
 #search-modes button{flex:1;background:transparent;font-size:14px;padding:6px;min-height:44px;color:#c1cee0}
@@ -600,7 +601,7 @@ body:has(.live-on,.view-panel:not([hidden])) #start-here{display:none}
  <section class="view-panel" id="search-panel" aria-labelledby="search-title" hidden>
   <div class="panel-heading"><h2 id="search-title">Recherche</h2><button class="icon-button" data-map aria-label="Retour à la carte">×</button></div>
   <div id="search-modes" role="group" aria-label="Type de recherche"><button id="find-address" aria-pressed="true">Adresse</button><button id="find-place" aria-pressed="false">Lieu</button><button id="find-parking" aria-pressed="false">Parking</button></div>
-  <div id="place-types" role="group" aria-label="Filtrer les lieux" hidden>
+  <div id="place-types" role="group" aria-label="Chercher une destination par catégorie">
    <button data-poi="rail" aria-pressed="false">Gares</button>
    <button data-poi="health" aria-pressed="false">Hôpitaux</button>
    <button data-poi="mall" aria-pressed="false">Centres commerciaux</button>
@@ -3680,9 +3681,10 @@ function selectAddress(item){
 async function searchAddress(query,selectFirst,generation){
  const results = byId('suggestions');
  const places=placeSearch;
- const prefix=places&&!placeType&&/^(gare|h[oô]pital|centre commercial)\s+(?!de |du |des |d['’])(.+)$/i.exec(query);
- const kind=placeType||(prefix&&({gare:'rail',hopital:'health','centre commercial':'mall'})[normalized(prefix[1])]);
- const term=prefix?prefix[2].trim():query;
+ const prefix=places&&/^(gares?|h[oô]pital|h[oô]pitaux|centres commerciaux|centre commercial)\s+(?!de |du |des |d['’])(.+)$/i.exec(query);
+ const inferred=(prefix&&({gare:'rail',gares:'rail',hopital:'health',hopitaux:'health','centre commercial':'mall','centres commerciaux':'mall'})[normalized(prefix[1])]);
+ const kind=placeType||inferred;
+ const term=prefix&&kind===inferred?prefix[2].trim():query;
  const key = JSON.stringify([places,kind,term.toLowerCase()]);
  results.replaceChildren();
  announce('searchStatus',places?'Recherche de lieux…':'Recherche d’adresses…',true);
@@ -3702,7 +3704,8 @@ async function searchAddress(query,selectFirst,generation){
     if(places){
      const wanted=words(term),name=words(entry.name);
      const cityMatch=entry.towns.some(t=>words(t)===wanted);
-     return (name===wanted?10:0)+(cityMatch?6:0)+
+     const mainStation=kind==='rail'&&cityMatch&&['gare de '+wanted,'gare '+wanted,wanted].includes(name);
+     return (name===wanted?10:0)+(cityMatch?6:0)+(mainStation?4:0)+
       (kind==='mall'&&name.includes('centre commercial')?3:0)+
       (wanted.startsWith('gare ')&&entry.category.startsWith('gare voyageurs')?2:0);
     }
@@ -3752,7 +3755,7 @@ async function searchAddress(query,selectFirst,generation){
    }
    if(generation !== searchGeneration) return;
    entries.sort((a,b)=>priority(b)-priority(a));
-   entries = [...new Map(entries.map(entry=>[JSON.stringify([entry.label,entry.coords,entry.category]),entry])).values()].slice(0,5);
+   entries = [...new Map(entries.map(entry=>[JSON.stringify([entry.label,entry.coords,entry.category]),entry])).values()].slice(0,places?30:5);
    if(suggestionCache.size >= 24) suggestionCache.delete(suggestionCache.keys().next().value);
    if(!partial&&entries.length)suggestionCache.set(key,entries);
   }
@@ -3771,15 +3774,32 @@ async function searchAddress(query,selectFirst,generation){
    selectAddress(entries[0]);
    return;
   }
-  for(const entry of entries){
-   const suggestion=button(entry.label,()=>selectAddress(entry));
-   const hint=document.createElement('small');
-   const type=({municipality:'Commune',street:'Rue',housenumber:'Adresse',locality:'Lieu-dit'})[entry.type]||'Adresse';
-   hint.textContent=places?[({'gare voyageurs uniquement':'Gare voyageurs','gare voyageurs et fret':'Gare voyageurs et fret','divers commercial':'Commerce'})[entry.category]||entry.category||'Lieu',entry.postcode||(entry.department&&'Dép. '+entry.department)].filter(Boolean).join(' · '):[type,entry.postcode&&!entry.label.includes(entry.postcode)&&entry.postcode].filter(Boolean).join(' · ');
-   suggestion.append(hint);
-   results.append(suggestion);
+  let shown=0;
+  function showNext(){
+   const start=shown;
+   for(const entry of entries.slice(start,start+5)){
+    const suggestion=button(entry.label,()=>selectAddress(entry));
+    const hint=document.createElement('small');
+    const type=({municipality:'Commune',street:'Rue',housenumber:'Adresse',locality:'Lieu-dit'})[entry.type]||'Adresse';
+    hint.textContent=places?[({'gare voyageurs uniquement':'Gare voyageurs','gare voyageurs et fret':'Gare voyageurs et fret','divers commercial':'Commerce'})[entry.category]||entry.category||'Lieu',entry.postcode||(entry.department&&'Dép. '+entry.department)].filter(Boolean).join(' · '):[type,entry.postcode&&!entry.label.includes(entry.postcode)&&entry.postcode].filter(Boolean).join(' · ');
+    suggestion.append(hint);
+    results.append(suggestion);
+    shown++;
+   }
+   if(shown<entries.length){
+    const more=button('Voir plus de lieux · '+shown+' sur '+entries.length,()=>{
+     more.remove();
+     showNext();
+    });
+    more.className='more-places';
+    results.append(more);
+   }
+   const progress=shown<entries.length?shown+' lieux affichés sur '+entries.length+'.':
+    entries.length===1?'1 suggestion.':entries.length+' résultats. Choisis ta destination.';
+   announce('searchStatus',(partial?'Résultats partiels. Réessaie pour compléter la liste. ':'')+progress);
+   if(start)results.children[start].focus();
   }
-  announce('searchStatus',partial?'Résultats partiels. Réessaie pour compléter la liste.':entries.length === 1 ? '1 suggestion.' : entries.length+' résultats. Choisis ta destination.');
+  showNext();
   if(selectFirst)results.querySelector('button')?.focus();
  }catch(error){
   if(generation === searchGeneration) announce('searchStatus','Géoplateforme IGN indisponible ('+failureReason(error)+').');
@@ -3792,6 +3812,8 @@ const poiCategories={rail:['gare voyageurs et fret','gare voyageurs uniquement']
 let parkingSearch=false,placeSearch=false,placeType='';
 const typeButtons=byId('place-types').querySelectorAll('button');
 for(const choice of typeButtons)choice.onclick=()=>{
+ if(parkingSearch)return;
+ if(!placeSearch)searchMode(false,true,true);
  placeType=placeType===choice.dataset.poi?'':choice.dataset.poi;
  for(const node of typeButtons)node.setAttribute('aria-pressed',String(node.dataset.poi===placeType));
  address.placeholder=placeType?'Ville ou nom du lieu':'Gare, musée, hôpital…';
@@ -4040,7 +4062,7 @@ function searchMode(local,places=false,keep=false){
  const text=keep&&!parkingSearch&&!local?address.value:'';
  placeSearch=places;
  placeType='';
- byId('place-types').hidden=!places;
+ byId('place-types').hidden=local;
  for(const node of typeButtons)node.setAttribute('aria-pressed','false');
  byId('find-place').setAttribute('aria-pressed',String(places));
  cancelSearch();
