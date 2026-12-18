@@ -1,6 +1,8 @@
 # ParkLibre Analytics
 
 Branche `feature/parklibre-analytics`, issue de `pages-beta` au commit `fe5dd0b`. Collecte désactivée. Ne pas activer sur un site public tant que les conditions ci-dessous ne sont pas remplies. La sortie habituelle `beta` ne charge aucun code de mesure sur la page principale. La page de connexion /analytics-admin est statique et publique. Seule l’API authentifiée fournit les chiffres.
+Voir le [comparatif des solutions gratuites](alternatives.md).
+
 
 ## Lecture des chiffres
 
