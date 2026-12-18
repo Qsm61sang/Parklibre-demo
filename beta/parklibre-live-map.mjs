@@ -265,11 +265,13 @@ export function attachLive(map,L,base){
  const filtered=()=>!outage&&only.getAttribute('aria-pressed')==='true';
  const shown=p=>!filtered()||p.status==='available';
  only.onclick=()=>{only.setAttribute('aria-pressed',String(!filtered()));if(rows.length)render()};
+ let comparisonCenter=null;
  let focus=null,reason='';
  function locate(p){
   const pin=pins.get(p.id);
   if(!pin)return;
   // Preserve the comparison origin when the map pans to the selected site.
+  comparisonCenter??=map.getCenter();
   focus={id:p.id,meters:distance(p),origin:destination||gpsCoords?originLabel():'Depuis le centre avant zoom, à vol d’oiseau.',
    reason:p.id===bestId?reason:'',stamp:p.time};
   showView('map');
@@ -284,7 +286,7 @@ export function attachLive(map,L,base){
  const recent=p=>p.time<=Date.now()&&Date.now()-p.time<=900000;
  const walk=d=>d===0?'au point choisi':'≈ '+walkMinutes(d)+' min à pied';
  const assumption='Estimation à 4,5 km/h en ligne droite, sans détours.';
- const distance=p=>map.distance(routeOrigin(),p.coords);
+ const distance=p=>map.distance(routeOrigin(comparisonCenter),p.coords);
  // In live mode the toolbar must use the same candidates as the live map.
  nearby.addEventListener('click',event=>{
   if(!active)return;
@@ -303,6 +305,12 @@ export function attachLive(map,L,base){
  const duration=get('compare-duration');
  const detail=get('live-sheet'),body=get('live-detail');
  let selectedId=null;
+ detail.addEventListener('close',()=>{
+  if(detail.open)return;
+  comparisonCenter=null;
+  focus=null;
+  if(active)ranking();
+ });
  get('live-close').onclick=()=>detail.close();
  detail.addEventListener('click',event=>{
   if(event.target===detail&&event.clientY<detail.getBoundingClientRect().top)detail.close();
@@ -390,21 +398,28 @@ export function attachLive(map,L,base){
    body.append(check,element('small',provider+' · '+note+' · nouvel onglet'));
   }
   if(expiryWarning(p))body.append(element('div',expiryWarning(p)));
-  if(expired(p)||(fresh&&['full','threshold','closed'].includes(p.status))){
-   const next=rows.find(item=>item.id===bestId&&item.id!==id&&item.status==='available'&&recent(item)&&item.free>0);
+  if(!outage&&['full','threshold','closed','restricted','unknown','uncounted'].includes(p.status)){
+   const canReplace=item=>item.id!==id&&item.status==='available'&&recent(item)&&item.free>0&&
+    meetsMinimum(item)&&inRange(distance(item))&&pins.has(item.id);
+   const next=rows.find(item=>item.id===bestId&&canReplace(item));
    if(next){
-    const alternative=element('button','Voir '+next.name+' · '+label(next));
+    const alternative=element('button','Plan B · Voir '+next.name+' · '+label(next));
+    alternative.type='button';
     alternative.id='live-alternative';
     alternative.className='go';
     alternative.onclick=()=>{
-     if(next.id!==bestId||!rows.includes(next)||!recent(next)||next.status!=='available'||!pins.has(next.id)){
+     if(next.id!==bestId||!rows.includes(next)||!canReplace(next)){
       render();
       return;
      }
-     detail.close();
      locate(next);
+     detail.scrollTop=0;
     };
-    body.append(alternative,element('small',sort.selectedOptions[0].text+' · '+displayDistance(distance(next))+' à vol d’oiseau · '+age(next.time)));
+    const from=destination?'depuis la destination':gpsCoords?'depuis ta position':comparisonCenter?'depuis le centre avant zoom':'depuis le centre de la carte';
+    const info=element('small',displayDistance(distance(next))+' à vol d’oiseau '+from+' · '+age(next.time)+' · '+sort.selectedOptions[0].text);
+    info.id='live-alternative-info';
+    alternative.setAttribute('aria-describedby',info.id);
+    body.append(alternative,info);
    }else body.append(element('small','Aucune autre disponibilité confirmée pour ces critères.'));
   }
   const ref=focus?.id===id?focus:null;
@@ -816,6 +831,15 @@ export function attachLive(map,L,base){
    },Math.max(1000,quota.retryAt-Date.now()+250));
   }
   if(!records.size)return unavailable('Flux indisponible');
+  // Garder uniquement la position de la fiche ouverte si son relevé disparaît.
+  if(detail.open&&!records.has(selectedId)){
+   const previous=rows.find(p=>p.id===selectedId);
+   if(previous){
+    const {id,name,coords}=previous;
+    records.set(id,{id,name,coords,status:'unknown',time:NaN,free:null,inventoryOnly:true,sessionOnly:true});
+    partial=true;
+   }
+  }
   setOutage('');
   rows=[...records.values()];
   // Keep the map informative if there are no confirmed vacancies on first load.
@@ -824,6 +848,7 @@ export function attachLive(map,L,base){
   else clear(quotaNotice||'Disponibilité inconnue · aucun relevé');
  }
  function startCity(keepView=false,availableOnly=false){
+  comparisonCenter=null;
   focus=null;
   only.setAttribute('aria-pressed',String(availableOnly));
   radius.value=minimum.value='0';
