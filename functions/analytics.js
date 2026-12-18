@@ -51,16 +51,7 @@ export async function onRequest({request,env}){
  const hasDB=typeof env.ANALYTICS_DB?.prepare==='function'&&typeof env.ANALYTICS_DB?.batch==='function';
  // Diagnostic de configuration sur le seul site de test, sans lecture des compteurs.
  if(url.origin==='https://parklibre-analytics-test.pages.dev'&&request.method==='GET'&&url.search==='?configuration'){
-  const health={origin:origin===url.origin,d1:hasDB};
-  // Contrôle de démarrage temporaire, sans accès aux données d’audience.
-  if(hasDB&&health.origin&&Date.now()<Date.parse('2026-12-18T00:20:00Z')){
-   try{
-    const [result]=await env.ANALYTICS_DB.batch([env.ANALYTICS_DB.prepare(
-     "SELECT EXISTS(SELECT 1 FROM analytics_purge WHERE id=1 AND completed BETWEEN unixepoch('2026-12-18 00:05:00') AND unixepoch()) AS ok")]);
-    health.cron=result.results[0].ok===1;
-   }catch{health.cron=false}
-  }
-  return reply(200,health);
+  return reply(200,{origin:origin===url.origin,d1:hasDB});
  }
  if(!env.ANALYTICS_DB||url.protocol!=='https:'||origin!==url.origin)return reply(404);
  if(request.method!=='POST')return reply(405);

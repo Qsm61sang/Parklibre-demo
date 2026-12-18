@@ -81,3 +81,9 @@ Avant toute activation, déployer séparément le Worker de purge et attendre sa
 Chaque écriture exige une purge planifiée confirmée dans les 25 dernières heures (24 h entre deux exécutions et une heure de marge). Si la date est absente, future ou trop ancienne, aucune nouvelle mesure n’est enregistrée. Le bilan reste consultable avec la clé et indique la suspension lorsque les autres conditions d'activation sont remplies. Les consultations ne renouvellent jamais la date. La reprise est automatique au prochain succès si toutes les autres conditions restent réunies.
 
 Cette suspension ne supprime pas les données pendant une panne totale. Surveiller les échecs du Worker et rétablir la purge sans attendre. Conserver la collecte désactivée pendant une restauration et vérifier le planificateur et les sauvegardes avant reprise.
+
+## Vérification du 18 décembre 2026 sur le projet de test
+
+À 00 h 06 UTC, le contrôle temporaire du site de test a confirmé la présence dans D1 du marqueur de succès enregistré depuis 00 h 05 UTC. Le Worker écrit ce marqueur dans la même transaction que la purge. Aucun compteur de visite n’a été consulté pour ce contrôle. Un passage réussi ne prouve ni le nombre de suppressions ni les exécutions futures. La date reste consultable dans le bilan authentifié. Le diagnostic temporaire a été retiré.
+
+La publication reste bloquée. La politique de Cloudflare ne garantit pas à elle seule une conservation nulle des adresses IP pour ce service. Vérifier la configuration effective et les engagements contractuels avant toute activation, ainsi que les conditions CNIL documentées ci-dessus.
