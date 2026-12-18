@@ -10,3 +10,5 @@ export const cities = {
 export const devices = {phone:'Téléphone',tablet:'Tablette',desktop:'Ordinateur',other:'Indéterminé'};
 export const routes = {drive:'Plans ou Google Maps · voiture',walk:'Plans ou Google Maps · marche',ign:'IGN · marche',compare:'IGN · comparaison à pied',back:'IGN · retour'};
 export const searches = {...cities,other:'Autres villes ou ville inconnue',parking:'Parking local',charge:'Recharge'};
+export const allowed = new Set([devices,searches,routes].flatMap((labels,i)=>
+ Object.keys(labels).map(key=>['v','s','r'][i]+'.'+key)));

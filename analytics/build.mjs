@@ -2,7 +2,7 @@
 import {readFileSync,writeFileSync,cpSync,mkdirSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {createHash} from 'node:crypto';
-import {cities} from './metrics.js';
+import {cities,allowed} from './metrics.js';
 import {setupAudience} from './client.js';
 const origin=process.env.ANALYTICS_ORIGIN;
 import {noticeHTML} from './notice.mjs';
@@ -22,7 +22,7 @@ function replace(before,after){
  html=html.replace(before,()=>after);
 }
 const hook="let offline = !navigator.onLine || Boolean(loadedFromOfflineShell);";
-replace(hook,hook+'\nconst audience=('+setupAudience.toString()+')('+[origin,notice.href,cities].map(x=>JSON.stringify(x)).join(',')+');');
+replace(hook,hook+'\nconst audience=('+setupAudience.toString()+')('+[origin,notice.href,cities,[...allowed]].map(x=>JSON.stringify(x)).join(',')+');');
 for(const [anchor,metric] of [
  ["control.disabled=true;\n  message.textContent='Calcul en cours…';",'r.ign'],
  ["action.disabled=true;\n    hint.textContent='Calcul des trajets piétons…';",'r.compare'],

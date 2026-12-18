@@ -1,5 +1,5 @@
 // Ce module est incorporé uniquement dans la sortie de compilation volontaire.
-export function setupAudience(origin,notice,cities){
+export function setupAudience(origin,notice,cities,codes){
  if(location.origin!==origin||loadedFromOfflineShell||offline)return null;
  const blocked=()=>navigator.globalPrivacyControl===true||navigator.doNotTrack==='1';
  if(blocked())return null;
@@ -17,7 +17,7 @@ export function setupAudience(origin,notice,cities){
  const pending=new Set();
  const canSend=()=>enabled&&!blocked()&&navigator.onLine&&!offline&&!loadedFromOfflineShell;
  function send(metric){
-  if(!canSend())return;
+  if(!canSend()||!codes.includes(metric))return;
   const controller=new AbortController();
   pending.add(controller);
   const timeout=setTimeout(()=>controller.abort(),3000);

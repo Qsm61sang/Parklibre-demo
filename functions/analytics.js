@@ -1,8 +1,6 @@
-import {devices,routes,searches,cities} from '../analytics/metrics.js';
+import {devices,routes,searches,cities,allowed} from '../analytics/metrics.js';
 import {purgeSQL,recentCheck} from '../analytics/retention.js';
 
-const allowed = new Set([devices,searches,routes].flatMap((labels,i)=>
- Object.keys(labels).map(key=>['v','s','r'][i]+'.'+key)));
 const headers = {'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff',
  'Content-Security-Policy':"default-src 'none'; frame-ancestors 'none'",'Referrer-Policy':'no-referrer'};
 function reply(status,data){

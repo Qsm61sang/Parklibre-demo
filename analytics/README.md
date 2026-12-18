@@ -52,6 +52,7 @@ Node 24, Playwright avec WebKit et Chromium système dans /usr/bin/chromium. Le 
 
 ```sh
 node tests/analytics.mjs
+node tests/analytics-privacy.mjs
 node tests/analytics-offline.mjs
 site=$(node tests/analytics-build.mjs) && node tests/analytics-mobile.cjs "$site"
 ```
