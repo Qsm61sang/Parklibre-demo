@@ -7,12 +7,12 @@ async function run(engine){
  page.setDefaultTimeout(5000);
  const errors=[];
  page.on('pageerror',e=>errors.push(e.message));
- let failure=false,n=9,backup=0,delay=5000;
+ let failure=false,n=9,backup=0,delay=5000,elapsed=0;
  await page.route(/tile\.openstreetmap\.org/,r=>r.abort());
  await page.route('https://data.nantesmetropole.fr/**',route=>{
   if(failure)return route.fulfill({status:503,body:''});
   const relay=route.request().url().includes('parcs-relais');
-  const results=[{grp_identifiant:1,grp_nom:relay?'Relais':'Centre',grp_horodatage:new Date(Date.now()-(relay?5000:delay)).toISOString(),
+  const results=[{grp_identifiant:1,grp_nom:relay?'Relais':'Centre',grp_horodatage:new Date(Date.now()+elapsed-(relay?5000:delay)).toISOString(),
    grp_statut:5,grp_disponible:relay?backup:n,grp_complet:2,grp_exploitation:15,location:{lat:47.2184,lon:relay?-1.534:-1.55}}];
   return route.fulfill({json:{results}});
  });
@@ -57,7 +57,17 @@ async function run(engine){
  await page.tap('#live-alternative');
  await page.waitForFunction(()=>document.querySelector('#live-name').textContent==='Relais');
  assert.match(await page.innerText('#live-detail'),/6 places libres/);
+ // Un retour en arrière du flux ne doit pas rouvrir le parking complet.
  delay=870000;n=9;
+ await refresh();
+ await page.waitForFunction(()=>document.querySelector('#live-time').textContent.includes('plus ancien'));
+ assert.equal(await page.locator('.live-pin.available[title^=Centre]').count(),0);
+ // Le temps passe, puis une mesure valide mais proche de l’expiration arrive.
+ elapsed=875000;
+ await page.evaluate(ms=>{
+  const clock=Date.now;
+  Date.now=()=>clock()+ms;
+ },elapsed);
  await refresh();
  await page.waitForFunction(()=>document.querySelector('#live-counts').textContent.includes('2 disponibles'));
  await page.tap('#live-close');

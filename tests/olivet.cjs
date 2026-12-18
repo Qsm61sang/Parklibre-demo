@@ -26,7 +26,7 @@ async function run(engine){
  valid=true;
  await page.dispatchEvent('#live-city','change');
  await page.waitForSelector('#live-best:enabled');
- assert.match(await page.innerText('#live-counts'),/1 disponible.*1 inconnu/s);
+ assert.match(await page.innerText('#live-counts'),/1 disponible.*0 inconnus.*1 expiré/s);
  await page.tap('#live-best');
  await page.waitForSelector('#live-sheet[open]');
  assert.match(await page.innerText('#live-sheet'),/25 places libres/);

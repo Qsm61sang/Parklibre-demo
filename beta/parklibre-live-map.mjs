@@ -1222,12 +1222,20 @@ export function attachLive(map,L,base){
  }
  // Un lot en cache peut arriver après un relevé plus récent.
  const latestSeen=new Map();
+ let loadingGeneration=null;
  async function refresh(){
-  if(document.hidden)return;
+  // Le retour au premier plan et la reconnexion peuvent arriver ensemble.
+  if(document.hidden||loadingGeneration===generation)return;
   const run=++generation;
   if(!navigator.onLine)return unavailable('Hors ligne');
   if(!rows.length)state.textContent='Actualisation…';
-  const results=await cities[city.value].load();
+  loadingGeneration=run;
+  let results;
+  try{
+   results=await cities[city.value].load();
+  }finally{
+   if(loadingGeneration===run)loadingGeneration=null;
+  }
   if(run!==generation||!active)return;
   partial=results.some(r=>r.status==='rejected'||r.value.partial||!r.value.length);
   unlocated=results.flatMap(r=>r.value?.unlocated||[]);
