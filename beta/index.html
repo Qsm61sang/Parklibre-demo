@@ -2,7 +2,7 @@
 <html lang="fr" data-packed="true">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-R4lTworFdLDXx1M7cmS0tNcPhl3hR+BOgMtQBeu4VyFBcADm4iNsmkAmmZYAY1GE'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-bSR1ury8GAUWAbQ0mVAYtxVNz5Tq6/RCkFTqe7H9/xLRoWEc8HPghbtDiAgG55ug'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-R4lTworFdLDXx1M7cmS0tNcPhl3hR+BOgMtQBeu4VyFBcADm4iNsmkAmmZYAY1GE'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-Ej/pivKgTo/Asm1htSVEfz8MuUU8ciWiIevba+6B3xChK5HCsKyFkzzprDVvBprg'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -15,8 +15,8 @@
 <link rel="preload" as="script" href="./static-data.js">
 <link rel="preload" as="script" href="./offline-map.js">
 <link rel="preload" as="script" href="./partage.js">
-<link rel="modulepreload" href="./parklibre-live-start.mjs?v=137marseille">
-<link rel="modulepreload" href="./parklibre-live-map.mjs?v=137marseille">
+<link rel="modulepreload" href="./parklibre-live-start.mjs?v=138grenoble">
+<link rel="modulepreload" href="./parklibre-live-map.mjs?v=138grenoble">
 <link rel="modulepreload" href="./parklibre-live.mjs?v=126choix">
 <link rel="modulepreload" href="./live-rates.mjs?v=101quick">
 <link rel="manifest" href="./app.webmanifest">
@@ -543,6 +543,11 @@ body:has(.live-on,.view-panel:not([hidden])) #start-here{display:none}
 #saved-places button,#place-shortcuts button{min-height:44px}
 #saved-places .favorite-row{min-width:0}
 #places-message:empty{display:none}
+
+#live-stay{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#live-compare #live-stay label{display:grid;grid-template-columns:minmax(0,1fr);margin:2px 0 6px}
+#live-compare #live-stay select{width:100%;max-width:100%;min-height:44px;font-size:16px}
+#live-stay[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -694,7 +699,7 @@ body:has(.live-on,.view-panel:not([hidden])) #start-here{display:none}
  <section class="view-panel" id="compare-panel" aria-labelledby="compare-title" hidden>
   <div class="panel-heading"><h2 id="compare-title" tabindex="-1">Comparer les parkings</h2><button class="icon-button" data-map aria-label="Retour à la carte">×</button></div>
   <button id="destination-clear" class="secondary" hidden>Ne plus utiliser la destination</button>
-  <details id="live-compare"  hidden><summary>Live Nantes · maintenant</summary><small id="live-origin" class="muted"></small><label id="walk-scope" hidden><span>Trajets IGN uniquement</span><input id="walk-only" type="checkbox"></label><details class="method"><summary>Comment est calculé le classement ?</summary><p class="muted" id="live-method"></p></details><label>Trier par <select id="live-sort"><option value="smart">Compromis</option><option value="walk">Priorité marche</option><option value="budget">Compromis avec prix</option><option value="free">Le plus de places</option><option value="distance">Le plus proche</option><option value="price">Le moins cher vérifié</option></select></label> <label id="live-cap-label">Budget du séjour<select id="live-cap"><option value="">Tous</option><option value="0">Gratuit</option><option value="1">≤ 1 €</option><option value="2">≤ 2 €</option><option value="3">≤ 3 €</option><option value="5">≤ 5 €</option><option value="10">≤ 10 €</option><option value="20">≤ 20 €</option></select></label><label>Rayon <select id="live-radius"><option value="0">Sans limite</option><option value="250">250 m · ≈ 4 min</option><option value="500">500 m · ≈ 7 min</option><option value="1000">1 km · ≈ 14 min</option><option value="2000">2 km · ≈ 27 min</option></select></label><label>Places libres<select id="live-minimum"><option value="0">Sans minimum</option><option value="5">5 ou plus</option><option value="10">10 ou plus</option><option value="20">20 ou plus</option></select></label><span id="live-balance"></span><button id="live-compact" aria-controls="live-list" hidden>Comparer les disponibles en bref</button><div class="results" id="live-list"></div></details>
+  <details id="live-compare"  hidden><summary>Live Nantes · maintenant</summary><small id="live-origin" class="muted"></small><label id="walk-scope" hidden><span>Trajets IGN uniquement</span><input id="walk-only" type="checkbox"></label><details class="method"><summary>Comment est calculé le classement ?</summary><p class="muted" id="live-method"></p></details><label>Trier par <select id="live-sort"><option value="smart">Compromis</option><option value="walk">Priorité marche</option><option value="budget">Compromis avec prix</option><option value="free">Le plus de places</option><option value="distance">Le plus proche</option><option value="price">Le moins cher vérifié</option></select></label> <div id="live-stay"><label>Durée<select id="live-duration"></select></label><label id="live-cap-label">Budget du séjour<select id="live-cap"><option value="">Tous</option><option value="0">Gratuit</option><option value="1">≤ 1 €</option><option value="2">≤ 2 €</option><option value="3">≤ 3 €</option><option value="5">≤ 5 €</option><option value="10">≤ 10 €</option><option value="20">≤ 20 €</option></select></label></div><label>Rayon <select id="live-radius"><option value="0">Sans limite</option><option value="250">250 m · ≈ 4 min</option><option value="500">500 m · ≈ 7 min</option><option value="1000">1 km · ≈ 14 min</option><option value="2000">2 km · ≈ 27 min</option></select></label><label>Places libres<select id="live-minimum"><option value="0">Sans minimum</option><option value="5">5 ou plus</option><option value="10">10 ou plus</option><option value="20">20 ou plus</option></select></label><span id="live-balance"></span><button id="live-compact" aria-controls="live-list" hidden>Comparer les disponibles en bref</button><div class="results" id="live-list"></div></details>
   <div id="compare-fields">
   <label class="compare-duration">Durée <select id="compare-duration"></select></label>
   <label class="compare-duration">Trier par <select id="compare-sort"><option value="price">Prix croissant</option><option value="distance">Distance</option></select></label>
@@ -4684,6 +4689,6 @@ if('serviceWorker' in navigator && !loadedFromOfflineShell){
 }
 
 </script>
-<script type="module" src="./parklibre-live-start.mjs?v=137marseille"></script>
+<script type="module" src="./parklibre-live-start.mjs?v=138grenoble"></script>
 </body>
 </html>

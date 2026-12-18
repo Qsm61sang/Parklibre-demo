@@ -185,3 +185,13 @@ Les tarifs voiture sans réservation sont identiques pour les durées publiées.
 ### Relevés arrivés dans le désordre
 
 Pendant la consultation d’une ville, la carte conserve en mémoire le dernier horodatage valide de chaque parking pendant sa fenêtre de fraîcheur de quinze minutes. Un lot plus ancien ne peut pas rétablir un nombre de places périmé. Le comptage redevient éligible lorsque la source rejoint ou dépasse le dernier horodatage, sous réserve des autres contrôles. Les tests marseille.cjs simulent le retour en arrière, la reprise et l’expiration au retour sur la page.
+
+### Grenoble — contrôle du 18 décembre 2026
+
+Les [données statiques du SMMAG](https://data.mobilites-m.fr/api/findType/json?types=parking) fournissent les prix indicatifs des parkings du [flux de disponibilité](https://data.mobilites-m.fr/api/dyn/parking/json). La comparaison porte sur les durées publiées de 1 h, 3 h et 4 h, entre 9 h et 19 h, hors jours fériés. Treize sites indiquent 2 €, 7 € et 9,50 €. Les Géants indique 0,30 €, 0,90 € et 1,20 €. Chavant indique uniquement 1,70 € pour une heure. Aucun prix n’est déduit pour Vallier-Catane ou Esplanade.
+
+Le PDF de la Métropole couvre les abonnements. Les prix SMMAG n’ont pas pu être confirmés directement chez les exploitants. Ils sont présentés comme indicatifs et expirent au 1er janvier 2027.
+
+La [Métropole](https://www.grenoblealpesmetropole.fr/129-se-garer.htm) annonce trois heures offertes au Stade des Alpes jusqu’au 24 décembre inclus. Pour la période restant après vérification, Estacade, Hoche et Sainte-Claire offrent le stationnement à partir de 19 h les 18 et 19 décembre. Par prudence, aucun calcul pour les séjours dépassant la plage gratuite du Stade ou passant minuit.
+
+Le sélecteur de durée du comparateur en direct reste synchronisé avec celui du comparateur classique. Les tests grenoble.cjs vérifient les filtres à 320 pixels de large, avec des comptages simulés.
