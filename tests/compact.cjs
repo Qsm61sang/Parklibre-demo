@@ -27,6 +27,12 @@ async function run(engine){
  await page.tap('#live-compact');
  const cards=page.locator('.compact-row');
  assert.equal(await cards.count(),2);
+ const metrics=page.locator('#live-list .live-metrics');
+ assert.equal(await metrics.count(),2);
+ assert.deepEqual(await metrics.first().locator('small').allTextContents(),['Places libres','Marche estimée','Prix du séjour']);
+ assert.match(await metrics.first().innerText(),/min/);
+ assert.match(await cards.first().innerText(),/à vol d.oiseau/);
+ if(process.env.CAPTURE)await cards.first().screenshot({path:'/tmp/pl-card-'+engine.name()+'.png'});
  await page.selectOption('#live-sort','free');
  assert.match(await cards.first().innerText(),/Test 12/);
  assert.match(await cards.first().innerText(),/Inconnu/);
@@ -47,6 +53,9 @@ async function run(engine){
  assert.match(await cards.first().innerText(),/Test 7/);
  await page.tap('#live-compact');
  assert(await page.locator('.live-card').count()>3);
+ assert.equal(await metrics.count(),2);
+ assert(await metrics.evaluateAll(nodes=>nodes.every(el=>el.scrollWidth<=el.clientWidth)));
+ assert.equal(await page.locator('.live-card:has(.live-metrics) a.go').count(),2);
  assert.deepEqual(errors,[]);
  console.log(engine.name(),'OK');
  }finally{await browser.close()}

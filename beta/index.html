@@ -2,7 +2,7 @@
 <html lang="fr" data-packed="true">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-R4lTworFdLDXx1M7cmS0tNcPhl3hR+BOgMtQBeu4VyFBcADm4iNsmkAmmZYAY1GE'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-31aNfiHSneIb6fU2e1vTzJeDbDqdwfffhUZ/CX9wq1fkQCATXV4YvnzQyYV0eei/'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-R4lTworFdLDXx1M7cmS0tNcPhl3hR+BOgMtQBeu4VyFBcADm4iNsmkAmmZYAY1GE'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-GTDaUyGHTttu46IST1XonBbOax+8TJ4XZG8b8ZWNMozsf/se3DIAZudEqhQQSaef'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -15,8 +15,8 @@
 <link rel="preload" as="script" href="./static-data.js">
 <link rel="preload" as="script" href="./offline-map.js">
 <link rel="preload" as="script" href="./partage.js">
-<link rel="modulepreload" href="./parklibre-live-start.mjs?v=127planb">
-<link rel="modulepreload" href="./parklibre-live-map.mjs?v=127planb">
+<link rel="modulepreload" href="./parklibre-live-start.mjs?v=129comparaison">
+<link rel="modulepreload" href="./parklibre-live-map.mjs?v=129comparaison">
 <link rel="modulepreload" href="./parklibre-live.mjs?v=126choix">
 <link rel="modulepreload" href="./live-rates.mjs?v=101quick">
 <link rel="manifest" href="./app.webmanifest">
@@ -377,7 +377,16 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
 #live-list .compact-row{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:10px 6px;font-size:13px;font-variant-numeric:tabular-nums;text-align:center;overflow-wrap:anywhere}
 #live-list .compact-row strong{grid-column:1/-1;text-align:left;font-size:14px}
 #live-list .compact-row[data-choice]{border-color:var(--green)}
-#live-list .compact-row span{color:var(--green)}
+#live-list .compact-row>small{grid-column:1/-1;text-align:left}
+#live-list .live-metrics{display:grid;grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;margin:6px 0;background:#0b1a2c;border-radius:10px;padding:8px 0;text-align:center;font-variant-numeric:tabular-nums}
+.live-metrics span{display:flex;flex-direction:column;justify-content:space-between;gap:4px;padding:0 3px;overflow-wrap:anywhere}
+.live-metrics span+span{border-left:1px solid #344861}
+#live-list .live-metrics small{font-size:12px;line-height:1.2;color:#bfd0e4;margin:0}
+.live-metrics b{font-size:14px;color:#f6fafc}
+.live-metrics span:first-child b{color:#74f1bf}
+.live-metrics .unpriced b{font-size:12px;color:#c1cede}
+#live-list .live-card:has(.live-metrics){display:grid;grid-template-columns:minmax(0,1fr);padding:0}
+.live-card:has(.live-metrics) a{margin:0 10px 10px}
 #live-balance{display:block;font-size:.86rem;color:#a6f7ce;font-weight:650;margin:10px 0 6px}
 #comparison-results .quote strong{color:#83f1bf;white-space:nowrap}
 #comparison-results .quote{border-radius:14px;border:1px solid var(--line);padding:12px}
@@ -4675,6 +4684,6 @@ if('serviceWorker' in navigator && !loadedFromOfflineShell){
 }
 
 </script>
-<script type="module" src="./parklibre-live-start.mjs?v=127planb"></script>
+<script type="module" src="./parklibre-live-start.mjs?v=129comparaison"></script>
 </body>
 </html>

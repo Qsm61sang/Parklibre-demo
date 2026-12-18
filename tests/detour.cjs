@@ -55,6 +55,7 @@ async function run(engine){
  await page.tap('#compare-button');
  await page.selectOption('#live-sort','walk');
  assert.match(await page.innerText('#live-list [data-choice]'),/Test 9/);
+ assert.match(await page.innerText('#live-list [data-choice] .live-metrics'),/Marche IGN/);
  assert.match(await page.innerText('#live-list'),/4 min de marche en plus/);
  await page.tap('#live-compact');
  assert.match(await page.innerText('.compact-row[data-choice]'),/11 min/);

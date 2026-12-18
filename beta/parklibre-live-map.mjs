@@ -568,25 +568,37 @@ export function attachLive(map,L,base){
   const priced=available.filter(a=>a.price!==null),lowest=Math.min(...priced.map(a=>a.price));
   compactButton.hidden=!available.length;
   compactButton.textContent=compact?'Voir les fiches détaillées':'Comparer les disponibles en bref';
+  function comparisonStrip({p,price,d,route}){
+   const strip=element('span','');
+   strip.className='live-metrics';
+   const minutes=route?.minutes??walkMinutes(d);
+   for(const [title,value] of [
+    ['Places libres',String(p.free)],
+    [route?'Marche IGN':'Marche estimée','≈ '+minutes+' min'],
+    ['Prix du séjour',price===null?'Inconnu':euros.format(price)]
+   ]){
+    const cell=element('span','');
+    cell.append(element('small',title),element('b',value));
+    strip.append(cell);
+   }
+   if(price===null)strip.lastChild.className='unpriced';
+   return strip;
+  }
+  function comparisonContext(entry){
+   const {route,d,price,p}=entry;
+   const distance=route?displayDistance(route.distance)+' à pied':displayDistance(d)+' à vol d’oiseau';
+   return distance+(price===null?'':' · '+duration.selectedOptions[0].text+' · nuit Naolib')+(entry===winner&&compromise?'':' · '+age(p.time));
+  }
   if(compact&&available.length){
    const choices=entries.filter(a=>a.p.status==='available');
    list.replaceChildren(...choices.map(entry=>{
-    const {p,price}=entry;
+    const {p}=entry;
     const row=element('button','');
     row.className='compact-row';
     if(entry===winner)row.dataset.choice='true';
     row.append(element('strong',(entry===winner?'★ ':'')+p.name));
-    for(const [title,value] of [
-     [byFoot?'À pied':'Distance',byFoot?'≈ '+entry.route.minutes+' min':displayDistance(entry.d)],
-     ['Places',String(p.free)],
-     ['Prix',price===null?'Inconnu':euros.format(price)]
-    ]){
-     const cell=element('span','');
-     cell.append(element('small',title),value);
-     row.append(cell);
-    }
-    row.append(element('small',entry===winner?reason+(compromise?'':' · '+age(p.time)):age(p.time)));
-    row.lastChild.style.gridColumn='1/-1';
+    row.append(comparisonStrip(entry),element('small',comparisonContext(entry)));
+    if(entry===winner)row.append(element('small',reason));
     row.onclick=()=>{if(recent(p)&&rows.includes(p))locate(p);else render()};
     return row;
    }));
@@ -609,9 +621,16 @@ export function attachLive(map,L,base){
     if(price!==null&&price===lowest&&priced.length>1)badges.push('Prix vérifié le plus bas');
     if(badges.length)button.append(element('strong',badges.join(' · ')));
    }
-   button.append(p.name,element(p.status==='available'?'em':'span',(p.status==='available'?'':' · ')+label(p)),
-    element('small',(route?walkLabel(route):displayDistance(d)+' · '+walk(d))+(city.value==='Rennes Citédia'?' · Lot publié · ':' · ')+(afterPublication(p)?'Heure incohérente':age(p.time))),
-    element('small',(operator(p)||isBassins(p))&&Date.now()>=priceCutoff()?expiryNotice:operator(p)?'Tarifs METPARK sur la fiche':isBassins(p)?'Grille EFFIA sur la fiche':price===null?'Tarif non vérifié':euros.format(price)+' · nuit Naolib'));
+   if(p.status==='available'){
+    button.append(element('span',p.name),comparisonStrip(entry),
+     element('small',comparisonContext(entry)));
+    if(operator(p)||isBassins(p))button.append(element('small',Date.now()>=priceCutoff()?expiryNotice:
+     operator(p)?'Tarifs METPARK sur la fiche':'Grille EFFIA sur la fiche'));
+   }else{
+    button.append(p.name,element('span',' · '+label(p)),
+     element('small',displayDistance(d)+' · '+walk(d)+(city.value==='Rennes Citédia'?' · Lot publié · ':' · ')+(afterPublication(p)?'Heure incohérente':age(p.time))),
+     element('small',(operator(p)||isBassins(p))&&Date.now()>=priceCutoff()?expiryNotice:operator(p)?'Tarifs METPARK sur la fiche':isBassins(p)?'Grille EFFIA sur la fiche':price===null?'Tarif non vérifié':euros.format(price)+' · nuit Naolib'));
+   }
    const differences=liveDifferences(entry,winner);
    if(differences.length){
     const comparison=element('small','Par rapport au premier choix · '+differences.join(' · '));
