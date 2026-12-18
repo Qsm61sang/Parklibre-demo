@@ -8,7 +8,11 @@ const key=randomBytes(32).toString('hex');
 const report={active:true,days:Array.from({length:30},(_,i)=>({date:new Date(Date.UTC(2026,10,i+1)).toISOString().slice(0,10),v:2,s:3,r:1})),
  towns:[{label:'Clermont-Ferrand',n:10}],routes:[{label:'Plans ou Google Maps · voiture',n:30}],
  devices:[{label:'Indéterminé',n:60}],searches:[]};
-async function run(engine,integrated=false){
+async function run(engine,mode='mock'){
+ const integrated=mode!=='mock';
+ const outage=mode==='outage';
+ let unavailable=false;
+ const statuses=[];
  const {db,env}=require('./analytics-db.mjs').localDatabase();
  const {onRequest}=require('../functions/analytics.js');
  if(integrated){
@@ -38,7 +42,8 @@ async function run(engine,integrated=false){
     const request=new Request(req.url(),{method:req.method(),headers:h});
     const response=await onRequest({request,env});
     if(!h.authorization)calls.push(h['x-parklibre-metric']);
-    if(response.status!==(h.authorization?200:204))errors.push('HTTP '+response.status);
+    statuses.push(response.status);
+    if(response.status!==(unavailable?503:h.authorization?200:204))errors.push('HTTP '+response.status);
     return r.fulfill({status:response.status,headers:Object.fromEntries(response.headers),body:await response.text()});
    }
    if(h.authorization)return h.authorization==='Bearer '+key?r.fulfill({json:report}):r.fulfill({status:401,body:''});
@@ -52,11 +57,26 @@ async function run(engine,integrated=false){
  await p.tap('[data-view=settings]');
  assert.equal(calls.length,0);
  await p.tap('#audience button:last-child');
+ const nextResponse=()=>p.waitForResponse(r=>r.url()===base+'analytics');
+ const visit=outage&&nextResponse();
  await p.tap('#audience button:first-child');
+ if(outage){
+  assert.equal((await visit).status(),204);
+  db.exec('PRAGMA query_only=ON');
+  unavailable=true;
+ }
+ const search=outage&&nextResponse();
  await p.tap('[data-view=search]');
  await p.fill('#address','8 rue exemple privée');
  await p.tap('#search button');
  await p.waitForSelector('#place-star');
+ if(outage){
+  assert.equal((await search).status(),503);
+  assert.equal(db.prepare('SELECT sum(n) n FROM audience').get().n,1);
+  db.exec('PRAGMA query_only=OFF');
+  unavailable=false;
+ }
+ const route=outage&&nextResponse();
  await p.evaluate(()=>{
   const a=document.createElement('a');
   a.href='https://maps.apple.com/?daddr=48.8566,2.3522&dirflg=w';
@@ -64,6 +84,33 @@ async function run(engine,integrated=false){
   window.addEventListener('click',e=>e.preventDefault(),{once:true});
   a.click();a.remove();
  });
+ if(outage){
+  assert.equal((await route).status(),204);
+  await p.goto(base+'analytics-admin.html');
+  const login=async()=>{
+   await p.fill('#key',key);
+   await p.tap('#login button');
+   await p.waitForSelector('#totals b');
+   assert.deepEqual(await p.locator('#totals b').allTextContents(),['1','0','1']);
+  };
+  await login();
+  // Simuler une table inaccessible pendant une consultation déjà ouverte.
+  unavailable=true;
+  db.exec('ALTER TABLE audience RENAME TO inaccessible');
+  await p.tap('#refresh');
+  await p.waitForSelector('#message:text("Lecture impossible")');
+  assert(await p.isHidden('#panel'));
+  assert.equal(await p.inputValue('#key'),'');
+  assert.equal(await p.locator('#totals b, #daily tr, #details li').count(),0);
+  db.exec('ALTER TABLE inaccessible RENAME TO audience');
+  unavailable=false;
+  await login();
+  assert.deepEqual(statuses,[204,503,204,200,503,200]);
+  assert.deepEqual(calls.slice(1),['s.paris','r.walk']);
+  assert.deepEqual(errors,[]);
+  console.log(engine.name(),'Pannes et reprise SQLite OK');
+  return;
+ }
  await p.waitForTimeout(300);
  assert.match(calls[0],/^v\.(phone|tablet|desktop|other)$/);
  assert.deepEqual(calls.slice(1).sort(),['r.walk','s.paris']);
@@ -154,4 +201,4 @@ async function run(engine,integrated=false){
  console.log(engine.name(),integrated?'Parcours SQLite OK':'Analytics mobile OK');
  }finally{db.close();await browser.close()}
 }
-(async()=>{for(const engine of [chromium,webkit]){await run(engine);await run(engine,true)}})()
+(async()=>{for(const engine of [chromium,webkit]){await run(engine);await run(engine,'sqlite');await run(engine,'outage')}})()

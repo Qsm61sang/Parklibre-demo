@@ -97,3 +97,9 @@ Voir la [revue de confidentialité et la demande de clarification](confidentiali
 ### Charge locale
 
 Avec Node 24, `node tests/analytics-load.mjs` synchronise huit producteurs et une tâche de purge sur dix vagues. Chaque connexion utilise le même fichier SQLite temporaire en mode WAL. Le test vérifie les lectures pendant la charge puis compare les totaux de l’API privée et de la base aux 8 000 visites, 1 600 recherches et 800 demandes d’itinéraire prévues. Les 160 requêtes supplémentaires avec DNT ou GPC doivent rester sans effet. SQLite sérialise les écritures. Ce test local sans réseau ne mesure ni les délais ni la capacité de Cloudflare D1.
+
+### Pannes locales
+
+La suite mobile simule sur Chromium et WebKit une base SQLite en lecture seule après une visite acceptée. La recherche d’adresse avec géocodage fictif doit afficher son résultat malgré le code HTTP 503 du compteur. Après rétablissement, la demande d’itinéraire suivante est comptée. La recherche perdue reste absente pour éviter une file de suivi différé. Les chiffres peuvent donc être sous-estimés pendant une panne.
+
+Le test rend ensuite la table temporairement inaccessible pendant une actualisation du tableau privé. Il vérifie le verrouillage, la disparition des chiffres et le retour des totaux après reconnexion. Ces scénarios ne sollicitent aucune base distante.
