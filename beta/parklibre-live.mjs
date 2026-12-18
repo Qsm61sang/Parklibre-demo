@@ -609,6 +609,8 @@ const regionalFeeds={
  Strasbourg:'https://data.strasbourg.eu/api/explore/v2.1/catalog/datasets/occupation-parkings-temps-reel/records?limit=100'
 };
 const regionalPause=new Map();
+// Limiter les dates aberrantes sans réduire les pauses de plusieurs jours à 15 minutes.
+const maxQuotaDelay=7*86400000;
 function quotaError(retryAt){
  return Object.assign(Error('quota'),{retryAt});
 }
@@ -617,7 +619,7 @@ function pausedUntil(city){
  let until=regionalPause.get(city)||0;
  try{
   const saved=Number(localStorage.getItem(key));
-  if(saved>Date.now()&&saved<=Date.now()+86400000)until=Math.max(saved,until);
+  if(saved>Date.now()&&saved<=Date.now()+maxQuotaDelay)until=Math.max(saved,until);
   else if(saved)localStorage.removeItem(key);
  }catch{} // Storage can be disabled.
  return until;
@@ -629,7 +631,8 @@ async function verifyRegionalResponse(city,response){
   const now=Date.now();
   const retry=response.headers?.get('Retry-After');
   const stamp=/^\d+$/.test(retry)?now+Number(retry)*1000:Date.parse(retry);
-  const until=Math.max(...[stamp,reset,pausedUntil(city)].filter(t=>t>now&&t<=now+86400000),0)||now+900000;
+  const deadline=Math.max(...[stamp,reset,pausedUntil(city)].filter(t=>Number.isFinite(t)&&t>now),0);
+  const until=deadline?Math.min(deadline,now+maxQuotaDelay):now+900000;
   regionalPause.set(city,until);
   try{localStorage.setItem('parklibre.quota.v1:'+city,String(until))}catch{}
   throw quotaError(until);
