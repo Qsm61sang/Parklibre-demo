@@ -16,7 +16,7 @@ const expiryWarning=p=>{
  if(p.status!=='available'||left<0||left>300000)return '';
  return left<60000?'Expiration du relevé dans moins d’une minute':'Expiration du relevé dans 5 min ou moins';
 };
-const label=p=>expired(p)?'Relevé expiré · disponibilité inconnue':p.time>Date.now()?'Heure future · disponibilité inconnue':p.invalidClock?'Horodatage incohérent · disponibilité inconnue':p.status==='reported'?'Annonce à vérifier · '+p.reported+' places libres':p.status==='available'?p.free+(p.free===1?' place libre':' places libres'):labels[p.status];
+const label=p=>p.conflict?'Relevés contradictoires · disponibilité inconnue':expired(p)?'Relevé expiré · disponibilité inconnue':p.time>Date.now()?'Heure future · disponibilité inconnue':p.invalidClock?'Horodatage incohérent · disponibilité inconnue':p.status==='reported'?'Annonce à vérifier · '+p.reported+' places libres':p.status==='available'?p.free+(p.free===1?' place libre':' places libres'):labels[p.status];
 const kind=p=>p.status==='reported'?'unknown':['restricted','closed','threshold'].includes(p.status)?'limited':p.status;
 const afterPublication=p=>Number.isFinite(p.publicationTime)&&p.time>p.publicationTime;
 const stamp=p=>Number.isFinite(p.time)?date.format(p.time)+' · Paris':'Heure inconnue';
@@ -707,7 +707,20 @@ export function attachLive(map,L,base){
     const time=measurementTime(p.updatedAt);
     const previous=records.get(p.id);
     // A malformed or future duplicate must never mask a usable measurement.
-    if(previous&&(!validClock({...p,time})||(validClock(previous)&&time<=previous.time)))continue;
+    if(previous){
+     if(!validClock({...p,time}))continue;
+     if(validClock(previous)){
+      if(time<previous.time)continue;
+      if(time===previous.time){
+       // Un troisième doublon ne doit pas annuler un désaccord au même instant.
+       if(!previous.conflict&&['status','free','capacity','reported'].some(key=>previous[key]!==p[key])){
+        Object.assign(previous,{conflict:true,status:'unknown',free:null,capacity:null,reported:null});
+        partial=true;
+       }
+       continue;
+      }
+     }
+    }
     records.set(p.id,{...p,name:p.name||'Parking',coords:[lat,lon],time});
    }
   }

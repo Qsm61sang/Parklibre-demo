@@ -17,6 +17,13 @@ async function run(engine){
    grp_identifiant:i,grp_nom:'Test '+n,grp_horodatage:new Date(Date.now()-(n===8?910000:n===7?6000:5000)).toISOString(),
    grp_statut:n===4?2:5,grp_disponible:n,grp_complet:2,grp_exploitation:15,location:{lat:47.2184,lon:relay?-1.534:-1.55+i*.001}
   }));
+  if(!relay){
+   const conflict={...results[0],grp_identifiant:32,grp_nom:'Test 32'};
+   results.push(conflict,{...conflict,grp_disponible:0},conflict);
+   const reverse={...conflict,grp_identifiant:33,grp_nom:'Test 33'};
+   results.push({...reverse,grp_disponible:0},reverse);
+   results.push({...results[0]},{...results[5],grp_disponible:0,grp_horodatage:new Date(Date.now()-120000).toISOString()});
+  }
   return route.fulfill({json:{results}});
  });
  await page.goto(process.env.BASE||'http://127.0.0.1:8797/',{waitUntil:'domcontentloaded'});
@@ -32,6 +39,7 @@ async function run(engine){
  assert.match(await page.innerText('#group-list'),/2 parkings avec des places/);
  assert(await page.evaluate(()=>document.querySelector('#group-list').scrollWidth<=document.querySelector('#group-list').clientWidth));
  assert.match(await list.filter({hasText:'Test 8'}).innerText(),/inconnue/);
+ for(const id of [32,33])assert.match(await list.filter({hasText:'Test '+id}).innerText(),/contradictoires.*inconnue/);
  const names=await list.evaluateAll(nodes=>nodes.map(node=>node.innerText.match(/Test (?:null|\d+)/)[0]));
  assert(names.length>=6);
  for(const [index,name] of names.entries()){
@@ -46,6 +54,11 @@ async function run(engine){
  await list.first().waitFor();
  assert.equal(await list.filter({hasText:'Test 8'}).count(),0);
  assert.equal(await list.filter({hasText:'Test 4'}).count(),0);
+ assert.equal(await list.filter({hasText:/Test 3[23]/}).count(),0);
+ await page.context().setOffline(true);
+ await page.waitForFunction(()=>!navigator.onLine&&!document.querySelector('.live-pin.preferred,.live-pin.available'));
+ assert.doesNotMatch(await page.innerText('#group-list'),/Premier choix|[1-9] places? libres?/i);
+ assert.match(await page.innerText('#group-list'),/inconnue/i);
  assert.deepEqual(errors,[]);
  console.log(engine.name(),'OK');
  }finally{await browser.close()}
