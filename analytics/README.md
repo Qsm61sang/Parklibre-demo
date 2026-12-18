@@ -87,3 +87,5 @@ Cette suspension ne supprime pas les données pendant une panne totale. Surveill
 À 00 h 06 UTC, le contrôle temporaire du site de test a confirmé la présence dans D1 du marqueur de succès enregistré depuis 00 h 05 UTC. Le Worker écrit ce marqueur dans la même transaction que la purge. Aucun compteur de visite n’a été consulté pour ce contrôle. Un passage réussi ne prouve ni le nombre de suppressions ni les exécutions futures. La date reste consultable dans le bilan authentifié. Le diagnostic temporaire a été retiré.
 
 La publication reste bloquée. La politique de Cloudflare ne garantit pas à elle seule une conservation nulle des adresses IP pour ce service. Vérifier la configuration effective et les engagements contractuels avant toute activation, ainsi que les conditions CNIL documentées ci-dessus.
+
+Voir la [revue de confidentialité et la demande de clarification](confidentialite.md).

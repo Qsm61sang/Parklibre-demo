@@ -24,6 +24,8 @@ async function run(engine){
   if(url.origin!==new URL(base).origin)return r.abort();
   if(url.pathname==='/analytics'){
    const h=await req.allHeaders();
+   if(h.referer&&h.referer!==base)errors.push('Référent trop précis');
+   if(/adresse-test|48[.]8566|2[.]3522|prive-test/.test(JSON.stringify(h)))errors.push('Détail privé transmis');
    if(h.cookie||req.postData()||url.search||h.origin!==url.origin||req.method()!=='POST')errors.push('Requête inattendue');
    if(h.authorization)authCalls++;
    if(h.authorization)return h.authorization==='Bearer '+key?r.fulfill({json:report}):r.fulfill({status:401,body:''});
@@ -33,7 +35,7 @@ async function run(engine){
   const file=path.join(root,url.pathname==='/'?'index.html':url.pathname);
   return fs.existsSync(file)?r.fulfill({path:file}):r.abort();
  });
- await p.goto(base,{waitUntil:'domcontentloaded'});
+ await p.goto(base+'?adresse-test=48.8566,2.3522#prive-test',{waitUntil:'domcontentloaded'});
  await p.tap('[data-view=settings]');
  assert.equal(calls.length,0);
  await p.tap('#audience button:last-child');
@@ -83,6 +85,7 @@ async function run(engine){
  assert(!await p.evaluate(()=>Object.keys(localStorage).some(k=>/analytics|audience/i.test(k))));
  await p.addInitScript(()=>Object.defineProperty(navigator,'globalPrivacyControl',{value:true}));
  await p.reload({waitUntil:'domcontentloaded'});
+ await p.waitForFunction(()=>parkingsLoaded&&!activeLoad);
  assert.equal(await p.locator('#audience').count(),0);
  await p.goto(base+'confidentialite-analytics.html');
  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));

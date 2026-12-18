@@ -8,3 +8,14 @@ crons = ["5 0 * * *"]
 binding = "ANALYTICS_DB"
 database_name = "parklibre-analytics"
 database_id = "REMPLACER_PAR_UUID_D1"
+
+# Ne pas conserver les invocations du Worker de purge dans Workers Logs.
+[observability]
+enabled = false
+[observability.logs]
+enabled = false
+invocation_logs = false
+persist = false
+[observability.traces]
+enabled = false
+persist = false
