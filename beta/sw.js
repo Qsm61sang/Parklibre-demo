@@ -2,7 +2,7 @@
 
 const scope = new URL(self.registration.scope);
 const cachePrefix = 'parklibre-shell:'+scope.pathname+':';
-const cacheName = cachePrefix+'v164-reseau-1';
+const cacheName = cachePrefix+'v165-chargement-1';
 const shell = [
  './','./partage.js','./favicon.ico','./app.webmanifest','./park-180.png','./park-192.png','./park-512.png','./park-mask.png','./data-policy.js','./parking-model.js','./static-data.js','./offline-map.js',
  './live-rates.mjs?v=101quick','./parklibre-live.mjs?v=142quota','./parklibre-live-map.mjs?v=163fraicheur','./parklibre-live-start.mjs?v=163fraicheur',
@@ -41,7 +41,7 @@ async function offlineDocument(cache){
  const liveTag='<script type="module" src="./parklibre-live-start.mjs?v=163fraicheur"></script>';
  if(!html.includes(liveTag)) throw new Error('Entrée Live absente');
  // Les quatre modules sont déjà intégrés dans la page hors ligne.
- html=html.replace(/<link rel="modulepreload" href="\.\/(?:parklibre-live(?:-start|-map)?|live-rates)\.mjs[^"]*">/g,'');
+ html=html.replace(/<link rel="modulepreload" fetchpriority="low" href="\.\/(?:parklibre-live(?:-start|-map)?|live-rates)\.mjs[^"]*">/g,'');
  const liveParts=[];
  for(const file of ['./live-rates.mjs?v=101quick','./parklibre-live.mjs?v=142quota','./parklibre-live-map.mjs?v=163fraicheur','./parklibre-live-start.mjs?v=163fraicheur']){
   const asset=await cache.match(new URL(file,scope));
