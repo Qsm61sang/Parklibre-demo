@@ -2,7 +2,7 @@
 <html lang="fr" data-packed="true">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-naCqKUuRGgtieaFN/Ko9TevsQRp3KM8kiZYs67Ddp0ULCF+ySzDrR+btfQ92kaPt'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-p9rjOviupUVcm2guVWLObvwO7DIzrkpMEBPWPIb6rO03HfPL9SOv3omAdInBoU1F'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-QZg/VX/iFMkEIIcz1mJxKOnd153ok5qt0mq6YNLhNu8AL7Q4nSH0oaVSTyUCY+6J'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-p9rjOviupUVcm2guVWLObvwO7DIzrkpMEBPWPIb6rO03HfPL9SOv3omAdInBoU1F'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1670,6 +1670,12 @@ function parkingDetails(item,origin,quote){
   site.textContent='Stationnement · Ville de Saint-Étienne';
   provenance.append(' · ',site);
  }
+ if(dijonSites.some(([ref])=>item.id==='osm:'+ref.replace('/',':'))){
+  const site=link.cloneNode();
+  site.href=dijonInfo;
+  site.textContent='Stationnement · Divia';
+  provenance.append(' · ',site);
+ }
  const cpa=reimsSites.find(([id])=>item.id==='osm:way:'+id);
  if(cpa){
   const site=link.cloneNode();
@@ -2452,12 +2458,26 @@ const saintEtienneSites=[
  ["way/219117665", "Parking du Clapier", [45.4359172, 4.3789255]]
 ];
 const saintEtienneInfo='https://www.saint-etienne.fr/stationnement-pour-les-utilisateurs-occasionnels';
+const dijonSites=[
+ ["node/256608860", "DiviaPark Malraux", [47.3275375, 5.0493244]],
+ ["node/4119503384", "DiviaPark Trémouille-Marché", [47.3258039, 5.0422673]],
+ ["node/4966327826", "DiviaPark Clemenceau", [47.3293476, 5.0514163]],
+ ["node/5491256685", "DiviaPark Sainte-Anne", [47.318466, 5.0383159]],
+ ["node/5491259595", "DiviaPark Dauphine", [47.3214888, 5.0378776]],
+ ["way/23471560", "DiviaPark Darcy-Liberté", [47.3234041, 5.0342614]],
+ ["way/23471561", "DiviaPark Grangier", [47.32326, 5.0374703]],
+ ["way/243009227", "DiviaPark Condorcet", [47.3196567, 5.0325454]],
+ ["way/254846092", "DiviaPark Heudelet", [47.3322066, 5.0460847]],
+ ["way/414408989", "DiviaPark Tivoli-Berbisey", [47.3169309, 5.0336444]]
+];
+const dijonInfo='https://information.divia.fr/sinformer/voiture/parkings-en-ouvrage';
 function localParkingFallback(point){
  const nearby=map.distance(point,[49.256,4.03])<5000
   ?reimsSites.map(([id,name,coords])=>['way/'+id,name,coords,'Reims'])
-  :map.distance(point,[45.439,4.387])<5000?saintEtienneSites:[];
+  :map.distance(point,[45.439,4.387])<5000?saintEtienneSites.map(row=>[...row,'Saint-Étienne'])
+  :map.distance(point,[47.3218,5.0416])<5000?dijonSites.map(row=>[...row,'Dijon']):[];
  return nearby.filter(([, ,coords])=>map.distance(point,coords)<=2500)
-  .map(([ref,name,coords,city='Saint-Étienne'])=>({id:'osm:'+ref.replace('/',':'),name,coords,kind:'parking',
+  .map(([ref,name,coords,city])=>({id:'osm:'+ref.replace('/',':'),name,coords,kind:'parking',
    fallbackCity:city,type:'Parking · entrée à vérifier',source:'OpenStreetMap',
    sourceUrl:'https://www.openstreetmap.org/'+ref,updated:'2026-12-21'}));
 }
