@@ -57,9 +57,17 @@ const PARKLIBRE_DATA = (() => {
    !item.fee && !item.prices && !item.officialQuotes && !item.rates &&
    /^\d{4}-\d{2}-\d{2}$/.test(day) && Number.isFinite(Date.parse(day)) &&
    new Date(day).toISOString().slice(0,10)===day &&
-   Date.parse(item.tariffExpiry)===(bordeaux ? Date.parse('2026-12-31T23:00:00Z') : Date.parse(day)+365*86400000) &&
+   expiryTime(item.tariffExpiry)===(bordeaux ? Date.parse('2026-12-31T23:00:00Z') : Date.parse(day)+365*86400000) &&
    rates && typeof rates==='object' && !Array.isArray(rates) && Object.keys(rates).length>0 &&
    Object.entries(rates).every(([key,v])=>['60','120','180','240','1440'].includes(key) && Number.isFinite(v) && v>0);
+ }
+ // Date civile UTC ou instant avec fuseau explicite. Date.parse seul normalise le 30 février.
+ function expiryTime(value){
+  if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}(?:T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d{1,6})?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d))?$/.test(value))return NaN;
+  const day=value.slice(0,10);
+  const stamp=Date.parse(day);
+  if(!Number.isFinite(stamp)||new Date(stamp).toISOString().slice(0,10)!==day)return NaN;
+  return Date.parse(value);
  }
  function display(item,now=Date.now()){
   item=schedule(item);
@@ -74,8 +82,12 @@ const PARKLIBRE_DATA = (() => {
      (item.rates || item.officialQuotes?.length || Object.keys(item.prices || {}).length)){
    return unquote(item,'unchecked');
   }
-  if(item.tariffExpiry!=null && !Number.isFinite(Date.parse(item.tariffExpiry))) return unquote(item,'unchecked');
-  if(item.tariffExpiry && Date.parse(item.tariffExpiry)<=now) return unquote(item,'expired');
+  if(item.tariffExpiry!=null){
+   const expiry=expiryTime(item.tariffExpiry);
+   if(!Number.isFinite(expiry))return unquote(item,'unchecked');
+   if(expiry<=now)return unquote(item,'expired');
+  }
+  if(item.tariffState==='expired')return unquote(item,'expired');
   if(disputed(item)) return unquote(item,'disputed');
   if(item.source === 'OpenStreetMap' && item.fee==='free'){
    if(item.excluded || item.restricted || item.feeConditions || item.rateConditions) return unquote(item,'conditional');
