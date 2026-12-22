@@ -83,6 +83,17 @@ const rateExpiry={
  Poitiers:Date.parse('2027-01-01T00:00:00+01:00')
 };
 // Le départ prévu avance à chaque changement de minute, même sans nouveau relevé.
+export function budgetSummary(entries,limit,city,end){
+ const unknown=entries.filter(a=>a.price==null).length;
+ const over=entries.filter(a=>a.price!=null&&a.price>limit).length;
+ const parts=[];
+ if(over)parts.push(over+' hors budget');
+ if(unknown){
+  parts.push(unknown+(unknown===1?' tarif inconnu':' tarifs inconnus'));
+  if(end>=rateExpiry[city])parts.push('Grille non validée jusqu’à la fin du séjour.');
+ }
+ return parts.length?' · '+parts.join(' · '):'';
+}
 export function nextTariffCheck(city,now){
  const end=rateExpiry[city];
  return now<end?Math.min(end,now+60000-now%60000):Infinity;
@@ -1063,7 +1074,7 @@ export function attachLive(map,L,base){
   const first=entries[0];
   if(indicative)get('live-balance').textContent=available.length+' avec places · '+pricedCount+' avec prix indicatif';
   if(['Rennes Citédia','Marseille'].includes(city.value))get('live-balance').textContent=entries.filter(a=>a.price!==null).length+' tarifs · places à confirmer';
-  if(capped)get('live-balance').textContent+=' · '+(eligible.length-withinBudget.length)+' hors budget ou sans prix';
+  if(capped)get('live-balance').textContent+=budgetSummary(eligible,Number(cap.value),city.value,stay?.end);
   const note=shortest?(byFoot?'Trajet IGN le plus rapide dans le budget.':'Distance à vol d’oiseau dans le budget. Prix le plus bas à distance égale.'):
    ['Rennes Citédia','Marseille'].includes(city.value)?'Les places restent à confirmer auprès du parking.':byFoot?('Durée de marche '+(walking?'comptée deux fois':'comptée une fois')+', places libres comptées une fois. '+(usePrice?'Prix compté une fois.':'Prix exclus.')):walking?'Distance comptée deux fois, places une fois.'+(usePrice?' Prix compté une fois.':' Prix exclus.'):budget?'Disponibles avec prix connu uniquement · distance, places et prix.':mode==='smart'?(usePrice?'Classement selon la distance, les places et le prix.':'Classement selon la distance et les places libres.'):
    mode==='price'?(city.value==='La Rochelle'?'Estimations du simulateur municipal hors abonnement Yélo.':indicative?'Prix indicatifs du SMMAG et gratuités de la Métropole.':'Seuls les tarifs vérifiés sont comparés.'):'Les parkings disponibles apparaissent en premier.';
@@ -1151,7 +1162,7 @@ export function attachLive(map,L,base){
    }
    return card;
   });
-  list.replaceChildren(...(items.length?items:[!rows.length?state.textContent:!all.length&&Number(radius.value)?'Aucun résultat dans ce rayon. Élargis la recherche.':!eligible.length&&Number(minimum.value)?'Aucun parking ne signale au moins '+minimum.value+' places libres ici. Réduis le minimum ou élargis le rayon.':cap.value==='0'&&!withinBudget.length?'Aucune gratuité confirmée pour toute cette durée. Retire le filtre pour voir les autres tarifs.':capped&&!withinBudget.length?'Aucun prix connu dans ce budget. Sélectionne « Tous » pour revoir les autres parkings.':budget?'Aucun parking disponible avec prix connu pour ce séjour.':'Aucune place confirmée']));
+  list.replaceChildren(...(items.length?items:[!rows.length?state.textContent:!all.length&&Number(radius.value)?'Aucun résultat dans ce rayon. Élargis la recherche.':!eligible.length&&Number(minimum.value)?'Aucun parking ne signale au moins '+minimum.value+' places libres ici. Réduis le minimum ou élargis le rayon.':capped&&eligible.length&&eligible.every(a=>a.price===null)?'Aucun tarif confirmé pour ce séjour. Choisis « Tous » pour voir les parkings sans prix.':cap.value==='0'&&!withinBudget.length?'Aucune gratuité confirmée pour toute cette durée. Retire le filtre pour voir les autres tarifs.':capped&&!withinBudget.length?'Aucun prix connu dans ce budget. Sélectionne « Tous » pour revoir les autres parkings.':budget?'Aucun parking disponible avec prix connu pour ce séjour.':'Aucune place confirmée']));
  }
  const liveDuration=get('live-duration');
  liveDuration.replaceChildren(...Array.from(duration.options,o=>o.cloneNode(true)));

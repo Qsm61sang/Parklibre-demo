@@ -24,6 +24,7 @@ async function run(engine,january=false){
   if(january){
    await page.selectOption('#live-cap','2');
    assert.equal(await cards.count(),1);
+   assert.match(await page.innerText('#live-balance'),/8 hors budget · 1 tarif inconnu/);
    assert.match(await cards.first().innerText(),/Arsenal/);
    await page.selectOption('#live-cap','0');
    await page.selectOption('#compare-duration','30',{force:true});
