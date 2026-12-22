@@ -2,7 +2,7 @@
 <html lang="fr" data-packed="true">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-lwASlKkxMqrxHdq3+KiBtA2gKLbUok40oRXghC7ogHcW/XCxgOhJOhrN+tN6G6WS'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-ZxuOWaQ0I2yWaopRLvL9ZIekNS484bmJ3OjnZu+I2qVEtZP6SiOpcrFKofCDbJ0q'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-zwYgWnu7GONMsMf0LtF4uEbZJcFm1WdLqlc5030CMZmCGLny/8gxYXVPGUqBjXt+'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-p9rjOviupUVcm2guVWLObvwO7DIzrkpMEBPWPIb6rO03HfPL9SOv3omAdInBoU1F'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -447,6 +447,8 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
 #install-guide details summary{cursor:pointer;min-height:44px;padding:12px 0;color:var(--green)}
 #install-now{width:100%;min-height:46px}
 @media(display-mode:standalone){#install-guide{display:none}}
+#arrival-options{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+#arrival-options button{width:auto;min-height:44px;margin:0;padding:6px 10px}
 #compare-fields{display:grid;grid-template-columns:2fr 3fr;gap:8px 10px}
 #compare-fields .compare-duration{display:grid;grid-template-columns:minmax(0,1fr);margin:0;padding:0;background:none;gap:3px}
 #compare-fields :is(input,select){min-width:0;width:100%;background:var(--bg)}
@@ -736,6 +738,12 @@ body:has(.live-on,.view-panel:not([hidden])) #start-here{display:none}
   <label class="compare-duration">Rayon<select id="compare-radius"><option value="0">Sans limite</option><option value="250">250 m</option><option value="500">500 m</option><option value="1000">1 km</option><option value="2000">2 km</option></select></label>
   <label class="compare-duration">Arrivée locale <input type="time" id="compare-arrival" aria-describedby="arrival-help"></label>
   <label class="compare-duration">Date facultative <input type="date" id="compare-date" min="2026-01-01" max="2027-12-31"></label>
+  </div>
+  <div id="arrival-options" role="group" aria-label="Arrivée prévue pour le calcul des tarifs">
+   <button type="button" class="secondary" data-delay="15">Dans 15 min</button>
+   <button type="button" class="secondary" data-delay="30">Dans 30 min</button>
+   <button type="button" class="secondary" data-delay="60">Dans 1 h</button>
+   <button type="button" class="secondary" data-delay="">Effacer l’arrivée</button>
   </div>
   <p id="stay-status" class="muted" role="status"></p>
   <p id="compare-origin" class="muted"></p>
@@ -4411,6 +4419,18 @@ function comparisonHours(value){
  return hours ? 'schedule' : 'unknown';
 }
 
+function arrivalFields(delay,now=Date.now()){
+ if(!delay)return ['',''];
+ return parisWallTime(now+delay*60000).split(' ');
+}
+for(const option of byId('arrival-options').querySelectorAll('button')){
+ option.onclick=()=>{
+  const [date,time]=arrivalFields(Number(option.dataset.delay));
+  byId('compare-date').value=date;
+  byId('compare-arrival').value=time;
+  renderComparison();
+ };
+}
 let comparisonTimer;
 function renderComparison(){
  clearTimeout(comparisonTimer);
@@ -4427,6 +4447,7 @@ function renderComparison(){
   return;
  }
  status.textContent=stay ? ['Fin locale · '+stay.finish,
+  'Les places Live ne sont pas garanties à ton arrivée.',
   stay.holiday && 'Jour férié · '+stay.holiday+' · horaires et tarifs exceptionnels possibles.',
   stay.clockChange && 'Changement d’heure pendant le séjour.',
   'Vérifie les règles locales.'].filter(Boolean).join(' ') : '';
@@ -4438,7 +4459,7 @@ function renderComparison(){
  // Without a date, check the earliest possible end without inferring a holiday or a special rate.
  const now=Date.now();
  let validUntil=stay?.end??(now+duration*60000);
- let nextCheck=Infinity;
+ let nextCheck=stay?stay.start+60000:Infinity;
  if(!stay && arrival){
   const local=parisWallTime(now);
   let date=local.slice(0,10);
