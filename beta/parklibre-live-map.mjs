@@ -397,6 +397,13 @@ const expiryWarning=p=>{
 const label=p=>p.regressed?'Relevé plus ancien écarté · disponibilité inconnue':p.conflict?'Relevés contradictoires · disponibilité inconnue':expired(p)?'Relevé expiré · disponibilité inconnue':p.time>Date.now()?'Heure future · disponibilité inconnue':p.invalidClock?'Horodatage incohérent · disponibilité inconnue':p.status==='reported'?'Annonce à vérifier · '+p.reported+' places libres':p.status==='available'?p.free+(p.free===1?' place libre':' places libres'):labels[p.status];
 const kind=p=>expired(p)&&!p.conflict?'expired':p.status==='reported'?'unknown':['restricted','closed','threshold'].includes(p.status)?'limited':p.status;
 const afterPublication=p=>Number.isFinite(p.publicationTime)&&p.time>p.publicationTime;
+export function recentReading(p,now=Date.now()){
+ if(!Number.isFinite(p.time)||p.invalidClock||p.time>now||now-p.time>900000)return false;
+ if(p.status!=='available')return true;
+ return !p.conflict&&!p.regressed&&!p.overCapacity&&!afterPublication(p)&&
+  Number.isInteger(p.free)&&p.free>0&&!(p.capacity>0&&p.free>p.capacity);
+}
+
 const stamp=p=>Number.isFinite(p.time)?date.format(p.time)+' · Paris':'Heure inconnue';
 function element(tag,text){
  const node=document.createElement(tag);
@@ -467,7 +474,7 @@ export function backupChoices(current,ranked,eligible,now=Date.now()){
  if(!risk&&!backupStatuses.has(current.status))return [];
  const seen=new Set([current.id]);
  return ranked.filter(({p})=>{
-  if(seen.has(p.id)||p.status!=='available'||!(p.free>0)||!eligible(p))return false;
+  if(seen.has(p.id)||p.status!=='available'||!recentReading(p,now)||!eligible(p))return false;
   if(risk&&(!(p.free>current.free)||!(now>=p.time&&now-p.time<300000)||vacancyWarning(p,now)))return false;
   seen.add(p.id);
   return true;
@@ -672,7 +679,7 @@ export function attachLive(map,L,base){
  clearMinimum.onclick=()=>{minimum.value='0';minimum.dispatchEvent(new Event('change'))};
  const meetsMinimum=p=>!Number(minimum.value)||(p.status==='available'&&p.free>=Number(minimum.value));
  const inRange=d=>!Number(radius.value)||d<=Number(radius.value);
- const recent=p=>p.time<=Date.now()&&Date.now()-p.time<=900000;
+ const recent=p=>recentReading(p);
  const walk=d=>d===0?'au point choisi':'≈ '+walkMinutes(d)+' min à pied';
  const assumption='Estimation à 4,5 km/h en ligne droite, sans détours.';
  const distance=p=>map.distance(routeOrigin(comparisonCenter),p.coords);
@@ -684,7 +691,7 @@ export function attachLive(map,L,base){
  },true);
  near.onclick=()=>{
   const best=rows.filter(p=>p.status==='available'&&recent(p)&&meetsMinimum(p)&&meetsCap(p)&&inRange(distance(p))).sort((a,b)=>distance(a)-distance(b))[0];
-  if(best)locate(best);
+  if(best)locate(best);else render();
  };
  best.onclick=()=>{
   const choice=rows.find(p=>p.id===bestId);
@@ -771,7 +778,7 @@ export function attachLive(map,L,base){
   const p=rows.find(item=>item.id===id);
   if(!p||(!shown(p)&&!(detail.open&&selectedId===id))){detail.close();return}
   selectedId=id;
-  const fresh=p.time<=Date.now()&&Date.now()-p.time<=900000;
+  const fresh=recent(p);
   const expanded=detail.open&&body.querySelector('.facts details')?.open;
   const whyOpen=detail.open&&body.querySelector('.why')?.open;
   get('live-name').textContent=p.name;
@@ -1256,7 +1263,13 @@ export function attachLive(map,L,base){
     row.append(detail);
    }
    row.setAttribute('aria-label',[recommended(p)&&'Premier choix',groupName,status.textContent,line.textContent,comparison].filter(Boolean).join(' · '));
-   row.onclick=()=>{groupSheet.close();focus=null;showDetail(p.id)};
+   const wasAvailable=available(p);
+   row.onclick=()=>{
+    if(!rows.includes(p)||(wasAvailable&&!available(p))){render();return}
+    groupSheet.close();
+    focus=null;
+    showDetail(p.id);
+   };
    return row;
   });
   groupList.replaceChildren(element('small',count+(count===1?' parking avec des places':' parkings avec des places')+' · '+originLabel()),...buttons);
@@ -1283,7 +1296,7 @@ export function attachLive(map,L,base){
   }
   for(const p of rows){
    if(p.status!=='unknown'){
-    if(p.invalidClock||!Number.isFinite(p.time)||now-p.time>900000||p.time>now){p.status='unknown';p.free=null}
+    if(!recentReading(p,now)){p.status='unknown';p.free=null}
     else{
      next=Math.min(next,p.time+900001);
      for(const delay of [300000,600000,840001])if(p.time+delay>now)next=Math.min(next,p.time+delay);
