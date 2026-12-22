@@ -2,7 +2,7 @@
 <html lang="fr" data-packed="true">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-Z5lvQwKtCRvkWBI2vjngQxeU2idL1zX56q2jP/5CLoLyY2wDTzHYzletM6oFzSkV'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-p9rjOviupUVcm2guVWLObvwO7DIzrkpMEBPWPIb6rO03HfPL9SOv3omAdInBoU1F'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-sx6VEzafK5bF6d5l+FBgiN7QScEicMBsMn3w8bArpy3ScJE/4mQJXSrBzxepVx5a'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-p9rjOviupUVcm2guVWLObvwO7DIzrkpMEBPWPIb6rO03HfPL9SOv3omAdInBoU1F'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -703,7 +703,7 @@ body:has(.live-on,.view-panel:not([hidden])) #start-here{display:none}
    <p role="status" id="feedback-status" class="status-line"></p>
   </details>
   <h3>Confidentialité</h3>
-  <p class="muted">Pour suggérer des adresses et des lieux, ParkLibre envoie la saisie à l’IGN après une pause dès trois caractères, ou à la validation. Effacer l’historique conserve la destination active et les suggestions temporaires de cet onglet. Les favoris restent dans ce navigateur. Seul un appui sur l’étoile enregistre le nom et les coordonnées d’une destination dans les favoris. Tu peux la retirer dans Favoris. L’historique est désactivé par défaut et peut être activé ici. La position GPS précise reste en mémoire pendant la session, sauf enregistrement volontaire dans Ma voiture. Le calcul facultatif du retour à pied avec l’IGN transmet la position mesurée et le point de stationnement à l’IGN. Efface ce point séparément dans Ma voiture. Oublier le GPS conserve les secteurs consultés. Les fournisseurs de cartes et Overpass peuvent déduire la zone affichée. Le chargement de la carte utilise un secteur arrondi. Les copies de secteurs et le plan IGN sont utilisables 24 h. ParkLibre retire les copies expirées à la lecture. Les fichiers publics de récupération peuvent rester plus longtemps et indiquer les zones consultées. ParkLibre en conserve jusqu’à 160 après nettoyage.</p>
+  <p class="muted">Pour suggérer des adresses et des lieux, ParkLibre envoie la saisie à l’IGN après une pause dès trois caractères, ou à la validation. Effacer l’historique supprime aussi la saisie et les suggestions temporaires dans cet onglet. La destination active reste sur la carte. Les favoris restent dans ce navigateur. Seul un appui sur l’étoile enregistre le nom et les coordonnées d’une destination dans les favoris. Tu peux la retirer dans Favoris. L’historique est désactivé par défaut et peut être activé ici. La position GPS précise reste en mémoire pendant la session, sauf enregistrement volontaire dans Ma voiture. Le calcul facultatif du retour à pied avec l’IGN transmet la position mesurée et le point de stationnement à l’IGN. Efface ce point séparément dans Ma voiture. Oublier le GPS conserve les secteurs consultés. Les fournisseurs de cartes et Overpass peuvent déduire la zone affichée. Le chargement de la carte utilise un secteur arrondi. Les copies de secteurs et le plan IGN sont utilisables 24 h. ParkLibre retire les copies expirées à la lecture. Les fichiers publics de récupération peuvent rester plus longtemps et indiquer les zones consultées. ParkLibre en conserve jusqu’à 160 après nettoyage.</p>
   <label><input id="remember-history" type="checkbox"> Enregistrer mes prochaines recherches</label>
   <div class="results"><button id="clear-history">Effacer l’historique</button><button id="forget-gps">Oublier ma position GPS</button></div>
   <p class="status-line" id="settingsStatus" role="status"></p>
@@ -3697,6 +3697,13 @@ function renderHistory(){
 }
 
 byId('clear-history').addEventListener('click',()=>{
+ cancelSearch();
+ searchAbort=null;
+ suggestionCache.clear();
+ address.value='';
+ byId('suggestions').replaceChildren();
+ announce('searchStatus','');
+ showPlaceShortcuts();
  historyItems = [];
  let removed = false;
  try{
@@ -3844,7 +3851,7 @@ function selectAddress(item){
  let saved=true;
  if(rememberHistory.checked){
   historyItems=[item,...historyItems.filter(entry=>entry.label!==item.label ||
-   entry.coords[0]!==item.coords[0] || entry.coords[1]!==item.coords[1])].slice(0,12);
+   entry.coords[0]!==item.coords[0] || entry.coords[1]!==item.coords[1])].slice(0,12).map(({label,coords})=>({label,coords}));
   saved=writeLocal('history',historyItems);
  }
  announce('searchStatus','');
