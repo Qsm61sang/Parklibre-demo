@@ -2,7 +2,7 @@
 <html lang="fr" data-packed="true">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-pMtG4l2u+Y/gFGP4s1CGNbWEpH2ys0LI5bOcVg59yJv+JjRLPV6ONAPeYsjYsJmU'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-p9rjOviupUVcm2guVWLObvwO7DIzrkpMEBPWPIb6rO03HfPL9SOv3omAdInBoU1F'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-Z5lvQwKtCRvkWBI2vjngQxeU2idL1zX56q2jP/5CLoLyY2wDTzHYzletM6oFzSkV'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-p9rjOviupUVcm2guVWLObvwO7DIzrkpMEBPWPIb6rO03HfPL9SOv3omAdInBoU1F'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3863,6 +3863,18 @@ function selectAddress(item){
  if(!saved) announce('gpsStatus','Historique enregistré pour cette session uniquement.');
 }
 
+function addressMatch(query,entry){
+ const clean=value=>normalized(value).replace(/œ/g,'oe').replace(/[^a-z0-9]+/g,' ').trim();
+ const postcode=query.match(/\b\d{5}\b/)?.[0];
+ const text=clean(postcode?query.replace(postcode,' '):query);
+ const number=value=>value.match(/^([0-9]{1,4}) *(bis|ter|quater|[a-z])?\b/)?.[0].replace(/ /g,'');
+ const wanted=number(text);
+ const postalOk=!postcode||String(entry.postcode??'').trim()===postcode;
+ const numberOk=!wanted||(entry.type==='housenumber'&&number(clean(entry.housenumber||entry.label))===wanted);
+ const street=clean(entry.street);
+ const exactStreet=street&&(' '+text+' ').includes(' '+street+' ');
+ return {postalOk,numberOk,score:(postcode&&postalOk?16:0)+(exactStreet?8:0)+(wanted&&numberOk?4:0)};
+}
 async function searchAddress(query,selectFirst,generation){
  const results = byId('suggestions');
  const places=placeSearch;
@@ -3894,7 +3906,8 @@ async function searchAddress(query,selectFirst,generation){
       (kind==='mall'&&name.includes('centre commercial')?3:0)+
       (wanted.startsWith('gare ')&&entry.category.startsWith('gare voyageurs')?2:0);
     }
-    if(entry.type!=='municipality' || looksLikeAddress || (postcode && entry.postcode!==postcode)) return 0;
+    if(looksLikeAddress)return addressMatch(query,entry).score;
+    if(entry.type!=='municipality' || (postcode && entry.postcode!==postcode)) return 0;
     const city = words(entry.city);
     return city===searched ? 2 : Number(city.startsWith(searched+' ') || city.endsWith(' '+searched) || city.includes(' '+searched+' '));
    };
@@ -3920,10 +3933,10 @@ async function searchAddress(query,selectFirst,generation){
       const label=town&&normalized(name)!==normalized(town)?name+' · '+town:name;
       return [{coords:[coords[1],coords[0]],label,type:'poi',name,towns,category:group,department:text(props.depcode),postcode:text(props.postcode)}];
      }
-     const {label,type,city,name,postcode} = feature.properties || {};
+     const {label,type,city,name,postcode,housenumber,street} = feature.properties || {};
      return Array.isArray(coords) && coords.length>=2 && coords.slice(0,2).every(Number.isFinite) &&
        Math.abs(coords[0])<=180 && Math.abs(coords[1])<=90 && typeof label==='string' && label.trim()
-      ? [{coords:[coords[1],coords[0]],label,type,city:city || name || '',postcode}] : [];
+      ? [{coords:[coords[1],coords[0]],label,type,city:city || name || '',postcode,housenumber,street}] : [];
     });
    };
    // IGN accepts one category per query. Passenger stations span two categories.
@@ -3955,7 +3968,10 @@ async function searchAddress(query,selectFirst,generation){
    results.append(retry);
    return;
   }
-  if(selectFirst && entries.length===1&&!kind){
+  const matches=places?[]:entries.map(entry=>addressMatch(query,entry));
+  const caution=places||matches.some(m=>m.postalOk&&m.numberOk)?'':
+   matches.some(m=>m.postalOk)?'Numéro non confirmé. ':'Code postal non confirmé. ';
+  if(selectFirst && entries.length===1&&!kind&&!caution){
    selectAddress(entries[0]);
    return;
   }
@@ -3981,7 +3997,7 @@ async function searchAddress(query,selectFirst,generation){
    }
    const progress=shown<entries.length?shown+' lieux affichés sur '+entries.length+'.':
     entries.length===1?'1 suggestion.':entries.length+' résultats. Choisis ta destination.';
-   announce('searchStatus',(partial?'Résultats partiels. Réessaie pour compléter la liste. ':'')+progress);
+   announce('searchStatus',(partial?'Résultats partiels. Réessaie pour compléter la liste. ':'')+caution+progress);
    if(start)results.children[start].focus();
   }
   showNext();
