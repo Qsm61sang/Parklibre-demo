@@ -65,6 +65,9 @@ const metparkRates=new Map([
 ]);
 const parkingClock=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',hour:'2-digit',minute:'2-digit',weekday:'short'});
 // Renouveler chaque ville indépendamment après contrôle de ses grilles.
+// C-Park, fiches consultées le 22/12/2026. Révision interne après janvier.
+const januarySites=new Set(['1503','4765','2','4915','5066','597','6925','5011','74'].map(id=>'Rennes Citédia:'+id));
+const januaryStart=Date.parse('2027-01-01T00:00:00+01:00');
 const rateExpiry={
  Nantes:Date.parse('2027-01-01T00:00:00+01:00'),
  'Orléans':Date.parse('2027-02-01T00:00:00+01:00'),
@@ -73,7 +76,7 @@ const rateExpiry={
  Grenoble:Date.parse('2027-01-01T00:00:00+01:00'),
  Marseille:Date.parse('2027-01-01T00:00:00+01:00'),
  Lyon:Date.parse('2027-01-01T00:00:00+01:00'),
- 'Rennes Citédia':Date.parse('2027-01-01T00:00:00+01:00'),
+ 'Rennes Citédia':Date.parse('2027-02-01T00:00:00+01:00'),
  Bordeaux:Date.parse('2027-01-01T00:00:00+01:00'),
  Strasbourg:Date.parse('2027-01-01T00:00:00+01:00'),
  Lille:Date.parse('2027-01-01T00:00:00+01:00'),
@@ -150,6 +153,7 @@ export function rennesPrice(p,minutes,stay,now=Date.now()){
  if(!p.id.startsWith('Rennes Citédia:')||now<Date.parse('2026-12-18T14:07Z'))return null;
  const site=verifiedSite(p);
  if(!site)return null;
+ if(stay?.end>=januaryStart&&(!januarySites.has(p.id)||stay.start<januaryStart))return null;
  const start=localStart(p,minutes,stay,now);
  const index=[15,30,60,90,120,180,240].indexOf(minutes);
  if(start===null||index<0)return null;
@@ -883,7 +887,7 @@ export function attachLive(map,L,base){
     arrival<'02:00'||arrival>='20:00'&&!(p.id==='Strasbourg:1703_DEP_27'&&arrival<'21:00')?'Forfait soirée Parcus':
     arrival<'07:00'?'Forfait nuit Parcus':'Grille de jour Parcus';
    facts.append(element('strong',euros.format(price)+' · '+duration.selectedOptions[0].text+' dès '+arrival),
-    element('small',orleans&&price===0?(offer?'Première heure offerte le jeudi jusqu’au 31 janvier 2027.':'Moins de 30 min seulement. Dès 30 min, tout le séjour est facturé.'):rochelle?'Simulation municipale du 18/12/2026 · hors abonnement Yélo · à confirmer sur place':grenoble?(price===0?'Gratuité de décembre 2026 pour ce séjour':'Estimation SMMAG du 18/12/2026 · à confirmer sur place'):p.id.startsWith('Poitiers:')?'Grille 2025 consultée le 18/12/2026 · chaque quart d’heure commencé est dû':'Estimation voiture sans abonnement · tarifs vérifiés le 18/12/2026'));
+    element('small',orleans&&price===0?(offer?'Première heure offerte le jeudi jusqu’au 31 janvier 2027.':'Moins de 30 min seulement. Dès 30 min, tout le séjour est facturé.'):rochelle?'Simulation municipale du 18/12/2026 · hors abonnement Yélo · à confirmer sur place':grenoble?(price===0?'Gratuité de décembre 2026 pour ce séjour':'Estimation SMMAG du 18/12/2026 · à confirmer sur place'):p.id.startsWith('Poitiers:')?'Grille 2025 consultée le 18/12/2026 · chaque quart d’heure commencé est dû':januarySites.has(p.id)&&Date.now()>=januaryStart?'Grille C-Park du 1er janvier 2027 · hors abonnement':'Estimation voiture sans abonnement · tarifs vérifiés le 18/12/2026'));
    if(connected()&&(orleans||rochelle||grenoble||p.status!=='unknown'||p.id.startsWith('Lyon:'))){
     const source=element('a',label);
     source.href=orleans?(offer?thursdaySource:orleansSource):rochelle?rochelleSource:grenoble?(price===0?grenobleOffers:grenobleSource):p.id.startsWith('Lyon:')?lyonSource:p.id.startsWith('Poitiers:')?poitiersSource:verifiedUrl(p);source.target='_blank';source.rel='noopener noreferrer';
@@ -1064,7 +1068,7 @@ export function attachLive(map,L,base){
    ['Rennes Citédia','Marseille'].includes(city.value)?'Les places restent à confirmer auprès du parking.':byFoot?('Durée de marche '+(walking?'comptée deux fois':'comptée une fois')+', places libres comptées une fois. '+(usePrice?'Prix compté une fois.':'Prix exclus.')):walking?'Distance comptée deux fois, places une fois.'+(usePrice?' Prix compté une fois.':' Prix exclus.'):budget?'Disponibles avec prix connu uniquement · distance, places et prix.':mode==='smart'?(usePrice?'Classement selon la distance, les places et le prix.':'Classement selon la distance et les places libres.'):
    mode==='price'?(city.value==='La Rochelle'?'Estimations du simulateur municipal hors abonnement Yélo.':indicative?'Prix indicatifs du SMMAG et gratuités de la Métropole.':'Seuls les tarifs vérifiés sont comparés.'):'Les parkings disponibles apparaissent en premier.';
   const coverage=mode==='smart'&&!usePrice&&pricedCount?' Prix exclus ('+pricedCount+'/'+available.length+(indicative?' estimés).':' vérifiés).'):'';
-  const period=cities[city.value]?.provisional?' Données en vérification, hors conseil.':['Nantes','Bordeaux','Strasbourg','Lille','Poitiers','Rennes Citédia','Lyon','Marseille','Grenoble','La Rochelle','Orléans','Fleury-les-Aubrais'].includes(city.value)?' Séjour de '+duration.selectedOptions[0].text+' dès '+arrival+'.':'';
+  const period=city.value==='Rennes Citédia'&&Date.now()>=januaryStart&&Date.now()<rateExpiry[city.value]?' Kennedy · tarif à confirmer.':cities[city.value]?.provisional?' Données en vérification, hors conseil.':['Nantes','Bordeaux','Strasbourg','Lille','Poitiers','Rennes Citédia','Lyon','Marseille','Grenoble','La Rochelle','Orléans','Fleury-les-Aubrais'].includes(city.value)?' Séjour de '+duration.selectedOptions[0].text+' dès '+arrival+'.':'';
   const freshnessRule=mode==='smart'?' À un point près, un relevé de moins de 5 min peut remplacer un relevé de 10 à 15 min. Maximum 200 m de plus à vol d’oiseau ou 3 min de plus avec les trajets IGN. Au moins 5 places ou autant que le premier si celui-ci en a moins. En cas de baisse rapide, à un point près et avec le même détour maximal, priorité à un parking sans alerte avec plus de places et un relevé de moins de 5 min. Un tarif connu doit rester égal ou baisser.':'';
   get('live-method').textContent=(partial&&rows.length?'Flux partiel. ':'')+note+coverage+period+(Date.now()>=rateExpiry[city.value]?' Tarifs en attente de vérification.':'')+(compromise?' Fraîcheur comptée une fois par rang (moins de 5 min, 5 à moins de 10 min, 10 à 15 min).':'')+' '+(byFoot?basis:originLabel()+' '+assumption)+freshnessRule+' Hors filtres classiques.';
   const closest=Math.min(...available.map(range)),most=Math.max(...available.map(a=>a.p.free));
