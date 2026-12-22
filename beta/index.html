@@ -2,7 +2,7 @@
 <html lang="fr" data-packed="true">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-1RMqqPxFPdb+szIYKhupyxO1f7ohySsSVJ6N5srPrcItx5T27cYX1LBN9ssiuVSE'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-p9rjOviupUVcm2guVWLObvwO7DIzrkpMEBPWPIb6rO03HfPL9SOv3omAdInBoU1F'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-MGo3NN2oYo73EttkYcq9+lE2L6h/+5zeUqWF3nHr44NUIRn+4SLBfzpeVxOhpqeu'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-p9rjOviupUVcm2guVWLObvwO7DIzrkpMEBPWPIb6rO03HfPL9SOv3omAdInBoU1F'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2476,7 +2476,34 @@ const localCatalogs=[
  {city:'Dijon',center:[47.3218,5.0416],sites:dijonSites,url:dijonInfo,label:'Divia'},
  {city:'Nîmes',center:[43.8367,4.3602],sites:nimesSites,url:'https://nimes-tourisme.com/parkings-ou-stationnement/',label:'Nîmes Tourisme'}
 ];
+// Minimal offline subset of data/regions/angers.json (Angers Loire Métropole, ODbL).
+const angersSites=[
+ ["angers:49007-P-001", "Parking Saint-Serge Cinéma", [47.4791055266, -0.5496420046]],
+ ["angers:49007-P-002", "Parking Saint-Serge Mitterrand", [47.4766083921, -0.5505741312]],
+ ["angers:49007-P-003", "Parking Fleur d'Eau Les Halles", [47.4725623676, -0.5549583804]],
+ ["angers:49007-P-004", "Parking Confluences", [47.4806753779, -0.5545456512]],
+ ["angers:49007-P-005", "Parking St Laud II", [47.4640438607, -0.5605046723]],
+ ["angers:49007-P-006", "Parking du Ralliement", [47.4712242886, -0.5518064832]],
+ ["angers:49007-P-007", "Parking Saint-Serge Mitterrand Maine", [47.4772420234, -0.5520259119]],
+ ["angers:49007-P-008", "Parking Larrey", [47.4806370511, -0.55495124]],
+ ["angers:49007-P-009", "Parking Bressigny", [47.4673424819, -0.5493422409]],
+ ["angers:49007-P-010", "Parking du Mail", [47.4712547046, -0.544924904]],
+ ["angers:49007-P-011", "Parking St Laud", [47.4644889197, -0.5589430207]],
+ ["angers:49007-P-012", "Parking Haras Public", [47.4648996364, -0.5537654166]],
+ ["angers:49007-P-013", "Parking Saint-Serge Patinoire", [47.479609228, -0.5463170241]],
+ ["angers:49007-P-014", "Parking Molière", [47.4746632157, -0.5542768918]],
+ ["angers:49007-P-015", "Parking Leclerc", [47.47144192, -0.5460560826]],
+ ["angers:49007-P-016", "Parking Marengo", [47.4648842682, -0.55482318]],
+ ["angers:49007-P-017", "Parking Le Quai", [47.472633062, -0.5650681602]],
+ ["angers:49007-P-018", "Parking Maternité", [47.481454697, -0.5544136239]]
+];
 function localParkingFallback(point){
+ if(map.distance(point,[47.4675,-.5625])<=4400){
+  return angersSites.filter(([, ,coords])=>map.distance(point,coords)<=2500)
+   .map(([id,name,coords])=>({id,name,coords,kind:'parking',fallbackCity:'Angers',
+    type:'Parking · entrée à vérifier',source:'Angers Loire Métropole',
+    sourceUrl:'https://www.data.gouv.fr/datasets/angers-stationnement'}));
+ }
  const catalog=localCatalogs.find(c=>map.distance(point,c.center)<5000);
  const nearby=map.distance(point,[49.256,4.03])<5000
   ?reimsSites.map(([id,name,coords])=>['way/'+id,name,coords,'Reims'])
@@ -2878,7 +2905,7 @@ async function loadCurrentArea(force = false){
    const values = convert(entry.data);
    return validCurrent.has(key) ? values : values.map(item=>({...item,staleAt:entry.time}));
   };
-  const fallback=!city&&!read('osm')?localParkingFallback(actual):[];
+  const fallback=!city&&!read('osm')&&!read('static:angers')?localParkingFallback(actual):[];
   const stamp=read(parkingKeys[0])?.time;
   const savedIds=offline && restoredView?.sector===sector && stamp===restoredView.time
    ? new Set(restoredView.ids) : null;
@@ -2913,6 +2940,7 @@ async function loadCurrentArea(force = false){
   function warning(keys){
    const errors = [...new Set(keys)].filter(key=>failed.has(key)).map(key=>failed.get(key));
    return [
+    fallback.length&&fallback[0].fallbackCity==='Angers'?'Angers · sélection locale · Angers Loire Métropole.':
     fallback.length?fallback[0].fallbackCity+' · sélection locale · © OpenStreetMap du 21/12/2026.':sourceMode+'.',
     offline ? 'Hors connexion.' : '',
     savedDataMessage(oldest(keys)),
