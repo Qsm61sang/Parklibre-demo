@@ -461,6 +461,18 @@ export function saturationChoice(sorted,now=Date.now()){
   return !a.route&&a.d<=first.d+200;
  })??null;
 }
+const backupStatuses=new Set(['full','threshold','closed','restricted','unknown','uncounted']);
+export function backupChoices(current,ranked,eligible,now=Date.now()){
+ const risk=vacancyWarning(current,now);
+ if(!risk&&!backupStatuses.has(current.status))return [];
+ const seen=new Set([current.id]);
+ return ranked.filter(({p})=>{
+  if(seen.has(p.id)||p.status!=='available'||!(p.free>0)||!eligible(p))return false;
+  if(risk&&(!(p.free>current.free)||!(now>=p.time&&now-p.time<300000)||vacancyWarning(p,now)))return false;
+  seen.add(p.id);
+  return true;
+ }).slice(0,2);
+}
 export function attachLive(map,L,base){
  const get=id=>document.getElementById(id);
  const info=get('live-info'),state=get('live-state'),counts=get('live-counts'),time=get('live-time');
@@ -793,11 +805,12 @@ export function attachLive(map,L,base){
    body.append(check,element('small',provider+' · '+note+' · nouvel onglet'));
   }
   if(expiryWarning(p))body.append(element('div',expiryWarning(p)));
-  if(!outage&&['full','threshold','closed','restricted','unknown','uncounted'].includes(p.status)){
+  if(!outage&&(warning||backupStatuses.has(p.status))){
    const canReplace=item=>item.id!==id&&item.status==='available'&&recent(item)&&item.free>0&&
     meetsMinimum(item)&&meetsCap(item)&&inRange(distance(item))&&pins.has(item.id);
-   const replacements=rankedChoices.filter(a=>canReplace(a.p)).slice(0,2);
-   if(!replacements.length)body.append(element('small','Aucune autre disponibilité confirmée pour ces critères.'));
+   const choices=()=>backupChoices(p,rankedChoices,canReplace);
+   const replacements=choices();
+   if(!replacements.length)body.append(element('small',warning?'Aucune alternative sans alerte avec plus de places selon les relevés de moins de 5 min.':'Aucune autre disponibilité confirmée pour ces critères.'));
    replacements.forEach(({p:next,price,route,d},index)=>{
     const alternative=element('button',(index?'Plan C':'Plan B')+' · Voir '+next.name+' · '+label(next));
     alternative.type='button';
@@ -805,7 +818,7 @@ export function attachLive(map,L,base){
     alternative.className='go';
     alternative.onclick=()=>{
      ranking();
-     if(!rankedChoices.slice(0,2).some(a=>a.p===next&&a.price===price)||!rows.includes(next)||!canReplace(next)){
+     if(outage||!rows.includes(p)||!rows.includes(next)||!choices().some(a=>a.p===next&&a.price===price)){
       render();
       return;
      }
