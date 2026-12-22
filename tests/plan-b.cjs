@@ -43,6 +43,13 @@ async function run(engine){
   await page.tap('#live-best');
   await page.waitForSelector('#live-sheet[open]');
   assert.equal(await page.innerText('#live-name'),'Relais');
+  const why=page.locator('#live-detail .why summary');
+  assert(await page.isHidden('#live-detail .choice-gap'));
+  assert(await page.locator('#live-detail .facts').evaluate(el=>{
+   const rect=el.getBoundingClientRect();
+   return rect.bottom<=innerHeight&&rect.bottom<=document.querySelector('#live-detail .why').getBoundingClientRect().top;
+  }));
+  await why.tap();
   assert.match(await page.innerText('#live-detail'),/baisse rapide à Centre/);
   const gap=page.locator('#live-detail .choice-gap');
   assert.match(await gap.innerText(),/Centre.*plus loin à vol d’oiseau.*1 place de plus.*Prix non comparables/);
@@ -54,6 +61,7 @@ async function run(engine){
   await page.waitForFunction(()=>document.querySelector('#live-detail').textContent.includes('5 places libres'));
   assert.equal(await page.locator('#live-detail .why').count(),0);
   delay=20000;other=7;await refresh();
+  await why.tap();
   await gap.waitFor();
   await page.tap('#live-close');
   await page.evaluate(()=>{
@@ -65,6 +73,7 @@ async function run(engine){
   await page.tap('#live-best');
   await page.waitForSelector('#live-sheet[open]');
   assert.match(await page.innerText('#live-detail'),/Risque de saturation/);
+  await why.tap();
   assert.match(await gap.innerText(),/Relais.*plus près.*2 places de moins/);
   await page.tap('#live-close');
   await page.evaluate(()=>{map.setView([47.2184,-1.553],16,{animate:false})});

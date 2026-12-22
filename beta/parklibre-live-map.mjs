@@ -66,6 +66,7 @@ const metparkRates=new Map([
 const parkingClock=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',hour:'2-digit',minute:'2-digit',weekday:'short'});
 // Renouveler chaque ville indépendamment après contrôle de ses grilles.
 const rateExpiry={
+ Nantes:Date.parse('2027-01-01T00:00:00+01:00'),
  'Orléans':Date.parse('2027-02-01T00:00:00+01:00'),
  'Fleury-les-Aubrais':Date.parse('2027-01-01T00:00:00+01:00'),
  'La Rochelle':Date.parse('2027-01-01T00:00:00+01:00'),
@@ -78,6 +79,11 @@ const rateExpiry={
  Lille:Date.parse('2027-01-01T00:00:00+01:00'),
  Poitiers:Date.parse('2027-01-01T00:00:00+01:00')
 };
+// Le départ prévu avance à chaque changement de minute, même sans nouveau relevé.
+export function nextTariffCheck(city,now){
+ const end=rateExpiry[city];
+ return now<end?Math.min(end,now+60000-now%60000):Infinity;
+}
 export function metparkPrice(p,minutes,stay,now=Date.now()){
  const rate=metparkRates.get(p.id);
  if(!rate||!p.operatorUrl?.startsWith('https://www.mtpk.fr/')||rate[0]!==p.name||
@@ -742,7 +748,8 @@ export function attachLive(map,L,base){
   if(!p||(!shown(p)&&!(detail.open&&selectedId===id))){detail.close();return}
   selectedId=id;
   const fresh=p.time<=Date.now()&&Date.now()-p.time<=900000;
-  const expanded=detail.open&&body.querySelector('details')?.open;
+  const expanded=detail.open&&body.querySelector('.facts details')?.open;
+  const whyOpen=detail.open&&body.querySelector('.why')?.open;
   get('live-name').textContent=p.name;
   const status=element('strong',label(p));
   status.className=p.status==='available'&&fresh?'open':p.status;
@@ -808,10 +815,14 @@ export function attachLive(map,L,base){
   body.append(distanceNote);
   const route=destination&&lastWalk?.target===destination&&lastWalk.routes.get(p.id);
   if(destination)body.append(element('small',route?walkLabel(route):walk(distance(p))+' · '+assumption));
+  const facts=element('div','');
+  facts.className='facts';
+  body.append(facts);
   if(fresh&&p.status==='available'&&p.id===bestId&&reason){
-   const why=element('div','');
+   const why=element('details','');
+   why.open=!!whyOpen;
    why.className='why';
-   why.append(element('strong','Pourquoi ce choix ?'),element('div','Tri · '+sort.selectedOptions[0].text),element('div',reason));
+   why.append(element('summary','Pourquoi ce choix ? · '+sort.selectedOptions[0].text),element('div',reason));
    const [first,second]=rankedChoices;
    if(second&&recent(second.p)){
     const differences=liveDifferences(first,second);
@@ -831,8 +842,6 @@ export function attachLive(map,L,base){
   const local=parisWallTime(Date.now()+60000),arrival=local.slice(11);
   const minutes=Number(duration.value);
   const price=livePrice(p,minutes,arrival,plannedStay(local.slice(0,10),arrival,minutes));
-  const facts=element('div','');
-  facts.className='facts';
   if(price!==null&&/^(Orléans|La Rochelle|Grenoble|Marseille|Lyon|Rennes Citédia|Strasbourg|Lille|Poitiers):/.test(p.id)){
    const grenoble=p.id.startsWith('Grenoble:');
    const rochelle=p.id.startsWith('La Rochelle:');
@@ -869,7 +878,7 @@ export function attachLive(map,L,base){
   }else{
    facts.textContent=(price===null?'Tarif non vérifié':euros.format(price)+' · nuit Naolib · '+duration.selectedOptions[0].text+' dès '+arrival)+'\nHoraires non vérifiés';
   }
-  body.append(carButton(p),facts,element('small',(cities[city.value].source||city.value+' Métropole')+' · '+cities[city.value].license));
+  body.append(carButton(p),element('small',(cities[city.value].source||city.value+' Métropole')+' · '+cities[city.value].license));
   if(fresh&&p.status==='available'){
    const go=directions(p);
    go.textContent=/maps.apple.com/.test(go.hostname)?'Itinéraire dans Plans':'Itinéraire dans Google Maps';
@@ -1242,8 +1251,7 @@ export function attachLive(map,L,base){
   clearTimeout(expiry);
   const now=Date.now();
   let next=reviewed()&&gridEnd-now<900001?gridEnd:Infinity,latest=-Infinity;
-  const cityExpiry=rateExpiry[city.value];
-  if(now<cityExpiry)next=Math.min(next,cityExpiry,now+60000-now%60000);
+  next=Math.min(next,nextTariffCheck(city.value,now));
   const totals={available:0,full:0,limited:0,expired:0,unknown:0};
   const ids=new Set(rows.map(p=>p.id));
   for(const [id,pin] of pins){
