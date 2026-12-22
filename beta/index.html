@@ -2,7 +2,7 @@
 <html lang="fr" data-packed="true">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-jeJnK82KYQW8l+a7FYobkKAwTbV5BksXdSS4mczCAr9xEyE7OITpY6Vr9gLJ+KcQ'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-p9rjOviupUVcm2guVWLObvwO7DIzrkpMEBPWPIb6rO03HfPL9SOv3omAdInBoU1F'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-naCqKUuRGgtieaFN/Ko9TevsQRp3KM8kiZYs67Ddp0ULCF+ySzDrR+btfQ92kaPt'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-p9rjOviupUVcm2guVWLObvwO7DIzrkpMEBPWPIb6rO03HfPL9SOv3omAdInBoU1F'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1664,6 +1664,12 @@ function parkingDetails(item,origin,quote){
  link.textContent = item.source || (item.id?.startsWith('paris:') ? 'Paris Data' : 'OpenStreetMap');
  const antibes=item.id?.startsWith('antibes:');
  provenance.append(antibes ? 'Source : ' : 'Source · ',link);
+ if(saintEtienneSites.some(([ref])=>item.id==='osm:'+ref.replace('/',':'))){
+  const site=link.cloneNode();
+  site.href=saintEtienneInfo;
+  site.textContent='Stationnement · Ville de Saint-Étienne';
+  provenance.append(' · ',site);
+ }
  const cpa=reimsSites.find(([id])=>item.id==='osm:way:'+id);
  if(cpa){
   const site=link.cloneNode();
@@ -2436,12 +2442,24 @@ const reimsSites=[
  [93593326, "Parking Gambetta", [49.2494757, 4.0356414], "gambetta"],
  [720964467, "Parking République", [49.2642795, 4.0305915], "republique"]
 ];
-function reimsFallback(point){
- if(Math.abs(point.lat-49.256)>0.05||Math.abs(point.lng-4.03)>0.07)return [];
- return reimsSites.filter(([, ,coords])=>map.distance(point,coords)<=2500)
-  .map(([id,name,coords])=>({id:'osm:way:'+id,name,coords,kind:'parking',
-   type:'Parking · entrée à vérifier',source:'OpenStreetMap',
-   sourceUrl:'https://www.openstreetmap.org/way/'+id,updated:'2026-12-21'}));
+const saintEtienneSites=[
+ ["node/385242926", "Jean Jaurès", [45.4411803, 4.3854778]],
+ ["node/385242933", "Hôtel de Ville", [45.4390581, 4.3877638]],
+ ["node/685756004", "Chavanelle", [45.4348743, 4.3923721]],
+ ["node/2204684110", "Palais de Justice", [45.4362696, 4.3833421]],
+ ["way/44837700", "Parking Antonin Moine", [45.4361565, 4.3917959]],
+ ["way/63321984", "Les Ursules", [45.4348994, 4.3871242]],
+ ["way/219117665", "Parking du Clapier", [45.4359172, 4.3789255]]
+];
+const saintEtienneInfo='https://www.saint-etienne.fr/stationnement-pour-les-utilisateurs-occasionnels';
+function localParkingFallback(point){
+ const nearby=map.distance(point,[49.256,4.03])<5000
+  ?reimsSites.map(([id,name,coords])=>['way/'+id,name,coords,'Reims'])
+  :map.distance(point,[45.439,4.387])<5000?saintEtienneSites:[];
+ return nearby.filter(([, ,coords])=>map.distance(point,coords)<=2500)
+  .map(([ref,name,coords,city='Saint-Étienne'])=>({id:'osm:'+ref.replace('/',':'),name,coords,kind:'parking',
+   fallbackCity:city,type:'Parking · entrée à vérifier',source:'OpenStreetMap',
+   sourceUrl:'https://www.openstreetmap.org/'+ref,updated:'2026-12-21'}));
 }
 function mergeSources(official,osm){
  const unique = rows=>[...new Map(rows.map(item=>[item.id,item])).values()];
@@ -2835,7 +2853,7 @@ async function loadCurrentArea(force = false){
    const values = convert(entry.data);
    return validCurrent.has(key) ? values : values.map(item=>({...item,staleAt:entry.time}));
   };
-  const fallback=!city&&!read('osm')?reimsFallback(actual):[];
+  const fallback=!city&&!read('osm')?localParkingFallback(actual):[];
   const stamp=read(parkingKeys[0])?.time;
   const savedIds=offline && restoredView?.sector===sector && stamp===restoredView.time
    ? new Set(restoredView.ids) : null;
@@ -2870,7 +2888,7 @@ async function loadCurrentArea(force = false){
   function warning(keys){
    const errors = [...new Set(keys)].filter(key=>failed.has(key)).map(key=>failed.get(key));
    return [
-    fallback.length?'Reims · sélection CPA · © OpenStreetMap du 21/12/2026.':sourceMode+'.',
+    fallback.length?fallback[0].fallbackCity+' · sélection locale · © OpenStreetMap du 21/12/2026.':sourceMode+'.',
     offline ? 'Hors connexion.' : '',
     savedDataMessage(oldest(keys)),
     partialCells ? 'Couverture partielle · '+partialCells+' fichier(s) de cellule indisponible(s). Réessaie pour compléter les résultats.' : '',
