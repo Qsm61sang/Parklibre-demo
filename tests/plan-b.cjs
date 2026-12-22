@@ -7,6 +7,7 @@ async function run(engine){
   page.setDefaultTimeout(6000);
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
+  let centreTime;
   let delay=180000,main=5,spaces=9,other=0,missing=false,lon=-1.556;
   await page.route(/^https:/,route=>{
    const url=new URL(route.request().url());
@@ -14,7 +15,7 @@ async function run(engine){
    const relay=url.pathname.includes('parcs-relais');
    if(!relay&&missing)return route.fulfill({status:503,body:''});
    return route.fulfill({json:{results:[{grp_identifiant:1,grp_nom:relay?'Relais':'Centre',
-    grp_horodatage:new Date(Date.now()-delay-(relay?1000:0)).toISOString(),grp_statut:relay?5:main,
+    grp_horodatage:new Date(!relay&&centreTime?centreTime:Date.now()-delay-(relay?1000:0)).toISOString(),grp_statut:relay?5:main,
     grp_disponible:relay?other:spaces,grp_complet:2,grp_exploitation:15,
     location:{lat:47.2184,lon:relay?lon:-1.5512}}]}});
   });
@@ -36,12 +37,24 @@ async function run(engine){
   assert.equal(await page.textContent('#live-change'),'');
   // Centre est le plus proche. Les deux parkings ont le même score.
   await page.evaluate(()=>{map.setView([47.2184,-1.553],16,{animate:false})});
+  centreTime=Date.now()-60000;
   delay=60000;spaces=5;other=6;await refresh();
   await page.waitForFunction(()=>document.querySelector('#live-counts').textContent.includes('2 disponibles'));
   await page.tap('#live-best');
   await page.waitForSelector('#live-sheet[open]');
   assert.equal(await page.innerText('#live-name'),'Relais');
   assert.match(await page.innerText('#live-detail'),/baisse rapide à Centre/);
+  const gap=page.locator('#live-detail .choice-gap');
+  assert.match(await gap.innerText(),/Centre.*plus loin à vol d’oiseau.*1 place de plus.*Prix non comparables/);
+  assert(await page.locator('#live-sheet').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+  delay=30000;other=7;await refresh();
+  await page.waitForFunction(()=>document.querySelector('.choice-gap')?.textContent.includes('2 places de plus'));
+  assert.doesNotMatch(await gap.innerText(),/1 place de plus/);
+  delay=25000;other=5;await refresh();
+  await page.waitForFunction(()=>document.querySelector('#live-detail').textContent.includes('5 places libres'));
+  assert.equal(await page.locator('#live-detail .why').count(),0);
+  delay=20000;other=7;await refresh();
+  await gap.waitFor();
   await page.tap('#live-close');
   await page.evaluate(()=>{
    map.setView([47.2184,-1.553],16,{animate:false});
@@ -52,8 +65,10 @@ async function run(engine){
   await page.tap('#live-best');
   await page.waitForSelector('#live-sheet[open]');
   assert.match(await page.innerText('#live-detail'),/Risque de saturation/);
+  assert.match(await gap.innerText(),/Relais.*plus près.*2 places de moins/);
   await page.tap('#live-close');
   await page.evaluate(()=>{map.setView([47.2184,-1.553],16,{animate:false})});
+  centreTime=undefined;
   delay=5000;spaces=0;other=6;
   await refresh();
   await replacement.waitFor();

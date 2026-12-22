@@ -632,8 +632,7 @@ export function attachLive(map,L,base){
   if(!pin)return;
   // Preserve the comparison origin when the map pans to the selected site.
   comparisonCenter??=map.getCenter();
-  focus={id:p.id,meters:distance(p),origin:destination||gpsCoords?originLabel():'Depuis le centre avant zoom, à vol d’oiseau.',
-   reason:p.id===bestId?reason:'',stamp:p.time};
+  focus={id:p.id,meters:distance(p),origin:destination||gpsCoords?originLabel():'Depuis le centre avant zoom, à vol d’oiseau.'};
   showView('map');
   map.setView(p.coords,17,{animate:false});
   layer.zoomToShowLayer(pin,()=>{if(layer.hasLayer(pin))showDetail(p.id)});
@@ -809,9 +808,20 @@ export function attachLive(map,L,base){
   body.append(distanceNote);
   const route=destination&&lastWalk?.target===destination&&lastWalk.routes.get(p.id);
   if(destination)body.append(element('small',route?walkLabel(route):walk(distance(p))+' · '+assumption));
-  if(fresh&&p.status==='available'&&ref?.reason&&ref.stamp===p.time){
-   const why=element('div',ref.reason);
+  if(fresh&&p.status==='available'&&p.id===bestId&&reason){
+   const why=element('div','');
    why.className='why';
+   why.append(element('strong','Pourquoi ce choix ?'),element('div','Tri · '+sort.selectedOptions[0].text),element('div',reason));
+   const [first,second]=rankedChoices;
+   if(second&&recent(second.p)){
+    const differences=liveDifferences(first,second);
+    if(first.price==null||second.price==null)differences.push('Prix non comparables');
+    if(differences.length){
+     const comparison=element('small','Par rapport à '+second.p.name+' · '+differences.join(' · '));
+     comparison.className='choice-gap';
+     why.append(comparison);
+    }
+   }
    body.append(why);
   }
   body.append(pedestrianPanel(detail,p.coords));
