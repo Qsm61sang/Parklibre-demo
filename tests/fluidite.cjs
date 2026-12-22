@@ -7,6 +7,18 @@ const {chromium,webkit}=require('playwright');
  await p.route('https://**',r=>r.abort());
  await p.goto(process.env.BASE,{waitUntil:'domcontentloaded'});
  await p.waitForFunction(()=>parkingsLoaded&&!activeLoad);
+ const calls=await p.evaluate(async()=>{
+  await new Promise(requestAnimationFrame);
+  const original=renderSector;
+  let count=0;
+  renderSector=()=>{count++;original()};
+  try{
+   for(let i=0;i<20;i++)map.fire('moveend');
+   await new Promise(requestAnimationFrame);
+   return count;
+  }finally{renderSector=original}
+ });
+ assert.equal(calls,1,'Un seul rendu pour 20 fins de mouvement dans la même image');
  const results=await p.evaluate(async()=>{
  const results=[];
  for(const zoom of [14,15,14,15]){

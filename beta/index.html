@@ -2,7 +2,7 @@
 <html lang="fr" data-packed="true">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-yjOhrbyODbtl23Ro5KCPubLC3MYXehnzh5YJGQZE1OQzY56WCHYtsDHwYra1H4hN'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-p9rjOviupUVcm2guVWLObvwO7DIzrkpMEBPWPIb6rO03HfPL9SOv3omAdInBoU1F'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-pMtG4l2u+Y/gFGP4s1CGNbWEpH2ys0LI5bOcVg59yJv+JjRLPV6ONAPeYsjYsJmU'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-p9rjOviupUVcm2guVWLObvwO7DIzrkpMEBPWPIb6rO03HfPL9SOv3omAdInBoU1F'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2544,6 +2544,19 @@ let areaTimer;
 let expiryTimer;
 let activeLoad;
 let renderSector;
+let sectorFrame=null;
+function cancelSectorFrame(){
+ if(sectorFrame!==null)cancelAnimationFrame(sectorFrame);
+ sectorFrame=null;
+}
+function queueSectorFrame(){
+ if(sectorFrame!==null)return;
+ const publish=renderSector;
+ sectorFrame=requestAnimationFrame(()=>{
+  sectorFrame=null;
+  if(publish===renderSector&&!refreshPending&&!areaAbort?.signal.aborted)publish();
+ });
+}
 let refreshPending = false;
 // A cached navigation can succeed even when Chromium still reports an online renderer.
 const loadedFromOfflineShell = document.documentElement.hasAttribute('data-offline') || performance.getEntriesByType('navigation')[0]?.serverTiming
@@ -2626,6 +2639,7 @@ function currentSector(){
 }
 
 function resetMapSession(){
+ cancelSectorFrame();
  clearTimeout(areaTimer);
  clearTimeout(expiryTimer);
  areaAbort?.abort();
@@ -2685,6 +2699,7 @@ byId('clear-map-data').onclick=async function(){
 };
 
 async function loadCurrentArea(force = false){
+ cancelSectorFrame();
  if(cleaningMap)return;
  const sector = currentSector();
  if(activeLoad?.sector === sector && !areaAbort.signal.aborted && !offline && !force) return;
@@ -2781,6 +2796,7 @@ async function loadCurrentArea(force = false){
 
  function publish(){
   if(signal.aborted || sector!==currentSector()) return;
+  cancelSectorFrame();
   const actual = map.getCenter();
   const validCurrent = freshEntries(current);
   const validPrevious = freshEntries(previous);
@@ -2979,6 +2995,7 @@ map.on('moveend',()=>{
  updateSheetDistance();
  const sector = currentSector();
  if(sector!==displayedArea){
+  cancelSectorFrame();
   areaAbort?.abort();
   clearTimeout(expiryTimer);
   for(const id of ['compare-data-status','nearest-data-status']) announce(id,'');
@@ -2986,7 +3003,7 @@ map.on('moveend',()=>{
   announce('status','');
   clearAreaResults();
  }else if(!refreshPending && !areaAbort?.signal.aborted && renderSector){
-  renderSector();
+  queueSectorFrame();
   return;
  }
  const hit=cache.get('osm:'+sector.replace(':false:',':true:')) || cache.get('osm:'+sector);
