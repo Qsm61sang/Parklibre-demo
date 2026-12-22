@@ -2,7 +2,7 @@
 <html lang="fr" data-packed="true">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-zwYgWnu7GONMsMf0LtF4uEbZJcFm1WdLqlc5030CMZmCGLny/8gxYXVPGUqBjXt+'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-p9rjOviupUVcm2guVWLObvwO7DIzrkpMEBPWPIb6rO03HfPL9SOv3omAdInBoU1F'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-yjOhrbyODbtl23Ro5KCPubLC3MYXehnzh5YJGQZE1OQzY56WCHYtsDHwYra1H4hN'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-p9rjOviupUVcm2guVWLObvwO7DIzrkpMEBPWPIb6rO03HfPL9SOv3omAdInBoU1F'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2932,22 +2932,45 @@ function resumeOnline(){
  refreshPending = true;
  scheduleArea(250);
 }
-window.addEventListener('online',resumeOnline);
-
+let probeTimer,probeController,probeDelay=2000;
+function pauseProbe(){
+ clearTimeout(probeTimer);
+ probeController?.abort();
+ probeController=null;
+ probeDelay=2000;
+}
 async function checkOfflineShellConnection(){
- if(!offline || !navigator.onLine) return;
+ clearTimeout(probeTimer);
+ if(!offline||!navigator.onLine||document.hidden||probeController)return;
+ const controller=probeController=new AbortController();
+ const timeout=setTimeout(()=>controller.abort(),3000);
+ let reachable=false;
  try{
-  // HEAD bypasses the service worker cache, so a response proves the origin is reachable.
-  const response=await fetch('./data/manifest.json',{method:'HEAD',cache:'no-store',signal:AbortSignal.timeout(3000)});
-  if(response.ok&&offline&&navigator.onLine){
-   resumeOnline();
-   window.dispatchEvent(new Event('parklibre-origin-online'));
-  }
+  const response=await fetch('./data/manifest.json',{method:'HEAD',cache:'no-store',redirect:'error',signal:controller.signal});
+  reachable=response.ok&&!controller.signal.aborted;
  }catch{
   // Keep the saved sector visible while the network is unavailable.
+ }finally{
+  clearTimeout(timeout);
  }
- if(offline && navigator.onLine) setTimeout(checkOfflineShellConnection,2000);
+ if(probeController!==controller)return;
+ probeController=null;
+ if(!offline||!navigator.onLine||document.hidden)return;
+ if(reachable){
+  probeDelay=2000;
+  resumeOnline();
+  window.dispatchEvent(new Event('parklibre-origin-online'));
+  return;
+ }
+ probeTimer=setTimeout(checkOfflineShellConnection,probeDelay);
+ probeDelay=Math.min(30000,probeDelay*2);
 }
+window.addEventListener('offline',pauseProbe);
+window.addEventListener('online',checkOfflineShellConnection);
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden)pauseProbe();
+ else checkOfflineShellConnection();
+});
 
 map.on('moveend',()=>{
  if(destination && map.distance(destination.coords,map.getCenter())>20000)resetDestination();
@@ -4827,7 +4850,7 @@ setupRoads();
 const firstArea=loadCurrentArea();
 syncBasemap();
 // Let the offline document finish starting before probing the failed origin again.
-if(loadedFromOfflineShell && navigator.onLine) setTimeout(checkOfflineShellConnection,2000);
+if(loadedFromOfflineShell && navigator.onLine && !document.hidden) probeTimer=setTimeout(checkOfflineShellConnection,2000);
 if('serviceWorker' in navigator && !loadedFromOfflineShell){
  firstArea.finally(()=>navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'})).catch(()=>{});
 }
