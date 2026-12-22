@@ -437,6 +437,18 @@ export function vacancyWarning(p,now=Date.now()){
  return 'Risque de saturation · de '+p.samples[0].free+' à '+p.free+' places libres en 10 min ou moins.';
 }
 // Les entrées sont déjà filtrées par budget, rayon et nombre minimal de places.
+export function recommendationOrder(mode,usePrice,now=Date.now()){
+ const ageBand=a=>Math.floor((now-a.p.time)/300000);
+ const travel=a=>a.route?.seconds??a.d;
+ return (a,b)=>{
+  const fallback=()=>b.p.time-a.p.time||travel(a)-travel(b)||a.p.id.localeCompare(b.p.id);
+  if(a.score!==b.score)return a.score-b.score;
+  if(a.p.status!=='available'||b.p.status!=='available'||mode==='budget')return fallback();
+  const price=usePrice?a.price-b.price:0;
+  return ageBand(a)-ageBand(b)||(mode==='walk'?travel(a)-travel(b):0)||
+   price||travel(a)-travel(b)||b.p.free-a.p.free||fallback();
+ };
+}
 export function saturationChoice(sorted,now=Date.now()){
  const first=sorted[0];
  if(!vacancyWarning(first?.p,now))return null;
@@ -974,8 +986,7 @@ export function attachLive(map,L,base){
   const pricedCount=available.filter(x=>x.price!==null).length;
   const usePrice=pricedCount>=2&&pricedCount===available.length;
   if(compromise)scoreEntries(entries,usePrice,walking);
-  // A missing price is never treated as zero. Break equal ranks by freshness.
-  const smartOrder=(a,b)=>a.score-b.score||b.p.time-a.p.time||range(a)-range(b)||a.p.id.localeCompare(b.p.id);
+  const smartOrder=recommendationOrder(mode,usePrice);
   const sorted=mode==='smart'?available.slice().sort(smartOrder):[];
   const safer=saturationChoice(sorted);
   const preferred=safer||fresherChoice(sorted);
