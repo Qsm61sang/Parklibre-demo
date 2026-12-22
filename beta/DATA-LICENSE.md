@@ -28,6 +28,7 @@ Cette sélection statique est comprise dans la base dérivée ODbL. La date de c
 - [Angers Loire Métropole](https://www.data.gouv.fr/datasets/angers-stationnement) · [ODbL 1.0](https://www.data.gouv.fr/api/1/datasets/5e7eccbe514104d031fbf416/)
 - [Saint-Louis Agglomération](https://www.data.gouv.fr/datasets/sla-parkings-publics-communautaires) · [Licence Ouverte 2.0](https://www.data.gouv.fr/api/1/datasets/64c4590a400adc31d72acfea/)
 - [Ville de Caen](https://www.data.gouv.fr/datasets/localisation-des-places-de-stationnement-reservees-pmr-voirie-ville-de-caen) · [Licence Ouverte 2.0](https://www.data.gouv.fr/api/1/datasets/6b0a1afd8898a9911f829415/)
+- Reims · six points de secours dans index.html (reimsSites), © contributeurs [OpenStreetMap](https://www.openstreetmap.org/copyright), ODbL 1.0, extraction du 21 décembre 2026. Les identifiants sont ceux des chemins OSM. Liens vers Champagne Parc Auto pour vérification.
 - [Ville du Havre](https://www.data.gouv.fr/datasets/parcs-de-stationnement-2) · [Licence ODbL](https://data.lehavreseinemetropole.fr/api/v1/datas/16)
 - [Eurométropole de Strasbourg](https://data.strasbourg.eu/explore/dataset/parkings/) · [Licence Ouverte (Etalab)](https://data.strasbourg.eu/api/explore/v2.1/catalog/datasets/parkings)
 - [Métropole Rouen Normandie](https://data.metropole-rouen-normandie.fr/explore/dataset/parkings-en-ouvrage-metropole-rouen-normandie/) · [Licence Ouverte v2.0](https://data.metropole-rouen-normandie.fr/api/explore/v2.1/catalog/datasets/parkings-en-ouvrage-metropole-rouen-normandie)
