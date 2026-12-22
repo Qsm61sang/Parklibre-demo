@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const html=readFileSync(new URL('../beta/index.html',import.meta.url),'utf8');
+const order=Function('return '+html.slice(html.indexOf('function orderWalks('),html.indexOf('function destinationPicks(')))();
+const entries=[1,2,3].map(id=>({item:{id}}));
+const routes=new Map([[1,{distance:810,seconds:590}],[2,{distance:450,seconds:300}]]);
+const ids=short=>order(entries,routes,short).map(e=>e.item.id);
+assert.deepEqual(ids(true),[1,2,3]);
+routes.set(3,{distance:410,seconds:360});
+assert.deepEqual(ids(false),[2,3,1]);
+assert.deepEqual(ids(true),[3,2,1]);
+routes.get(3).distance=450;
+assert.deepEqual(ids(true),[2,3,1]);
+assert.deepEqual(entries.map(e=>e.item.id),[1,2,3]);
