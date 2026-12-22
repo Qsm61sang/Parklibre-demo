@@ -2,7 +2,7 @@
 <html lang="fr" data-packed="true">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-MGo3NN2oYo73EttkYcq9+lE2L6h/+5zeUqWF3nHr44NUIRn+4SLBfzpeVxOhpqeu'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-p9rjOviupUVcm2guVWLObvwO7DIzrkpMEBPWPIb6rO03HfPL9SOv3omAdInBoU1F'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-76v9tn8La8ONpH0s/1eQrk2/wznpdVBnpCBEwTuv1Coh5BQ8ULMEYkA+KpTMRY/V'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-p9rjOviupUVcm2guVWLObvwO7DIzrkpMEBPWPIb6rO03HfPL9SOv3omAdInBoU1F'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2497,8 +2497,27 @@ const angersSites=[
  ["angers:49007-P-017", "Parking Le Quai", [47.472633062, -0.5650681602]],
  ["angers:49007-P-018", "Parking Maternité", [47.481454697, -0.5544136239]]
 ];
-function localParkingFallback(point){
- if(map.distance(point,[47.4675,-.5625])<=4400){
+// Métropole Rouen Normandie · Licence Ouverte 2.0
+const rouenSites=[
+ ["rouen:76231-P-001", "Parking Franklin", [49.29037864, 1.004575481]],
+ ["rouen:76540-P-001", "Parking P2 Gare", [49.45003591, 1.093261869]],
+ ["rouen:76540-P-002", "Parking de la pucelle", [49.44127784, 1.088364166]],
+ ["rouen:76540-P-003", "Parking Espace du Palais", [49.44258704, 1.093170214]],
+ ["rouen:76540-P-004", "Parking Opera", [49.43945535, 1.090890499]],
+ ["rouen:76540-P-005", "Parking Cathedrale Office du tourisme", [49.43863474, 1.095302281]],
+ ["rouen:76540-P-006", "Parking Hotel de ville", [49.44326789, 1.09857562]],
+ ["rouen:76540-P-007", "Parking Vieux marche", [49.44322384, 1.088669282]],
+ ["rouen:76540-P-008", "Parking Saint Marc", [49.43850255, 1.101491192]]
+];
+function localParkingFallback(point,read){
+ if(!read('static:rouen')){
+  const local=rouenSites.filter(([, ,coords])=>map.distance(point,coords)<=2500);
+  if(local.length)return local.map(([id,name,coords])=>({id,name,coords,kind:'parking',
+   fallbackCity:id.startsWith('rouen:76231-')?'Elbeuf':'Rouen',
+   type:'Parking · entrée à vérifier',source:'Métropole Rouen Normandie',
+   sourceUrl:'https://data.metropole-rouen-normandie.fr/explore/dataset/parkings-en-ouvrage-metropole-rouen-normandie/'}));
+ }
+ if(!read('static:angers')&&map.distance(point,[47.4675,-.5625])<=4400){
   return angersSites.filter(([, ,coords])=>map.distance(point,coords)<=2500)
    .map(([id,name,coords])=>({id,name,coords,kind:'parking',fallbackCity:'Angers',
     type:'Parking · entrée à vérifier',source:'Angers Loire Métropole',
@@ -2905,7 +2924,7 @@ async function loadCurrentArea(force = false){
    const values = convert(entry.data);
    return validCurrent.has(key) ? values : values.map(item=>({...item,staleAt:entry.time}));
   };
-  const fallback=!city&&!read('osm')&&!read('static:angers')?localParkingFallback(actual):[];
+  const fallback=!city&&!read('osm')?localParkingFallback(actual,read):[];
   const stamp=read(parkingKeys[0])?.time;
   const savedIds=offline && restoredView?.sector===sector && stamp===restoredView.time
    ? new Set(restoredView.ids) : null;
@@ -2940,7 +2959,7 @@ async function loadCurrentArea(force = false){
   function warning(keys){
    const errors = [...new Set(keys)].filter(key=>failed.has(key)).map(key=>failed.get(key));
    return [
-    fallback.length&&fallback[0].fallbackCity==='Angers'?'Angers · sélection locale · Angers Loire Métropole.':
+    fallback.length&&fallback[0].source!=='OpenStreetMap'?fallback[0].fallbackCity+' · sélection locale · '+fallback[0].source+'.':
     fallback.length?fallback[0].fallbackCity+' · sélection locale · © OpenStreetMap du 21/12/2026.':sourceMode+'.',
     offline ? 'Hors connexion.' : '',
     savedDataMessage(oldest(keys)),
