@@ -2,7 +2,7 @@
 <html lang="fr" data-packed="true">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-5xB7MuqTkN8HQdjT8nPns3anLzrHDXdfk9ATQyXXLmIC3fsto84lzon1w7r1gp0y'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-p9rjOviupUVcm2guVWLObvwO7DIzrkpMEBPWPIb6rO03HfPL9SOv3omAdInBoU1F'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-0f+E2EN5QlWjndbjsUDkD/sXzTCFY+pdY9kMiaovifESGeYj/qxvTjMWMdDJxOrh'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-p9rjOviupUVcm2guVWLObvwO7DIzrkpMEBPWPIb6rO03HfPL9SOv3omAdInBoU1F'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2514,7 +2514,24 @@ const perpignanSites=[
  ["way/81682948", "Central Parking", [42.6989638, 2.8892577], "central-garage-parking"],
  ["way/81683581", "Place de Catalogne", [42.6980483, 2.8880267], "parking-catalogne"]
 ];
+const metzSites=[
+ ["node/5241428067", "Parking Muse", [49.1047771, 6.1829156], "4086"],
+ ["node/11139719598", "Parking Saint Jacques", [49.1177216, 6.1788915], "363"],
+ ["way/32354030", "Gare-Centre Pompidou Metz", [49.1078234, 6.1798592], "369"],
+ ["way/36829273", "Parking de la République", [49.1160026, 6.1705242], "276"],
+ ["way/40426330", "Maud'huy", [49.1088859, 6.1672205], "368"],
+ ["way/40680893", "Théâtre-Comédie", [49.1213559, 6.1731457], "360"],
+ ["way/52773643", "Place Coislin", [49.1147798, 6.1801519], "364"],
+ ["way/59273717", "Saint-Thiébault", [49.1124777, 6.17781], "365"],
+ ["way/67220334", "Gare-Charles De Gaulle", [49.1100797, 6.1769706], "366"],
+ ["way/139504523", "Parking Mazelle", [49.113516, 6.184451], "371"],
+ ["way/192753446", "Paixhans", [49.1213267, 6.1847749], "370"],
+ ["way/205188697", "Parking Château d’eau", [49.1116021, 6.1812297], "4225"],
+ ["way/1088103254", "Parking des Messageries", [49.1032857, 6.1815057], "4273"],
+ ["relation/7370774", "Gare de Metz - Lafayette", [49.1088197, 6.1769482], "367"]
+];
 const localCatalogs=[
+ {city:'Metz',center:[49.1196,6.1764],sites:metzSites,url:'https://metz.fr/lieux/lieu-',suffix:'.php',label:'Ville de Metz'},
  {city:'Perpignan',center:[42.6994,2.8947],sites:perpignanSites,url:'https://www.mairie-perpignan.fr/proximite-securite/stationnement-sur-voirie/parkings/',suffix:'',label:'Ville de Perpignan'},
  {city:'Limoges',center:[45.8263,1.2605],sites:limogesSites,url:'https://www.effia.com/parking/parking-limoges-',suffix:'-effia',label:'EFFIA'},
  {city:'Amiens',center:[49.8941,2.2957],sites:amiensSites,url:'https://www.amiens.fr/Vivre-a-Amiens/Mobilite/Le-stationnement/Les-parkings',label:'Amiens Métropole'},
