@@ -2,7 +2,7 @@
 <html lang="fr" data-packed="true">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-92jy9xtkpdgGmW1QQ03oHBlwxVO+LFuz5INz57pzpZ99mq8FuN2DyGw72zvpCacJ'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-p9rjOviupUVcm2guVWLObvwO7DIzrkpMEBPWPIb6rO03HfPL9SOv3omAdInBoU1F'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-5xB7MuqTkN8HQdjT8nPns3anLzrHDXdfk9ATQyXXLmIC3fsto84lzon1w7r1gp0y'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-p9rjOviupUVcm2guVWLObvwO7DIzrkpMEBPWPIb6rO03HfPL9SOv3omAdInBoU1F'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2506,7 +2506,16 @@ const limogesSites=[
  ["way/273697908", "Winston Churchill", [45.8320037, 1.2523571], "churchill"],
  ["way/429334116", "Les Halles", [45.8297406, 1.2568546], "les-halles"]
 ];
+const perpignanSites=[
+ ["node/308993839", "Parking Saint-Martin", [42.6950303, 2.8898609], "parking-saint-martin"],
+ ["node/1942360370", "Parking Wilson", [42.7021227, 2.8960075], "parking-wilson"],
+ ["node/11793685295", "Parking Arago", [42.6974051, 2.8916949], "parking-square-et-dalle-arago"],
+ ["node/12492173032", "Place de la République", [42.6983669, 2.8953232], "parking-republique"],
+ ["way/81682948", "Central Parking", [42.6989638, 2.8892577], "central-garage-parking"],
+ ["way/81683581", "Place de Catalogne", [42.6980483, 2.8880267], "parking-catalogne"]
+];
 const localCatalogs=[
+ {city:'Perpignan',center:[42.6994,2.8947],sites:perpignanSites,url:'https://www.mairie-perpignan.fr/proximite-securite/stationnement-sur-voirie/parkings/',suffix:'',label:'Ville de Perpignan'},
  {city:'Limoges',center:[45.8263,1.2605],sites:limogesSites,url:'https://www.effia.com/parking/parking-limoges-',suffix:'-effia',label:'EFFIA'},
  {city:'Amiens',center:[49.8941,2.2957],sites:amiensSites,url:'https://www.amiens.fr/Vivre-a-Amiens/Mobilite/Le-stationnement/Les-parkings',label:'Amiens Métropole'},
  {city:'Le Mans',center:[48.0075,0.1974],sites:leMansSites,url:'https://www.cenoviapark.fr/parkings/',label:'Cénovia Park'},
