@@ -2,7 +2,7 @@
 <html lang="fr" data-packed="true">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-K3q/ViHpBVq51wHc53JcSRE35aHuqWiQ1sfgE7ES8/SmKPXX80tj31ngFyT6Snrx'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-p9rjOviupUVcm2guVWLObvwO7DIzrkpMEBPWPIb6rO03HfPL9SOv3omAdInBoU1F'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-ImKD/30rREjZDFeCtJyTQ0LcOXKLZGDiEsfv7CtcS6hIPUF9OwTxUbJJmDyJak1X'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-p9rjOviupUVcm2guVWLObvwO7DIzrkpMEBPWPIb6rO03HfPL9SOv3omAdInBoU1F'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2596,7 +2596,13 @@ const nanterreSites=[
  ["node/5840679872", "Parking La Croix", [48.8870167, 2.1949475], "la-croix"],
  ["node/5840679873", "Parking Hôtel de Ville", [48.8921631, 2.2060315], "hotel-de-ville"]
 ];
+const creteilSites=[
+ ['way/80229109','Parking de la Brèche',[48.7841456,2.45375185],null,'2022-04-21'],
+ ['node/767272926','Parking Brossolette',[48.7920303,2.4620992]],
+ ['node/13457902894','Parking Joly – Porte de Brie',[48.7909149,2.4640727]]
+];
 const localCatalogs=[
+ {city:'Créteil',center:[48.7778,2.4531],sites:creteilSites,updated:'2026-01-15',url:'https://www.ville-creteil.fr/stationnement-reglemente',label:'Ville de Créteil'},
  {city:'Nanterre',center:[48.892,2.2072],sites:nanterreSites,updated:'2026-12-22',url:'https://semna.fr/parkings/',label:'SEMNA'},
  {city:'Tourcoing',center:[50.724,3.161],sites:tourcoingSites,updated:'2026-12-22',url:'https://www.tourcoing.fr/developpement-durable/transports/',label:'Ville de Tourcoing'},
  {city:'Roubaix',center:[50.691,3.1741],sites:roubaixSites,updated:'2026-12-22',url:'https://villerenouvelee-mobilite.fr/parking-roubaix-tourcoing/',label:'Ville Renouvelée Mobilité'},
@@ -2765,12 +2771,13 @@ function localParkingFallback(point,read){
  const catalogs=localCatalogs.filter(c=>map.distance(point,c.center)<5000);
  const nearby=map.distance(point,[49.256,4.03])<5000
   ?reimsSites.map(([id,name,coords])=>['way/'+id,name,coords,'Reims'])
-  :catalogs.flatMap(c=>c.sites.map(([ref,name,coords])=>[ref,name,coords,c.city,c.updated]));
+  :catalogs.flatMap(c=>c.sites.map(([ref,name,coords,,date])=>[ref,name,coords,c.city,date??c.updated]));
  return nearby.filter(([ref, ,coords])=>map.distance(point,coords)<=2500 &&
    !(ref==='way/1271449581' && read('static:lille')?.data?.some(x=>x.id==='lille:GDT1')))
   .map(([ref,name,coords,city,updated='2026-12-21'])=>({id:'osm:'+ref.replace('/',':'),name,coords,kind:'parking',
    fallbackCity:city,type:'Parking · entrée à vérifier',source:'OpenStreetMap',
    sourceUrl:'https://www.openstreetmap.org/'+ref,updated,
+   ...(city==='Créteil'?{restricted:true,accessWarning:'Parking municipal avec abonnement. Vérifie auprès de la mairie si l’accès sans abonnement est possible.'}:{}),
    ...(ref==='way/1271449581'?{restricted:true,accessWarning:'Parc relais · Vérifie les conditions du réseau Ilévia.'}:{}),
    ...(ref==='node/8075160357'?{accessWarning:'Gratuité sous conditions d’achat. Vérifie les modalités sur place.'}:{})}));
 }
@@ -3166,7 +3173,7 @@ async function loadCurrentArea(force = false){
    const values = convert(entry.data);
    return validCurrent.has(key) ? values : values.map(item=>({...item,staleAt:entry.time}));
   };
-  // Nanterre straddles the western edge of the Paris dataset.
+  // Nanterre and Créteil straddle the Paris dataset boundary.
   const missingLots=city ? !read(staticKey)||partialAvailability?.parking===false : !read('osm');
   const fallback=missingLots?localParkingFallback(actual,read):[];
   const stamp=read(parkingKeys[0])?.time;
@@ -3204,7 +3211,7 @@ async function loadCurrentArea(force = false){
    const errors = [...new Set(keys)].filter(key=>failed.has(key)).map(key=>failed.get(key));
    return [
     fallback.length&&fallback[0].source!=='OpenStreetMap'?fallback[0].fallbackCity+' · sélection locale · '+fallback[0].source+'.':
-    fallback.length?[...new Set(fallback.map(x=>x.fallbackCity))].join(' / ')+' · sélection locale · © OpenStreetMap du '+fallback[0].updated.split('-').reverse().join('/')+'.':sourceMode+'.',
+    fallback.length?[...new Set(fallback.map(x=>x.fallbackCity))].join(' / ')+' · sélection locale · © OpenStreetMap · '+[...new Set(fallback.map(x=>x.updated.split('-').reverse().join('/')))].join(', ')+'.':sourceMode+'.',
     offline ? 'Hors connexion.' : '',
     savedDataMessage(oldest(keys)),
     partialCells ? 'Couverture partielle · '+partialCells+' fichier(s) de cellule indisponible(s). Réessaie pour compléter les résultats.' : '',
