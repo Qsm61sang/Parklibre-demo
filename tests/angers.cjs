@@ -20,9 +20,14 @@ const {chromium,webkit}=require('playwright');
  assert(ids.every(x=>x[1]===null));
  assert.equal(await p.locator('dialog[open] a[href="https://www.data.gouv.fr/datasets/angers-stationnement"]').count(),1);
  await p.evaluate(()=>sheet.close());
- await p.context().setOffline(false);
- await p.waitForFunction(()=>!activeLoad&&parkings.some(x=>x.id==='angers:49007-P-006'&&!x.fallbackCity));
- assert.equal(await p.evaluate(()=>parkings.filter(x=>x.id==='angers:49007-P-006').length),1);
+ if(process.env.TEST_ANGERS_SNAPSHOT_FAILURE || process.env.TEST_OVERPASS_FAILURE){
+  await p.route('**/data/angers-osm.json',route=>route.abort());
+  await require('./helpers/municipal-reconnect.cjs')(p,'angers:49007-P-006');
+ }else{
+  await p.context().setOffline(false);
+  await p.waitForFunction(()=>!activeLoad&&parkings.some(x=>x.id==='angers:49007-P-006'&&!x.fallbackCity));
+  assert.equal(await p.evaluate(()=>parkings.filter(x=>x.id==='angers:49007-P-006').length),1);
+ }
  await p.context().setOffline(true);
  await p.evaluate(()=>{map.setView([47.56,-.56],15,{animate:false})});
  await p.waitForFunction(()=>!parkings.length);
