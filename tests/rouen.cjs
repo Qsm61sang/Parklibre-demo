@@ -20,9 +20,34 @@ const {chromium,webkit}=require('playwright');
  assert(ids.every(x=>x[1]===null));
  assert.equal(await p.locator('dialog[open] a[href="https://data.metropole-rouen-normandie.fr/explore/dataset/parkings-en-ouvrage-metropole-rouen-normandie/"]').count(),1);
  await p.evaluate(()=>sheet.close());
- await p.context().setOffline(false);
- await p.waitForFunction(()=>!activeLoad&&parkings.some(x=>x.id==='rouen:76540-P-006'&&!x.fallbackCity));
- assert.equal(await p.evaluate(()=>parkings.filter(x=>x.id==='rouen:76540-P-006').length),1);
+ // Keep Overpass pending until the municipal results are usable.
+ let release;
+ const held=new Promise(resolve=>{release=resolve});
+ let requests=0;
+ await p.route(/\/interpreter\?/,async route=>{
+  requests++;
+  await held;
+  if(process.env.TEST_OVERPASS_FAILURE)return route.abort();
+  await route.fulfill({json:{elements:[]}});
+ });
+ const id='rouen:76540-P-006';
+ const start=Date.now();
+ try{
+  await p.context().setOffline(false);
+  await p.waitForFunction(id=>parkings.some(x=>x.id===id&&!x.fallbackCity),id);
+  console.log(engine.name(),'Rouen, données municipales en',Date.now()-start,'ms');
+  assert(await p.evaluate(()=>!!activeLoad));
+  assert.match(await p.locator('#parkingStatus').innerText(),/Parkings affichés/);
+  assert.equal(await p.locator('#parkingStatus.loading').count(),0);
+  assert.equal(await p.evaluate(id=>parkings.filter(x=>x.id===id).length,id),1);
+ }finally{release()}
+ await p.waitForFunction(()=>!activeLoad);
+ if(process.env.TEST_OVERPASS_FAILURE){
+  assert(requests>0);
+  assert.match(await p.locator('#parkingStatus').innerText(),/Sources indisponibles/);
+ }else assert.equal(requests,1);
+ assert.equal(await p.evaluate(id=>parkings.filter(x=>x.id===id).length,id),1);
+ assert.doesNotMatch(await p.locator('#parkingStatus').innerText(),/en cours/);
  await p.context().setOffline(true);
  await p.evaluate(()=>map.setView([49.2904,1.0046],15,{animate:false}));
  await p.waitForFunction(()=>parkingsLoaded&&parkings.some(x=>x.fallbackCity==='Elbeuf'));

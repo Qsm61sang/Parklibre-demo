@@ -5,7 +5,7 @@ const {chromium,webkit}=require('playwright');
  try{
  const p=await b.newPage({viewport:{width:375,height:720},isMobile:true,hasTouch:true,serviceWorkers:'block'});
  p.setDefaultTimeout(10000);
- await p.route('https://**',r=>r.abort());
+ await p.route(/^https:/,r=>r.abort());
  await p.goto(process.env.BASE,{waitUntil:'domcontentloaded'});
  await p.waitForFunction(()=>parkingsLoaded&&!activeLoad);
  await p.context().setOffline(true);
@@ -20,9 +20,34 @@ const {chromium,webkit}=require('playwright');
  assert(ids.every(x=>x[1]===null));
  assert.equal(await p.locator('dialog[open] a[href="https://www.data.gouv.fr/datasets/parkings-5"]').count(),1);
  await p.evaluate(()=>sheet.close());
- await p.context().setOffline(false);
- await p.waitForFunction(()=>!activeLoad&&parkings.some(x=>x.id==='brest:29019-3c258ffb70'&&!x.fallbackCity));
- assert.equal(await p.evaluate(()=>parkings.filter(x=>x.id==='brest:29019-3c258ffb70').length),1);
+ // Keep Overpass pending until the municipal results are usable.
+ let release;
+ const held=new Promise(resolve=>{release=resolve});
+ let requests=0;
+ await p.route(/\/interpreter\?/,async route=>{
+  requests++;
+  await held;
+  if(process.env.TEST_OVERPASS_FAILURE)return route.abort();
+  await route.fulfill({json:{elements:[]}});
+ });
+ const id='brest:29019-3c258ffb70';
+ const start=Date.now();
+ try{
+  await p.context().setOffline(false);
+  await p.waitForFunction(id=>parkings.some(x=>x.id===id&&!x.fallbackCity),id);
+  console.log(engine.name(),'Brest, données municipales en',Date.now()-start,'ms');
+  assert(await p.evaluate(()=>!!activeLoad));
+  assert.match(await p.locator('#parkingStatus').innerText(),/Parkings affichés/);
+  assert.equal(await p.locator('#parkingStatus.loading').count(),0);
+  assert.equal(await p.evaluate(id=>parkings.filter(x=>x.id===id).length,id),1);
+ }finally{release()}
+ await p.waitForFunction(()=>!activeLoad);
+ if(process.env.TEST_OVERPASS_FAILURE){
+  assert(requests>0);
+  assert.match(await p.locator('#parkingStatus').innerText(),/Sources indisponibles/);
+ }else assert.equal(requests,1);
+ assert.equal(await p.evaluate(id=>parkings.filter(x=>x.id===id).length,id),1);
+ assert.doesNotMatch(await p.locator('#parkingStatus').innerText(),/en cours/);
  await p.context().setOffline(true);
  await p.evaluate(()=>map.setView([48.443,-4.417],15,{animate:false}));
  await p.waitForFunction(()=>parkingsLoaded&&parkings.some(x=>x.name.includes('aéroport')));

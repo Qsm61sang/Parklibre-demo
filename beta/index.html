@@ -2,7 +2,7 @@
 <html lang="fr" data-packed="true">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-lajRvHC83+qkqmZBd+u+mYlRtn2f48GMN4O4bDSaMI3T23h6xeHZAYAdpttwNKHG'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-p9rjOviupUVcm2guVWLObvwO7DIzrkpMEBPWPIb6rO03HfPL9SOv3omAdInBoU1F'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-+s/mqqMtJU2cUM0BKQjBCvowvPnjVQEzzPLGNlZsEDTedqAj8wNrm/VaCyU8pvoM'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-p9rjOviupUVcm2guVWLObvwO7DIzrkpMEBPWPIb6rO03HfPL9SOv3omAdInBoU1F'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2601,7 +2601,15 @@ const creteilSites=[
  ['node/767272926','Parking Brossolette',[48.7920303,2.4620992]],
  ['node/13457902894','Parking Joly – Porte de Brie',[48.7909149,2.4640727]]
 ];
+const avignonSites=[
+ ["node/92897807", "Les Halles", [43.9476394, 4.810267]],
+ ["node/303075991", "Parking du Palais des Papes", [43.9526566, 4.8057547]],
+ ["node/1771474707", "Parking Oratoire", [43.950029, 4.8017139]],
+ ["way/79057778", "P+R Parking des Italiens Université", [43.9544327, 4.8228015]],
+ ["relation/6543907", "Parking de l'Île Piot", [43.9512738, 4.7936614]]
+];
 const localCatalogs=[
+ {city:'Avignon',center:[43.9493,4.8053],sites:avignonSites,updated:'2026-12-22',url:'https://avignon-tourisme.com/informations-pratiques/ou-se-garer-a-avignon/',label:'Avignon Tourisme'},
  {city:'Créteil',center:[48.7778,2.4531],sites:creteilSites,updated:'2026-01-15',url:'https://www.ville-creteil.fr/stationnement-reglemente',label:'Ville de Créteil'},
  {city:'Nanterre',center:[48.892,2.2072],sites:nanterreSites,updated:'2026-12-22',url:'https://semna.fr/parkings/',label:'SEMNA'},
  {city:'Tourcoing',center:[50.724,3.161],sites:tourcoingSites,updated:'2026-12-22',url:'https://www.tourcoing.fr/developpement-durable/transports/',label:'Ville de Tourcoing'},
@@ -2777,6 +2785,7 @@ function localParkingFallback(point,read){
   .map(([ref,name,coords,city,updated='2026-12-21'])=>({id:'osm:'+ref.replace('/',':'),name,coords,kind:'parking',
    fallbackCity:city,type:'Parking · entrée à vérifier',source:'OpenStreetMap',
    sourceUrl:'https://www.openstreetmap.org/'+ref,updated,
+   ...(ref==='relation/6543907'||ref==='way/79057778'?{accessWarning:'Parc relais · Vérifie la hauteur indiquée à l’entrée. Camping-cars et minivans uniquement en journée.'}:{}),
    ...(city==='Créteil'?{restricted:true,accessWarning:'Parking municipal avec abonnement. Vérifie auprès de la mairie si l’accès sans abonnement est possible.'}:{}),
    ...(ref==='way/1271449581'?{restricted:true,accessWarning:'Parc relais · Vérifie les conditions du réseau Ilévia.'}:{}),
    ...(ref==='node/8075160357'?{accessWarning:'Gratuité sous conditions d’achat. Vérifie les modalités sur place.'}:{})}));
