@@ -2,7 +2,7 @@
 <html lang="fr" data-packed="true">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-uxQeAewzjBjZwFSY2yyuFVKFwRPPPblm0exMfUcxRuG52bAnuXTChEWrX3LZE1et'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-p9rjOviupUVcm2guVWLObvwO7DIzrkpMEBPWPIb6rO03HfPL9SOv3omAdInBoU1F'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-WA6ZTFcAS0F1Ewe47XFpSL7FBSAcFCzyhfzn6b1Hnh6R2c10i4ySMANCoUSgjpjM'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-p9rjOviupUVcm2guVWLObvwO7DIzrkpMEBPWPIb6rO03HfPL9SOv3omAdInBoU1F'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2530,7 +2530,38 @@ const rouenSites=[
  ["rouen:76540-P-007", "Parking Vieux marche", [49.44322384, 1.088669282]],
  ["rouen:76540-P-008", "Parking Saint Marc", [49.43850255, 1.101491192]]
 ];
+// Brest métropole · Licence Ouverte 2.0 · data/regions/brest.json
+const brestSites=[
+ ["brest:29019-3c258ffb70", "Coat-ar-Gueven", [48.3931137721, -4.48344573342]],
+ ["brest:29019-278ccf28fb", "Jaurès", [48.3933495634, -4.47974357754]],
+ ["brest:29019-22c8706c42", "Liberté", [48.3906042984, -4.48573930154]],
+ ["brest:29019-a89f8fc724", "P+R · Strasbourg", [48.4023421051, -4.46852831757], true],
+ ["brest:29061-3caf05f309", "P+R · Porte de Gouesnou", [48.4310325266, -4.46607468326], true],
+ ["brest:29019-2b2b63871b", "P+R · Fort Montbarey", [48.3781098655, -4.54376769465], true],
+ ["brest:29019-d51541f0a7", "Les Capucins", [48.389238, -4.499478]],
+ ["brest:29019-f1edee49c3", "Effia gare", [48.3882330369, -4.47990192369]],
+ ["brest:29075-d3df381039", "P2 de proximité aéroport", [48.4420112186, -4.41938408597]],
+ ["brest:29075-88c022f401", "P1 couvert aéroport", [48.4426954092, -4.41973972057]],
+ ["brest:29075-ef6197523f", "P3 économique aéroport", [48.4450373984, -4.41332815611]],
+ ["brest:29075-f2e1f9c742", "P3bis économique aéroport", [48.4458268828, -4.4137015081]],
+ ["brest:29019-f04a1c4c19", "Enclos Château", [48.3835520028, -4.49318772193]],
+ ["brest:29019-1d42843daa", "Enclos Sangnier", [48.3880588667, -4.49152726174]],
+ ["brest:29019-ef255a29ec", "Enclos Gares", [48.3875930289, -4.48131299781]],
+ ["brest:29075-bb909fb449", "P+R · Porte de Guipavas", [48.4183554154, -4.4427462332], true],
+ ["brest:29019-f8f32eca33", "P+R · St Pierre", [48.38236176142427, -4.527620640254542], true],
+ ["brest:29019-883820ce63", "Parc à Chaînes", [48.383041, -4.486416]],
+ ["brest:29069-538fe0d898", "P+R · Guilers", [48.42012926767204, -4.552744092578029], true],
+ ["brest:29019-93874211b3", "Les Glacis", [48.39138753057388, -4.488861216064284]],
+ ["brest:29189-704586ce5b", "P+R · Roc'h Kerezen", [48.38266237495728, -4.378128851646088], true]
+];
 function localParkingFallback(point,read){
+ if(!read('static:brest')&&map.distance(point,[48.3913,-4.485])<11000){
+  const local=brestSites.filter(([, ,coords])=>map.distance(point,coords)<=2500);
+  if(local.length)return local.map(([id,name,coords,restricted=false])=>({id,name,coords,kind:'parking',
+   restricted,feeConditions:restricted?'Accès lié au réseau de transport Bibus. Vérifie les conditions du titre de transport.':undefined,
+   fallbackCity:'Brest',type:restricted?'Parking relais · entrée à vérifier':'Parking · entrée à vérifier',source:'Brest métropole',
+   sourceUrl:'https://www.data.gouv.fr/datasets/parkings-5'}));
+ }
  if(!read('static:rouen')){
   const local=rouenSites.filter(([, ,coords])=>map.distance(point,coords)<=2500);
   if(local.length)return local.map(([id,name,coords])=>({id,name,coords,kind:'parking',
