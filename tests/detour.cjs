@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict');
 const {chromium,webkit}=require('playwright');
 async function run(engine){
- const browser=await engine.launch(engine===chromium?{executablePath:process.env.CHROMIUM||'/usr/bin/chromium'}:{});
+ const browser=await engine.launch(engine===chromium?{executablePath:process.env.CHROMIUM||'/usr/bin/chromium'}:{executablePath:process.env.WEBKIT_PATH});
  try{
  const page=await browser.newPage({viewport:{width:320,height:568},isMobile:true,hasTouch:true,serviceWorkers:'block'});
  page.setDefaultTimeout(5000);
@@ -42,6 +42,15 @@ async function run(engine){
  const first=page.locator('#live-picks button').first();
  await first.waitFor();
  assert.match(await first.innerText(),/Test 7/);
+ const go=page.locator('#live-picks a.route').first();
+ async function checkRoute(name,coords){
+  assert.match(await go.getAttribute('aria-label'),new RegExp(name));
+  const url=new URL(await go.getAttribute('href'));
+  assert.deepEqual((url.searchParams.get('destination')||url.searchParams.get('daddr')).split(',').map(x=>Number(Number(x).toFixed(7))),coords.split(',').map(Number));
+  const box=await go.boundingBox();
+  assert(box.height>=44&&box.x>=0&&box.x+box.width<=320);
+ }
+ await checkRoute('Test 7','47.2184,-1.549');
  assert.equal(calls,0);
  await page.tap('#live-walk button');
  await page.waitForSelector('#live-walk button:text("Réessayer")');
@@ -50,6 +59,7 @@ async function run(engine){
  await page.tap('#live-walk button');
  await page.waitForSelector('#live-picks [data-fastest]');
  assert.match(await first.innerText(),/Test 9/);
+ await checkRoute('Test 9','47.2184,-1.55');
  assert.match(await page.innerText('#live-walk'),/4 min de moins/);
  assert.equal(calls,3);
  await page.tap('#compare-button');
@@ -83,6 +93,20 @@ async function run(engine){
  await page.waitForSelector('#live-picks [data-fastest]');
  assert.equal(shortCalls,2);
  assert.match(await first.innerText(),/Test 9/);
+ // Simulate an expired reading before the next refresh without opening Maps.
+ assert.equal(await go.evaluate(link=>{
+  const now=Date.now;
+  let blocked=false;
+  link.addEventListener('click',event=>{
+   blocked=event.defaultPrevented;
+   event.preventDefault();
+  },{once:true});
+  try{
+   Date.now=()=>now()+16*60000;
+   link.click();
+   return blocked&&!link.isConnected;
+  }finally{Date.now=now}
+ }),true);
  await first.tap();
  await page.waitForSelector('#live-sheet[open]');
  assert.equal(await page.innerText('#live-name'),'Test 9');

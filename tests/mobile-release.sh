@@ -14,7 +14,7 @@ for i in {1..50}; do
 done
 kill -0 "$server"
 node tests/validite-tarifs.mjs
-for test in recherche-locale choix-mobile destinations budget poitiers adresses rochelle-offline; do
+for test in recherche-locale choix-mobile destinations budget poitiers detour adresses rochelle-offline; do
   echo "$test"
   node "tests/$test.cjs"
 done

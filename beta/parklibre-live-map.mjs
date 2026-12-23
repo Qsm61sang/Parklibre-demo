@@ -1009,7 +1009,7 @@ export function attachLive(map,L,base){
    .map(({p,d})=>({item:p,d,free:p.free})):[],p=>{
     if(rows.includes(p)&&recent(p)&&p.status==='available')locate(p);
     else render();
-   });
+   },p=>navigator.onLine&&!outage&&rows.includes(p)&&recent(p)&&p.status==='available'&&p.free>0);
   if(lastWalk!==walkState){walkOnly.checked=false;lastWalk=walkState}
   const routed=available.filter(a=>walkState.routes.has(a.p.id));
   const subset=compromise&&routed.length>=2&&routed.length<available.length;
