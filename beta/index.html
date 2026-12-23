@@ -2,7 +2,7 @@
 <html lang="fr" data-packed="true">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-87jWvmYErdOneeV41y0t6vmPwkbEHhMSgVHVo7tyA0V6IeXPbx3sGXdAGqFUuiM7'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-p9rjOviupUVcm2guVWLObvwO7DIzrkpMEBPWPIb6rO03HfPL9SOv3omAdInBoU1F'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-C3W+PkVa9e/2I/ch9xqfnMXycP0oXx7K52ZRGZMB/FvtldQk6K2asTX8XrPfJ1eC'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-p9rjOviupUVcm2guVWLObvwO7DIzrkpMEBPWPIb6rO03HfPL9SOv3omAdInBoU1F'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1659,7 +1659,7 @@ function parkingDetails(item,origin,quote){
  provenance.className = 'detail-note';
  const link = document.createElement('a');
  const sourceUrl = item.sourceUrl || (item.id?.startsWith('paris:') ? 'https://opendata.paris.fr/' : 'https://www.openstreetmap.org/copyright');
- link.href = /^https:\/\/(?:www\.openstreetmap\.org|opendata\.paris\.fr|www\.data\.gouv\.fr|datahub\.bordeaux-metropole\.fr|data\.strasbourg\.eu|data\.metropole-rouen-normandie\.fr|data\.tours-metropole\.fr)\//.test(sourceUrl) ? sourceUrl : 'https://www.openstreetmap.org/copyright';
+ link.href = /^https:\/\/(?:www\.openstreetmap\.org|opendata\.paris\.fr|www\.data\.gouv\.fr|datahub\.bordeaux-metropole\.fr|data\.strasbourg\.eu|data\.metropole-rouen-normandie\.fr|data\.tours-metropole\.fr|data\.orleans-metropole\.fr)\//.test(sourceUrl) ? sourceUrl : 'https://www.openstreetmap.org/copyright';
  link.target = '_blank';
  link.rel = 'noopener noreferrer';
  link.textContent = item.source || (item.id?.startsWith('paris:') ? 'Paris Data' : 'OpenStreetMap');
@@ -2633,7 +2633,47 @@ const toursSites=[
  [18, "Parc de la Gloriette", [47.3682374822, 0.6741073517]],
  [21, "Stade Grandmont", [47.3591275593, 0.6983919732]]
 ];
+// Orléans Métropole · Licence Ouverte 2.0 · data/regions/orleans.json
+const orleansSites=[
+ ["orleans:0a05739530c1981e83bf", "Saint-Paul", [47.89961260585062, 1.901363663373761], "Parking"],
+ ["orleans:189a0f2bb85c331f0556", "Bustière", [47.929033, 1.912177], "Parking Relais Tram"],
+ ["orleans:1a16fa630008897537a3", "Libération", [47.918003127265685, 1.901255590519926], "Parking Relais Tram"],
+ ["orleans:1bd04702dae4ef302cc1", "Halles Charpenterie", [47.898559873206025, 1.909292707758393], "Parking"],
+ ["orleans:20adc531a317f945532d", "Rol Tanguy", [47.902397100460554, 1.8714458317842089], "Parking Relais Tram"],
+ ["orleans:23ef0e8f702f61306de6", "Gare des Aubrais - ouvrage", [47.9260053, 1.9082201], "Parking"],
+ ["orleans:274fe7c4b3197df1f9c1", "Clos du Hameau", [47.910202274520984, 1.9768901060108763], "Parking Relais Tram"],
+ ["orleans:29595c7496b97c1af998", "Médiathèque", [47.9066841, 1.8999696], "Parking"],
+ ["orleans:2ac2b417f664c8cc6982", "Place d'Arc", [47.908056, 1.906111], "Parking"],
+ ["orleans:2ec1b566b69138cdc472", "Gare des Aubrais - enclos", [47.926092, 1.908697], "Parking"],
+ ["orleans:3ab590990bea990efb3c", "Patrimoine", [47.9031887, 1.8933123], "Parking"],
+ ["orleans:4c31643f9201b770865e", "Pont de l'Europe", [47.898689, 1.876181], "Parking Relais Tram"],
+ ["orleans:51ec51b6d7382e3d2e72", "Cheval Rouge", [47.900263836282605, 1.9024776386922277], "Parking"],
+ ["orleans:56ae770b508703c45088", "Parc Floral", [47.848215676560024, 1.9352761151398679], "Parking Relais Bus"],
+ ["orleans:5a8dadfa6c3397e20697", "Martroi", [47.90300496710795, 1.9035172728529066], "Parking"],
+ ["orleans:5b5eeee9f0b29119c77b", "Gaudier Brzeska", [47.91094663300518, 1.945380187044224], "Parking Relais Tram"],
+ ["orleans:625d8128226e61b133fb", "Halles Châtelet", [47.8985062, 1.9060689], "Parking"],
+ ["orleans:72c01ffafa5d5c6c7ca8", "Carmes", [47.9011352, 1.900785], "Parking"],
+ ["orleans:91d41447e890eb051f1c", "Les Aulnaies", [47.84634073764875, 1.9175682495290425], "Parking Relais Tram"],
+ ["orleans:9b64ba3ee5b635bc28b5", "Gaston Galloux", [47.884428, 1.9248358], "Parking Relais Bus"],
+ ["orleans:ce01667284aff48a5326", "Hôtel de Ville", [47.903311, 1.910044], "Parking"],
+ ["orleans:d9aeb496190c54bb5b48", "Victor Hugo", [47.85716555973191, 1.9046302931605894], "Parking Relais Tram"],
+ ["orleans:db1f5ae09666873b8527", "Zénith", [47.86938385027545, 1.9132893153846189], "Parking Relais Tram"],
+ ["orleans:e9c80eb9e70e091e1efc", "Pompidou", [47.8967, 1.8533], "Parking Relais Tram"],
+ ["orleans:eb92a211d165cb95f68a", "Droits de l'Homme", [47.912697418383296, 1.9225928618511234], "Parking Relais Tram"],
+ ["orleans:eed04871fd939e280b91", "Pierre Heuslin", [47.89059968954217, 1.9224044635853408], "Parking Relais Bus"],
+ ["orleans:f0933cf91ea90c2825e6", "Cathédrale", [47.901405, 1.910913], "Parking"],
+ ["orleans:f179e3a4105f9a6f4c6c", "La Jonchère", [47.83308441566024, 1.9650591334615566], "Parking Relais Bus"],
+ ["orleans:f457a325c00ee28f6e52", "Münster", [47.910992, 1.905502], "Parking"],
+ ["orleans:fee1a08232bd2f28f2f9", "Jules Verne", [47.928691244739674, 1.9261904938041003], "Parking Relais Tram"]
+];
 function localParkingFallback(point,read){
+ if(!read('static:orleans')&&map.distance(point,[47.9028,1.9093])<12000){
+  return orleansSites.filter(([, ,coords])=>map.distance(point,coords)<=2500)
+   .map(([id,name,coords,type])=>({id,name,coords,kind:'parking',type,
+    fallbackCity:'Orléans',source:'Orléans Métropole',
+    accessWarning:type.includes('Relais')?type+' · Vérifie les conditions d’accès et le titre de transport requis sur place.':undefined,
+    sourceUrl:'https://data.orleans-metropole.fr/explore/dataset/om-mobilite-parcs-stationnement/'}));
+ }
  if(map.distance(point,[47.3908,0.6894])<7000){
   return toursSites.filter(([, ,coords])=>map.distance(point,coords)<=2500)
    .map(([id,name,coords])=>({id:'tours-parking:'+id,name,coords,kind:'parking',
