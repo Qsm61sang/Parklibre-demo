@@ -2,7 +2,7 @@
 <html lang="fr" data-packed="true">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-0f+E2EN5QlWjndbjsUDkD/sXzTCFY+pdY9kMiaovifESGeYj/qxvTjMWMdDJxOrh'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-p9rjOviupUVcm2guVWLObvwO7DIzrkpMEBPWPIb6rO03HfPL9SOv3omAdInBoU1F'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-87jWvmYErdOneeV41y0t6vmPwkbEHhMSgVHVo7tyA0V6IeXPbx3sGXdAGqFUuiM7'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-p9rjOviupUVcm2guVWLObvwO7DIzrkpMEBPWPIb6rO03HfPL9SOv3omAdInBoU1F'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2530,7 +2530,20 @@ const metzSites=[
  ["way/1088103254", "Parking des Messageries", [49.1032857, 6.1815057], "4273"],
  ["relation/7370774", "Gare de Metz - Lafayette", [49.1088197, 6.1769482], "367"]
 ];
+const besanconSites=[
+ ["node/5655402734", "Pasteur", [47.2385804, 6.02017]],
+ ["way/32238930", "Chamars", [47.2334251, 6.0189628]],
+ ["way/32243524", "Mairie", [47.2355572, 6.0223728]],
+ ["way/32347567", "Glacis", [47.2448284, 6.0198752]],
+ ["way/32525551", "Parking Marché Beaux-Arts", [47.2414585, 6.0242911]],
+ ["way/35882524", "Parking Rivotte", [47.2335319, 6.0342554]],
+ ["way/671995105", "Parking Arènes", [47.2386609, 6.0159714]],
+ ["way/676615776", "Petit Chamars", [47.2360452, 6.0176145]],
+ ["way/687805313", "Parking Saint-Paul", [47.2386763, 6.0316665]],
+ ["way/687811059", "Parking Cusenier", [47.2413707, 6.0267387]]
+];
 const localCatalogs=[
+ {city:'Besançon',center:[47.2377,6.0239],sites:besanconSites,url:'https://www.grandbesancon.fr/infos-pratiques/transports/stationnement/',label:'Grand Besançon Métropole'},
  {city:'Metz',center:[49.1196,6.1764],sites:metzSites,url:'https://metz.fr/lieux/lieu-',suffix:'.php',label:'Ville de Metz'},
  {city:'Perpignan',center:[42.6994,2.8947],sites:perpignanSites,url:'https://www.mairie-perpignan.fr/proximite-securite/stationnement-sur-voirie/parkings/',suffix:'',label:'Ville de Perpignan'},
  {city:'Limoges',center:[45.8263,1.2605],sites:limogesSites,url:'https://www.effia.com/parking/parking-limoges-',suffix:'-effia',label:'EFFIA'},
