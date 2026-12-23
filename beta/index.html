@@ -2,7 +2,7 @@
 <html lang="fr" data-packed="true">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-Q9QCaea+eBnVpiQBGHfwtL913eSoBQUknjodW6yu7x+nwi3WLrzSS07cezn5HvjB'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-p9rjOviupUVcm2guVWLObvwO7DIzrkpMEBPWPIb6rO03HfPL9SOv3omAdInBoU1F'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-pmxLsIsoH2H8gLInm/zmOsKApA5XPkg5tnvc7kP5/GnCwnH/7WkXfC7xTCQtzQ2D'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-p9rjOviupUVcm2guVWLObvwO7DIzrkpMEBPWPIb6rO03HfPL9SOv3omAdInBoU1F'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1671,6 +1671,10 @@ function parkingDetails(item,origin,quote){
   const slug=catalog.sites.find(([ref])=>item.id==='osm:'+ref.replace('/',':'))[3];
   site.href=slug?catalog.url+slug+(catalog.suffix??'/'):catalog.url;
   site.textContent='Stationnement · '+catalog.label;
+  if(item.id==='osm:node:5817848092'){
+   site.href='https://villerenouvelee-mobilite.fr/parking-roubaix-tourcoing/la-tossee-tourcoing/';
+   site.textContent='Stationnement · Ville Renouvelée Mobilité';
+  }
   provenance.append(' · ',site);
  }
  const cpa=reimsSites.find(([id])=>item.id==='osm:way:'+id);
@@ -2578,7 +2582,14 @@ const roubaixSites=[
  ["way/78704761", "Parking Churchill", [50.689308, 3.1789432], "winston-churchill-roubaix"],
  ["way/826239671", "Parking Gare Roubaix", [50.6945532, 3.1627946], "gare-roubaix"]
 ];
+const tourcoingSites=[
+ ["node/5817848092", "Parking de La Tossée", [50.7090203, 3.1705189]],
+ ["node/8075160357", "Parking Saint-Christophe", [50.7205703, 3.1600741]],
+ ["way/60410385", "Place de la Résistance", [50.7217432, 3.1604613]],
+ ["way/1271449581", "P+R Gare de Tourcoing", [50.7162818, 3.1650595]]
+];
 const localCatalogs=[
+ {city:'Tourcoing',center:[50.724,3.161],sites:tourcoingSites,updated:'2026-12-22',url:'https://www.tourcoing.fr/developpement-durable/transports/',label:'Ville de Tourcoing'},
  {city:'Roubaix',center:[50.691,3.1741],sites:roubaixSites,updated:'2026-12-22',url:'https://villerenouvelee-mobilite.fr/parking-roubaix-tourcoing/',label:'Ville Renouvelée Mobilité'},
  {city:'Nancy',center:[48.6929,6.1837],sites:nancySites,updated:'2026-12-22',url:'https://www.nancy.fr/services/mobilites-et-stationnements/toutes-nos-offres-de-stationnement',label:'Ville de Nancy'},
  {city:'Caen',center:[49.1811,-0.3731],sites:caenSites,updated:'2026-12-22',url:'https://caen.fr/centre-ville-les-bons-plans-stationnement',label:'Ville de Caen'},
@@ -2742,14 +2753,17 @@ function localParkingFallback(point,read){
     type:'Parking · entrée à vérifier',source:'Angers Loire Métropole',
     sourceUrl:'https://www.data.gouv.fr/datasets/angers-stationnement'}));
  }
- const catalog=localCatalogs.find(c=>map.distance(point,c.center)<5000);
+ const catalogs=localCatalogs.filter(c=>map.distance(point,c.center)<5000);
  const nearby=map.distance(point,[49.256,4.03])<5000
   ?reimsSites.map(([id,name,coords])=>['way/'+id,name,coords,'Reims'])
-  :catalog?catalog.sites.map(([ref,name,coords])=>[ref,name,coords,catalog.city]):[];
- return nearby.filter(([, ,coords])=>map.distance(point,coords)<=2500)
-  .map(([ref,name,coords,city])=>({id:'osm:'+ref.replace('/',':'),name,coords,kind:'parking',
+  :catalogs.flatMap(c=>c.sites.map(([ref,name,coords])=>[ref,name,coords,c.city,c.updated]));
+ return nearby.filter(([ref, ,coords])=>map.distance(point,coords)<=2500 &&
+   !(ref==='way/1271449581' && read('static:lille')?.data?.some(x=>x.id==='lille:GDT1')))
+  .map(([ref,name,coords,city,updated='2026-12-21'])=>({id:'osm:'+ref.replace('/',':'),name,coords,kind:'parking',
    fallbackCity:city,type:'Parking · entrée à vérifier',source:'OpenStreetMap',
-   sourceUrl:'https://www.openstreetmap.org/'+ref,updated:catalog?.updated??'2026-12-21'}));
+   sourceUrl:'https://www.openstreetmap.org/'+ref,updated,
+   ...(ref==='way/1271449581'?{restricted:true,accessWarning:'Parc relais · Vérifie les conditions du réseau Ilévia.'}:{}),
+   ...(ref==='node/8075160357'?{accessWarning:'Gratuité sous conditions d’achat. Vérifie les modalités sur place.'}:{})}));
 }
 function mergeSources(official,osm){
  const unique = rows=>[...new Map(rows.map(item=>[item.id,item])).values()];
@@ -3179,7 +3193,7 @@ async function loadCurrentArea(force = false){
    const errors = [...new Set(keys)].filter(key=>failed.has(key)).map(key=>failed.get(key));
    return [
     fallback.length&&fallback[0].source!=='OpenStreetMap'?fallback[0].fallbackCity+' · sélection locale · '+fallback[0].source+'.':
-    fallback.length?fallback[0].fallbackCity+' · sélection locale · © OpenStreetMap du '+fallback[0].updated.split('-').reverse().join('/')+'.':sourceMode+'.',
+    fallback.length?[...new Set(fallback.map(x=>x.fallbackCity))].join(' / ')+' · sélection locale · © OpenStreetMap du '+fallback[0].updated.split('-').reverse().join('/')+'.':sourceMode+'.',
     offline ? 'Hors connexion.' : '',
     savedDataMessage(oldest(keys)),
     partialCells ? 'Couverture partielle · '+partialCells+' fichier(s) de cellule indisponible(s). Réessaie pour compléter les résultats.' : '',

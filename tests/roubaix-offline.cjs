@@ -13,10 +13,10 @@ const {chromium,webkit}=require('playwright');
  await p.waitForFunction(()=>parkingsLoaded&&parkings.some(x=>x.name==='Parking Grand Rue'));
  const ids=await p.evaluate(()=>{
   parkingDetails(parkings.find(x=>x.name==='Parking Grand Rue'),map.getCenter());
-  return parkings.map(x=>[x.id,comparablePrice(x,60)]);
+  return parkings.filter(x=>x.fallbackCity==='Roubaix').map(x=>[x.id,comparablePrice(x,60)]);
  });
- assert.deepEqual(await p.evaluate(()=>parkings.map(x=>x.name).sort()),['Parking Churchill', 'Parking Gare Roubaix', 'Parking Grand Rue', 'Parking Lannoy-Gambetta', 'Parking Liberté']);
- assert(await p.evaluate(()=>parkings.every(x=>x.fallbackCity==='Roubaix')));
+ assert.deepEqual(await p.evaluate(()=>parkings.filter(x=>x.fallbackCity==='Roubaix').map(x=>x.name).sort()),['Parking Churchill', 'Parking Gare Roubaix', 'Parking Grand Rue', 'Parking Lannoy-Gambetta', 'Parking Liberté']);
+ assert(await p.evaluate(()=>parkings.length===6&&parkings.some(x=>x.name==='Parking de La Tossée')));
  assert.equal(new Set(ids.map(x=>x[0])).size,5);
  assert.equal(ids.length,5);
  assert(ids.every(x=>x[1]===null));
@@ -25,7 +25,7 @@ const {chromium,webkit}=require('playwright');
  await p.route('**/interpreter?*',r=>r.fulfill({json:{elements:[
   {type:'node',id:8627045202,lat:50.6929567,lon:3.1774588,tags:{amenity:'parking',name:'Parking Grand Rue actualisé',access:'yes'}}
  ]}}));
- const links=await p.evaluate(()=>parkings.map(item=>{
+ const links=await p.evaluate(()=>parkings.filter(x=>x.fallbackCity==='Roubaix').map(item=>{
   parkingDetails(item,map.getCenter());
   const link=document.querySelector('dialog[open] a[href^="https://villerenouvelee-mobilite.fr/parking-roubaix-tourcoing/"]');
   sheet.close();
