@@ -2,7 +2,7 @@
 <html lang="fr" data-packed="true">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-2Hp+9itlO3Knqzziu0SGTWs8g9RQivIy8YWvJmKMXzZSEVQUJAzmA/r9vWWOIBZ2'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-p9rjOviupUVcm2guVWLObvwO7DIzrkpMEBPWPIb6rO03HfPL9SOv3omAdInBoU1F'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-mwWLmXa2qfqBAqQLkpT44E6t37SrqjSysAb/mgzYVXWCbq921a0xNmvtO15HUvvc'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-p9rjOviupUVcm2guVWLObvwO7DIzrkpMEBPWPIb6rO03HfPL9SOv3omAdInBoU1F'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2491,7 +2491,15 @@ const leMansSites=[
  ["way/344793908", "Gare Nord", [47.9957663, 0.192814], "gare-nord"],
  ["way/870732017", "Gare Sud aérien Courte durée (P1)", [47.994807, 0.1901009], "gare-sud-p1"]
 ];
+const amiensSites=[
+ ["node/1740863379", "Parking Hôtel de ville", [49.8931583, 2.2953954]],
+ ["node/2173925774", "Parking Amiens 2", [49.8918584, 2.309157]],
+ ["node/9968269521", "Parking Perret", [49.8897536, 2.3059006]],
+ ["node/10066643997", "Parking Les Halles", [49.8960204, 2.2942083]],
+ ["node/10075364860", "Parking Jacobins", [49.8924004, 2.2975891]]
+];
 const localCatalogs=[
+ {city:'Amiens',center:[49.8941,2.2957],sites:amiensSites,url:'https://www.amiens.fr/Vivre-a-Amiens/Mobilite/Le-stationnement/Les-parkings',label:'Amiens Métropole'},
  {city:'Le Mans',center:[48.0075,0.1974],sites:leMansSites,url:'https://www.cenoviapark.fr/parkings/',label:'Cénovia Park'},
  {city:'Clermont-Ferrand',center:[45.7797,3.0865],sites:clermontSites,url:'https://www.clermontmetropole.eu/habiter-se-deplacer/deplacement-et-mobilite/en-voiture/stationnement/',label:'Clermont Auvergne Métropole'},
  {city:'Saint-Étienne',center:[45.439,4.387],sites:saintEtienneSites,url:saintEtienneInfo,label:'Ville de Saint-Étienne'},
