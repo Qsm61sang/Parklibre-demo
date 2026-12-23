@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict');
 const {chromium,webkit}=require('playwright');
 async function run(engine){
- const browser=await engine.launch(engine===chromium?{executablePath:'/usr/bin/chromium'}:{});
+ const browser=await engine.launch(engine===chromium?{executablePath:'/usr/bin/chromium'}:{executablePath:process.env.WEBKIT_PATH});
  try{
   const page=await browser.newPage({viewport:{width:320,height:568},hasTouch:true,isMobile:true,serviceWorkers:'block'});
   page.setDefaultTimeout(6000);
@@ -17,6 +17,7 @@ async function run(engine){
   });
   await page.goto(process.env.BASE,{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>typeof document.querySelector('#live-city')?.onchange==='function');
+  const ready=await page.evaluate(()=>Math.round(performance.now()));
   await page.selectOption('#live-city','Nantes');
   await page.waitForSelector('#live-best:enabled');
   for(const mode of ['smart','distance','free']){
@@ -29,11 +30,14 @@ async function run(engine){
    await page.tap('#live-best');
    await page.waitForSelector('#live-sheet[open]');
    assert.equal(await page.innerText('#live-name'),mode==='smart'?'Relais':'Centre');
-   assert.equal((await page.innerText('#live-detail')).includes('Relevé plus récent privilégié'),mode==='smart');
+   const why=page.locator('#live-detail details.why');
+   if(!await why.evaluate(el=>el.open))await why.locator('summary').tap();
+   await why.locator('div').waitFor({state:'visible'});
+   assert.equal((await why.innerText()).includes('Relevé plus récent privilégié'),mode==='smart');
    await page.tap('#live-close');
   }
   assert.deepEqual(errors,[]);
-  console.log(engine.name(),'Classement mobile OK');
+  console.log(engine.name(),'Classement mobile OK',ready,'ms avant activation du sélecteur de ville');
  }finally{await browser.close()}
 }
 (async()=>{for(const engine of [chromium,webkit])await run(engine)})();
