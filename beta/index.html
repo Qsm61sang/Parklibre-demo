@@ -2,7 +2,7 @@
 <html lang="fr" data-packed="true">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-pmxLsIsoH2H8gLInm/zmOsKApA5XPkg5tnvc7kP5/GnCwnH/7WkXfC7xTCQtzQ2D'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-p9rjOviupUVcm2guVWLObvwO7DIzrkpMEBPWPIb6rO03HfPL9SOv3omAdInBoU1F'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-K3q/ViHpBVq51wHc53JcSRE35aHuqWiQ1sfgE7ES8/SmKPXX80tj31ngFyT6Snrx'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-p9rjOviupUVcm2guVWLObvwO7DIzrkpMEBPWPIb6rO03HfPL9SOv3omAdInBoU1F'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2588,7 +2588,16 @@ const tourcoingSites=[
  ["way/60410385", "Place de la Résistance", [50.7217432, 3.1604613]],
  ["way/1271449581", "P+R Gare de Tourcoing", [50.7162818, 3.1650595]]
 ];
+const nanterreSites=[
+ ["node/693343388", "Parking Les Lumières", [48.8922903, 2.1954697], "les-lumieres"],
+ ["node/2716321832", "Parking des Chenevreux", [48.8858544, 2.2091636], "les-chenevreux"],
+ ["node/5840679867", "Parking Docteur Pierre", [48.8977821, 2.1990994], "docteur-pierre"],
+ ["node/5840679868", "Parking Les Provinces Françaises", [48.9017989, 2.2168581], "les-provinces-francaises"],
+ ["node/5840679872", "Parking La Croix", [48.8870167, 2.1949475], "la-croix"],
+ ["node/5840679873", "Parking Hôtel de Ville", [48.8921631, 2.2060315], "hotel-de-ville"]
+];
 const localCatalogs=[
+ {city:'Nanterre',center:[48.892,2.2072],sites:nanterreSites,updated:'2026-12-22',url:'https://semna.fr/parkings/',label:'SEMNA'},
  {city:'Tourcoing',center:[50.724,3.161],sites:tourcoingSites,updated:'2026-12-22',url:'https://www.tourcoing.fr/developpement-durable/transports/',label:'Ville de Tourcoing'},
  {city:'Roubaix',center:[50.691,3.1741],sites:roubaixSites,updated:'2026-12-22',url:'https://villerenouvelee-mobilite.fr/parking-roubaix-tourcoing/',label:'Ville Renouvelée Mobilité'},
  {city:'Nancy',center:[48.6929,6.1837],sites:nancySites,updated:'2026-12-22',url:'https://www.nancy.fr/services/mobilites-et-stationnements/toutes-nos-offres-de-stationnement',label:'Ville de Nancy'},
@@ -3157,7 +3166,9 @@ async function loadCurrentArea(force = false){
    const values = convert(entry.data);
    return validCurrent.has(key) ? values : values.map(item=>({...item,staleAt:entry.time}));
   };
-  const fallback=!city&&!read('osm')?localParkingFallback(actual,read):[];
+  // Nanterre straddles the western edge of the Paris dataset.
+  const missingLots=city ? !read(staticKey)||partialAvailability?.parking===false : !read('osm');
+  const fallback=missingLots?localParkingFallback(actual,read):[];
   const stamp=read(parkingKeys[0])?.time;
   const savedIds=offline && restoredView?.sector===sector && stamp===restoredView.time
    ? new Set(restoredView.ids) : null;
@@ -3178,7 +3189,7 @@ async function loadCurrentArea(force = false){
    }
    // Sort on the distance already computed for the radius check.
    const closest=parisRows.sort((a,b)=>a.distance-b.distance).slice(0,100);
-   parkings=lots.map(visibleTariff);
+   parkings=(lots.length?lots:fallback).map(visibleTariff);
    streets=[...closest.map(r=>r.item),...otherStreets].map(visibleTariff);
   }else{
    const osm=fallback.length?fallback:items('osm',data=>osmItems(data,[actual.lat,actual.lng]));
@@ -3187,7 +3198,7 @@ async function loadCurrentArea(force = false){
    streets=includeStreets ? mergeSources(streetSources.flatMap(source=>items(source.key)).filter(within(900)),
     osm.filter(item=>item.kind==='street' && within(900)(item))) : [];
   }
-  parkingsLoaded = (fallback.length>0 || parkingKeys.some(read)) && partialAvailability?.parking!==false;
+  parkingsLoaded = fallback.length>0 || (parkingKeys.some(read) && partialAvailability?.parking!==false);
   streetsLoaded = streetKeys.some(read) && partialAvailability?.street!==false;
   function warning(keys){
    const errors = [...new Set(keys)].filter(key=>failed.has(key)).map(key=>failed.get(key));
