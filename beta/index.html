@@ -2,7 +2,7 @@
 <html lang="fr" data-packed="true">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-TzEwLZ/hGSZ3/86EaPHwyOV4MFNyQlsg3ArliRII2BbqntZQjrEgOIyD+Sy1vVMp'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-p9rjOviupUVcm2guVWLObvwO7DIzrkpMEBPWPIb6rO03HfPL9SOv3omAdInBoU1F'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-uxQeAewzjBjZwFSY2yyuFVKFwRPPPblm0exMfUcxRuG52bAnuXTChEWrX3LZE1et'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-p9rjOviupUVcm2guVWLObvwO7DIzrkpMEBPWPIb6rO03HfPL9SOv3omAdInBoU1F'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1667,7 +1667,8 @@ function parkingDetails(item,origin,quote){
  const catalog=localCatalogs.find(c=>c.sites.some(([ref])=>item.id==='osm:'+ref.replace('/',':')));
  if(catalog){
   const site=link.cloneNode();
-  site.href=catalog.url;
+  const slug=catalog.sites.find(([ref])=>item.id==='osm:'+ref.replace('/',':'))[3];
+  site.href=slug?catalog.url+slug+'/':catalog.url;
   site.textContent='Stationnement · '+catalog.label;
   provenance.append(' · ',site);
  }
@@ -2477,7 +2478,20 @@ const clermontSites=[
  ["way/67491257", "Parking Blaise Pascal", [45.7763471, 3.0882565]],
  ["way/132075131", "Les Salins", [45.7712403, 3.0822141]]
 ];
+const leMansSites=[
+ ["node/1711642856", "Médiathèque", [48.002921, 0.1919093], "mediatheque"],
+ ["node/1711643075", "Rabelais", [47.9983291, 0.2008774], "rabelais"],
+ ["node/1810096969", "Gare Sud Souterrain (P2)", [47.9949047, 0.1895203], "gare-sud-p2"],
+ ["node/5210640299", "Parking des Halles", [48.0042679, 0.1933711], "les-halles"],
+ ["node/8123418036", "Quinconces P2", [48.0084548, 0.2020893], "les-quinconces-p2"],
+ ["node/8123418037", "Parking des Jacobins", [48.0067589, 0.1991996], "jacobins"],
+ ["node/9059539592", "Parking de la République", [48.0040959, 0.196694], "republique"],
+ ["way/138147414", "Quinconces aérien P1", [48.0084737, 0.2021286], "les-quinconces-aerien-p1"],
+ ["way/344793908", "Gare Nord", [47.9957663, 0.192814], "gare-nord"],
+ ["way/870732017", "Gare Sud aérien Courte durée (P1)", [47.994807, 0.1901009], "gare-sud-p1"]
+];
 const localCatalogs=[
+ {city:'Le Mans',center:[48.0075,0.1974],sites:leMansSites,url:'https://www.cenoviapark.fr/parkings/',label:'Cénovia Park'},
  {city:'Clermont-Ferrand',center:[45.7797,3.0865],sites:clermontSites,url:'https://www.clermontmetropole.eu/habiter-se-deplacer/deplacement-et-mobilite/en-voiture/stationnement/',label:'Clermont Auvergne Métropole'},
  {city:'Saint-Étienne',center:[45.439,4.387],sites:saintEtienneSites,url:saintEtienneInfo,label:'Ville de Saint-Étienne'},
  {city:'Dijon',center:[47.3218,5.0416],sites:dijonSites,url:dijonInfo,label:'Divia'},
@@ -2533,7 +2547,7 @@ function localParkingFallback(point,read){
  const catalog=localCatalogs.find(c=>map.distance(point,c.center)<5000);
  const nearby=map.distance(point,[49.256,4.03])<5000
   ?reimsSites.map(([id,name,coords])=>['way/'+id,name,coords,'Reims'])
-  :catalog?catalog.sites.map(row=>[...row,catalog.city]):[];
+  :catalog?catalog.sites.map(([ref,name,coords])=>[ref,name,coords,catalog.city]):[];
  return nearby.filter(([, ,coords])=>map.distance(point,coords)<=2500)
   .map(([ref,name,coords,city])=>({id:'osm:'+ref.replace('/',':'),name,coords,kind:'parking',
    fallbackCity:city,type:'Parking · entrée à vérifier',source:'OpenStreetMap',
