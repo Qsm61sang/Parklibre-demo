@@ -2,7 +2,7 @@
 <html lang="fr" data-packed="true">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-+s/mqqMtJU2cUM0BKQjBCvowvPnjVQEzzPLGNlZsEDTedqAj8wNrm/VaCyU8pvoM'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-p9rjOviupUVcm2guVWLObvwO7DIzrkpMEBPWPIb6rO03HfPL9SOv3omAdInBoU1F'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-i1PlzOcU5pwdpaxpnfr7UlPnE2sX1dTH7NZEb6J1PNs7Z7uDu+4p3/PCOCvFSxaw'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-p9rjOviupUVcm2guVWLObvwO7DIzrkpMEBPWPIb6rO03HfPL9SOv3omAdInBoU1F'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1659,7 +1659,7 @@ function parkingDetails(item,origin,quote){
  provenance.className = 'detail-note';
  const link = document.createElement('a');
  const sourceUrl = item.sourceUrl || (item.id?.startsWith('paris:') ? 'https://opendata.paris.fr/' : 'https://www.openstreetmap.org/copyright');
- link.href = /^https:\/\/(?:www\.openstreetmap\.org|opendata\.paris\.fr|www\.data\.gouv\.fr|datahub\.bordeaux-metropole\.fr|data\.strasbourg\.eu|data\.metropole-rouen-normandie\.fr|data\.tours-metropole\.fr|data\.orleans-metropole\.fr)\//.test(sourceUrl) ? sourceUrl : 'https://www.openstreetmap.org/copyright';
+ link.href = /^https:\/\/(?:www\.openstreetmap\.org|opendata\.paris\.fr|www\.data\.gouv\.fr|datahub\.bordeaux-metropole\.fr|data\.strasbourg\.eu|data\.metropole-rouen-normandie\.fr|data\.tours-metropole\.fr|data\.orleans-metropole\.fr|data\.grandpoitiers\.fr)\//.test(sourceUrl) ? sourceUrl : 'https://www.openstreetmap.org/copyright';
  link.target = '_blank';
  link.rel = 'noopener noreferrer';
  link.textContent = item.source || (item.id?.startsWith('paris:') ? 'Paris Data' : 'OpenStreetMap');
@@ -2740,7 +2740,21 @@ const orleansSites=[
  ["orleans:f457a325c00ee28f6e52", "Münster", [47.910992, 1.905502], "Parking"],
  ["orleans:fee1a08232bd2f28f2f9", "Jules Verne", [47.928691244739674, 1.9261904938041003], "Parking Relais Tram"]
 ];
+const poitiersSites=[
+ ["Poitiers:0", "Blossac Tison", [46.57505317559496, 0.337126307915689]],
+ ["Poitiers:1", "Notre-Dame", [46.58349874703973, 0.3450022616476489]],
+ ["Poitiers:2", "Hôtel de Ville", [46.5793235337795, 0.3385507838016221]],
+ ["Poitiers:3", "Théâtre", [46.58383455409422, 0.33779491061805567]],
+ ["Poitiers:9", "Gare Toumaï", [46.58358353103216, 0.3348348830917244]],
+ ["Poitiers:12", "Palais de Justice", [46.58595804860371, 0.3512954265806957]]
+];
 function localParkingFallback(point,read){
+ if(map.distance(point,[46.581,0.34])<5000){
+  return poitiersSites.filter(([, ,coords])=>map.distance(point,coords)<=2500)
+   .map(([id,name,coords])=>({id,name,coords,kind:'parking',fallbackCity:'Poitiers',
+    type:'Parking · entrée à vérifier',source:'Grand Poitiers',updated:'2026-12-15',
+    sourceUrl:'https://data.grandpoitiers.fr/datasets/mobilites-stationnement-des-parkings-en-temps-reel'}));
+ }
  if(!read('static:orleans')&&map.distance(point,[47.9028,1.9093])<12000){
   return orleansSites.filter(([, ,coords])=>map.distance(point,coords)<=2500)
    .map(([id,name,coords,type])=>({id,name,coords,kind:'parking',type,
