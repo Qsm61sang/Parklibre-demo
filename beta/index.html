@@ -2,7 +2,7 @@
 <html lang="fr" data-packed="true">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-6VBbBlWn97QTEb66Qz2SRc5qUgqvninV+GKQouYkvKI2Z/xdh8oHYEz1t7xaG+O7'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-p9rjOviupUVcm2guVWLObvwO7DIzrkpMEBPWPIb6rO03HfPL9SOv3omAdInBoU1F'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-P6cjxdSrfID1i+RcGlBfg+aurVG0zzHc5unDJS5wquQTq6a6UWUbL+qSWNsy0ni9'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-p9rjOviupUVcm2guVWLObvwO7DIzrkpMEBPWPIb6rO03HfPL9SOv3omAdInBoU1F'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2767,7 +2767,34 @@ const grenobleSitesOffline=[
  ["Grenoble:38185-P-016", "Gare routière", [45.194345, 5.713614]],
  ["Grenoble:38185-P-017", "Grenoble – Esplanade", [45.199166, 5.717306]]
 ];
+const rochelleOffline=[
+ ["rochelle:17028-P-004", "Simone Veil", [46.1430681, -1.1280115], true],
+ ["rochelle:17200-P-001", "Les Greffières", [46.1918193, -1.1459318], true],
+ ["rochelle:17200-P-002", "Vieljeux", [46.1775898, -1.1522352], true],
+ ["rochelle:17291-P-001", "Beaulieu 1", [46.179112, -1.102944], true],
+ ["rochelle:17291-P-002", "Beaulieu 2", [46.1795143, -1.1024413], true],
+ ["rochelle:17300-P-002", "Jean Moulin", [46.1536174, -1.1406937]],
+ ["rochelle:17300-P-003", "Encan 1", [46.151382, -1.1498269]],
+ ["rochelle:17300-P-004", "Vieux-Port Ouest", [46.1555279, -1.1565183]],
+ ["rochelle:17300-P-005", "Verdun (surface)", [46.1627085, -1.1541917]],
+ ["rochelle:17300-P-006", "Esplanade des Parcs", [46.1660937, -1.1546463]],
+ ["rochelle:17300-P-007", "Verdun", [46.1625275, -1.1533092]],
+ ["rochelle:17300-P-008", "Vieux-Port Sud", [46.154343, -1.149352]],
+ ["rochelle:17300-P-010", "Maubec", [46.1577984, -1.143707]],
+ ["rochelle:17300-P-012", "Les Salines", [46.1551465, -1.13871]],
+ ["rochelle:17300-P-013", "Cacaud", [46.1634896, -1.1470762]],
+ ["rochelle:17300-P-014", "Encan 2", [46.1491434, -1.150546]],
+ ["rochelle:17300-P-522", "Parking Foch", [46.1570063, -1.1565693]],
+ ["rochelle:17391-P-001", "Saint-Rogatien", [46.1485234, -1.0628322], true]
+];
 function localParkingFallback(point,read){
+ if(!read('static:rochelle')&&map.distance(point,[46.16,-1.15])<10000){
+  return rochelleOffline.filter(([, ,coords])=>map.distance(point,coords)<=2500)
+   .map(([id,name,coords,relay])=>({id,name,coords,kind:'parking',fallbackCity:'La Rochelle',
+    type:relay?'Parc relais':'Parking · entrée à vérifier',source:'Ville de La Rochelle',updated:'2026-12-11',
+    ...(relay?{restricted:true,accessWarning:'Parc relais · Vérifie les conditions de transport sur place.'}:{}),
+    sourceUrl:'https://www.data.gouv.fr/datasets/lieux-de-stationnement-sur-la-rochelle'}));
+ }
  if(map.distance(point,[45.188,5.724])<6000){
   return grenobleSitesOffline.filter(([, ,coords])=>map.distance(point,coords)<=2500)
    .map(([id,name,coords])=>({id,name,coords,kind:'parking',fallbackCity:'Grenoble',
