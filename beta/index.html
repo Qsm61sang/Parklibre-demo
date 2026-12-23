@@ -2,7 +2,7 @@
 <html lang="fr" data-packed="true">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-WA6ZTFcAS0F1Ewe47XFpSL7FBSAcFCzyhfzn6b1Hnh6R2c10i4ySMANCoUSgjpjM'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-p9rjOviupUVcm2guVWLObvwO7DIzrkpMEBPWPIb6rO03HfPL9SOv3omAdInBoU1F'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-2Hp+9itlO3Knqzziu0SGTWs8g9RQivIy8YWvJmKMXzZSEVQUJAzmA/r9vWWOIBZ2'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-p9rjOviupUVcm2guVWLObvwO7DIzrkpMEBPWPIb6rO03HfPL9SOv3omAdInBoU1F'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1654,11 +1654,12 @@ function parkingDetails(item,origin,quote){
  note.textContent = item.kind === 'street'
   ? 'Zone de stationnement répertoriée. Disponibilité inconnue. Vérifie la signalisation.'
   : 'Disponibilité inconnue. Vérifie les conditions d’accès sur place.';
+ if(item.accessWarning)note.textContent=item.accessWarning+' Disponibilité inconnue.';
  const provenance = document.createElement('p');
  provenance.className = 'detail-note';
  const link = document.createElement('a');
  const sourceUrl = item.sourceUrl || (item.id?.startsWith('paris:') ? 'https://opendata.paris.fr/' : 'https://www.openstreetmap.org/copyright');
- link.href = /^https:\/\/(?:www\.openstreetmap\.org|opendata\.paris\.fr|www\.data\.gouv\.fr|datahub\.bordeaux-metropole\.fr|data\.strasbourg\.eu|data\.metropole-rouen-normandie\.fr)\//.test(sourceUrl) ? sourceUrl : 'https://www.openstreetmap.org/copyright';
+ link.href = /^https:\/\/(?:www\.openstreetmap\.org|opendata\.paris\.fr|www\.data\.gouv\.fr|datahub\.bordeaux-metropole\.fr|data\.strasbourg\.eu|data\.metropole-rouen-normandie\.fr|data\.tours-metropole\.fr)\//.test(sourceUrl) ? sourceUrl : 'https://www.openstreetmap.org/copyright';
  link.target = '_blank';
  link.rel = 'noopener noreferrer';
  link.textContent = item.source || (item.id?.startsWith('paris:') ? 'Paris Data' : 'OpenStreetMap');
@@ -2554,7 +2555,37 @@ const brestSites=[
  ["brest:29019-93874211b3", "Les Glacis", [48.39138753057388, -4.488861216064284]],
  ["brest:29189-704586ce5b", "P+R · Roc'h Kerezen", [48.38266237495728, -4.378128851646088], true]
 ];
+// Tours Métropole Val de Loire · Licence Ouverte 2.0 · 04/10/2024
+const toursSites=[
+ [1, "Strasbourg", [47.3797798108, 0.6809002162]],
+ [2, "François Miterrand", [47.4216570753, 0.682876857]],
+ [3, "Beaujardin", [47.3771680224, 0.7084250447]],
+ [4, "Preuilly", [47.3948843566, 0.6750093331]],
+ [5, "Coty", [47.409964647, 0.6843885948]],
+ [6, "Saint-Paul", [47.3794774752, 0.696390384]],
+ [7, "Paul Bert", [47.4022116164, 0.6951893951]],
+ [8, "Rabelais", [47.3849267261, 0.6763780119]],
+ [9, "L'heure Tranquille", [47.3662948069, 0.676018358]],
+ [10, "Velpeau", [47.3872820004, 0.7026790001]],
+ [11, "Botanique", [47.3812589066, 0.6668062469]],
+ [12, "Napoléon", [47.396100194, 0.676632956]],
+ [13, "Bords de Loire - Bibliothèque", [47.3976299869, 0.6897098187]],
+ [14, "Mirabeau", [47.3976916539, 0.7006946148]],
+ [15, "Centre Aquatique du Lac", [47.3668894742, 0.7010484802]],
+ [16, "Mairie Annexe", [47.3653952146, 0.7078416319]],
+ [17, "Parking le Corbusier", [47.3784194129, 0.6763308964]],
+ [18, "Parc de la Gloriette", [47.3682374822, 0.6741073517]],
+ [21, "Stade Grandmont", [47.3591275593, 0.6983919732]]
+];
 function localParkingFallback(point,read){
+ if(map.distance(point,[47.3908,0.6894])<7000){
+  return toursSites.filter(([, ,coords])=>map.distance(point,coords)<=2500)
+   .map(([id,name,coords])=>({id:'tours-parking:'+id,name,coords,kind:'parking',
+    fallbackCity:'Tours',type:'Parking · vérifier les conditions sur place',
+    accessWarning:id===12?'Zone inondable. Durée limitée à quelques heures. Vérifie la signalisation sur place.':'Tarifs et durée à vérifier sur place.',
+    source:'Tours Métropole Val de Loire',updated:'2024-10-04',
+    sourceUrl:'https://data.tours-metropole.fr/explore/dataset/parking-gratuit-tours/'}));
+ }
  if(!read('static:brest')&&map.distance(point,[48.3913,-4.485])<11000){
   const local=brestSites.filter(([, ,coords])=>map.distance(point,coords)<=2500);
   if(local.length)return local.map(([id,name,coords,restricted=false])=>({id,name,coords,kind:'parking',
