@@ -2,7 +2,7 @@
 <html lang="fr" data-packed="true">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-Y2HrdRJ02iFg5S4KdFcj+AvOcgl228YP1y9m5vUMVjVmDppx28XVbVIeJclWRsqW'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-p9rjOviupUVcm2guVWLObvwO7DIzrkpMEBPWPIb6rO03HfPL9SOv3omAdInBoU1F'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-UB8GsUoeLh+mh3HtnrJQLNsUCxcLw6KR1v8kHg7a0+EhTY4eJU/Ea9F8BD6byHMn'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-p9rjOviupUVcm2guVWLObvwO7DIzrkpMEBPWPIb6rO03HfPL9SOv3omAdInBoU1F'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2555,7 +2555,24 @@ const caenSites=[
  ["way/99685259", "Plaisance 2", [49.1811667, -0.3517014]],
  ["way/531416155", "Plaisance 1", [49.1828276, -0.3550039]]
 ];
+const nancySites=[
+ ["node/747780444", "Parking Dom Calmet", [48.6916203, 6.1811266]],
+ ["node/828668923", "Parking Saint-Dizier", [48.6892457, 6.184451]],
+ ["node/1451594041", "Parking Kennedy", [48.685952, 6.1739307]],
+ ["node/1928799087", "Parking Saint-Sébastien", [48.6873844, 6.1816405]],
+ ["node/2214587858", "Parking Charles III", [48.6892127, 6.1821523]],
+ ["node/2732079842", "Parking Saint-Nicolas", [48.6873502, 6.1896144]],
+ ["node/5455154473", "Parking Ville-Vieille Carnot", [48.6931824, 6.177806]],
+ ["node/6360675511", "Parking Joffre - Saint-Thiébaut", [48.6875732, 6.1796433]],
+ ["node/8362524282", "Parking Saint-Léon", [48.6892101, 6.172813]],
+ ["way/61559954", "Parking Place Stanislas", [48.6921058, 6.1848256]],
+ ["way/184121662", "Parking Faubourg des III Maisons", [48.7039209, 6.1762643]],
+ ["way/401664950", "Parking des Deux Rives", [48.6947443, 6.1965689]],
+ ["way/425191883", "Parking Place des Vosges", [48.6847627, 6.1884186]],
+ ["way/737592348", "Parking de la Manufacture", [48.6970798, 6.1710123]]
+];
 const localCatalogs=[
+ {city:'Nancy',center:[48.6929,6.1837],sites:nancySites,updated:'2026-12-22',url:'https://www.nancy.fr/services/mobilites-et-stationnements/toutes-nos-offres-de-stationnement',label:'Ville de Nancy'},
  {city:'Caen',center:[49.1811,-0.3731],sites:caenSites,updated:'2026-12-22',url:'https://caen.fr/centre-ville-les-bons-plans-stationnement',label:'Ville de Caen'},
  {city:'Mulhouse',center:[47.7505,7.336],sites:mulhouseSites,updated:'2026-12-22',url:'https://www.mulhouse.fr/deplacements-et-stationnements/stationnement/zones-et-parkings-de-stationnement-et-tarifs-de-stationnement/',label:'Ville de Mulhouse'},
  {city:'Besançon',center:[47.2377,6.0239],sites:besanconSites,url:'https://www.grandbesancon.fr/infos-pratiques/transports/stationnement/',label:'Grand Besançon Métropole'},
