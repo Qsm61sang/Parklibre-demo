@@ -2,7 +2,7 @@
 <html lang="fr" data-packed="true">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-i1PlzOcU5pwdpaxpnfr7UlPnE2sX1dTH7NZEb6J1PNs7Z7uDu+4p3/PCOCvFSxaw'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-p9rjOviupUVcm2guVWLObvwO7DIzrkpMEBPWPIb6rO03HfPL9SOv3omAdInBoU1F'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-6VBbBlWn97QTEb66Qz2SRc5qUgqvninV+GKQouYkvKI2Z/xdh8oHYEz1t7xaG+O7'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-p9rjOviupUVcm2guVWLObvwO7DIzrkpMEBPWPIb6rO03HfPL9SOv3omAdInBoU1F'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2748,7 +2748,32 @@ const poitiersSites=[
  ["Poitiers:9", "Gare Toumaï", [46.58358353103216, 0.3348348830917244]],
  ["Poitiers:12", "Palais de Justice", [46.58595804860371, 0.3512954265806957]]
 ];
+const grenobleSitesOffline=[
+ ["Grenoble:38185-P-001", "Estacade", [45.18878, 5.716033]],
+ ["Grenoble:38185-P-002", "Gares – Europole", [45.191959, 5.712008]],
+ ["Grenoble:38185-P-003", "Hoche – Centre", [45.185748, 5.726327]],
+ ["Grenoble:38185-P-004", "Sainte-Claire Les Halles", [45.190778, 5.729321]],
+ ["Grenoble:38185-P-005", "Notre-Dame – Musée", [45.194399, 5.732239]],
+ ["Grenoble:38185-P-006", "Montorge – Téléphérique", [45.191835, 5.725235]],
+ ["Grenoble:38185-P-007", "Saint-Bruno", [45.185621, 5.712443]],
+ ["Grenoble:38185-P-008", "Verdun – Préfecture", [45.18897, 5.732018]],
+ ["Grenoble:38185-P-009", "Chavant", [45.185612, 5.731463]],
+ ["Grenoble:38185-P-010", "Géants", [45.162166, 5.738663]],
+ ["Grenoble:38185-P-011", "Vallier-Catane", [45.181035, 5.70503]],
+ ["Grenoble:38185-P-012", "Stade – Palais des Sports", [45.188365, 5.741289]],
+ ["Grenoble:38185-P-013", "Presqu’île", [45.20445, 5.701214]],
+ ["Grenoble:38185-P-014", "Gares – Palais de Justice", [45.1935, 5.711838]],
+ ["Grenoble:38185-P-015", "Vaucanson", [45.188401, 5.728358]],
+ ["Grenoble:38185-P-016", "Gare routière", [45.194345, 5.713614]],
+ ["Grenoble:38185-P-017", "Grenoble – Esplanade", [45.199166, 5.717306]]
+];
 function localParkingFallback(point,read){
+ if(map.distance(point,[45.188,5.724])<6000){
+  return grenobleSitesOffline.filter(([, ,coords])=>map.distance(point,coords)<=2500)
+   .map(([id,name,coords])=>({id,name,coords,kind:'parking',fallbackCity:'Grenoble',
+    type:'Parking · entrée à vérifier',source:'SMMAG',updated:'2026-12-14',
+    sourceUrl:'https://www.data.gouv.fr/datasets/parkings-6'}));
+ }
  if(map.distance(point,[46.581,0.34])<5000){
   return poitiersSites.filter(([, ,coords])=>map.distance(point,coords)<=2500)
    .map(([id,name,coords])=>({id,name,coords,kind:'parking',fallbackCity:'Poitiers',
