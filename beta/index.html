@@ -2,7 +2,7 @@
 <html lang="fr" data-packed="true">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-76v9tn8La8ONpH0s/1eQrk2/wznpdVBnpCBEwTuv1Coh5BQ8ULMEYkA+KpTMRY/V'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-p9rjOviupUVcm2guVWLObvwO7DIzrkpMEBPWPIb6rO03HfPL9SOv3omAdInBoU1F'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-TzEwLZ/hGSZ3/86EaPHwyOV4MFNyQlsg3ArliRII2BbqntZQjrEgOIyD+Sy1vVMp'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-p9rjOviupUVcm2guVWLObvwO7DIzrkpMEBPWPIb6rO03HfPL9SOv3omAdInBoU1F'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2471,7 +2471,14 @@ const nimesSites=[
  ["node/579975460", "Parking des Arènes", [43.8361172, 4.363055]],
  ["node/1711217237", "Parking de la Coupole", [43.8397463, 4.3584969]]
 ];
+const clermontSites=[
+ ["node/303386067", "Parking Vercingetorix", [45.777504, 3.0822954]],
+ ["node/489590215", "Parking Saint-Pierre", [45.780254, 3.0827265]],
+ ["way/67491257", "Parking Blaise Pascal", [45.7763471, 3.0882565]],
+ ["way/132075131", "Les Salins", [45.7712403, 3.0822141]]
+];
 const localCatalogs=[
+ {city:'Clermont-Ferrand',center:[45.7797,3.0865],sites:clermontSites,url:'https://www.clermontmetropole.eu/habiter-se-deplacer/deplacement-et-mobilite/en-voiture/stationnement/',label:'Clermont Auvergne Métropole'},
  {city:'Saint-Étienne',center:[45.439,4.387],sites:saintEtienneSites,url:saintEtienneInfo,label:'Ville de Saint-Étienne'},
  {city:'Dijon',center:[47.3218,5.0416],sites:dijonSites,url:dijonInfo,label:'Divia'},
  {city:'Nîmes',center:[43.8367,4.3602],sites:nimesSites,url:'https://nimes-tourisme.com/parkings-ou-stationnement/',label:'Nîmes Tourisme'}
