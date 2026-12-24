@@ -56,12 +56,22 @@ export function normalizeBordeaux(r,now=Date.now()){
 }
 export function loadBordeaux(fetcher=fetch){
  return Promise.allSettled([(async()=>{
-  const res=await fetcher('https://datahub.bordeaux-metropole.fr/api/explore/v2.1/catalog/datasets/st_park_p/records?limit=100',
-   {cache:'no-store',signal:AbortSignal.timeout(10000)});
-  if(!res.ok)throw Error('Bordeaux HTTP '+res.status);
-  const {results,total_count}=await res.json();
-  if(!Array.isArray(results)||results.length!==total_count||
-   results.some(r=>!r?.gid)||new Set(results.map(r=>String(r.gid))).size!==results.length)throw Error('Inventaire Bordeaux incomplet');
+  const url='https://datahub.bordeaux-metropole.fr/api/explore/v2.1/catalog/datasets/st_park_p/records?limit=100&order_by=gid';
+  const signal=AbortSignal.timeout(10000),results=[],ids=new Set();
+  let total;
+  do{
+   const res=await fetcher(url+'&offset='+results.length,{cache:'no-store',signal});
+   if(!res.ok)throw Error('Bordeaux HTTP '+res.status);
+   const {results:page,total_count}=await res.json();
+   if(total===undefined)total=total_count;
+   if(!Number.isSafeInteger(total)||total<0||total>1000||total_count!==total||
+      !Array.isArray(page)||page.length!==Math.min(100,total-results.length))throw Error('Inventaire Bordeaux incomplet');
+   for(const row of page){
+    if(!row?.gid||ids.has(String(row.gid)))throw Error('Inventaire Bordeaux incomplet');
+    ids.add(String(row.gid));
+    results.push(row);
+   }
+  }while(results.length<total);
   return results.map(r=>normalizeBordeaux(r));
  })()]);
 }
