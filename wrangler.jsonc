@@ -5,8 +5,14 @@
   "env": {
     "preview": {
       "kv_namespaces": [
-        { "binding": "AVIS", "id": "b24e25271a764c52b8aa7a2a4f01f2b1" }
-      ]
+        {
+          "binding": "AVIS",
+          "id": "b24e25271a764c52b8aa7a2a4f01f2b1"
+        }
+      ],
+      "vars": {
+        "AVIS_PREVIEW_SHA256": "f394143ef1d13856056529396238fa861abedfb7babb62aff61f69da4331f3d1"
+      }
     }
   }
 }

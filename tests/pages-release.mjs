@@ -39,3 +39,19 @@ try{
  assert.equal((await rochelle()).status,503);
 }finally{globalThis.fetch=saved}
 console.log('Pages OK');
+
+// A preview code cannot unlock production or replace an existing secret.
+const alias='https://preprod-v200.parklibre-5rj.pages.dev';
+const sample=crypto.randomUUID();
+const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(sample));
+const preview={AVIS:env.AVIS,AVIS_PREVIEW_SHA256:Buffer.from(digest).toString('hex')};
+async function checkAccess(host,token,bindings=preview){
+ const request=new Request(host+'/stats-avis',{method:'POST',
+  headers:{Origin:host,Authorization:'Bearer '+token}});
+ return (await stats({request,env:bindings})).status;
+}
+assert.equal(await checkAccess(alias,sample),200);
+assert.equal(await checkAccess(alias,'incorrect'),401);
+assert.equal(await checkAccess('https://parklibre-5rj.pages.dev',sample),503);
+assert.equal(await checkAccess(alias,sample,{...preview,...env}),401);
+assert.equal(await checkAccess(alias,sample,{...preview,AVIS_PREVIEW_SHA256:'bad'}),503);

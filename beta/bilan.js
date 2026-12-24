@@ -61,7 +61,7 @@ form.onsubmit = async event => {
       const {code} = await res.json();
       msg.textContent = {
         storage:'Vérifie la liaison KV AVIS dans Cloudflare.',
-        missing:'Le secret AVIS_SECRET est absent de ce déploiement. Vérifie les paramètres de production.',
+        missing:'Accès privé non configuré pour cette adresse. Vérifie le lien du bilan.',
         invalid:'Le code enregistré doit contenir au moins 20 caractères hors espaces de début et de fin.'
       }[code] || 'Accès à configurer dans Cloudflare.';
       return;
