@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict');
 const {chromium,webkit}=require('playwright');
 async function run(engine){
- const browser=await engine.launch(engine===chromium?{executablePath:process.env.CHROMIUM||'/usr/bin/chromium'}:{});
+ const browser=await engine.launch(engine===chromium?{executablePath:process.env.CHROMIUM||'/usr/bin/chromium'}:{executablePath:process.env.WEBKIT_PATH});
  try{
  const page=await browser.newPage({viewport:{width:320,height:568},isMobile:true,hasTouch:true,serviceWorkers:'block'});
  page.setDefaultTimeout(5000);
@@ -24,9 +24,12 @@ async function run(engine){
  await page.selectOption('#live-city','Nantes');
  await page.waitForSelector('#nearby-button:enabled');
  await page.tap('#compare-button');
+ assert.match(await page.innerText('#live-compact'),/2 parkings disponibles/);
  await page.tap('#live-compact');
  const cards=page.locator('.compact-row');
  assert.equal(await cards.count(),2);
+ assert(await page.locator('#live-list').evaluate(el=>el.scrollHeight<=el.clientHeight+1&&el.scrollWidth<=el.clientWidth));
+ assert.equal(await page.locator('#live-compact').evaluate(el=>getComputedStyle(el).position),'sticky');
  const metrics=page.locator('#live-list .live-metrics');
  assert.equal(await metrics.count(),2);
  assert.deepEqual(await metrics.first().locator('small').allTextContents(),['Places libres','Marche estimée','Prix du séjour']);

@@ -1,4 +1,4 @@
-import {fresherChoice,liveDifferences,measurementTime,scoreEntries,walkMinutes} from './parklibre-live.mjs?v=204trajet';
+import {fresherChoice,liveDifferences,measurementTime,scoreEntries,walkMinutes} from './parklibre-live.mjs?v=205compact';
 import {nightSites} from './live-rates.mjs?v=101quick';
 // Annuaires municipaux et fiches des exploitants vérifiés le 18 décembre 2026.
 const providers=new Map([
@@ -398,7 +398,7 @@ const age=t=>{
  const minutes=Math.floor((Date.now()-t)/60000);
  return !Number.isFinite(minutes)||minutes<0?'Heure inconnue':minutes===0?'À l’instant':'Il y a '+minutes+' min';
 };
-import {siteInventory,loadNantes,loadBordeaux,loadRegional,orleansTowns} from './parklibre-live.mjs?v=204trajet';
+import {siteInventory,loadNantes,loadBordeaux,loadRegional,orleansTowns} from './parklibre-live.mjs?v=205compact';
 
 
 const date=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',dateStyle:'short',timeStyle:'short'});
@@ -985,7 +985,7 @@ export function attachLive(map,L,base){
  }
  const compactButton=get('live-compact');
  let compact=false;
- compactButton.onclick=()=>{compact=!compact;list.scrollTop=0;ranking()};
+ compactButton.onclick=()=>{compact=!compact;list.scrollTop=0;ranking();if(matchMedia('(max-width:600px)').matches)compactButton.scrollIntoView({block:'start'})};
  function ranking(){
   if(!active)return;
   if(rows.some(p=>p.status==='available'&&!recent(p))){render();return}
@@ -1097,7 +1097,8 @@ export function attachLive(map,L,base){
   const closest=Math.min(...available.map(range)),most=Math.max(...available.map(a=>a.p.free));
   const priced=available.filter(a=>a.price!==null),lowest=Math.min(...priced.map(a=>a.price));
   compactButton.hidden=!available.length;
-  compactButton.textContent=compact?'Voir les fiches détaillées':'Comparer les disponibles en bref';
+  const countLabel=available.length+(available.length===1?' parking disponible':' parkings disponibles');
+  compactButton.textContent=compact?'Voir les fiches détaillées':'En bref · '+countLabel;
   function comparisonStrip({p,price,d,route}){
    const strip=element('span','');
    strip.className='live-metrics';
