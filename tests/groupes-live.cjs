@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict');
 const {chromium,webkit}=require('playwright');
 async function run(engine){
- const browser=await engine.launch(engine===chromium?{executablePath:process.env.CHROMIUM||'/usr/bin/chromium'}:{});
+ const browser=await engine.launch(engine===chromium?{executablePath:process.env.CHROMIUM||'/usr/bin/chromium'}:{executablePath:process.env.WEBKIT_PATH});
  try{
  const page=await browser.newPage({viewport:{width:320,height:568},isMobile:true,hasTouch:true,serviceWorkers:'block'});
  page.setDefaultTimeout(5000);
@@ -48,6 +48,16 @@ async function run(engine){
  assert.doesNotMatch(await delta.innerText(),/€|à pied/);
  assert((await delta.locator('..').getAttribute('aria-label')).includes(await delta.innerText()));
  const total=await list.count();
+ const search=page.locator('#group-search');
+ await search.fill('TÉST-32');
+ assert.equal(await list.count(),1);
+ assert.match(await list.innerText(),/Test 32/);
+ await page.tap('#group-free');
+ assert.equal(await list.count(),0);
+ assert.match(await page.innerText('#group-list'),/Essaie/);
+ await page.tap('#group-all');
+ await search.fill('');
+ assert.equal(await list.count(),total);
  assert.equal(await page.innerText('#group-free'),'Disponibles (2)');
  await page.tap('#group-free');
  assert.equal(await list.count(),2);

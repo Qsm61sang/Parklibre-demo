@@ -1,4 +1,4 @@
-import {fresherChoice,liveDifferences,measurementTime,scoreEntries,walkMinutes} from './parklibre-live.mjs?v=205compact';
+import {fresherChoice,liveDifferences,measurementTime,scoreEntries,walkMinutes} from './parklibre-live.mjs?v=206group';
 import {nightSites} from './live-rates.mjs?v=101quick';
 // Annuaires municipaux et fiches des exploitants vérifiés le 18 décembre 2026.
 const providers=new Map([
@@ -398,7 +398,7 @@ const age=t=>{
  const minutes=Math.floor((Date.now()-t)/60000);
  return !Number.isFinite(minutes)||minutes<0?'Heure inconnue':minutes===0?'À l’instant':'Il y a '+minutes+' min';
 };
-import {siteInventory,loadNantes,loadBordeaux,loadRegional,orleansTowns} from './parklibre-live.mjs?v=205compact';
+import {siteInventory,loadNantes,loadBordeaux,loadRegional,orleansTowns} from './parklibre-live.mjs?v=206group';
 
 
 const date=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',dateStyle:'short',timeStyle:'short'});
@@ -1227,9 +1227,16 @@ export function attachLive(map,L,base){
 
  const groupSheet=get('group-sheet'),groupList=get('group-list');
  const groupFilter=get('group-filter'),groupAll=get('group-all'),groupFree=get('group-free');
+ const groupSearch=get('group-search');
+ const searchKey=value=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'');
+ groupSearch.oninput=()=>{
+  if(groupIds){updateGroup();groupList.scrollTop=0}
+ };
  let groupIds=null,groupAvailable=false;
  groupSheet.addEventListener('close',()=>{
   groupIds=null;
+  groupSearch.value='';
+  groupSearch.hidden=true;
   groupAvailable=false;
   groupFilter.hidden=true;
  });
@@ -1261,8 +1268,12 @@ export function attachLive(map,L,base){
   const minutes=Number(duration.value),stay=plannedStay(local.slice(0,10),arrival,minutes);
   // Le premier choix est trié en tête seulement s’il appartient à ce groupe.
   let reference;
-  const buttons=(groupAvailable?sites.filter(available):sites).map(p=>{
-   const groupName=p.id==='La Rochelle:17300-P-007'&&p.name==='Verdun'?'Verdun (souterrain)':p.name;
+  groupSearch.hidden=sites.length<5&&!groupSearch.value;
+  const query=searchKey(groupSearch.value);
+  const title=p=>p.id==='La Rochelle:17300-P-007'&&p.name==='Verdun'?'Verdun (souterrain)':p.name;
+  const matches=(groupAvailable?sites.filter(available):sites).filter(p=>!query||searchKey(title(p)).includes(query));
+  const buttons=matches.map(p=>{
+   const groupName=title(p);
    const row=element('button',groupName);
    row.dataset.site=p.id;
    if(recommended(p)){
@@ -1301,7 +1312,8 @@ export function attachLive(map,L,base){
    };
    return row;
   });
-  groupList.replaceChildren(element('small',count+(count===1?' parking avec des places':' parkings avec des places')+' · '+originLabel()),...buttons);
+  const summary=query?(buttons.length?buttons.length+(buttons.length===1?' résultat':' résultats'):groupAvailable?'Aucun résultat disponible. Essaie « Tous ».':'Aucun parking trouvé dans ce groupe.'):count+(count===1?' parking avec des places':' parkings avec des places');
+  groupList.replaceChildren(element('small',summary+' · '+originLabel()),...buttons);
   if(previous)buttons.find(row=>row.dataset.site===previous)?.focus({preventScroll:true});
   const zoom=get('group-zoom'),bounds=L.latLngBounds(sites.map(p=>p.coords));
   zoom.hidden=map.getBoundsZoom(bounds)<=map.getZoom();
