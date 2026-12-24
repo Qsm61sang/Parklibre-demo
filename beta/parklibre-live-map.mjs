@@ -1,4 +1,4 @@
-import {fresherChoice,liveDifferences,measurementTime,scoreEntries,walkMinutes} from './parklibre-live.mjs?v=206group';
+import {fresherChoice,liveDifferences,measurementTime,scoreEntries,walkMinutes} from './parklibre-live.mjs?v=207retour';
 import {nightSites} from './live-rates.mjs?v=101quick';
 // Annuaires municipaux et fiches des exploitants vérifiés le 18 décembre 2026.
 const providers=new Map([
@@ -398,7 +398,7 @@ const age=t=>{
  const minutes=Math.floor((Date.now()-t)/60000);
  return !Number.isFinite(minutes)||minutes<0?'Heure inconnue':minutes===0?'À l’instant':'Il y a '+minutes+' min';
 };
-import {siteInventory,loadNantes,loadBordeaux,loadRegional,orleansTowns} from './parklibre-live.mjs?v=206group';
+import {siteInventory,loadNantes,loadBordeaux,loadRegional,orleansTowns} from './parklibre-live.mjs?v=207retour';
 
 
 const date=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',dateStyle:'short',timeStyle:'short'});
@@ -715,9 +715,13 @@ export function attachLive(map,L,base){
  };
  const duration=get('compare-duration');
  const detail=get('live-sheet'),body=get('live-detail');
+ const backGroup=get('live-back-group');
+ let returnGroup=null;
  let selectedId=null;
  detail.addEventListener('close',()=>{
   if(detail.open)return;
+  returnGroup=null;
+  backGroup.hidden=true;
   comparisonCenter=null;
   focus=null;
   if(active)ranking();
@@ -793,9 +797,13 @@ export function attachLive(map,L,base){
   source.target='_blank';source.rel='noopener noreferrer';
   more.append(source);facts.append(more);
  }
- function showDetail(id){
+ function showDetail(id,originGroup=null){
   const p=rows.find(item=>item.id===id);
   if(!p||(!shown(p)&&!(detail.open&&selectedId===id))){detail.close();return}
+  if(!detail.open){
+   returnGroup=originGroup;
+   backGroup.hidden=!originGroup;
+  }
   selectedId=id;
   const fresh=recent(p);
   const expanded=detail.open&&body.querySelector('.facts details')?.open;
@@ -1233,7 +1241,25 @@ export function attachLive(map,L,base){
   if(groupIds){updateGroup();groupList.scrollTop=0}
  };
  let groupIds=null,groupAvailable=false;
+ backGroup.onclick=()=>{
+  if(!returnGroup)return;
+  const saved=returnGroup;
+  detail.close();
+  groupIds=saved.ids;
+  groupAvailable=saved.available;
+  groupSearch.value=saved.query;
+  updateGroup();
+  if(!groupIds)return;
+  groupSheet.showModal();
+  groupList.scrollTop=saved.scroll;
+  const row=Array.from(groupList.querySelectorAll('button')).find(b=>b.dataset.site===saved.id);
+  if(row){
+   row.focus({preventScroll:true});
+   row.scrollIntoView({block:'nearest'});
+  }
+ };
  groupSheet.addEventListener('close',()=>{
+  if(groupSheet.open)return;
   groupIds=null;
   groupSearch.value='';
   groupSearch.hidden=true;
@@ -1306,9 +1332,10 @@ export function attachLive(map,L,base){
    const wasAvailable=available(p);
    row.onclick=()=>{
     if(!rows.includes(p)||(wasAvailable&&!available(p))){render();return}
+    const saved={ids:groupIds,available:groupAvailable,query:groupSearch.value,scroll:groupList.scrollTop,id:p.id};
     groupSheet.close();
     focus=null;
-    showDetail(p.id);
+    showDetail(p.id,saved);
    };
    return row;
   });

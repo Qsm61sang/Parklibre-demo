@@ -65,8 +65,22 @@ async function run(engine){
  assert.equal(await page.getAttribute('#live-only','aria-pressed'),'false');
  assert.doesNotMatch(await page.innerText('#group-list'),/inconnue|expiré|complet/i);
  assert(await page.locator('#group-sheet').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+ await search.fill('Tést');
+ await list.last().tap();
+ await page.tap('#live-back-group');
+ assert.equal(await search.inputValue(),'Tést');
+ assert.equal(await page.getAttribute('#group-free','aria-pressed'),'true');
+ assert.equal(await list.count(),2);
+ assert(await list.last().evaluate(el=>el===document.activeElement));
+ await search.fill('');
  await page.tap('#group-all');
  assert.equal(await list.count(),total);
+ await list.last().scrollIntoViewIfNeeded();
+ const scroll=await page.locator('#group-list').evaluate(el=>el.scrollTop);
+ assert(scroll>0);
+ await list.last().tap();
+ await page.tap('#live-back-group');
+ assert(Math.abs(await page.locator('#group-list').evaluate(el=>el.scrollTop)-scroll)<2);
  const names=await list.evaluateAll(nodes=>nodes.map(node=>node.innerText.match(/Test (?:null|\d+)/)[0]));
  assert(names.length>=6);
  for(const [index,name] of names.entries()){
