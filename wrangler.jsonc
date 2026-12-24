@@ -1,0 +1,12 @@
+{
+  "name": "parklibre",
+  "pages_build_output_dir": "./beta",
+  "compatibility_date": "2026-01-01",
+  "env": {
+    "preview": {
+      "kv_namespaces": [
+        { "binding": "AVIS", "id": "b24e25271a764c52b8aa7a2a4f01f2b1" }
+      ]
+    }
+  }
+}
