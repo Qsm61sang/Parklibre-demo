@@ -31,6 +31,7 @@ async function run(engine){
  const initial=await pairNames();
  assert.deepEqual(initial.slice(1).sort(),['Test 12','Test 7']);
  assert.match(await pair.innerText(),/Inconnu/);
+ assert.match(await pair.locator('.pair-summary').innerText(),/Économie inconnue/);
  assert(await pair.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
  await page.selectOption('#live-sort','free');
  assert.deepEqual(await pairNames(),initial);

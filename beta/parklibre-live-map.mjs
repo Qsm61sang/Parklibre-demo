@@ -1,4 +1,4 @@
-import {fresherChoice,liveDifferences,measurementTime,scoreEntries,walkMinutes} from './parklibre-live.mjs?v=208duo';
+import {fresherChoice,liveDifferences,measurementTime,scoreEntries,walkMinutes} from './parklibre-live.mjs?v=209ecarts';
 import {nightSites} from './live-rates.mjs?v=101quick';
 // Annuaires municipaux et fiches des exploitants vérifiés le 18 décembre 2026.
 const providers=new Map([
@@ -398,7 +398,7 @@ const age=t=>{
  const minutes=Math.floor((Date.now()-t)/60000);
  return !Number.isFinite(minutes)||minutes<0?'Heure inconnue':minutes===0?'À l’instant':'Il y a '+minutes+' min';
 };
-import {siteInventory,loadNantes,loadBordeaux,loadRegional,orleansTowns} from './parklibre-live.mjs?v=208duo';
+import {siteInventory,loadNantes,loadBordeaux,loadRegional,orleansTowns} from './parklibre-live.mjs?v=209ecarts';
 
 
 const date=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',dateStyle:'short',timeStyle:'short'});
@@ -494,6 +494,20 @@ export function backupChoices(current,ranked,eligible,now=Date.now()){
   seen.add(p.id);
   return true;
  }).slice(0,2);
+}
+const pairMinutes=a=>a.route?.minutes??walkMinutes(a.d);
+export function pairSummary(a,b,currency){
+ const lines=[];
+ if([a.price,b.price].every(n=>Number.isFinite(n)&&n>=0)){
+  const cents=Math.round(a.price*100)-Math.round(b.price*100);
+  lines.push(cents===0?'Même prix estimé':(cents<0?'A':'B')+' · '+currency.format(Math.abs(cents)/100)+' de moins');
+ }else lines.push('Économie inconnue');
+ const first=pairMinutes(a),second=pairMinutes(b);
+ if(Number.isFinite(first)&&Number.isFinite(second)&&!!a.route===!!b.route){
+  const gap=first-second;
+  lines.push(gap===0?'Même temps de marche estimé':(gap<0?'A':'B')+' · ≈ '+Math.abs(gap)+' min de marche en moins');
+ }
+ return lines;
 }
 export function attachLive(map,L,base){
  const get=id=>document.getElementById(id);
@@ -1025,9 +1039,12 @@ export function attachLive(map,L,base){
   line('Parking',a=>a.p.name,true);
   line('Places libres',a=>String(a.p.free));
   line('Distance',a=>displayDistance(a.route?.distance??a.d));
-  line('Marche',a=>'≈ '+(a.route?.minutes??walkMinutes(a.d))+' min');
+  line('Marche',a=>'≈ '+pairMinutes(a)+' min');
   line('Prix estimé',a=>a.price===null?'Inconnu':euros.format(a.price));
-  pairResult.replaceChildren(table,element('small',duration.selectedOptions[0].text+' · '+(selected.every(a=>a.route)?'Trajets à pied IGN':'Distances à vol d’oiseau et marche estimée')+' · '+originLabel()));
+  const summary=element('div','');
+  summary.className='pair-summary';
+  for(const text of pairSummary(selected[0],selected[1],euros))summary.append(element('div',text));
+  pairResult.replaceChildren(table,summary,element('small',duration.selectedOptions[0].text+' · '+(selected.every(a=>a.route)?'Trajets à pied IGN':'Distances à vol d’oiseau et marche estimée')+' · '+originLabel()));
  }
  pair.ontoggle=()=>{if(!pair.open)pairIds=null;ranking()};
  selectors.forEach((select,i)=>select.onchange=()=>{
