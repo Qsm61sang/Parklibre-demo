@@ -2,7 +2,7 @@
 <html lang="fr" data-packed="true">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-oxmrr0SgfN9iv4r9k2ckkIN7asQE6eWfLPIfkWsX7Lj4NyA402IuyKls2PXXPn5s'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-JmVnuBFqpYMRJSwVmvm/tYUc50B8MAjEWLR5U9kbEbOBpEdWDmpuxwagf+Zjl34Y'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-oxmrr0SgfN9iv4r9k2ckkIN7asQE6eWfLPIfkWsX7Lj4NyA402IuyKls2PXXPn5s'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-v8ckFPLJ3RtYnidtu5uvTBnKqOeSPBvK9PH5Qu/wy0ATASNqCXRv/IQT6wJcHPtC'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -17,9 +17,9 @@
 <link rel="preload" as="script" href="./static-data.js" integrity="sha384-V4WsdG24qGjWSODERj5+N1yEchYHmfKsaReDmZjtibl+etlh3WGfLDnTlULCfiQf">
 <link rel="preload" as="script" href="./offline-map.js" integrity="sha384-JSNKA/BLOmrcEHkxK3IIenOQfuVoZk1I8thXSqk3UiL+2QrE4gXKLSfoC3rz1MFp">
 <link rel="preload" as="script" href="./partage.js" integrity="sha384-V3xFVjTF5/jbH2IUaABsark0rcd7Otpq9SY/aTw+iP1psbhYCxT36MUdqK198H6y">
-<link rel="modulepreload" fetchpriority="low" href="./parklibre-live-start.mjs?v=209ecarts">
-<link rel="modulepreload" fetchpriority="low" href="./parklibre-live-map.mjs?v=209ecarts">
-<link rel="modulepreload" fetchpriority="low" href="./parklibre-live.mjs?v=209ecarts">
+<link rel="modulepreload" fetchpriority="low" href="./parklibre-live-start.mjs?v=210gps">
+<link rel="modulepreload" fetchpriority="low" href="./parklibre-live-map.mjs?v=210gps">
+<link rel="modulepreload" fetchpriority="low" href="./parklibre-live.mjs?v=210gps">
 <link rel="modulepreload" fetchpriority="low" href="./live-rates.mjs?v=101quick">
 <meta name="initial-sector" content="{&quot;version&quot;:&quot;2e339a6a22e7f61b2943&quot;,&quot;tiles&quot;:{&quot;parking:2441,114&quot;:&quot;eba642354ac0be86562f&quot;,&quot;parking:2441,115&quot;:&quot;205bc03f9d6b88208051&quot;,&quot;parking:2441,116&quot;:&quot;feeff0881564686f8538&quot;,&quot;parking:2441,117&quot;:&quot;2cbe7b82b00d36413472&quot;,&quot;parking:2441,118&quot;:&quot;b318e536575efae88216&quot;,&quot;parking:2441,119&quot;:&quot;ff63a1ef235059cd2cc5&quot;,&quot;parking:2441,120&quot;:&quot;f31ec1dfbbd9432d384f&quot;,&quot;parking:2442,114&quot;:&quot;76108238465e31b6e1a5&quot;,&quot;parking:2442,115&quot;:&quot;e742e0a3fba1706d4d8d&quot;,&quot;parking:2442,116&quot;:&quot;bd0c27c1bf63dd42826b&quot;,&quot;parking:2442,117&quot;:&quot;cdb38a59b4ea8e4bf4ff&quot;,&quot;parking:2442,118&quot;:&quot;3abde7a1fd9bc6d12f5a&quot;,&quot;parking:2442,119&quot;:&quot;7a6f138812d48ab2279e&quot;,&quot;parking:2442,120&quot;:&quot;9c8e04f6edce00a6ff50&quot;,&quot;parking:2443,114&quot;:&quot;0e34f00a46e6d982e9dd&quot;,&quot;parking:2443,115&quot;:&quot;ab7cdde68dfafad129f6&quot;,&quot;parking:2443,116&quot;:&quot;dd8de481f94c4d671e82&quot;,&quot;parking:2443,117&quot;:&quot;e225e62b27734fa699b7&quot;,&quot;parking:2443,118&quot;:&quot;3483dab0cf1d1b27b44d&quot;,&quot;parking:2443,119&quot;:&quot;72b3e044681cd2d91e67&quot;,&quot;parking:2443,120&quot;:&quot;3acde92a42594e8a8a66&quot;,&quot;parking:2444,114&quot;:&quot;ca91a486133d7603c650&quot;,&quot;parking:2444,115&quot;:&quot;8b27519060591e02e2c2&quot;,&quot;parking:2444,116&quot;:&quot;f5336a97aae8eea90077&quot;,&quot;parking:2444,117&quot;:&quot;e2393faa1432d2ad6831&quot;,&quot;parking:2444,118&quot;:&quot;fbf732fb46ba125dd562&quot;,&quot;parking:2444,119&quot;:&quot;20edfb5792545e573366&quot;,&quot;parking:2444,120&quot;:&quot;966a1ba05c236421d99c&quot;,&quot;street:4884,233&quot;:&quot;9cf4afea4c17dc259884&quot;,&quot;street:4884,234&quot;:&quot;8f221202467805858d47&quot;,&quot;street:4884,235&quot;:&quot;45a2653166d81d271adc&quot;,&quot;street:4884,236&quot;:&quot;a9c68db8050839442888&quot;,&quot;street:4884,237&quot;:&quot;08933dde749ff6c287f7&quot;,&quot;street:4885,233&quot;:&quot;0aa56ba4e4a318844326&quot;,&quot;street:4885,234&quot;:&quot;b278e3569dc1c585157e&quot;,&quot;street:4885,235&quot;:&quot;32be3a079dbad8d1902b&quot;,&quot;street:4885,236&quot;:&quot;42a8c0be7d7e4f3e9bc1&quot;,&quot;street:4885,237&quot;:&quot;3842cffbe2b727ec9c94&quot;,&quot;street:4886,233&quot;:&quot;2b8c0947c22918aefa6b&quot;,&quot;street:4886,234&quot;:&quot;24a745d3dfdfb4246f17&quot;,&quot;street:4886,235&quot;:&quot;416b1af584b0a810d829&quot;,&quot;street:4886,236&quot;:&quot;35bcafac9f24b10df9e0&quot;,&quot;street:4886,237&quot;:&quot;727e378583f502a93aa5&quot;}}">
 <link rel="manifest" href="./app.webmanifest">
@@ -391,6 +391,8 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
 #live-pair th,#live-pair td{padding:8px 2px;border-bottom:1px solid #35485f;text-align:center;overflow-wrap:anywhere}
 #live-pair th:first-child{text-align:left;color:#c4d2e4}
 #live-pair .pair-summary{margin-top:8px;padding:8px 10px;background:#1b3341;border-radius:10px;font-size:14px;line-height:1.45;font-weight:600;overflow-wrap:anywhere}
+#live-pair .pair-routes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding-bottom:10px}
+#live-pair .pair-routes a{display:grid;place-items:center;min-height:48px;text-align:center;border-radius:12px;background:var(--green);color:#0b2231;text-decoration:none;font-size:14px;font-weight:700;overflow-wrap:anywhere}
 #live-pair small{display:block;color:#c4d2e4;padding:8px 0}
 #live-compact{width:100%;margin-bottom:6px;min-height:44px}
 #live-list .compact-row{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:10px 6px;font-size:13px;font-variant-numeric:tabular-nums;text-align:center;overflow-wrap:anywhere}
@@ -5378,6 +5380,6 @@ if('serviceWorker' in navigator && !loadedFromOfflineShell){
 }
 
 </script>
-<script type="module" src="./parklibre-live-start.mjs?v=209ecarts"></script>
+<script type="module" src="./parklibre-live-start.mjs?v=210gps"></script>
 </body>
 </html>

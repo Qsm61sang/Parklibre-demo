@@ -38,6 +38,7 @@ async function run(engine){
  await page.selectOption('#live-minimum','10');
  await pair.locator('small').waitFor();
  assert.equal(await pair.locator('table').count(),0);
+ assert.equal(await pair.locator('a').count(),0);
  await page.selectOption('#live-minimum','0');
  assert.deepEqual(await pairNames(),initial);
  await page.selectOption('#live-sort','distance');

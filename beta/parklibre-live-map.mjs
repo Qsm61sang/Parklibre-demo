@@ -1,4 +1,4 @@
-import {fresherChoice,liveDifferences,measurementTime,scoreEntries,walkMinutes} from './parklibre-live.mjs?v=209ecarts';
+import {fresherChoice,liveDifferences,measurementTime,scoreEntries,walkMinutes} from './parklibre-live.mjs?v=210gps';
 import {nightSites} from './live-rates.mjs?v=101quick';
 // Annuaires municipaux et fiches des exploitants vérifiés le 18 décembre 2026.
 const providers=new Map([
@@ -398,7 +398,7 @@ const age=t=>{
  const minutes=Math.floor((Date.now()-t)/60000);
  return !Number.isFinite(minutes)||minutes<0?'Heure inconnue':minutes===0?'À l’instant':'Il y a '+minutes+' min';
 };
-import {siteInventory,loadNantes,loadBordeaux,loadRegional,orleansTowns} from './parklibre-live.mjs?v=209ecarts';
+import {siteInventory,loadNantes,loadBordeaux,loadRegional,orleansTowns} from './parklibre-live.mjs?v=210gps';
 
 
 const date=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',dateStyle:'short',timeStyle:'short'});
@@ -1044,7 +1044,22 @@ export function attachLive(map,L,base){
   const summary=element('div','');
   summary.className='pair-summary';
   for(const text of pairSummary(selected[0],selected[1],euros))summary.append(element('div',text));
-  pairResult.replaceChildren(table,summary,element('small',duration.selectedOptions[0].text+' · '+(selected.every(a=>a.route)?'Trajets à pied IGN':'Distances à vol d’oiseau et marche estimée')+' · '+originLabel()));
+  const actions=element('div','');
+  actions.className='pair-routes';
+  selected.forEach(({p},i)=>{
+   const link=directions(p);
+   link.className='pair-route';
+   link.textContent='Itinéraire '+(i?'B':'A');
+   link.setAttribute('aria-label',link.textContent+' · '+p.name+' · '+(link.hostname==='maps.apple.com'?'Plans':'Google Maps'));
+   link.onclick=event=>{
+    if(pairIds?.[i]!==p.id||!rows.includes(p)||p.status!=='available'||!recent(p)){
+     event.preventDefault();
+     render();
+    }
+   };
+   actions.append(link);
+  });
+  pairResult.replaceChildren(table,summary,element('small',duration.selectedOptions[0].text+' · '+(selected.every(a=>a.route)?'Trajets à pied IGN':'Distances à vol d’oiseau et marche estimée')+' · '+originLabel()),actions);
  }
  pair.ontoggle=()=>{if(!pair.open)pairIds=null;ranking()};
  selectors.forEach((select,i)=>select.onchange=()=>{

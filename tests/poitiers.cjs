@@ -24,10 +24,26 @@ async function run(engine){
     await page.tap('#live-pair summary');
     const names=page.locator('#pair-result tr:first-child th');
     await names.last().waitFor();
+    async function checkRoutes(){
+     const headers=await names.allTextContents();
+     const links=page.locator('#pair-result a');
+     assert.equal(await links.count(),2);
+     for(const i of [0,1]){
+      const link=links.nth(i),name=headers[i+1];
+      assert((await link.getAttribute('aria-label')).includes(name));
+      const url=new URL(await link.getAttribute('href'));
+      const point=url.searchParams.get('destination')||url.searchParams.get('daddr');
+      assert.deepEqual(point.split(',').map(Number),results.find(r=>r.Nom===name)._geopoint.split(',').map(Number));
+      const box=await link.boundingBox();
+      assert(box.height>=44&&box.x>=0&&box.x+box.width<=320);
+     }
+    }
+    await checkRoutes();
     const before=await names.allTextContents();
     const third=results.find(r=>!before.includes(r.Nom));
     const a=page.locator('#live-pair select').first();
     await a.selectOption({label:third.Nom});
+    await checkRoutes();
     assert.deepEqual(await names.allTextContents(),['Parking',third.Nom,before[2]]);
     assert.equal(await page.locator('#live-pair select').last().locator('option').filter({hasText:third.Nom}).count(),0);
     if(!date.startsWith('2027')){
