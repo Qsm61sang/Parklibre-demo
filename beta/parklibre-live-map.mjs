@@ -1364,6 +1364,10 @@ export function attachLive(map,L,base){
   if(measured&&old===measured)state.textContent=old===1?'Relevé expiré':'Tous les relevés sont expirés';
   const freshness=outage?'Disponibilités inconnues':latest>0?(city.value==='Rennes Citédia'?'Publication du lot · ':'Dernier relevé · ')+age(latest):'Aucun relevé récent';
   time.textContent=[measured&&clockMismatch===measured?'Relevés postérieurs à leur publication':measured&&future===measured?'Heures incohérentes · disponibilité inconnue':freshness,future&&clockMismatch!==measured&&future+(future===1?' heure écartée':' heures écartées'),city.value==='La Rochelle'&&'Différé',['Grenoble','La Rochelle'].includes(city.value)&&'Horaires à vérifier',city.value==='Rennes'&&'P+R · solistes',cities[city.value]?.provisional&&'À vérifier'].filter(Boolean).join(' · ');
+  if(measured&&old===measured&&!outage){
+   const last=rows.reduce((t,p)=>expired(p)&&!p.inventoryOnly?Math.max(t,p.time):t,-Infinity);
+   if(Number.isFinite(last))time.textContent='Dernier relevé · '+date.format(last)+' (Paris) · disponibilité inconnue';
+  }
   const regressions=rows.filter(p=>p.regressed&&!expired(p)).length;
   if(regressions)time.textContent+=' · '+regressions+(regressions===1?' relevé plus ancien écarté':' relevés plus anciens écartés');
   const excess=rows.filter(p=>p.overCapacity&&recent(p)).length;
