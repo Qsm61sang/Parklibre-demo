@@ -1,4 +1,4 @@
-import {fresherChoice,liveDifferences,measurementTime,scoreEntries,walkMinutes} from './parklibre-live.mjs?v=202bordeaux';
+import {fresherChoice,liveDifferences,measurementTime,scoreEntries,walkMinutes} from './parklibre-live.mjs?v=204trajet';
 import {nightSites} from './live-rates.mjs?v=101quick';
 // Annuaires municipaux et fiches des exploitants vérifiés le 18 décembre 2026.
 const providers=new Map([
@@ -398,7 +398,7 @@ const age=t=>{
  const minutes=Math.floor((Date.now()-t)/60000);
  return !Number.isFinite(minutes)||minutes<0?'Heure inconnue':minutes===0?'À l’instant':'Il y a '+minutes+' min';
 };
-import {siteInventory,loadNantes,loadBordeaux,loadRegional,orleansTowns} from './parklibre-live.mjs?v=202bordeaux';
+import {siteInventory,loadNantes,loadBordeaux,loadRegional,orleansTowns} from './parklibre-live.mjs?v=204trajet';
 
 
 const date=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',dateStyle:'short',timeStyle:'short'});
@@ -726,6 +726,10 @@ export function attachLive(map,L,base){
  detail.addEventListener('click',event=>{
   if(event.target===detail&&event.clientY<detail.getBoundingClientRect().top)detail.close();
  });
+ function canPlanRoute(p){
+  return ['Lille','Poitiers','Strasbourg'].includes(city.value)&&p.status==='unknown'&&
+   !p.conflict&&!p.regressed&&!p.sessionOnly&&(p.inventoryOnly||p.invalidClock||afterPublication(p)||expired(p));
+ }
  function directions(p){
   const link=element('a','Y aller');
   const [provider,url]=routeLinks(p.coords)[/iPhone|iPad|Macintosh/.test(navigator.userAgent)?0:1];
@@ -930,6 +934,14 @@ export function attachLive(map,L,base){
    const go=directions(p);
    go.textContent=/maps.apple.com/.test(go.hostname)?'Itinéraire dans Plans':'Itinéraire dans Google Maps';
    body.append(go);
+  }else if(canPlanRoute(p)){
+   const plan=element('details','');
+   plan.className='route-preview';
+   const go=directions(p);
+   go.textContent=/maps.apple.com/.test(go.hostname)?'Ouvrir dans Plans':'Ouvrir dans Google Maps';
+   go.setAttribute('aria-label',go.textContent+' · '+p.name+' · places inconnues');
+   plan.append(element('summary','Voir l’itinéraire'),element('small','Places et ouverture à vérifier avant de partir.'),go);
+   body.append(plan);
   }
   if(!detail.open){detail.showModal();detail.scrollTop=0}
  }
@@ -1149,6 +1161,7 @@ export function attachLive(map,L,base){
      element('small',displayDistance(d)+' · '+walk(d)+(city.value==='Rennes Citédia'?' · Lot publié · ':' · ')+(afterPublication(p)?'Heure incohérente':age(p.time))),
      element('small',(operator(p)||isBassins(p))&&Date.now()>=priceCutoff()?expiryNotice:operator(p)?'Tarifs METPARK sur la fiche':isBassins(p)?'Grille EFFIA sur la fiche':price===null?'Tarif non vérifié':euros.format(price)+(city.value==='Rennes Citédia'?' · estimation C-Park':['Orléans','Fleury-les-Aubrais'].includes(city.value)?' · Orléans Gestion':city.value==='La Rochelle'?' · simulation municipale':['Grenoble','La Rochelle'].includes(city.value)?(price===0?' · offre de décembre':' · estimation SMMAG'):city.value==='Lyon'?' · estimation LPA':city.value==='Poitiers'?' · Grand Poitiers 2025':['Marseille','Lille'].includes(city.value)?' · estimation EFFIA':city.value==='Strasbourg'?' · estimation Parcus':city.value==='Bordeaux'?' · estimation METPARK':' · nuit Naolib')));
    }
+   if(canPlanRoute(p))button.append(element('small','Itinéraire sur la fiche'));
    const differences=liveDifferences(entry,winner);
    if(differences.length){
     const comparison=element('small','Par rapport au premier choix · '+differences.join(' · '));

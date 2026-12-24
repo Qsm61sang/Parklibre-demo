@@ -3,23 +3,38 @@ const {chromium,webkit}=require('playwright');
 async function run(engine){
  const browser=await engine.launch(engine===chromium?{executablePath:'/usr/bin/chromium'}:{executablePath:process.env.WEBKIT_PATH});
  try{
-  for(const date of ['2026-12-21','2027-01-04']){
+  for(const [date,future] of [['2026-12-21',false],['2027-01-04',false],['2026-12-21',true]]){
    const page=await browser.newPage({viewport:{width:320,height:568},hasTouch:true,isMobile:true,serviceWorkers:'block'});
    page.setDefaultTimeout(6000);
    const errors=[];page.on('pageerror',e=>errors.push(e.message));
    await page.clock.setFixedTime(new Date(date+'T09:00:00Z'));
    const stamp=date+'T08:59:00Z';
    const results=[[0,'BLOSSAC TISON','46.57505,0.33713'],[1,'NOTRE DAME','46.58350,0.34500']].map(([Id,Nom,_geopoint])=>({
-    Id,Nom,_geopoint,Places:12,Capacite:50,taux_doccupation:76,Dernière_mise_à_jour_Base:stamp,_updatedAt:stamp
+    Id,Nom,_geopoint,Places:12,Capacite:50,taux_doccupation:76,Dernière_mise_à_jour_Base:future?date+"T09:05:00Z":stamp,_updatedAt:stamp
    }));
    await page.route(/^https:/,r=>new URL(r.request().url()).hostname==='data.grandpoitiers.fr'?r.fulfill({json:{total:2,results}}):r.abort());
    await page.goto(process.env.BASE,{waitUntil:'domcontentloaded'});
    await page.waitForFunction(()=>typeof document.querySelector('#live-city')?.onchange==='function');
    await page.selectOption('#live-city','Poitiers');
-   await page.waitForSelector('#live-best:enabled');
+   if(!future)await page.waitForSelector('#live-best:enabled');
    await page.tap('#compare-button');
    await page.selectOption('#live-sort','price');
-   if(date.startsWith('2027')){
+   if(future){
+    assert(await page.isDisabled('#live-best'));
+    const card=page.locator('.live-card button').filter({hasText:'NOTRE DAME'}).first();
+    assert.match(await card.innerText(),/1,60/);
+    assert.doesNotMatch(await card.innerText(),/12 places libres/);
+    await card.tap();
+    const plan=page.locator('#live-detail .route-preview');
+    assert(await plan.locator('a').isHidden());
+    await plan.locator('summary').tap();
+    assert.match(await plan.innerText(),/ouverture à vérifier/);
+    const link=plan.locator('a');
+    const url=new URL(await link.getAttribute('href'));
+    assert.equal(url.searchParams.get('destination')||url.searchParams.get('daddr'),'46.5835,0.345');
+    const box=await link.boundingBox();
+    assert(box.height>=44&&box.x>=0&&box.x+box.width<=320);
+   }else if(date.startsWith('2027')){
     assert.match(await page.textContent('#live-method'),/attente de vérification/);
     assert.doesNotMatch(await page.innerText('#live-list'),/€/);
    }else{
