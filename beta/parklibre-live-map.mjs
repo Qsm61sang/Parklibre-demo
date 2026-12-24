@@ -1,4 +1,4 @@
-import {fresherChoice,liveDifferences,measurementTime,scoreEntries,walkMinutes} from './parklibre-live.mjs?v=207retour';
+import {fresherChoice,liveDifferences,measurementTime,scoreEntries,walkMinutes} from './parklibre-live.mjs?v=208duo';
 import {nightSites} from './live-rates.mjs?v=101quick';
 // Annuaires municipaux et fiches des exploitants vérifiés le 18 décembre 2026.
 const providers=new Map([
@@ -398,7 +398,7 @@ const age=t=>{
  const minutes=Math.floor((Date.now()-t)/60000);
  return !Number.isFinite(minutes)||minutes<0?'Heure inconnue':minutes===0?'À l’instant':'Il y a '+minutes+' min';
 };
-import {siteInventory,loadNantes,loadBordeaux,loadRegional,orleansTowns} from './parklibre-live.mjs?v=207retour';
+import {siteInventory,loadNantes,loadBordeaux,loadRegional,orleansTowns} from './parklibre-live.mjs?v=208duo';
 
 
 const date=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',dateStyle:'short',timeStyle:'short'});
@@ -991,6 +991,49 @@ export function attachLive(map,L,base){
   const local=parisWallTime(Date.now()+60000),arrival=local.slice(11),minutes=Number(duration.value);
   return withinCap(livePrice(p,minutes,arrival,plannedStay(local.slice(0,10),arrival,minutes))??null);
  }
+ const pair=get('live-pair'),pairResult=get('pair-result');
+ const selectors=Array.from(pair.querySelectorAll('select'));
+ let pairIds=null;
+ function updatePair(options){
+  pair.hidden=options.length<2&&!pair.open;
+  if(!pair.open){pairIds=null;return}
+  if(!pairIds&&options.length>=2)pairIds=options.slice(0,2).map(a=>a.p.id);
+  const selected=selectors.map((select,i)=>{
+   const other=pairIds?.[1-i];
+   const item=options.find(a=>a.p.id===pairIds?.[i]);
+   select.replaceChildren(new Option('Choisir…',''),...options.filter(a=>a.p.id!==other).map(a=>new Option(a.p.name,a.p.id)));
+   select.value=item?.p.id||'';
+   select.disabled=options.length<2;
+   return item;
+  });
+  if(options.length<2||selected.some(a=>!a)){
+   pairResult.replaceChildren(element('small',options.length<2?'Il faut deux parkings avec des places confirmées. Vérifie les filtres.':'Un choix manque ou ne correspond plus aux résultats. Sélectionne un parking.'));
+   return;
+  }
+  const table=element('table','');
+  function line(title,format,header=false){
+   const tr=table.insertRow();
+   const th=element('th',title);
+   th.scope=header?'col':'row';
+   tr.append(th);
+   for(const a of selected){
+    const cell=element(header?'th':'td',format(a));
+    if(header)cell.scope='col';
+    tr.append(cell);
+   }
+  }
+  line('Parking',a=>a.p.name,true);
+  line('Places libres',a=>String(a.p.free));
+  line('Distance',a=>displayDistance(a.route?.distance??a.d));
+  line('Marche',a=>'≈ '+(a.route?.minutes??walkMinutes(a.d))+' min');
+  line('Prix estimé',a=>a.price===null?'Inconnu':euros.format(a.price));
+  pairResult.replaceChildren(table,element('small',duration.selectedOptions[0].text+' · '+(selected.every(a=>a.route)?'Trajets à pied IGN':'Distances à vol d’oiseau et marche estimée')+' · '+originLabel()));
+ }
+ pair.ontoggle=()=>{if(!pair.open)pairIds=null;ranking()};
+ selectors.forEach((select,i)=>select.onchange=()=>{
+  if(pairIds)pairIds[i]=select.value;
+  ranking();
+ });
  const compactButton=get('live-compact');
  let compact=false;
  compactButton.onclick=()=>{compact=!compact;list.scrollTop=0;ranking();if(matchMedia('(max-width:600px)').matches)compactButton.scrollIntoView({block:'start'})};
@@ -1104,6 +1147,7 @@ export function attachLive(map,L,base){
   get('live-method').textContent=(partial&&rows.length?'Flux partiel. ':'')+note+coverage+period+(Date.now()>=rateExpiry[city.value]?' Tarifs en attente de vérification.':'')+(compromise?' Fraîcheur comptée une fois par rang (moins de 5 min, 5 à moins de 10 min, 10 à 15 min).':'')+' '+(byFoot?basis:originLabel()+' '+assumption)+freshnessRule+' Hors filtres classiques.';
   const closest=Math.min(...available.map(range)),most=Math.max(...available.map(a=>a.p.free));
   const priced=available.filter(a=>a.price!==null),lowest=Math.min(...priced.map(a=>a.price));
+  updatePair(entries.filter(a=>a.p.status==='available'&&recent(a.p)));
   compactButton.hidden=!available.length;
   const countLabel=available.length+(available.length===1?' parking disponible':' parkings disponibles');
   compactButton.textContent=compact?'Voir les fiches détaillées':'En bref · '+countLabel;
@@ -1485,6 +1529,7 @@ export function attachLive(map,L,base){
   render();
  }
  function clear(message){
+  pair.open=false;pairIds=null;pair.hidden=true;
   fullChoice=undefined;
   bestId=undefined;
   updateReplacement();

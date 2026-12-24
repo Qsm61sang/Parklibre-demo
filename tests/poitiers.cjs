@@ -12,13 +12,30 @@ async function run(engine){
    const results=[[0,'BLOSSAC TISON','46.57505,0.33713'],[1,'NOTRE DAME','46.58350,0.34500']].map(([Id,Nom,_geopoint])=>({
     Id,Nom,_geopoint,Places:12,Capacite:50,taux_doccupation:76,Dernière_mise_à_jour_Base:future?date+"T09:05:00Z":stamp,_updatedAt:stamp
    }));
-   await page.route(/^https:/,r=>new URL(r.request().url()).hostname==='data.grandpoitiers.fr'?r.fulfill({json:{total:2,results}}):r.abort());
+   if(!future)results.push({...results[0],Id:99,Nom:'Parking de test',_geopoint:'46.58100,0.34200'});
+   await page.route(/^https:/,r=>new URL(r.request().url()).hostname==='data.grandpoitiers.fr'?r.fulfill({json:{total:results.length,results}}):r.abort());
    await page.goto(process.env.BASE,{waitUntil:'domcontentloaded'});
    await page.waitForFunction(()=>typeof document.querySelector('#live-city')?.onchange==='function');
    await page.selectOption('#live-city','Poitiers');
    if(!future)await page.waitForSelector('#live-best:enabled');
    await page.tap('#compare-button');
    await page.selectOption('#live-sort','price');
+   if(!future){
+    await page.tap('#live-pair summary');
+    const names=page.locator('#pair-result tr:first-child th');
+    await names.last().waitFor();
+    const before=await names.allTextContents();
+    const third=results.find(r=>!before.includes(r.Nom));
+    const a=page.locator('#live-pair select').first();
+    await a.selectOption({label:third.Nom});
+    assert.deepEqual(await names.allTextContents(),['Parking',third.Nom,before[2]]);
+    assert.equal(await page.locator('#live-pair select').last().locator('option').filter({hasText:third.Nom}).count(),0);
+    if(!date.startsWith('2027')){
+     if(before[2]!=='NOTRE DAME')await a.selectOption({label:'NOTRE DAME'});
+     assert.match(await page.innerText('#pair-result'),/1,60/);
+    }
+    await page.tap('#live-pair summary');
+   }
    if(future){
     assert(await page.isDisabled('#live-best'));
     const card=page.locator('.live-card button').filter({hasText:'NOTRE DAME'}).first();
