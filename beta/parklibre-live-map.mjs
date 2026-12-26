@@ -1,4 +1,4 @@
-import {fresherChoice,liveDifferences,measurementTime,scoreEntries,walkMinutes} from './parklibre-live.mjs?v=210gps';
+import {fresherChoice,liveDifferences,measurementTime,scoreEntries,walkMinutes} from './parklibre-live.mjs?v=211repli';
 import {nightSites} from './live-rates.mjs?v=101quick';
 // Annuaires municipaux et fiches des exploitants vérifiés le 18 décembre 2026.
 const providers=new Map([
@@ -398,7 +398,7 @@ const age=t=>{
  const minutes=Math.floor((Date.now()-t)/60000);
  return !Number.isFinite(minutes)||minutes<0?'Heure inconnue':minutes===0?'À l’instant':'Il y a '+minutes+' min';
 };
-import {siteInventory,loadNantes,loadBordeaux,loadRegional,orleansTowns} from './parklibre-live.mjs?v=210gps';
+import {siteInventory,loadNantes,loadBordeaux,loadRegional,orleansTowns} from './parklibre-live.mjs?v=211repli';
 
 
 const date=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',dateStyle:'short',timeStyle:'short'});
@@ -1021,6 +1021,39 @@ export function attachLive(map,L,base){
    return item;
   });
   if(options.length<2||selected.some(a=>!a)){
+   const index=selected.findIndex((entry,i)=>!entry&&rows.some(p=>p.id===pairIds?.[i]&&p.status==='full'&&recent(p)));
+   if(index>=0&&!outage){
+    const full=rows.find(p=>p.id===pairIds[index]);
+    const [next]=backupChoices(full,rankedChoices,p=>!pairIds.includes(p.id)&&options.some(a=>a.p===p));
+    pairResult.replaceChildren(element('small',full.name+' est complet.'));
+    if(next){
+     const suggest=element('button','Remplacer '+(index?'B':'A')+' par '+next.p.name+' · '+label(next.p));
+     suggest.type='button';
+     suggest.onclick=()=>{
+      if(pairIds?.[index]!==full.id||!rows.includes(next.p)||!recent(next.p)||!recent(full)||next.p.status!=='available'){render();return}
+      pairIds[index]=next.p.id;
+      ranking();
+      selectors[index].focus({preventScroll:true});
+     };
+     pairResult.append(suggest);
+    }else if(!selected.some(Boolean)){
+     pairResult.append(element('small','Aucune alternative confirmée pour ces critères.'));
+    }
+    const other=selected[1-index];
+    if(other){
+     const link=directions(other.p);
+     link.textContent='Itinéraire vers '+other.p.name;
+     link.onclick=event=>{
+      if(!rows.includes(other.p)||!recent(other.p)||other.p.status!=='available'){event.preventDefault();render()}
+     };
+     const routes=element('div','');
+     routes.className='pair-routes';
+     link.style.gridColumn='1 / -1';
+     routes.append(link);
+     pairResult.append(routes);
+    }
+    return;
+   }
    pairResult.replaceChildren(element('small',options.length<2?'Il faut deux parkings avec des places confirmées. Vérifie les filtres.':'Un choix manque ou ne correspond plus aux résultats. Sélectionne un parking.'));
    return;
   }
