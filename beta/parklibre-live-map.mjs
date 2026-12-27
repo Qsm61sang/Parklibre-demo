@@ -541,6 +541,43 @@ export function pairSummary(a,b,currency){
  }
  return lines;
 }
+// Nantes Métropole, ODbL, 27 Dec 2026. data.nantesmetropole.fr datasets
+// 244400404_parkings-publics-nantes[-disponibilites] and 244400404_lieux-stationnement-nantes-metropole.
+// Match location then idobj=equipub_id. PMR requires OUI and both counts equal.
+// Live ID, name, lat, lon, centimetres, reserved bays, inventory ID.
+const nantesAccessUntil=Date.parse('2027-01-26T00:00:00+01:00');
+const nantesAccess=new Map([
+ [1, "FEYDEAU", 47.214075, -1.552559, 215, 11, "4320"],
+ [2, "DECRE - BOUFFAY", 47.216663, -1.554005, 180, 10, "284"],
+ [3, "TOUR BRETAGNE", 47.217843, -1.55825, 180, 13, "299"],
+ [4, "GRASLIN", 47.21431, -1.562572, 180, 10, "288"],
+ [5, "ARISTIDE BRIAND", 47.217094, -1.562936, 180, 9, "1043"],
+ [6, "MEDIATHEQUE", 47.210871, -1.562338, 180, 9, "134"],
+ [8, "TALENSAC", 47.220256, -1.558357, 180, 7, "1046"],
+ [9, "CITE INT DES CONGRES", 47.212902, -1.543971, 180, 10, "1044"],
+ [10, "CATHEDRALE", 47.220813, -1.551056, 220, 9, "3652"],
+ [11, "LES MACHINES", 47.205901, -1.562728, 210, 21, "3951"],
+ [12, "DESCARTES", 47.217189, -1.564365, 215, 6, "5552"],
+ [15, "HOTEL DIEU", 47.211057, -1.551983, null, 4, "3550"],
+ [16, "GARE SUD-LIMITE 1H", 47.213705, -1.540581, null, 1, "3590"],
+ [17, "CHU", 47.209362, -1.55725, null, 3, "3651"],
+ [21, "GARE NORD", 47.216689, -1.544984, 180, 12, "280"],
+ [27, "GARE SUD 3", 47.214915, -1.539256, 220, 14, "3555"],
+ [29, "BELLAMY", 47.22236, -1.557694, null, 2, "3650"],
+ [34, "GARE SUD 4", 47.215103, -1.537934, 220, 9, "3989"],
+ [35, "BACO 1", 47.214332, -1.548989, null, 3, "4142"],
+ [36, "BACO 2", 47.213151, -1.551604, null, 4, "3551"],
+ [37, "GLORIETTE 2", 47.210274, -1.560284, null, 3, "4073"],
+ [40, "FONDERIES", 47.20497, -1.544333, null, 3, "4319"],
+ [44, "GARE SUD 2", 47.216981, -1.536316, 215, null, "5533"],
+ [47, "LES NEFS", 47.204093, -1.563287, 215, 11, "5840"]
+].map(([id,name,lat,lon,cm,bays,inventory])=>['244400404_parkings-publics-nantes-disponibilites:'+id,{name,lat,lon,cm,bays,inventory}]));
+export function nantesVehicle(p,now=Date.now()){
+ const row=nantesAccess.get(p.id);
+ if(!row||row.name!==p.name||p.conflict||!(now>=Date.parse('2026-12-27T00:00:00+01:00')&&now<nantesAccessUntil))return null;
+ return Math.abs(p.coords?.[0]-row.lat)<0.00001&&Math.abs(p.coords?.[1]-row.lon)<0.00001?row:null;
+}
+
 export function attachLive(map,L,base){
  const get=id=>document.getElementById(id);
  const info=get('live-info'),state=get('live-state'),counts=get('live-counts'),time=get('live-time');
@@ -740,9 +777,11 @@ export function attachLive(map,L,base){
  clearMinimum.onclick=()=>{minimum.value='0';minimum.dispatchEvent(new Event('change'))};
  // Counts describe all spaces. Never infer accessible bays from vacancies.
  function meetsAccess(p){
-  if(get('pmr-filter').checked)return false;
+  const site=nantesVehicle(p);
+  if(get('pmr-filter').checked&&!site?.bays)return false;
   const height=vehicleHeight();
   if(height===0)return true;
+  if(site)return !!site.cm&&site.cm/100>=height;
   const entry=operator(p);
   return !!entry&&heightInMeters(entry[2])>=height;
  }
@@ -994,6 +1033,12 @@ export function attachLive(map,L,base){
    table.append(source);facts.append(table);
   }else{
    facts.textContent=(price===null?'Tarif non vérifié':euros.format(price)+' · nuit Naolib · '+duration.selectedOptions[0].text+' dès '+arrival)+'\nHoraires non vérifiés';
+  }
+  const vehicle=nantesVehicle(p);
+  if(vehicle){
+   if(vehicle.cm)facts.append(element('small','Hauteur maximale · '+(vehicle.cm/100).toFixed(2).replace('.',',')+' m. Vérifie le panneau.'));
+   if(vehicle.bays)facts.append(element('small','Places PMR répertoriées · '+vehicle.bays+'. Disponibilité inconnue.'));
+   facts.append(element('small','Nantes Métropole · ODbL · 27/12/2026'));
   }
   body.append(carButton(p),element('small',(cities[city.value].source||city.value+' Métropole')+' · '+cities[city.value].license));
   if(fresh&&p.status==='available'){
@@ -1516,6 +1561,7 @@ export function attachLive(map,L,base){
   clearTimeout(expiry);
   const now=Date.now();
   let next=reviewed()&&gridEnd-now<900001?gridEnd:Infinity,latest=-Infinity;
+  if(city.value==='Nantes'&&now<nantesAccessUntil&&nantesAccessUntil-now<900001)next=Math.min(next,nantesAccessUntil);
   next=Math.min(next,nextTariffCheck(city.value,now));
   const totals={available:0,full:0,limited:0,expired:0,unknown:0};
   const ids=new Set(rows.map(p=>p.id));
