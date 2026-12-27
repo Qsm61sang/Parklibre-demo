@@ -2,7 +2,7 @@
 <html lang="fr" data-packed="true">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-ptID4pkYFto2SiXWUI28qacyuOG3ggqitt3haaM2CJzNeO545pNfAMUVulvrnUEl' 'sha384-uKNxBIMK27IZcWuOecJEEBmUETbkCIth8N+4Ty2wG8d45gB8yrfeK78YJtveyFV6'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-v8ckFPLJ3RtYnidtu5uvTBnKqOeSPBvK9PH5Qu/wy0ATASNqCXRv/IQT6wJcHPtC'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-ptID4pkYFto2SiXWUI28qacyuOG3ggqitt3haaM2CJzNeO545pNfAMUVulvrnUEl' 'sha384-bwCd8yBpTxwgX3rDkghnXjKkuNosPfMWGoHAtP/DD6oNTX7B62JRBBeZec1Ajeiw'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-v8ckFPLJ3RtYnidtu5uvTBnKqOeSPBvK9PH5Qu/wy0ATASNqCXRv/IQT6wJcHPtC'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3289,6 +3289,7 @@ async function loadCurrentArea(force = false){
  const parkingKeys = city ? [staticKey] : ['osm',...parkingSources.map(source=>source.key)];
  const streetKeys = includeStreets ? city ? [staticKey] : ['osm',...streetSources.map(source=>source.key)] : [];
 
+ let lastSelection;
  function publish(){
   if(signal.aborted || sector!==currentSector()) return;
   cancelSectorFrame();
@@ -3315,23 +3316,33 @@ async function loadCurrentArea(force = false){
    ? new Set(restoredView.ids) : null;
   const within = radius=>item=>savedIds ? savedIds.has(item.id) : map.distance(actual,item.coords)<=radius;
   if(city){
-   const lots=[],parisRows=[],otherStreets=[];
-   const origin=[actual.lat,actual.lng];
-   for(const row of items(staticKey)){
-    const item=staticCoordinates(row,origin);
-    const distance=map.distance(actual,item.coords);
-    const lot=item.kind==='parking';
-    if(savedIds ? !savedIds.has(item.id) : !(distance<=(lot?3500:900)))continue;
-    if(lot)lots.push(item);
-    else if(includeStreets && item.kind==='street'){
-     if(item.id.startsWith('paris-street:'))parisRows.push({item,distance});
-     else otherStreets.push(item);
+   // Zooming within the same sector keeps the radius and street mode.
+   // Always recompute tariffs and filters, even when geometry is unchanged.
+   const entry=read(staticKey),fresh=validCurrent.has(staticKey);
+   if(savedIds || !lastSelection || lastSelection.entry!==entry || lastSelection.fresh!==fresh ||
+      lastSelection.lat!==actual.lat || lastSelection.lng!==actual.lng){
+    const lots=[],parisRows=[],otherStreets=[];
+    const origin=[actual.lat,actual.lng];
+    for(const row of items(staticKey)){
+     const item=staticCoordinates(row,origin);
+     const distance=map.distance(actual,item.coords);
+     const lot=item.kind==='parking';
+     if(savedIds ? !savedIds.has(item.id) : !(distance<=(lot?3500:900)))continue;
+     if(lot)lots.push(item);
+     else if(includeStreets && item.kind==='street'){
+      if(item.id.startsWith('paris-street:'))parisRows.push({item,distance});
+      else otherStreets.push(item);
+     }
     }
+    // Sort on the distance already computed for the radius check.
+    const closest=parisRows.sort((a,b)=>a.distance-b.distance).slice(0,100);
+    lastSelection={entry,fresh,lat:actual.lat,lng:actual.lng,lots,
+     roads:[...closest.map(r=>r.item),...otherStreets]};
    }
-   // Sort on the distance already computed for the radius check.
-   const closest=parisRows.sort((a,b)=>a.distance-b.distance).slice(0,100);
+   const {lots,roads}=lastSelection;
+   if(savedIds)lastSelection=undefined;
    parkings=(lots.length?lots:fallback).map(visibleTariff);
-   streets=[...closest.map(r=>r.item),...otherStreets].map(visibleTariff);
+   streets=roads.map(visibleTariff);
   }else{
    const osm=fallback.length?fallback:items('osm',data=>osmItems(data,[actual.lat,actual.lng]));
    parkings=mergeSources(parkingSources.flatMap(source=>items(source.key)).filter(within(3500)),
