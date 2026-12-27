@@ -20,3 +20,21 @@ assert.equal(quote(12,60),null);
 assert.equal(quote(0,60,'2026-12-31','18:00'),2);
 assert.equal(quote(0,60,'2026-12-31','18:01'),null);
 assert.equal(quote(0,60,'2026-12-21','10:00',{name:'Autre'}),null);
+
+// Historical December 2026 grid, in cents per started quarter.
+for(const id of [0,1,2,3,9]){
+ let cents=0;
+ for(let minute=1;minute<=481;minute++){
+  if((minute-1)%15===0){
+   if(id===1)cents+=minute<=180?40:minute<=240?100:40;
+   else cents+=minute<=180?50:minute<=240?40:30;
+  }
+  assert.equal(quote(id,minute),minute<=480?cents/100:null,'Poitiers '+id+' '+minute);
+ }
+ for(const minutes of [89,90,91]){
+  assert.equal(quote(id,minutes,'2026-12-19'),id!==9&&minutes<=90?0:null);
+ }
+ for(const time of ['17:59','18:00','18:01']){
+  assert.equal(quote(id,60,'2026-12-21',time),time==='18:01'?null:id===1?1.6:2);
+ }
+}

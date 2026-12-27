@@ -21,3 +21,19 @@ assert.equal(quote(halles,'10:00',20),1.6);
 assert.equal(quote(p0,'19:00',180),7.2);
 assert.equal(quote(halles,'19:00',180),null);
 assert.equal(quote(cordeliers,'21:00',135),7.65);
+
+// Accumulate each started quarter independently of the calculator's rounding.
+for(const [site,cents,nightCap,evening] of [[halles,80,720,20],[cordeliers,85,770,20],[p0,80,720,19]]){
+ let total=0;
+ for(let minute=1;minute<=480;minute++){
+  if((minute-1)%15===0)total+=cents;
+  for(const [time,expected] of [['09:00',total],['21:00',Math.min(total,nightCap)]]){
+   assert.equal(quote(site,time,minute),expected/100,site.id+' '+time+' '+minute);
+  }
+ }
+ for(const time of ['08:45',(evening-1)+':45']){
+  for(const minutes of [14,15,16]){
+   assert.equal(quote(site,time,minutes),minutes<=15?cents/100:null,site.id+' '+time+' '+minutes);
+  }
+ }
+}
