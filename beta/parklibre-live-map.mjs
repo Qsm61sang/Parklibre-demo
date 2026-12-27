@@ -545,7 +545,7 @@ export function pairSummary(a,b,currency){
 // 244400404_parkings-publics-nantes[-disponibilites] and 244400404_lieux-stationnement-nantes-metropole.
 // Match location then idobj=equipub_id. PMR requires OUI and both counts equal.
 // Live ID, name, lat, lon, centimetres, reserved bays, inventory ID.
-const nantesAccessUntil=Date.parse('2027-01-26T00:00:00+01:00');
+const accessReviewEnd=Date.parse('2027-01-26T00:00:00+01:00');
 const nantesAccess=new Map([
  [1, "FEYDEAU", 47.214075, -1.552559, 215, 11, "4320"],
  [2, "DECRE - BOUFFAY", 47.216663, -1.554005, 180, 10, "284"],
@@ -572,9 +572,51 @@ const nantesAccess=new Map([
  [44, "GARE SUD 2", 47.216981, -1.536316, 215, null, "5533"],
  [47, "LES NEFS", 47.204093, -1.563287, 215, 11, "5840"]
 ].map(([id,name,lat,lon,cm,bays,inventory])=>['244400404_parkings-publics-nantes-disponibilites:'+id,{name,lat,lon,cm,bays,inventory}]));
+// Lyon Parc Auto / Métropole de Lyon, 27 Dec 2026. WFS data.grandlyon.com/geoserver/ows
+// lyon-parc-auto:lpa_mobilite.parking_lpa_2_0_0 (identifier) matched to id_gestionnaire in
+// metropole-de-lyon:parkings-des-operateurs-de-stationnements-de-la-metropole-de-lyon.
+// Public sites only. Both sources agree on height in cm and reserved car bays.
+const lyonAccess=new Map([
+ ["Lyon:LPA0701", "Parking LPA Saint Antoine", 45.764326, 4.831946, 205, 11],
+ ["Lyon:LPA0702", "Parking LPA Cordeliers", 45.764463, 4.837211, 180, 10],
+ ["Lyon:LPA0703", "Parking LPA Les Halles", 45.76287, 4.85133, 180, 10],
+ ["Lyon:LPA0706", "Parking LPA Perrache", 45.749339, 4.828786, 180, 10],
+ ["Lyon:LPA0709", "Parking LPA Saint Jean", 45.760576, 4.828487, 180, 11],
+ ["Lyon:LPA0716", "Parking LPA Galaxie P3", 45.758674, 4.862898, 180, 11],
+ ["Lyon:LPA0724", "Parking LPA Antonin Poncet", 45.75653, 4.83587, 180, 10],
+ ["Lyon:LPA0729", "Parking LPA Terreaux", 45.767543, 4.832217, 190, 11],
+ ["Lyon:LPA0731", "Parking LPA République", 45.76011, 4.83689, 190, 10],
+ ["Lyon:LPA0732", "Parking LPA Célestins", 45.75992, 4.83087, 190, 9],
+ ["Lyon:LPA0737", "Parking LPA Bonnel Servient", 45.76178, 4.84847, 180, 10],
+ ["Lyon:LPA0738", "Parking LPA Croix Rousse", 45.78162, 4.83287, 190, 7],
+ ["Lyon:LPA0739", "Parking LPA Villette P2", 45.76054, 4.8617, 190, 11],
+ ["Lyon:LPA0740", "Parking LPA Berthelot", 45.74617, 4.83638, 190, 7],
+ ["Lyon:LPA0746", "Parking LPA Saint Georges", 45.759798, 4.827721, 190, 14],
+ ["Lyon:LPA0749", "Parking LPA Cité Internationale P0", 45.7841, 4.8501, 190, 20],
+ ["Lyon:LPA0750", "Parking LPA Aéroport Lyon Saint Exupéry P1 ", 45.719753, 5.076918, 190, 10],
+ ["Lyon:LPA0751", "Parking LPA Fosse aux Ours", 45.75714, 4.84052, 190, 9],
+ ["Lyon:LPA0752", "Parking LPA Hôtel de Ville Villeurbanne", 45.76618, 4.87877, 190, 9],
+ ["Lyon:LPA0754", "Parking LPA Tony Garnier", 45.729445, 4.822946, 190, 17],
+ ["Lyon:LPA0755", "Parking LPA Gros Caillou", 45.7747, 4.833557, 190, 14],
+ ["Lyon:LPA0756", "Parking LPA Morand", 45.767741, 4.841533, 190, 12],
+ ["Lyon:LPA0758", "Parking LPA Cité Internationale P2", 45.785853, 4.856708, 270, 24],
+ ["Lyon:LPA0759", "Parking LPA Grolée", 45.76308, 4.83654, 190, 8],
+ ["Lyon:LPA0764", "Parking LPA Hôtel de Ville", 45.768522, 4.83773, 190, 4],
+ ["Lyon:LPA0768", "Parking LPA Marché Gare - La Confluence", 45.741054, 4.823733, 230, 17],
+ ["Lyon:LPA0772", "Parking LPA Béraudier P1", 45.75958, 4.858517, 205, 23],
+ ["Lyon:LPA0773", "Parc des Sports Gerland - Gare routière internationale", 45.724848, 4.829207, 190, null],
+ ["Lyon:LPA0774", "Jean Jaurès", 45.727888, 4.831583, 200, null],
+ ["Lyon:LPA0776", "Parking LPA Arlès-Dufour", 45.71669, 4.80804, 195, 7],
+ ["Lyon:LPA0777", "Parking LPA Musée des Confluences-Gerland", 45.731699, 4.823836, 195, 4]
+].map(([id,name,lat,lon,cm,bays])=>[id,{name,lat,lon,cm,bays}]));
 export function nantesVehicle(p,now=Date.now()){
- const row=nantesAccess.get(p.id);
- if(!row||row.name!==p.name||p.conflict||!(now>=Date.parse('2026-12-27T00:00:00+01:00')&&now<nantesAccessUntil))return null;
+ return checkedVehicle(nantesAccess.get(p.id),p,now);
+}
+export function liveVehicle(p,now=Date.now()){
+ return checkedVehicle(lyonAccess.get(p.id)??nantesAccess.get(p.id),p,now);
+}
+function checkedVehicle(row,p,now){
+ if(!row||row.name!==p.name||p.conflict||!(now>=Date.parse('2026-12-27T00:00:00+01:00')&&now<accessReviewEnd))return null;
  return Math.abs(p.coords?.[0]-row.lat)<0.00001&&Math.abs(p.coords?.[1]-row.lon)<0.00001?row:null;
 }
 
@@ -777,7 +819,7 @@ export function attachLive(map,L,base){
  clearMinimum.onclick=()=>{minimum.value='0';minimum.dispatchEvent(new Event('change'))};
  // Counts describe all spaces. Never infer accessible bays from vacancies.
  function meetsAccess(p){
-  const site=nantesVehicle(p);
+  const site=liveVehicle(p);
   if(get('pmr-filter').checked&&!site?.bays)return false;
   const height=vehicleHeight();
   if(height===0)return true;
@@ -1034,11 +1076,11 @@ export function attachLive(map,L,base){
   }else{
    facts.textContent=(price===null?'Tarif non vérifié':euros.format(price)+' · nuit Naolib · '+duration.selectedOptions[0].text+' dès '+arrival)+'\nHoraires non vérifiés';
   }
-  const vehicle=nantesVehicle(p);
+  const vehicle=liveVehicle(p);
   if(vehicle){
    if(vehicle.cm)facts.append(element('small','Hauteur maximale · '+(vehicle.cm/100).toFixed(2).replace('.',',')+' m. Vérifie le panneau.'));
    if(vehicle.bays)facts.append(element('small','Places PMR répertoriées · '+vehicle.bays+'. Disponibilité inconnue.'));
-   facts.append(element('small','Nantes Métropole · ODbL · 27/12/2026'));
+   facts.append(element('small',(lyonAccess.has(p.id)?'Lyon Parc Auto · Métropole de Lyon':'Nantes Métropole · ODbL')+' · 27/12/2026'));
   }
   body.append(carButton(p),element('small',(cities[city.value].source||city.value+' Métropole')+' · '+cities[city.value].license));
   if(fresh&&p.status==='available'){
@@ -1561,7 +1603,7 @@ export function attachLive(map,L,base){
   clearTimeout(expiry);
   const now=Date.now();
   let next=reviewed()&&gridEnd-now<900001?gridEnd:Infinity,latest=-Infinity;
-  if(city.value==='Nantes'&&now<nantesAccessUntil&&nantesAccessUntil-now<900001)next=Math.min(next,nantesAccessUntil);
+  if(['Nantes','Lyon'].includes(city.value)&&now<accessReviewEnd&&accessReviewEnd-now<900001)next=Math.min(next,accessReviewEnd);
   next=Math.min(next,nextTariffCheck(city.value,now));
   const totals={available:0,full:0,limited:0,expired:0,unknown:0};
   const ids=new Set(rows.map(p=>p.id));
