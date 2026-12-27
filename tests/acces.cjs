@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict');
 const {chromium,webkit}=require('playwright');
 (async()=>{for(const engine of [chromium,webkit]){
- const browser=await engine.launch(engine===chromium?{executablePath:'/usr/bin/chromium'}:{});
+ const browser=await engine.launch(engine===chromium?{executablePath:'/usr/bin/chromium'}:{executablePath:process.env.WEBKIT_PATH});
  try{
   const p=await browser.newPage({viewport:{width:320,height:568},isMobile:true,hasTouch:true,serviceWorkers:'block'});
   p.setDefaultTimeout(12000);
@@ -32,6 +32,18 @@ const {chromium,webkit}=require('playwright');
   assert(await p.evaluate(()=>document.querySelector('#filter-sheet').scrollWidth<=innerWidth));
   await p.tap('#apply-filters');
   assert(await p.isHidden('#filter-sheet'));
+  const warning=()=>p.textContent('#live-access');
+  assert.match(await warning(),/hauteur et places PMR/);
+  assert.equal(await warning(),await p.textContent('#live-access-detail'));
+  await p.tap('#open-filters');
+  await p.uncheck('#pmr-filter');
+  assert.doesNotMatch(await warning(),/PMR/);
+  assert.match(await warning(),/hauteur/);
+  await p.fill('#height-filter','');
+  assert.equal(await warning(),'');
+  await p.check('#pmr-filter');
+  assert.match(await warning(),/places PMR/);
+  assert.doesNotMatch(await warning(),/hauteur/);
   assert.deepEqual(errors,[]);
   console.log(engine.name(),'OK');
  }finally{await browser.close()}

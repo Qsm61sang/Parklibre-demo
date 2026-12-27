@@ -137,6 +137,16 @@ async function run(engine){
   await page.tap('#live-close');
   await page.tap('#live-best');
   assert.equal(await page.innerText('#live-name'),'Relais');
+  await page.evaluate(()=>{
+   document.querySelector('#pmr-filter').checked=true;
+   document.querySelector('#height-filter').value='1,90';
+   updateResults();
+  });
+  assert(await page.isVisible('#live-access-detail'));
+  assert.match(await page.innerText('#live-access-detail'),/hauteur et places PMR/);
+  await page.tap('#live-close');
+  assert(await page.isVisible('#live-access'));
+  assert(await page.locator('#live-info').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
   assert.deepEqual(errors,[]);
   console.log(engine.name(),'Plan B OK');
  }finally{await browser.close()}

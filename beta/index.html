@@ -2,7 +2,7 @@
 <html lang="fr" data-packed="true">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-ptID4pkYFto2SiXWUI28qacyuOG3ggqitt3haaM2CJzNeO545pNfAMUVulvrnUEl' 'sha384-ZMY6U3AWVrIiun+79CFT5t88KQtdg5l0d1VaGWnueYuPdnkoAKzxqjb9M6GuFzBG'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-v8ckFPLJ3RtYnidtu5uvTBnKqOeSPBvK9PH5Qu/wy0ATASNqCXRv/IQT6wJcHPtC'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-ptID4pkYFto2SiXWUI28qacyuOG3ggqitt3haaM2CJzNeO545pNfAMUVulvrnUEl' 'sha384-mrRDoinLYiuvJGZSdsRgjpXr9PO+CIe+XBW11kqnAH77Zwn8z9Eim4WacK70jMj+'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-BrYev3ZeDuqgiBuXD0vcXy70/2WBZ8OGB/kFrhVHebeHEReQEJsmrHIRRy9/3Ild'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -375,6 +375,7 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
 #live-tools button{min-width:0;padding:3px;font-size:12px;min-height:44px}
 #live-change:not(:empty){display:block;color:#ffda82;margin-top:5px;overflow-wrap:anywhere}
 #live-replace{width:100%;margin:4px 0;min-height:44px;background:#183c3c;color:var(--green);overflow-wrap:anywhere}
+#live-access,#live-access-detail{color:#ffcf70;font-weight:650;overflow-wrap:anywhere}
 #live-best{background:#ffcf70;color:#172131;font-weight:750}
 #live-best:disabled{background:var(--surface);color:var(--muted)}
 #live-info #live-key{margin-left:6px;min-height:26px}
@@ -676,7 +677,7 @@ body:has(.live-on,.view-panel:not([hidden])) #start-here{display:none}
  <div class="map-status" tabindex="0" aria-label="État des données">
   <div id="destination-picks" class="destination-picks" role="group" aria-label="Parkings près de la destination"></div>
   <div class="walk-order" id="destination-walk" hidden></div>
-  <div id="live-info" hidden><div id="live-picks" class="destination-picks" role="group" aria-label="Places signalées près de la destination"></div><button id="show-catalogue">Voir les parkings hors direct</button><div class="walk-order" id="live-walk" hidden></div><div id="live-tools"><button id="clear-minimum" hidden></button><button id="live-only" aria-pressed="false" aria-label="Disponibles uniquement">Disponibles</button><button id="live-near">Plus proche</button><button id="live-best" aria-label="Afficher le parking recommandé" disabled>★ Conseil</button></div><strong id="live-state" role="status"></strong><div id="live-change" role="status"></div><button id="live-replace" hidden></button><div id="offline-find" hidden><label for="offline-name">Rechercher parmi les emplacements connus</label><input id="offline-name" type="search" placeholder="Nom du parking" autocomplete="off" maxlength="100"><span id="offline-total" role="status"></span><div id="offline-results"></div></div><div id="live-counts"></div><small id="live-time"></small><button id="live-key" aria-haspopup="dialog">Légende</button></div>
+  <div id="live-info" hidden><div id="live-picks" class="destination-picks" role="group" aria-label="Places signalées près de la destination"></div><button id="show-catalogue">Voir les parkings hors direct</button><div class="walk-order" id="live-walk" hidden></div><div id="live-access" role="status" hidden></div><div id="live-tools"><button id="clear-minimum" hidden></button><button id="live-only" aria-pressed="false" aria-label="Disponibles uniquement">Disponibles</button><button id="live-near">Plus proche</button><button id="live-best" aria-describedby="live-access" aria-label="Afficher le parking recommandé" disabled>★ Conseil</button></div><strong id="live-state" role="status"></strong><div id="live-change" role="status"></div><button id="live-replace" hidden></button><div id="offline-find" hidden><label for="offline-name">Rechercher parmi les emplacements connus</label><input id="offline-name" type="search" placeholder="Nom du parking" autocomplete="off" maxlength="100"><span id="offline-total" role="status"></span><div id="offline-results"></div></div><div id="live-counts"></div><small id="live-time"></small><button id="live-key" aria-haspopup="dialog">Légende</button></div>
   <button id="catalogue-key" aria-haspopup="dialog" aria-controls="catalogue-guide">Légende</button>
   <div class="count-line"><span><span id="parkingCount">—</span> parkings</span><span><span id="streetCount">—</span> zones en rue</span></div>
   <p class="status-line" id="parkingStatus" role="status">Chargement…</p>
@@ -946,7 +947,7 @@ body:has(.live-on,.view-panel:not([hidden])) #start-here{display:none}
  <div role="status" id="car-status"></div>
  <small>Enregistrement local sur cet appareil jusqu’à suppression. Le minuteur se recalcule à la réouverture. ParkLibre ne déclenche pas d’alarme en arrière-plan et ne prolonge pas le paiement.</small>
 </dialog>
-<dialog id="live-sheet" aria-labelledby="live-name"><header><h2 id="live-name"></h2><button class="icon-button" id="live-close" aria-label="Fermer la fiche">×</button></header><button id="live-back-group" type="button" hidden>← Retour au groupe</button><div id="live-detail"></div></dialog>
+<dialog id="live-sheet" aria-labelledby="live-name"><header><h2 id="live-name"></h2><button class="icon-button" id="live-close" aria-label="Fermer la fiche">×</button></header><button id="live-back-group" type="button" hidden>← Retour au groupe</button><div id="live-access-detail" hidden></div><div id="live-detail"></div></dialog>
 <dialog id="parking-sheet" aria-labelledby="sheet-title"><article class="sheet" id="sheet-content"></article></dialog>
 <script src="./partage.js" integrity="sha384-V3xFVjTF5/jbH2IUaABsark0rcd7Otpq9SY/aTw+iP1psbhYCxT36MUdqK198H6y"></script>
 <script src="./vendor/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH"></script>
@@ -2121,6 +2122,13 @@ function updateResults(freshlyPublished=false){
  const visible=(freshlyPublished===true ? rows : rows.map(visibleTariff)).filter(matchesVisibleFilters);
  const h=vehicleHeight(),pmr=byId('pmr-filter').checked;
  const info=byId('access-info');
+ const constraints=[h!==0&&'hauteur',pmr&&'places PMR'].filter(Boolean);
+ for(const id of ['live-access','live-access-detail']){
+  const notice=byId(id);
+  const warning=constraints.length?'Live · Vérifie sur place ('+constraints.join(' et ')+'). Filtres non appliqués.':'';
+  if(notice.textContent!==warning)notice.textContent=warning;
+  notice.hidden=!warning;
+ }
  byId('height-filter').setAttribute('aria-invalid',String(Number.isNaN(h)));
  info.hidden=!pmr&&h===0;
  if(!info.hidden){
