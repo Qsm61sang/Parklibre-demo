@@ -15,7 +15,7 @@ done
 kill -0 "$server"
 node tests/validite-tarifs.mjs
 node tests/pages-release.mjs
-for test in recherche-locale choix-mobile destinations budget services-mobile poitiers detour adresses rochelle-offline compact groupes-live duo-repli; do
+for test in recherche-locale choix-mobile destinations budget services-mobile poitiers detour adresses rochelle-offline compact groupes-live duo-repli nantes-janvier; do
   echo "$test"
   node "tests/$test.cjs"
 done

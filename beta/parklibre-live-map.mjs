@@ -1,4 +1,4 @@
-import {fresherChoice,liveDifferences,measurementTime,scoreEntries,walkMinutes} from './parklibre-live.mjs?v=212offline';
+import {fresherChoice,liveDifferences,measurementTime,scoreEntries,walkMinutes} from './parklibre-live.mjs?v=213nantes';
 import {nightSites} from './live-rates.mjs?v=101quick';
 // Annuaires municipaux et fiches des exploitants vérifiés le 18 décembre 2026.
 const providers=new Map([
@@ -69,7 +69,7 @@ const parkingClock=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',hour
 const januarySites=new Set(['1503','4765','2','4915','5066','597','6925','5011','74'].map(id=>'Rennes Citédia:'+id));
 const januaryStart=Date.parse('2027-01-01T00:00:00+01:00');
 const rateExpiry={
- Nantes:Date.parse('2027-01-01T00:00:00+01:00'),
+ Nantes:Date.parse('2027-02-01T00:00:00+01:00'),
  'Orléans':Date.parse('2027-02-01T00:00:00+01:00'),
  'Fleury-les-Aubrais':Date.parse('2027-01-01T00:00:00+01:00'),
  'La Rochelle':Date.parse('2027-01-01T00:00:00+01:00'),
@@ -394,11 +394,24 @@ function verifiedUrl(p){
  return providers.get(p.id.split(':')[0])[1]+slug+(p.id.startsWith('Strasbourg:')?'/':'');
 }
 const sites=nightSites();
+// Neuf fiches Naolib du 27/12/2026. Vérification suivante au 1er février.
+// Montants en centimes par tranche exacte de dix minutes, sans arrondi de durée.
+const januaryNight=[0,70,90,110,120,140,160,180,220,240,250,280,290,310,330,350,360,380,390];
+const januaryIds=new Set([4320,284,299,288,1043,134,677,1046,3652].map(id=>'naolib:'+id));
+export function nantesJanuary(site,minutes,stay,now=Date.now()){
+ if(!januaryIds.has(site?.id)||!stay||stay.error||stay.holiday||stay.clockChange||
+    !(stay.start>=januaryStart&&stay.start>=now&&stay.end<rateExpiry.Nantes)||
+    !Number.isInteger(minutes)||minutes<=0||minutes%10||stay.end-stay.start!==minutes*60000)return null;
+ // En janvier, Paris reste à UTC+1 durant tout le mois.
+ const start=((stay.start-januaryStart)/60000)%1440;
+ if(start<19*60&&start+minutes>8*60||start+minutes>32*60)return null;
+ return januaryNight[Math.min(minutes/10,18)]/100;
+}
 const age=t=>{
  const minutes=Math.floor((Date.now()-t)/60000);
  return !Number.isFinite(minutes)||minutes<0?'Heure inconnue':minutes===0?'À l’instant':'Il y a '+minutes+' min';
 };
-import {siteInventory,loadNantes,loadBordeaux,loadRegional,orleansTowns} from './parklibre-live.mjs?v=212offline';
+import {siteInventory,loadNantes,loadBordeaux,loadRegional,orleansTowns} from './parklibre-live.mjs?v=213nantes';
 
 
 const date=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',dateStyle:'short',timeStyle:'short'});
@@ -771,6 +784,7 @@ export function attachLive(map,L,base){
   const clean=s=>normalized(s).replace(/[^a-z0-9]/g,'');
   if(!site||!p.id.startsWith('244400404_parkings-publics-')||
     clean(site.name.slice(8))!==clean(p.name)||map.distance(site.coords,p.coords)>=1)return null;
+  if(stay?.start>=januaryStart)return nantesJanuary(site,minutes,stay);
   return naolibNight(site,minutes,arrival,stay)?.price??null;
  }
  const effia='https://www.effia.com/parking/parking-bordeaux-bassins-flot-effia';
