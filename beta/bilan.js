@@ -36,11 +36,19 @@ function lock() {
 panel.querySelector('section > button').onclick = lock;
 window.addEventListener('pagehide', lock);
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden && (!panel.hidden || active)) lock();
+  if (document.hidden) lock();
 });
 form.onsubmit = async event => {
   event.preventDefault();
-  if (active) return;
+  if (active || document.hidden) return;
+  const secret = input.value.trim();
+  input.value = '';
+  if (/^PL-TEST-[a-f0-9]{64}$/i.test(secret)) {
+    msg.textContent = 'C’est une empreinte de test. Utilise le code privé enregistré dans Mots de passe.';
+    input.focus();
+    return;
+  }
+  if (!secret) return void (msg.textContent = 'Saisis ton code privé.');
   active = new AbortController();
   const timeout=setTimeout(()=>{
     active.abort();
@@ -48,8 +56,6 @@ form.onsubmit = async event => {
   },15000);
   form.querySelector('button').disabled = true;
   msg.textContent = 'Lecture des votes…';
-  const secret = input.value.trim();
-  input.value = '';
   try {
     const res = await fetch('/stats-avis', {
       method:'POST', credentials:'omit', cache:'no-store', redirect:'error',
@@ -59,6 +65,7 @@ form.onsubmit = async event => {
     if (res.status === 401) return void (msg.textContent = 'Code incorrect.');
     if (res.status === 503) {
       const {code} = await res.json();
+      if (active.signal.aborted) return;
       msg.textContent = {
         storage:'Vérifie la liaison KV AVIS dans Cloudflare.',
         missing:'Accès privé non configuré pour cette adresse. Vérifie le lien du bilan.',
