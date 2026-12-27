@@ -612,8 +612,20 @@ const lyonAccess=new Map([
 export function nantesVehicle(p,now=Date.now()){
  return checkedVehicle(nantesAccess.get(p.id),p,now);
 }
+// 27 Dec 2026: data.strasbourg.eu datasets parkings + occupation-parkings-temps-reel
+// joined on idsurfs and location. Cross-check www.parcus.com/parkings/{slug}/.
+// No PMR count if missing or conflicting (Broglie 5/9, Wilson 25/26).
+const strasbourgAccess=new Map([
+ ['1375_DEP_1',190,10],['1377_DEP_3',200,6],['1378_DEP_4',190,null],
+ ['1382_DEP_8',190,null],['1383_DEP_9',190,5],['1385_DEP_11',190,null],
+ ['1386_DEP_12',190,null],['1390_DEP_16',190,22],['1703_DEP_27',185,5]
+].map(([key,cm,bays])=>{
+ const id='Strasbourg:'+key;
+ const [name,,lat,lon]=verifiedSites.get(id);
+ return [id,{name,lat,lon,cm,bays}];
+}));
 export function liveVehicle(p,now=Date.now()){
- return checkedVehicle(lyonAccess.get(p.id)??nantesAccess.get(p.id),p,now);
+ return checkedVehicle(strasbourgAccess.get(p.id)??lyonAccess.get(p.id)??nantesAccess.get(p.id),p,now);
 }
 function checkedVehicle(row,p,now){
  if(!row||row.name!==p.name||p.conflict||!(now>=Date.parse('2026-12-27T00:00:00+01:00')&&now<accessReviewEnd))return null;
@@ -1080,7 +1092,7 @@ export function attachLive(map,L,base){
   if(vehicle){
    if(vehicle.cm)facts.append(element('small','Hauteur maximale · '+(vehicle.cm/100).toFixed(2).replace('.',',')+' m. Vérifie le panneau.'));
    if(vehicle.bays)facts.append(element('small','Places PMR répertoriées · '+vehicle.bays+'. Disponibilité inconnue.'));
-   facts.append(element('small',(lyonAccess.has(p.id)?'Lyon Parc Auto · Métropole de Lyon':'Nantes Métropole · ODbL')+' · 27/12/2026'));
+   facts.append(element('small',(strasbourgAccess.has(p.id)?'Eurométropole de Strasbourg · Parcus':lyonAccess.has(p.id)?'Lyon Parc Auto · Métropole de Lyon':'Nantes Métropole · ODbL')+' · 27/12/2026'));
   }
   body.append(carButton(p),element('small',(cities[city.value].source||city.value+' Métropole')+' · '+cities[city.value].license));
   if(fresh&&p.status==='available'){
@@ -1603,7 +1615,7 @@ export function attachLive(map,L,base){
   clearTimeout(expiry);
   const now=Date.now();
   let next=reviewed()&&gridEnd-now<900001?gridEnd:Infinity,latest=-Infinity;
-  if(['Nantes','Lyon'].includes(city.value)&&now<accessReviewEnd&&accessReviewEnd-now<900001)next=Math.min(next,accessReviewEnd);
+  if(['Nantes','Lyon','Strasbourg'].includes(city.value)&&now<accessReviewEnd&&accessReviewEnd-now<900001)next=Math.min(next,accessReviewEnd);
   next=Math.min(next,nextTariffCheck(city.value,now));
   const totals={available:0,full:0,limited:0,expired:0,unknown:0};
   const ids=new Set(rows.map(p=>p.id));
