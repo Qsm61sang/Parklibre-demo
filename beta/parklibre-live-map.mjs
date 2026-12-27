@@ -1,4 +1,4 @@
-import {fresherChoice,liveDifferences,measurementTime,scoreEntries,walkMinutes} from './parklibre-live.mjs?v=211repli';
+import {fresherChoice,liveDifferences,measurementTime,scoreEntries,walkMinutes} from './parklibre-live.mjs?v=212offline';
 import {nightSites} from './live-rates.mjs?v=101quick';
 // Annuaires municipaux et fiches des exploitants vérifiés le 18 décembre 2026.
 const providers=new Map([
@@ -398,7 +398,7 @@ const age=t=>{
  const minutes=Math.floor((Date.now()-t)/60000);
  return !Number.isFinite(minutes)||minutes<0?'Heure inconnue':minutes===0?'À l’instant':'Il y a '+minutes+' min';
 };
-import {siteInventory,loadNantes,loadBordeaux,loadRegional,orleansTowns} from './parklibre-live.mjs?v=211repli';
+import {siteInventory,loadNantes,loadBordeaux,loadRegional,orleansTowns} from './parklibre-live.mjs?v=212offline';
 
 
 const date=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',dateStyle:'short',timeStyle:'short'});
@@ -745,7 +745,7 @@ export function attachLive(map,L,base){
   if(event.target===detail&&event.clientY<detail.getBoundingClientRect().top)detail.close();
  });
  function canPlanRoute(p){
-  return ['Lille','Poitiers','Strasbourg'].includes(city.value)&&p.status==='unknown'&&
+  return connected()&&['Lille','Poitiers','Strasbourg'].includes(city.value)&&p.status==='unknown'&&
    !p.conflict&&!p.regressed&&!p.sessionOnly&&(p.inventoryOnly||p.invalidClock||afterPublication(p)||expired(p));
  }
  function directions(p){
