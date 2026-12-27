@@ -1,10 +1,15 @@
 const {chromium,webkit}=require('playwright');
 const assert=require('node:assert/strict');
 (async()=>{for(const engine of [chromium,webkit]){
- const browser=await engine.launch({executablePath:engine===chromium?'/usr/bin/chromium':process.env.WEBKIT_PATH});
+ const options={executablePath:engine===chromium?'/usr/bin/chromium':process.env.WEBKIT_PATH};
+ const browser=await engine.launch(options);
  try{
  for(let i=0;i<5;i++){
-  const p=await browser.newPage({viewport:{width:375,height:720},isMobile:true,hasTouch:true,serviceWorkers:'block'});
+  const mobile={viewport:{width:375,height:720},isMobile:true,hasTouch:true,serviceWorkers:'block'};
+  // WebKit's ephemeral context can discard CacheStorage on reload.
+  const context=i?await browser.newContext(mobile):await engine.launchPersistentContext('',{...options,...mobile});
+  try{
+  const p=await context.newPage();
   const trace=[],errors=[];
   p.on('pageerror',e=>errors.push(e.message));
   const start=Date.now();
@@ -36,11 +41,21 @@ const assert=require('node:assert/strict');
    await p.reload({waitUntil:'domcontentloaded'});
    await p.evaluate(async()=>{await firstArea});
    assert.equal(await p.evaluate(()=>window.earlyRequests),0);
-   // WebKit can request the batch during normal recovery even before this optimization.
-   assert(trace.filter(([,path])=>path.startsWith('/data/initial-')).length <= (engine===webkit?1:0));
+   assert.deepEqual(trace.filter(([,path])=>path.startsWith('/data/')),[]);
+   const missing=await p.evaluate(async()=>{
+    const storage=await openTileRecovery();
+    const [key]=await storage.keys();
+    if(!await storage.delete(key))throw Error('Missing test tile');
+    return new URL(key.url).pathname;
+   });
+   trace.length=0;
+   await p.reload({waitUntil:'domcontentloaded'});
+   await p.evaluate(async()=>{await firstArea});
+   assert.deepEqual(trace.map(t=>t[1]).filter(path=>path.startsWith('/data/')),[missing+'.gz']);
+   assert.deepEqual(errors,[]);
    assert(await p.evaluate(()=>parkingsLoaded&&parkings.length>0&&streets.length>0));
   }
-  await p.close();
+  }finally{await context.close()}
  }
  }finally{await browser.close()}
 }})();
