@@ -2,7 +2,7 @@ const {chromium,webkit}=require('playwright');
 const assert=require('node:assert/strict');
 (async()=>{
  for(const engine of [chromium,webkit]){
-  const browser=await engine.launch(engine===chromium?{executablePath:'/usr/bin/chromium'}:{});
+  const browser=await engine.launch(engine===chromium?{executablePath:'/usr/bin/chromium'}:{executablePath:process.env.WEBKIT_PATH});
   try{
    const ctx=await browser.newContext({viewport:{width:320,height:568},isMobile:true,hasTouch:true,serviceWorkers:'block'});
    ctx.setDefaultTimeout(5000);
@@ -10,12 +10,18 @@ const assert=require('node:assert/strict');
    ctx.on('page',p=>p.on('pageerror',err=>errors.push(err.message)));
    await ctx.route('https://tile.openstreetmap.org/**',r=>r.abort());
    let calls=0;
-   await ctx.route('https://data.geopf.fr/navigation/itineraire?*',r=>{
+   let release;
+   const pending=new Promise(resolve=>{release=resolve});
+   await ctx.route('https://data.geopf.fr/navigation/itineraire?*',async r=>{
     const params=new URL(r.request().url()).searchParams;
     const start=params.get('start').split(',').map(Number);
     const end=params.get('end').split(',').map(Number);
     calls++;
     if(calls===1)return r.abort();
+    if(calls===3){
+     await pending;
+     return r.fulfill({status:503,body:'Unavailable'});
+    }
     if(start.join(',')!=='2.3522,48.8576'||end.join(',')!==original.coords.slice().reverse().map(n=>Number(n.toFixed(5))).join(','))errors.push('Sens incorrect');
     return r.fulfill({json:{geometry:{type:'LineString',coordinates:[start,calls===2?[0,0]:end]},
      distance:480,duration:390,profile:'pedestrian',resource:'bdtopo-osrm',distanceUnit:'meter',timeUnit:'second'}});
@@ -62,9 +68,19 @@ const assert=require('node:assert/strict');
     assert.match(await p.innerText('#car-estimate'),/ligne droite/);
    }
    await p.tap('#return-route');
+   await p.waitForFunction(()=>returnButton.disabled);
+   // Simulate a delayed failure before the suspended expiry timer gets a turn.
+   await p.evaluate(()=>{returnEstimate.at-=121000});
+   release();
+   await p.waitForFunction(()=>!returnRequest);
+   assert.match(await p.innerText('#car-estimate'),/Mesure ancienne/);
+   assert(await p.isHidden('#car-sketch'));
+   assert(await p.isHidden('#return-ign'));
+   await p.tap('#car-locate');
+   await p.tap('#return-route');
    await p.waitForSelector('#car-estimate:text("Retour IGN")');
    assert.match(await p.innerText('#car-estimate'),/480 m.*7 min/);
-   assert.equal(calls,3);
+   assert.equal(calls,4);
    await p.tap('#timer-adjust summary');
    await p.fill('#timer-duration','6');
    await p.tap('#timer-form .primary');

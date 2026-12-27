@@ -2,7 +2,7 @@
 <html lang="fr" data-packed="true">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-ptID4pkYFto2SiXWUI28qacyuOG3ggqitt3haaM2CJzNeO545pNfAMUVulvrnUEl' 'sha384-gaVPGHHqdI5ZCgGuEOBjgVK5hmb3X/mfVNP6i4Yb+XoPv2+XjGoZP0sZ56fVQxy8'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-v8ckFPLJ3RtYnidtu5uvTBnKqOeSPBvK9PH5Qu/wy0ATASNqCXRv/IQT6wJcHPtC'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-ptID4pkYFto2SiXWUI28qacyuOG3ggqitt3haaM2CJzNeO545pNfAMUVulvrnUEl' 'sha384-ZMY6U3AWVrIiun+79CFT5t88KQtdg5l0d1VaGWnueYuPdnkoAKzxqjb9M6GuFzBG'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-v8ckFPLJ3RtYnidtu5uvTBnKqOeSPBvK9PH5Qu/wy0ATASNqCXRv/IQT6wJcHPtC'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3829,6 +3829,9 @@ returnButton.onclick=async()=>{
   output.textContent='Vérifie les accès piétons et les obstacles sur place.';
   if(steps)byId('return-steps').append(steps);
  }catch{
+  if(returnEstimate!==estimate)return;
+  // The expiry timer may have been suspended while the route was pending.
+  carTick();
   if(returnEstimate===estimate)output.textContent='Trajet IGN indisponible.'+fallback;
  }finally{
   clearTimeout(timeout);
