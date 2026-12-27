@@ -38,7 +38,7 @@ const results=await Promise.all(cities.map(async city=>{
  }
  const batches=await (city==='Nantes'?loadNantes(fetcher):city==='Bordeaux'?loadBordeaux(fetcher):loadRegional(city,fetcher));
  const rows=batches.flatMap(b=>b.value||[]);
- const notes=batches.flatMap(b=>b.reason?[b.reason.code==='ENOENT'?'curl absent':/^HTTP \d+$/.test(b.reason.message)?b.reason.message:b.reason instanceof SyntaxError?'JSON illisible':'lecture impossible']:b.value.partial?'partiel':!b.value.length?'vide':[]);
+ const notes=batches.flatMap(b=>b.reason?[b.reason.code==='ENOENT'?'curl absent':/^HTTP \d+$/.test(b.reason.message)?b.reason.message:b.reason.message==='Flux vide'?'réponse vide':b.reason.message==='Flux incomplet'?'flux incomplet':b.reason instanceof SyntaxError?'JSON illisible':'lecture impossible']:b.value.partial?'partiel':!b.value.length?'vide':[]);
  const ages=rows.map(r=>Date.now()-measurementTime(r.updatedAt));
  const labels={unknown:'inconnu',closed:'fermé',threshold:'seuil',reported:'à confirmer',restricted:'restreint',uncounted:'sans comptage'};
  const details=Object.entries(labels).map(([key,title])=>[rows.filter(r=>r.status===key).length,title])

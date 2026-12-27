@@ -1,4 +1,4 @@
-import {fresherChoice,liveDifferences,measurementTime,scoreEntries,walkMinutes} from './parklibre-live.mjs?v=215expiry';
+import {fresherChoice,liveDifferences,measurementTime,scoreEntries,walkMinutes} from './parklibre-live.mjs?v=216flux';
 import {nightSites} from './live-rates.mjs?v=101quick';
 // Annuaires municipaux et fiches des exploitants vérifiés le 18 décembre 2026.
 const providers=new Map([
@@ -430,7 +430,7 @@ const age=t=>{
  const minutes=Math.floor((Date.now()-t)/60000);
  return !Number.isFinite(minutes)||minutes<0?'Heure inconnue':minutes===0?'À l’instant':'Il y a '+minutes+' min';
 };
-import {siteInventory,loadNantes,loadBordeaux,loadRegional,orleansTowns} from './parklibre-live.mjs?v=215expiry';
+import {siteInventory,loadNantes,loadBordeaux,loadRegional,orleansTowns} from './parklibre-live.mjs?v=216flux';
 
 
 const date=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',dateStyle:'short',timeStyle:'short'});
@@ -1702,7 +1702,10 @@ export function attachLive(map,L,base){
     timer=setInterval(()=>{if(rows.length)render();refresh()},60000);
    },Math.max(1000,quota.retryAt-Date.now()+250));
   }
-  if(!records.size)return unavailable('Flux indisponible');
+  if(!records.size){
+   const empty=results.length>0&&results.every(r=>r.reason?.message==='Flux vide'||r.value?.length===0);
+   return unavailable(empty?'Aucun relevé transmis':'Flux indisponible');
+  }
   const previousRows=new Map(rows.map(p=>[p.id,p]));
   for(const [id,t] of latestSeen)if(now-t>900000||t>now)latestSeen.delete(id);
   for(const p of records.values()){

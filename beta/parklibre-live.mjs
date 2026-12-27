@@ -704,6 +704,7 @@ export function loadRegional(city,fetcher=fetch){
   }
   const raw=city==='Lyon'?doc:city==='Lille'?doc.features:doc.results;
   const total=city==='Lille'?doc.numberMatched:city==='Poitiers'?doc.total:doc.total_count;
+  if(Array.isArray(raw)&&raw.length===0&&(total===0||city==='Lyon'))throw Error('Flux vide');
   if(!Array.isArray(raw)||!raw.length||(city!=='Lyon'&&total!==raw.length))throw Error('Flux incomplet');
   const rows=raw.filter(r=>!r||!Object.hasOwn(ampCities,city)||r.commune===ampCities[city]).map(r=>r&&normalizeRegional(city,r,Date.now(),processed));
   const counts=new Map();
