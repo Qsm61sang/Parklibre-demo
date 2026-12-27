@@ -1,4 +1,4 @@
-import {fresherChoice,liveDifferences,measurementTime,scoreEntries,walkMinutes} from './parklibre-live.mjs?v=214metpark';
+import {fresherChoice,liveDifferences,measurementTime,scoreEntries,walkMinutes} from './parklibre-live.mjs?v=215expiry';
 import {nightSites} from './live-rates.mjs?v=101quick';
 // Annuaires municipaux et fiches des exploitants vérifiés le 18 décembre 2026.
 const providers=new Map([
@@ -93,6 +93,12 @@ export function budgetSummary(entries,limit,city,end){
   if(end>=rateExpiry[city])parts.push('Grille non validée jusqu’à la fin du séjour.');
  }
  return parts.length?' · '+parts.join(' · '):'';
+}
+export function tariffNotice(city,end,now=Date.now()){
+ const limit=rateExpiry[city];
+ if(now>=limit)return 'Tarifs en attente de vérification. Les prix sont masqués.';
+ if(end>=limit)return 'Prix masqués pour ce séjour. La grille ne couvre pas toute la durée choisie.';
+ return '';
 }
 export function nextTariffCheck(city,now){
  const end=rateExpiry[city];
@@ -424,7 +430,7 @@ const age=t=>{
  const minutes=Math.floor((Date.now()-t)/60000);
  return !Number.isFinite(minutes)||minutes<0?'Heure inconnue':minutes===0?'À l’instant':'Il y a '+minutes+' min';
 };
-import {siteInventory,loadNantes,loadBordeaux,loadRegional,orleansTowns} from './parklibre-live.mjs?v=214metpark';
+import {siteInventory,loadNantes,loadBordeaux,loadRegional,orleansTowns} from './parklibre-live.mjs?v=215expiry';
 
 
 const date=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',dateStyle:'short',timeStyle:'short'});
@@ -783,6 +789,7 @@ export function attachLive(map,L,base){
   return link;
  }
  function livePrice(p,minutes,arrival,stay){
+  if(tariffNotice(city.value,stay?.end))return null;
   if(p.id.startsWith('Orléans:'))return orleansPrice(p,minutes,stay);
   if(p.id.startsWith('La Rochelle:'))return rochellePrice(p,minutes,stay);
   if(p.id.startsWith('Grenoble:'))return grenoblePrice(p,minutes,stay);
@@ -1138,6 +1145,10 @@ export function attachLive(map,L,base){
   const local=parisWallTime(Date.now()+60000);
   const arrival=local.slice(11);
   const stay=plannedStay(local.slice(0,10),arrival,minutes);
+  const notice=get('live-expiry');
+  const message=tariffNotice(city.value,stay?.end);
+  if(notice.textContent!==message)notice.textContent=message;
+  notice.hidden=!message;
   const mode=sort.value;
   const indicative=['Grenoble','La Rochelle'].includes(city.value);
   const budget=mode==='budget';
@@ -1238,7 +1249,7 @@ export function attachLive(map,L,base){
   const coverage=mode==='smart'&&!usePrice&&pricedCount?' Prix exclus ('+pricedCount+'/'+available.length+(indicative?' estimés).':' vérifiés).'):'';
   const period=city.value==='Rennes Citédia'&&Date.now()>=januaryStart&&Date.now()<rateExpiry[city.value]?' Kennedy · tarif à confirmer.':cities[city.value]?.provisional?' Données en vérification, hors conseil.':['Nantes','Bordeaux','Strasbourg','Lille','Poitiers','Rennes Citédia','Lyon','Marseille','Grenoble','La Rochelle','Orléans','Fleury-les-Aubrais'].includes(city.value)?' Séjour de '+duration.selectedOptions[0].text+' dès '+arrival+'.':'';
   const freshnessRule=mode==='smart'?' À un point près, un relevé de moins de 5 min peut remplacer un relevé de 10 à 15 min. Maximum 200 m de plus à vol d’oiseau ou 3 min de plus avec les trajets IGN. Au moins 5 places ou autant que le premier si celui-ci en a moins. En cas de baisse rapide, à un point près et avec le même détour maximal, priorité à un parking sans alerte avec plus de places et un relevé de moins de 5 min. Un tarif connu doit rester égal ou baisser.':'';
-  get('live-method').textContent=(partial&&rows.length?'Flux partiel. ':'')+note+coverage+period+(Date.now()>=rateExpiry[city.value]?' Tarifs en attente de vérification.':'')+(compromise?' Fraîcheur comptée une fois par rang (moins de 5 min, 5 à moins de 10 min, 10 à 15 min).':'')+' '+(byFoot?basis:originLabel()+' '+assumption)+freshnessRule+' Hors filtres classiques.';
+  get('live-method').textContent=(partial&&rows.length?'Flux partiel. ':'')+note+coverage+period+(compromise?' Fraîcheur comptée une fois par rang (moins de 5 min, 5 à moins de 10 min, 10 à 15 min).':'')+' '+(byFoot?basis:originLabel()+' '+assumption)+freshnessRule+' Hors filtres classiques.';
   const closest=Math.min(...available.map(range)),most=Math.max(...available.map(a=>a.p.free));
   const priced=available.filter(a=>a.price!==null),lowest=Math.min(...priced.map(a=>a.price));
   updatePair(entries.filter(a=>a.p.status==='available'&&recent(a.p)));

@@ -68,7 +68,7 @@ async function run(engine){
     const box=await link.boundingBox();
     assert(box.height>=44&&box.x>=0&&box.x+box.width<=320);
    }else if(date.startsWith('2027')){
-    assert.match(await page.textContent('#live-method'),/attente de vérification/);
+    assert.match(await page.innerText('#live-expiry'),/attente de vérification/);
     assert.doesNotMatch(await page.innerText('#live-list'),/€/);
    }else{
     const choice=page.locator('.live-card [data-choice]');
@@ -82,6 +82,22 @@ async function run(engine){
     await choice.tap();
     await page.waitForSelector('#live-detail .facts');
     assert.match(await page.innerText('#live-detail'),/Grille 2025/);
+    await page.tap('#live-close');
+    await page.tap('#compare-button');
+    await page.selectOption('#live-cap','');
+    await page.selectOption('#compare-duration','60');
+    const resume=async time=>{
+     await page.clock.setFixedTime(new Date(time));
+     await page.evaluate(()=>window.dispatchEvent(new Event('pageshow')));
+    };
+    await resume('2026-12-31T21:58:00Z');
+    assert(await page.isHidden('#live-expiry'));
+    await resume('2026-12-31T21:59:00Z');
+    assert.match(await page.innerText('#live-expiry'),/durée/);
+    assert.doesNotMatch(await page.innerText('#live-list'),/€/);
+    await resume('2026-12-31T23:00:00Z');
+    assert.match(await page.innerText('#live-expiry'),/vérification/);
+    assert.doesNotMatch(await page.innerText('#live-list'),/€/);
    }
    assert.deepEqual(errors,[]);
    await page.close();
