@@ -1,7 +1,7 @@
 const {chromium,webkit}=require('playwright');
 const assert=require('node:assert/strict');
 (async()=>{for(const engine of [chromium,webkit]){
- const browser=await engine.launch(engine===chromium?{executablePath:'/usr/bin/chromium'}:{});
+ const browser=await engine.launch(engine===chromium?{executablePath:'/usr/bin/chromium'}:{executablePath:process.env.WEBKIT_PATH});
  try{
  const times=[];
  for(let i=0;i<3;i++){
