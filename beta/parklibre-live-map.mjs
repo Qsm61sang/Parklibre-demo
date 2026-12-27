@@ -738,6 +738,14 @@ export function attachLive(map,L,base){
  const radius=get('live-radius'),minimum=get('live-minimum');
  const clearMinimum=get('clear-minimum');
  clearMinimum.onclick=()=>{minimum.value='0';minimum.dispatchEvent(new Event('change'))};
+ // Counts describe all spaces. Never infer accessible bays from vacancies.
+ function meetsAccess(p){
+  if(get('pmr-filter').checked)return false;
+  const height=vehicleHeight();
+  if(height===0)return true;
+  const entry=operator(p);
+  return !!entry&&heightInMeters(entry[2])>=height;
+ }
  const meetsMinimum=p=>!Number(minimum.value)||(p.status==='available'&&p.free>=Number(minimum.value));
  const inRange=d=>!Number(radius.value)||d<=Number(radius.value);
  const recent=p=>recentReading(p);
@@ -751,12 +759,12 @@ export function attachLive(map,L,base){
   near.click();
  },true);
  near.onclick=()=>{
-  const best=rows.filter(p=>p.status==='available'&&recent(p)&&meetsMinimum(p)&&meetsCap(p)&&inRange(distance(p))).sort((a,b)=>distance(a)-distance(b))[0];
+  const best=rows.filter(p=>p.status==='available'&&recent(p)&&meetsAccess(p)&&meetsMinimum(p)&&meetsCap(p)&&inRange(distance(p))).sort((a,b)=>distance(a)-distance(b))[0];
   if(best)locate(best);else render();
  };
  best.onclick=()=>{
   const choice=rows.find(p=>p.id===bestId);
-  if(choice?.status==='available'&&recent(choice)&&meetsMinimum(choice)&&meetsCap(choice)&&inRange(distance(choice)))locate(choice);
+  if(choice?.status==='available'&&recent(choice)&&meetsAccess(choice)&&meetsMinimum(choice)&&meetsCap(choice)&&inRange(distance(choice)))locate(choice);
   else render();
  };
  const duration=get('compare-duration');
@@ -889,7 +897,7 @@ export function attachLive(map,L,base){
   if(expiryWarning(p))body.append(element('div',expiryWarning(p)));
   if(!outage&&(warning||backupStatuses.has(p.status))){
    const canReplace=item=>item.id!==id&&item.status==='available'&&recent(item)&&item.free>0&&
-    meetsMinimum(item)&&meetsCap(item)&&inRange(distance(item))&&pins.has(item.id);
+    meetsAccess(item)&&meetsMinimum(item)&&meetsCap(item)&&inRange(distance(item))&&pins.has(item.id);
    const choices=()=>backupChoices(p,rankedChoices,canReplace);
    const replacements=choices();
    if(!replacements.length)body.append(element('small',warning?'Aucune alternative sans alerte avec plus de places selon les relevés de moins de 5 min.':'Aucune autre disponibilité confirmée pour ces critères.'));
@@ -1066,7 +1074,7 @@ export function attachLive(map,L,base){
      const suggest=element('button','Remplacer '+(index?'B':'A')+' par '+next.p.name+' · '+label(next.p));
      suggest.type='button';
      suggest.onclick=()=>{
-      if(pairIds?.[index]!==full.id||!rows.includes(next.p)||!recent(next.p)||!recent(full)||next.p.status!=='available'){render();return}
+      if(pairIds?.[index]!==full.id||!rows.includes(next.p)||!recent(next.p)||!meetsAccess(next.p)||!recent(full)||next.p.status!=='available'){render();return}
       pairIds[index]=next.p.id;
       ranking();
       selectors[index].focus({preventScroll:true});
@@ -1157,7 +1165,7 @@ export function attachLive(map,L,base){
   const compromise=walking||mode==='smart'||budget;
   const all=[];
   for(const p of rows){
-   if(!shown(p))continue;
+   if(!shown(p)||!meetsAccess(p))continue;
    const d=distance(p);
    if(inRange(d))all.push({p,d,price:livePrice(p,minutes,arrival,stay)??null});
   }
@@ -1175,7 +1183,7 @@ export function attachLive(map,L,base){
   const picks=get('live-picks');
   const walkState=destinationPicks(picks,destination?available.filter(({p})=>recent(p)&&p.free>0)
    .map(({p,d})=>({item:p,d,free:p.free})):[],p=>{
-    if(rows.includes(p)&&recent(p)&&p.status==='available')locate(p);
+    if(rows.includes(p)&&meetsAccess(p)&&recent(p)&&p.status==='available')locate(p);
     else render();
    },p=>navigator.onLine&&!outage&&rows.includes(p)&&recent(p)&&p.status==='available'&&p.free>0);
   if(lastWalk!==walkState){walkOnly.checked=false;lastWalk=walkState}
@@ -1372,6 +1380,9 @@ export function attachLive(map,L,base){
   priority=sort.value;
   savePriority();
  };
+ const refreshAccess=()=>{if(active)render()};
+ get('height-filter').addEventListener('input',refreshAccess);
+ get('pmr-filter').addEventListener('change',refreshAccess);
  cap.onchange=minimum.onchange=radius.onchange=()=>{list.scrollTop=0;ranking()};
  sort.onchange=()=>{
   priority=sort.value;

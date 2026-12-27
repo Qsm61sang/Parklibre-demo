@@ -138,9 +138,16 @@ async function run(engine){
   await page.tap('#live-best');
   assert.equal(await page.innerText('#live-name'),'Relais');
   await page.evaluate(()=>{
-   document.querySelector('#pmr-filter').checked=true;
-   document.querySelector('#height-filter').value='1,90';
-   updateResults();
+   const input=document.querySelector('#height-filter');
+   input.value='1,90';
+   input.dispatchEvent(new Event('input'));
+  });
+  assert(await page.isDisabled('#live-best'));
+  assert(await page.isDisabled('#live-near'));
+  await page.evaluate(()=>{
+   const pmr=document.querySelector('#pmr-filter');
+   pmr.checked=true;
+   pmr.dispatchEvent(new Event('change'));
   });
   assert(await page.isVisible('#live-access-detail'));
   assert.match(await page.innerText('#live-access-detail'),/hauteur et places PMR/);

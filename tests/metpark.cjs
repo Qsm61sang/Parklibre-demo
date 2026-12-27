@@ -14,6 +14,23 @@ async function run(engine,night=false,date='2026-12-21'){
   await page.waitForFunction(()=>typeof document.querySelector('#live-city')?.onchange==='function');
   await page.selectOption('#live-city','Bordeaux');
   await page.waitForSelector('#live-best:enabled');
+  const filter=async(height,pmr=false)=>page.evaluate(([height,pmr])=>{
+   const input=document.querySelector('#height-filter');
+   input.value=height;
+   document.querySelector('#pmr-filter').checked=pmr;
+   input.dispatchEvent(new Event('input'));
+  },[height,pmr]);
+  for(const [height,pmr,disabled] of [['1,96',false,true],['1.90',true,true],['1,95',false,date.startsWith('2027')]]){
+   await filter(height,pmr);
+   for(const id of ['live-best','live-near'])assert.equal(await page.isDisabled('#'+id),disabled,id+' '+height);
+  }
+  if(date.startsWith('2026')){
+   await page.tap('#live-best');
+   assert.match(await page.innerText('#live-name'),/Gambetta/);
+   await page.tap('#live-close');
+  }
+  await filter('');
+  await page.waitForSelector('#live-best:enabled');
   await page.selectOption('#compare-duration',night?'150':'60',{force:true});
   await page.tap('#compare-button');
   await page.selectOption('#live-sort','price');
