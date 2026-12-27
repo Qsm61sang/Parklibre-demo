@@ -1,13 +1,13 @@
 const assert=require('node:assert/strict');
 const {chromium,webkit}=require('playwright');
 async function run(engine){
- const browser=await engine.launch(engine===chromium?{executablePath:'/usr/bin/chromium'}:{});
+ const browser=await engine.launch(engine===chromium?{executablePath:'/usr/bin/chromium'}:{executablePath:process.env.WEBKIT_PATH});
  try{
   const page=await browser.newPage({viewport:{width:320,height:568},isMobile:true,hasTouch:true,serviceWorkers:'block'});
   page.setDefaultTimeout(6000);
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
-  let centreTime;
+  let centreTime,relayStatus=5;
   let delay=180000,main=5,spaces=9,other=0,missing=false,lon=-1.556;
   await page.route(/^https:/,route=>{
    const url=new URL(route.request().url());
@@ -15,7 +15,7 @@ async function run(engine){
    const relay=url.pathname.includes('parcs-relais');
    if(!relay&&missing)return route.fulfill({status:503,body:''});
    return route.fulfill({json:{results:[{grp_identifiant:1,grp_nom:relay?'Relais':'Centre',
-    grp_horodatage:new Date(!relay&&centreTime?centreTime:Date.now()-delay-(relay?1000:0)).toISOString(),grp_statut:relay?5:main,
+    grp_horodatage:new Date(!relay&&centreTime?centreTime:Date.now()-delay-(relay?1000:0)).toISOString(),grp_statut:relay?relayStatus:main,
     grp_disponible:relay?other:spaces,grp_complet:2,grp_exploitation:15,
     location:{lat:47.2184,lon:relay?lon:-1.5512}}]}});
   });
@@ -45,6 +45,7 @@ async function run(engine){
   assert.equal(await page.innerText('#live-name'),'Relais');
   const why=page.locator('#live-detail .why summary');
   assert(await page.isHidden('#live-detail .choice-gap'));
+  await page.locator("#live-sheet").evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished)));
   assert(await page.locator('#live-detail .facts').evaluate(el=>{
    const rect=el.getBoundingClientRect();
    return rect.bottom<=innerHeight&&rect.bottom<=document.querySelector('#live-detail .why').getBoundingClientRect().top;
@@ -121,6 +122,21 @@ async function run(engine){
   await plan.tap();
   await page.waitForFunction(()=>document.querySelector('#live-name').textContent==='Relais');
   assert.match(await page.innerText('#live-detail'),/7 places libres/);
+  // The selected backup closes, despite a positive count. No other lot is eligible.
+  for(const [status,count,label] of [[1,7,'Fermé'],[2,7,'Accès restreint'],[5,0,'Complet'],[5,2,'Seuil de saturation atteint']]){
+   relayStatus=status;other=count;
+   await refresh();
+   await page.waitForFunction(text=>document.querySelector('#live-detail').textContent.includes(text),label);
+   assert(await page.isDisabled('#live-best'),label);
+   assert.equal(await plan.count(),0,label);
+   assert.equal(await page.locator('#live-detail a.go').count(),0,label);
+  }
+  other=8;
+  await refresh();
+  await page.waitForFunction(()=>document.querySelector('#live-detail').textContent.includes('8 places libres'));
+  await page.tap('#live-close');
+  await page.tap('#live-best');
+  assert.equal(await page.innerText('#live-name'),'Relais');
   assert.deepEqual(errors,[]);
   console.log(engine.name(),'Plan B OK');
  }finally{await browser.close()}
