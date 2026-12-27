@@ -1,13 +1,13 @@
 const assert=require('node:assert/strict');
 const {chromium,webkit}=require('playwright');
-async function run(engine,night=false){
- const browser=await engine.launch(engine===chromium?{executablePath:'/usr/bin/chromium'}:{});
+async function run(engine,night=false,date='2026-12-21'){
+ const browser=await engine.launch(engine===chromium?{executablePath:'/usr/bin/chromium'}:{executablePath:process.env.WEBKIT_PATH});
  try{
   const page=await browser.newPage({viewport:{width:320,height:568},hasTouch:true,isMobile:true,serviceWorkers:'block'});
   page.setDefaultTimeout(6000);
-  await page.clock.setFixedTime(new Date(night?'2026-12-21T21:00:00Z':'2026-12-21T09:00:00Z'));
+  await page.clock.setFixedTime(new Date(night?date+'T21:00:00Z':date+'T09:00:00Z'));
   const results=[['222','Gambetta',44.84001,-0.58301],['231','Porte De Bordeaux',44.83307,-0.59781]].map(([gid,nom,lat,lon])=>({
-   gid,nom,geo_point_2d:{lat,lon},url:'https://www.mtpk.fr/',connecte:1,libres:12,total:50,etat:'LIBRE',mdate:night?'2026-12-21T20:59:00Z':'2026-12-21T08:59:00Z'
+   gid,nom,geo_point_2d:{lat,lon},url:'https://www.mtpk.fr/',connecte:1,libres:12,total:50,etat:'LIBRE',mdate:night?date+'T20:59:00Z':date+'T08:59:00Z'
   }));
   await page.route(/^https:/,r=>new URL(r.request().url()).hostname==='datahub.bordeaux-metropole.fr'?r.fulfill({json:{total_count:2,results}}):r.abort());
   await page.goto(process.env.BASE,{waitUntil:'domcontentloaded'});
@@ -17,6 +17,7 @@ async function run(engine,night=false){
   await page.selectOption('#compare-duration',night?'150':'60',{force:true});
   await page.tap('#compare-button');
   await page.selectOption('#live-sort','price');
+  if(date.startsWith('2027')&&!night)assert.match(await page.innerText('#live-list'),/3[,.]60/);
   for(const selector of ['.live-card','.compact-row']){
    if(selector==='.compact-row')await page.tap('#live-compact');
    const choice=page.locator(selector+' [data-choice],'+selector+'[data-choice]').first();
@@ -26,7 +27,8 @@ async function run(engine,night=false){
   }
   assert.match(await page.innerText('#live-detail'),night?/7[,.]00/:/2[,.]80/);
   if(night)assert.match(await page.innerText('#live-detail'),/Forfait nuit METPARK/);
-  console.log(engine.name(),night?'nuit':'jour','OK');
+  if(date.startsWith('2027'))assert.match(await page.innerText('#live-detail'),/27.12.2026/);
+  console.log(engine.name(),date,night?'nuit':'jour','OK');
  }finally{await browser.close()}
 }
-(async()=>{for(const engine of [chromium,webkit])for(const night of [false,true])await run(engine,night)})();
+(async()=>{for(const engine of [chromium,webkit])for(const night of [false,true])for(const date of ["2026-12-21","2027-01-04"])await run(engine,night,date)})();

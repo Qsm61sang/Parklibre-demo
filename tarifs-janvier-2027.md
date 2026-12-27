@@ -1,4 +1,30 @@
-# ParkLibre · Contrôle du 27 décembre 2026
+# ParkLibre · Bordeaux et les huit secteurs à confirmer
+
+**27 décembre 2026 · Deux secteurs sur dix ont désormais des prix de janvier vérifiés pour une partie de leurs parkings.** Nantes est couvert pour neuf parkings de nuit. Bordeaux est couvert pour sept parkings METPARK dans le comparateur en direct.
+
+## Bordeaux · Tarifs automobiles au 1er janvier
+
+[Délibération 2026/05/04P du 29 septembre](<https://www.mtpk.fr/wp-content/uploads/2026/10/Affaire-n%C2%B0-4-tarifs-2027.pdf>) · [Rectification du 17 novembre](<https://www.mtpk.fr/wp-content/uploads/2026/11/Affaire-n%C2%B0-6-Clarification-tarifs-2027.pdf>). Les pages 5 et 8 du premier PDF ont été contrôlées visuellement. La rectification concerne le centre commercial Mériadeck, qui reste exclu.
+
+| Secteur | Parkings | 1 h | 3 h | 4 h | 8 h |
+|---|---|---:|---:|---:|---:|
+| Hypercentre | 8 Mai 1945, Gambetta, République, Victor Hugo, Victoire | 3,60 € | 10,80 € | 13,20 € | 22,80 € |
+| Centre | Grand Parc, Porte de Bordeaux | 2,80 € | 8,40 € | 11,20 € | 22,40 € |
+
+Dans l’hypercentre, le forfait de 7 € s’applique au-delà de deux heures entre 20 h et 7 h. Le comparateur écarte les séjours qui chevauchent les horaires de jour et de nuit. Pour les deux parkings du centre, la grille indique 0,70 € par quart d’heure et aucun forfait nocturne distinct. Les limites de durée, les exclusions de jours fériés et les restrictions de Grand Parc restent en place. Réexamen interne le 1er février.
+
+## Autres secteurs
+
+- [Lyon](<https://www.lpa.fr/wp-content/uploads/2026/08/LPA-CP-gel-des-tarifs_20260720.pdf>) annonce un gel limité à certains parcs en août 2026. Aucune durée explicite ne confirme les montants de janvier.
+- [Fleury-les-Aubrais](https://www.stationnement-orleans.fr/actualites-2/) renvoie aux grilles 2026 de Danton et de la gare. [Poitiers](https://www.grandpoitiers.fr/grand-poitiers/conseil-communautaire/les-deliberations-et-les-arretes) renvoie à des documents antérieurs.
+- [Strasbourg](https://www.parcus.com/estimer-mon-tarif/), [Lille](https://www.effia.com/ville/lille) et [Marseille](https://www.effia.com/ville/marseille) ne donnent pas de confirmation datée de janvier dans les pages examinées.
+- [Grenoble](https://www.grenoblealpesmetropole.fr/sitemap.document.xml) référence une grille 2026. La page EFFIA de Grenoble et certaines pages de La Rochelle n’ont pas pu être lues. La Rochelle reste à confirmer par parking et durée.
+
+Les huit échéances restent au 1er janvier. L’absence de confirmation dans les documents examinés ne signifie pas que les collectivités n’ont rien publié.
+
+---
+
+## Premier contrôle du 27 décembre 2026
 
 **Une grille confirmée sur dix.** Les 32 références du contrôle du 24 décembre ont répondu. Les fiches individuelles Naolib liées depuis la page de stationnement confirment les montants de janvier. La revue porte sur les documents accessibles, sans garantie d’exhaustivité.
 

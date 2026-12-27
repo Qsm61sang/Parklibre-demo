@@ -1,4 +1,4 @@
-import {fresherChoice,liveDifferences,measurementTime,scoreEntries,walkMinutes} from './parklibre-live.mjs?v=213nantes';
+import {fresherChoice,liveDifferences,measurementTime,scoreEntries,walkMinutes} from './parklibre-live.mjs?v=214metpark';
 import {nightSites} from './live-rates.mjs?v=101quick';
 // Annuaires municipaux et fiches des exploitants vérifiés le 18 décembre 2026.
 const providers=new Map([
@@ -77,7 +77,7 @@ const rateExpiry={
  Marseille:Date.parse('2027-01-01T00:00:00+01:00'),
  Lyon:Date.parse('2027-01-01T00:00:00+01:00'),
  'Rennes Citédia':Date.parse('2027-02-01T00:00:00+01:00'),
- Bordeaux:Date.parse('2027-01-01T00:00:00+01:00'),
+ Bordeaux:Date.parse('2027-02-01T00:00:00+01:00'),
  Strasbourg:Date.parse('2027-01-01T00:00:00+01:00'),
  Lille:Date.parse('2027-01-01T00:00:00+01:00'),
  Poitiers:Date.parse('2027-01-01T00:00:00+01:00')
@@ -107,7 +107,20 @@ export function metparkPrice(p,minutes,stay,now=Date.now()){
  const parts=Object.fromEntries(parkingClock.formatToParts(stay.start).map(x=>[x.type,x.value]));
  const start=Number(parts.hour)*60+Number(parts.minute);
  const end=start+minutes;
+ // METPARK 2026/05/04P, annexes p. 1 et 4. La rectification ne vise que Mériadeck.
+ if(stay.start<januaryStart&&stay.end>=januaryStart)return null;
  if(p.id==='bordeaux:593'&&(/^(sam|dim)/.test(parts.weekday)||(end>=1440&&parts.weekday.startsWith('ven'))))return null;
+ if(stay.start>=januaryStart){
+  const centre=p.id==='bordeaux:231'||p.id==='bordeaux:593';
+  const units=minutes/15;
+  if(centre)return minutes<=480?units*70/100:null;
+  if(start>=1200||start<420){
+   if(end>(start>=1200?1860:420))return null;
+   if(minutes>120)return 7;
+  }else if(end>1200)return null;
+  if(minutes>480)return null;
+  return (Math.min(units,12)*90+Math.max(0,units-12)*60)/100;
+ }
  // Forfait strictement au-delà du seuil de la fiche, en minutes.
  if(start>=1200||start<420){
   const closing=start>=1200?1440+420:420;
@@ -411,7 +424,7 @@ const age=t=>{
  const minutes=Math.floor((Date.now()-t)/60000);
  return !Number.isFinite(minutes)||minutes<0?'Heure inconnue':minutes===0?'À l’instant':'Il y a '+minutes+' min';
 };
-import {siteInventory,loadNantes,loadBordeaux,loadRegional,orleansTowns} from './parklibre-live.mjs?v=213nantes';
+import {siteInventory,loadNantes,loadBordeaux,loadRegional,orleansTowns} from './parklibre-live.mjs?v=214metpark';
 
 
 const date=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',dateStyle:'short',timeStyle:'short'});
@@ -788,7 +801,7 @@ export function attachLive(map,L,base){
   return naolibNight(site,minutes,arrival,stay)?.price??null;
  }
  const effia='https://www.effia.com/parking/parking-bordeaux-bassins-flot-effia';
- const gridEnd=rateExpiry.Bordeaux;
+ const gridEnd=januaryStart; // Les fiches 2026 et EFFIA expirent séparément.
  // Live arrival is rounded up to the next minute, as in ranking().
  const priceCutoff=()=>gridEnd-(Number(duration.value)+1)*60000;
  const expiryNotice='Tarif à vérifier · séjour non couvert jusqu’au départ';
@@ -946,10 +959,12 @@ export function attachLive(map,L,base){
    }
   }else if(price!==null&&p.id.startsWith('bordeaux:')){
    const quote=element('strong',euros.format(price)+' · '+duration.selectedOptions[0].text+' dès '+arrival);
-   const source=element('a',arrival>='20:00'||arrival<'07:00'?'Forfait nuit METPARK · 20 h à 7 h':'Grille METPARK · voiture en journée');
-   source.href='https://www.mtpk.fr/parking/parking-'+metparkRates.get(p.id)[4]+'/';
+   const january=local.slice(0,7)==='2027-01';
+   const night=(arrival>='20:00'||arrival<'07:00')&&(!january||(price===7&&Number(duration.value)>120&&!['bordeaux:231','bordeaux:593'].includes(p.id)));
+   const source=element('a',night?'Forfait nuit METPARK · 20 h à 7 h':'Grille METPARK · voiture');
+   source.href=january?'https://www.mtpk.fr/wp-content/uploads/2026/10/Affaire-n%C2%B0-4-tarifs-2027.pdf':'https://www.mtpk.fr/parking/parking-'+metparkRates.get(p.id)[4]+'/';
    source.target='_blank';source.rel='noopener noreferrer';
-   facts.append(quote,element('small','Estimation hors abonnement et remise · tarifs vérifiés le 18/12/2026'),source);
+   facts.append(quote,element('small','Estimation hors abonnement et remise · tarifs vérifiés le '+(january?'27/12/2026':'18/12/2026')),source);
    if(operator(p))operatorFacts(p,facts,expanded);
   }else if(operator(p))operatorFacts(p,facts,expanded);
   else if(isBassins(p)&&Date.now()>=priceCutoff())facts.append('Parking ouvert 24 h/24, 7 j/7 · '+expiryNotice);
