@@ -2,26 +2,45 @@
 <html lang="fr" data-packed="true">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-sx6VEzafK5bF6d5l+FBgiN7QScEicMBsMn3w8bArpy3ScJE/4mQJXSrBzxepVx5a'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-p9rjOviupUVcm2guVWLObvwO7DIzrkpMEBPWPIb6rO03HfPL9SOv3omAdInBoU1F'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-ptID4pkYFto2SiXWUI28qacyuOG3ggqitt3haaM2CJzNeO545pNfAMUVulvrnUEl' 'sha384-/yk/FsyeimXJD1ovP5dv5jz2fatSOk6+4bRFl/ekUv99qh17cZTjOR22Vkibst1L'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-BrYev3ZeDuqgiBuXD0vcXy70/2WBZ8OGB/kFrhVHebeHEReQEJsmrHIRRy9/3Ild'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="referrer" content="no-referrer">
+<meta name="initial-sector" content="{&quot;version&quot;:&quot;2e339a6a22e7f61b2943&quot;,&quot;tiles&quot;:{&quot;parking:2441,114&quot;:&quot;eba642354ac0be86562f&quot;,&quot;parking:2441,115&quot;:&quot;205bc03f9d6b88208051&quot;,&quot;parking:2441,116&quot;:&quot;feeff0881564686f8538&quot;,&quot;parking:2441,117&quot;:&quot;2cbe7b82b00d36413472&quot;,&quot;parking:2441,118&quot;:&quot;b318e536575efae88216&quot;,&quot;parking:2441,119&quot;:&quot;ff63a1ef235059cd2cc5&quot;,&quot;parking:2441,120&quot;:&quot;f31ec1dfbbd9432d384f&quot;,&quot;parking:2442,114&quot;:&quot;76108238465e31b6e1a5&quot;,&quot;parking:2442,115&quot;:&quot;e742e0a3fba1706d4d8d&quot;,&quot;parking:2442,116&quot;:&quot;bd0c27c1bf63dd42826b&quot;,&quot;parking:2442,117&quot;:&quot;cdb38a59b4ea8e4bf4ff&quot;,&quot;parking:2442,118&quot;:&quot;3abde7a1fd9bc6d12f5a&quot;,&quot;parking:2442,119&quot;:&quot;7a6f138812d48ab2279e&quot;,&quot;parking:2442,120&quot;:&quot;9c8e04f6edce00a6ff50&quot;,&quot;parking:2443,114&quot;:&quot;0e34f00a46e6d982e9dd&quot;,&quot;parking:2443,115&quot;:&quot;ab7cdde68dfafad129f6&quot;,&quot;parking:2443,116&quot;:&quot;dd8de481f94c4d671e82&quot;,&quot;parking:2443,117&quot;:&quot;e225e62b27734fa699b7&quot;,&quot;parking:2443,118&quot;:&quot;3483dab0cf1d1b27b44d&quot;,&quot;parking:2443,119&quot;:&quot;72b3e044681cd2d91e67&quot;,&quot;parking:2443,120&quot;:&quot;3acde92a42594e8a8a66&quot;,&quot;parking:2444,114&quot;:&quot;ca91a486133d7603c650&quot;,&quot;parking:2444,115&quot;:&quot;8b27519060591e02e2c2&quot;,&quot;parking:2444,116&quot;:&quot;f5336a97aae8eea90077&quot;,&quot;parking:2444,117&quot;:&quot;e2393faa1432d2ad6831&quot;,&quot;parking:2444,118&quot;:&quot;fbf732fb46ba125dd562&quot;,&quot;parking:2444,119&quot;:&quot;20edfb5792545e573366&quot;,&quot;parking:2444,120&quot;:&quot;966a1ba05c236421d99c&quot;,&quot;street:4884,233&quot;:&quot;9cf4afea4c17dc259884&quot;,&quot;street:4884,234&quot;:&quot;8f221202467805858d47&quot;,&quot;street:4884,235&quot;:&quot;45a2653166d81d271adc&quot;,&quot;street:4884,236&quot;:&quot;a9c68db8050839442888&quot;,&quot;street:4884,237&quot;:&quot;08933dde749ff6c287f7&quot;,&quot;street:4885,233&quot;:&quot;0aa56ba4e4a318844326&quot;,&quot;street:4885,234&quot;:&quot;b278e3569dc1c585157e&quot;,&quot;street:4885,235&quot;:&quot;32be3a079dbad8d1902b&quot;,&quot;street:4885,236&quot;:&quot;42a8c0be7d7e4f3e9bc1&quot;,&quot;street:4885,237&quot;:&quot;3842cffbe2b727ec9c94&quot;,&quot;street:4886,233&quot;:&quot;2b8c0947c22918aefa6b&quot;,&quot;street:4886,234&quot;:&quot;24a745d3dfdfb4246f17&quot;,&quot;street:4886,235&quot;:&quot;416b1af584b0a810d829&quot;,&quot;street:4886,236&quot;:&quot;35bcafac9f24b10df9e0&quot;,&quot;street:4886,237&quot;:&quot;727e378583f502a93aa5&quot;}}">
+<script type="text/javascript">
+let initialRequest;
+if(navigator.onLine && !document.documentElement.hasAttribute('data-offline') &&
+   globalThis.caches && globalThis.DecompressionStream && globalThis.crypto?.subtle){
+ const hint=document.querySelector('meta[name="initial-sector"]');
+ const root=new URL('./data/',document.baseURI);
+ caches.keys().then(keys=>{
+  if(!hint.isConnected||keys.some(key=>key.startsWith('parklibre-tiles:'+root.pathname+':')))return;
+  const {version}=JSON.parse(hint.content);
+  if(!/^[a-f0-9]{20}$/.test(version))return;
+  const url=new URL('initial-'+version+'.json.gz',root);
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),9500);
+  const response=fetch(url,{signal:controller.signal,priority:'low',headers:{Accept:'application/json'}})
+   .catch(()=>null).finally(()=>clearTimeout(timer));
+  initialRequest={url:url.href,controller,response};
+ }).catch(()=>{});
+}
+</script>
 <link rel="stylesheet" href="./vendor/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H">
 <link rel="stylesheet" href="./vendor/MarkerCluster.css" integrity="sha384-pmjIAcz2bAn0xukfxADbZIb3t8oRT9Sv0rvO+BR5Csr6Dhqq+nZs59P0pPKQJkEV">
 <link rel="stylesheet" href="./vendor/MarkerCluster.Default.css" integrity="sha384-wgw+aLYNQ7dlhK47ZPK7FRACiq7ROZwgFNg0m04avm4CaXS+Z9Y7nMu8yNjBKYC+">
 <link rel="preload" as="script" href="./vendor/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH">
 <link rel="preload" as="script" href="./vendor/leaflet.markercluster.js" integrity="sha384-eXVCORTRlv4FUUgS/xmOyr66XBVraen8ATNLMESp92FKXLAMiKkerixTiBvXriZr">
 <link rel="preload" as="script" href="./parking-model.js" integrity="sha384-dEPF5RXqbJ9O7PJlV1WzzaPvc5GYLPb9vQ3SWU8T4bBEByPIszW/iOmyKH98Aaxk">
-<link rel="preload" as="script" href="./data-policy.js" integrity="sha384-tEein6ettlFZm3fT/momgfaBWziX1kmNNd25mS9bHMKmNAzNbqRKB2yKyH3MIxYs">
-<link rel="preload" as="script" href="./static-data.js" integrity="sha384-V4WsdG24qGjWSODERj5+N1yEchYHmfKsaReDmZjtibl+etlh3WGfLDnTlULCfiQf">
+<link rel="preload" as="script" href="./data-policy.js" integrity="sha384-yE1Bz86T36o76Ey+HcXi3lBHe2MpTbJLFmEKafiDRTMr3P9GaxCY4/CspoTcchvm">
+<link rel="preload" as="script" href="./static-data.js" integrity="sha384-q4kqLvLdQMJtd/WlBOHyrWk6FTcUqbsrBvkRdIVhGKpwhU/77YkkXNJAjEMLF77u">
 <link rel="preload" as="script" href="./offline-map.js" integrity="sha384-JSNKA/BLOmrcEHkxK3IIenOQfuVoZk1I8thXSqk3UiL+2QrE4gXKLSfoC3rz1MFp">
 <link rel="preload" as="script" href="./partage.js" integrity="sha384-V3xFVjTF5/jbH2IUaABsark0rcd7Otpq9SY/aTw+iP1psbhYCxT36MUdqK198H6y">
-<link rel="modulepreload" fetchpriority="low" href="./parklibre-live-start.mjs?v=169budget">
-<link rel="modulepreload" fetchpriority="low" href="./parklibre-live-map.mjs?v=169budget">
-<link rel="modulepreload" fetchpriority="low" href="./parklibre-live.mjs?v=142quota">
+<link rel="modulepreload" fetchpriority="low" href="./parklibre-live-start.mjs?v=231nantes">
+<link rel="modulepreload" fetchpriority="low" href="./parklibre-live-map.mjs?v=231nantes">
+<link rel="modulepreload" fetchpriority="low" href="./parklibre-live.mjs?v=216flux">
 <link rel="modulepreload" fetchpriority="low" href="./live-rates.mjs?v=101quick">
-<meta name="initial-sector" content="{&quot;version&quot;:&quot;2e339a6a22e7f61b2943&quot;,&quot;tiles&quot;:{&quot;parking:2441,114&quot;:&quot;eba642354ac0be86562f&quot;,&quot;parking:2441,115&quot;:&quot;205bc03f9d6b88208051&quot;,&quot;parking:2441,116&quot;:&quot;feeff0881564686f8538&quot;,&quot;parking:2441,117&quot;:&quot;2cbe7b82b00d36413472&quot;,&quot;parking:2441,118&quot;:&quot;b318e536575efae88216&quot;,&quot;parking:2441,119&quot;:&quot;ff63a1ef235059cd2cc5&quot;,&quot;parking:2441,120&quot;:&quot;f31ec1dfbbd9432d384f&quot;,&quot;parking:2442,114&quot;:&quot;76108238465e31b6e1a5&quot;,&quot;parking:2442,115&quot;:&quot;e742e0a3fba1706d4d8d&quot;,&quot;parking:2442,116&quot;:&quot;bd0c27c1bf63dd42826b&quot;,&quot;parking:2442,117&quot;:&quot;cdb38a59b4ea8e4bf4ff&quot;,&quot;parking:2442,118&quot;:&quot;3abde7a1fd9bc6d12f5a&quot;,&quot;parking:2442,119&quot;:&quot;7a6f138812d48ab2279e&quot;,&quot;parking:2442,120&quot;:&quot;9c8e04f6edce00a6ff50&quot;,&quot;parking:2443,114&quot;:&quot;0e34f00a46e6d982e9dd&quot;,&quot;parking:2443,115&quot;:&quot;ab7cdde68dfafad129f6&quot;,&quot;parking:2443,116&quot;:&quot;dd8de481f94c4d671e82&quot;,&quot;parking:2443,117&quot;:&quot;e225e62b27734fa699b7&quot;,&quot;parking:2443,118&quot;:&quot;3483dab0cf1d1b27b44d&quot;,&quot;parking:2443,119&quot;:&quot;72b3e044681cd2d91e67&quot;,&quot;parking:2443,120&quot;:&quot;3acde92a42594e8a8a66&quot;,&quot;parking:2444,114&quot;:&quot;ca91a486133d7603c650&quot;,&quot;parking:2444,115&quot;:&quot;8b27519060591e02e2c2&quot;,&quot;parking:2444,116&quot;:&quot;f5336a97aae8eea90077&quot;,&quot;parking:2444,117&quot;:&quot;e2393faa1432d2ad6831&quot;,&quot;parking:2444,118&quot;:&quot;fbf732fb46ba125dd562&quot;,&quot;parking:2444,119&quot;:&quot;20edfb5792545e573366&quot;,&quot;parking:2444,120&quot;:&quot;966a1ba05c236421d99c&quot;,&quot;street:4884,233&quot;:&quot;9cf4afea4c17dc259884&quot;,&quot;street:4884,234&quot;:&quot;8f221202467805858d47&quot;,&quot;street:4884,235&quot;:&quot;45a2653166d81d271adc&quot;,&quot;street:4884,236&quot;:&quot;a9c68db8050839442888&quot;,&quot;street:4884,237&quot;:&quot;08933dde749ff6c287f7&quot;,&quot;street:4885,233&quot;:&quot;0aa56ba4e4a318844326&quot;,&quot;street:4885,234&quot;:&quot;b278e3569dc1c585157e&quot;,&quot;street:4885,235&quot;:&quot;32be3a079dbad8d1902b&quot;,&quot;street:4885,236&quot;:&quot;42a8c0be7d7e4f3e9bc1&quot;,&quot;street:4885,237&quot;:&quot;3842cffbe2b727ec9c94&quot;,&quot;street:4886,233&quot;:&quot;2b8c0947c22918aefa6b&quot;,&quot;street:4886,234&quot;:&quot;24a745d3dfdfb4246f17&quot;,&quot;street:4886,235&quot;:&quot;416b1af584b0a810d829&quot;,&quot;street:4886,236&quot;:&quot;35bcafac9f24b10df9e0&quot;,&quot;street:4886,237&quot;:&quot;727e378583f502a93aa5&quot;}}">
 <link rel="manifest" href="./app.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./park-180.png">
 <meta name="apple-mobile-web-app-title" content="ParkLibre">
@@ -321,6 +340,9 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
 #live-detail .open{color:var(--green)}
 #live-detail .full{color:#ff939e}
 #live-detail .facts{background:#22324a;border-radius:12px;padding:10px;font-size:.88rem;white-space:pre-line}
+#live-detail .route-preview{border:1px solid #53667c;border-radius:14px;padding:0 12px}
+#live-detail .route-preview summary{line-height:1.4;padding:13px 0;cursor:pointer;font-weight:650}
+#live-detail .route-preview .go{position:static;background:#253b50;color:#fff;box-shadow:none;margin:10px 0;text-align:center}
 #live-detail .go{display:grid;place-items:center;min-height:48px;color:#0b2231;background:var(--green);font-weight:750;border-radius:14px;text-decoration:none}
 #live-detail summary{cursor:pointer;color:var(--green);padding:6px 0}
 #live-info{font-size:12px;line-height:1.2}
@@ -353,6 +375,7 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
 #live-tools button{min-width:0;padding:3px;font-size:12px;min-height:44px}
 #live-change:not(:empty){display:block;color:#ffda82;margin-top:5px;overflow-wrap:anywhere}
 #live-replace{width:100%;margin:4px 0;min-height:44px;background:#183c3c;color:var(--green);overflow-wrap:anywhere}
+#live-access,#live-access-detail{color:#ffcf70;font-weight:650;overflow-wrap:anywhere}
 #live-best{background:#ffcf70;color:#172131;font-weight:750}
 #live-best:disabled{background:var(--surface);color:var(--muted)}
 #live-info #live-key{margin-left:6px;min-height:26px}
@@ -381,8 +404,25 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
 .sheet-content dt{font-size:.82rem}
 #live-compare label{display:flex;justify-content:space-between;align-items:center;gap:4px;margin:6px 0;font-size:.88rem}
 #live-compare label select{max-width:68%;min-width:0}
+#live-pair{background:#102036;border-radius:12px;padding:0 10px;margin:6px 0}
+#live-compare #live-pair summary{padding:12px 0;min-height:44px}
+#live-pair select{flex:1;max-width:100%;font-size:16px;min-height:44px}
+#live-pair table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+#live-pair th,#live-pair td{padding:8px 2px;border-bottom:1px solid #35485f;text-align:center;overflow-wrap:anywhere}
+#live-pair th:first-child{text-align:left;color:#c4d2e4}
+#live-pair .pair-summary{margin-top:8px;padding:8px 10px;background:#1b3341;border-radius:10px;font-size:14px;line-height:1.45;font-weight:600;overflow-wrap:anywhere}
+#live-pair .pair-routes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding-bottom:10px}
+#live-pair .pair-routes a{display:grid;place-items:center;min-height:48px;text-align:center;border-radius:12px;background:var(--green);color:#0b2231;text-decoration:none;font-size:14px;font-weight:700;overflow-wrap:anywhere}
+#live-pair small{display:block;color:#c4d2e4;padding:8px 0}
 #live-compact{width:100%;margin-bottom:6px;min-height:44px}
 #live-list .compact-row{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:10px 6px;font-size:13px;font-variant-numeric:tabular-nums;text-align:center;overflow-wrap:anywhere}
+@media(max-width:600px){
+ #live-list:has(.compact-row){max-height:none;overflow:visible}
+ #live-compact:not([hidden]):has(+ #live-list .compact-row){position:sticky;top:0;z-index:2;background:#20384a;color:#a3f6d5;border-color:#70cead}
+ #live-list .compact-row{gap:2px;padding:8px;scroll-margin-top:54px}
+ #live-list .compact-row .live-metrics{margin:2px 0;padding:5px 0}
+ #live-list .compact-row>small{font-size:12px;line-height:1.3}
+}
 #live-list .compact-row strong{grid-column:1/-1;text-align:left;font-size:14px}
 #live-list .compact-row[data-choice]{border-color:var(--green)}
 #live-list .compact-row>small{grid-column:1/-1;text-align:left}
@@ -469,6 +509,8 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
 #group-filter:not([hidden]){display:flex;gap:6px;margin:8px 16px}
 #group-filter button{flex:1;min-width:0;min-height:44px;font-size:14px;padding:6px}
 #group-filter [aria-pressed=true]{color:var(--bg);background:var(--green)}
+#group-search{flex:none;width:calc(100% - 32px);margin:0 16px 6px;min-height:44px;font-size:16px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text)}
+#group-search::placeholder{color:var(--muted)}
 #group-list{overflow:auto;overscroll-behavior:contain;padding:0 16px max(16px,env(safe-area-inset-bottom))}
 #group-list button{display:block;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:14px 0;overflow-wrap:anywhere}
 #group-list [data-choice] span{display:block;color:#ffda82;font-size:.82rem;margin-bottom:5px}
@@ -485,13 +527,14 @@ header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12
 .toolbar button{min-width:44px}
 #refresh-area{font-size:1.13rem;line-height:1}
 @media(max-width:360px){.toolbar button{font-size:.75rem}.count-line{font-size:.77rem;gap:0 7px}}
-#destination-picks .trip-choice{flex:0 0 min(94%,350px);min-width:0;scroll-snap-align:start}
-#destination-picks .trip-choice button{scroll-snap-align:none}
-#destination-picks .trip-choice small{white-space:normal;overflow:visible}
-#destination-picks .trip-choice strong{white-space:normal;overflow-wrap:anywhere}
+:is(#destination-picks,#live-picks) .trip-choice{flex:0 0 min(94%,350px);min-width:0;scroll-snap-align:start}
+:is(#destination-picks,#live-picks) .trip-choice button{scroll-snap-align:none}
+:is(#destination-picks,#live-picks) .trip-choice small{white-space:normal;overflow:visible}
+:is(#destination-picks,#live-picks) .trip-choice strong{white-space:normal;overflow-wrap:anywhere}
 #searchStatus:not(:empty){margin-top:7px}
 #suggestions .trip-choice button{width:100%;padding:9px 10px}
-#suggestions .route,#destination-picks .route{font-size:.84rem;min-width:56px}
+#live-picks .route{display:grid;place-items:center;min-height:44px;background:var(--green);color:var(--bg);border-radius:12px;font-weight:700;text-decoration:none;margin-bottom:4px}
+#suggestions .route,.destination-picks .route{font-size:.84rem;min-width:56px}
 #car-alert{grid-column:1/-1;display:flex;gap:6px;max-width:640px;width:100%;margin:auto}
 #car-alert button{min-height:44px;padding:5px 10px}
 #car-alert-open{flex:1;background:#ffcf70;color:#172131;font-size:.88rem}
@@ -634,7 +677,7 @@ body:has(.live-on,.view-panel:not([hidden])) #start-here{display:none}
  <div class="map-status" tabindex="0" aria-label="État des données">
   <div id="destination-picks" class="destination-picks" role="group" aria-label="Parkings près de la destination"></div>
   <div class="walk-order" id="destination-walk" hidden></div>
-  <div id="live-info" hidden><div id="live-picks" class="destination-picks" role="group" aria-label="Places signalées près de la destination"></div><button id="show-catalogue">Voir les parkings hors direct</button><div class="walk-order" id="live-walk" hidden></div><div id="live-tools"><button id="clear-minimum" hidden></button><button id="live-only" aria-pressed="false" aria-label="Disponibles uniquement">Disponibles</button><button id="live-near">Plus proche</button><button id="live-best" aria-label="Afficher le parking recommandé" disabled>★ Conseil</button></div><strong id="live-state" role="status"></strong><div id="live-change" role="status"></div><button id="live-replace" hidden></button><div id="offline-find" hidden><label for="offline-name">Rechercher parmi les emplacements connus</label><input id="offline-name" type="search" placeholder="Nom du parking" autocomplete="off" maxlength="100"><span id="offline-total" role="status"></span><div id="offline-results"></div></div><div id="live-counts"></div><small id="live-time"></small><button id="live-key" aria-haspopup="dialog">Légende</button></div>
+  <div id="live-info" hidden><div id="live-picks" class="destination-picks" role="group" aria-label="Places signalées près de la destination"></div><button id="show-catalogue">Voir les parkings hors direct</button><div class="walk-order" id="live-walk" hidden></div><div id="live-access" role="status" hidden></div><div id="live-tools"><button id="clear-minimum" hidden></button><button id="live-only" aria-pressed="false" aria-label="Disponibles uniquement">Disponibles</button><button id="live-near">Plus proche</button><button id="live-best" aria-describedby="live-access" aria-label="Afficher le parking recommandé" disabled>★ Conseil</button></div><strong id="live-state" role="status"></strong><div id="live-change" role="status"></div><button id="live-replace" hidden></button><div id="offline-find" hidden><label for="offline-name">Rechercher parmi les emplacements connus</label><input id="offline-name" type="search" placeholder="Nom du parking" autocomplete="off" maxlength="100"><span id="offline-total" role="status"></span><div id="offline-results"></div></div><div id="live-counts"></div><small id="live-time"></small><button id="live-key" aria-haspopup="dialog">Légende</button></div>
   <button id="catalogue-key" aria-haspopup="dialog" aria-controls="catalogue-guide">Légende</button>
   <div class="count-line"><span><span id="parkingCount">—</span> parkings</span><span><span id="streetCount">—</span> zones en rue</span></div>
   <p class="status-line" id="parkingStatus" role="status">Chargement…</p>
@@ -730,7 +773,7 @@ body:has(.live-on,.view-panel:not([hidden])) #start-here{display:none}
  <section class="view-panel" id="compare-panel" aria-labelledby="compare-title" hidden>
   <div class="panel-heading"><h2 id="compare-title" tabindex="-1">Comparer les parkings</h2><button class="icon-button" data-map aria-label="Retour à la carte">×</button></div>
   <button id="destination-clear" class="secondary" hidden>Ne plus utiliser la destination</button>
-  <details id="live-compare"  hidden><summary>Live Nantes · maintenant</summary><small id="live-origin" class="muted"></small><label id="walk-scope" hidden><span>Trajets IGN uniquement</span><input id="walk-only" type="checkbox"></label><details class="method"><summary>Comment est calculé le classement ?</summary><p class="muted" id="live-method"></p></details><label>Trier par <select id="live-sort"><option value="smart">Compromis</option><option value="walk">Priorité marche</option><option value="budget">Compromis avec prix</option><option value="free">Le plus de places</option><option value="distance">Le plus proche</option><option value="price">Le moins cher vérifié</option></select></label> <label><span>Mémoriser ce tri sur cet appareil</span><input type="checkbox" id="remember-sort" autocomplete="off"></label><small id="sort-feedback" role="status"></small><div id="live-stay"><label>Durée<select id="live-duration"></select></label><label id="live-cap-label">Budget du séjour<select id="live-cap"><option value="">Tous</option><option value="0">Gratuit</option><option value="1">≤ 1 €</option><option value="2">≤ 2 €</option><option value="3">≤ 3 €</option><option value="5">≤ 5 €</option><option value="10">≤ 10 €</option><option value="20">≤ 20 €</option></select></label><button type="button" id="live-zero" aria-pressed="false">Gratuit pour la durée choisie</button></div><label>Rayon <select id="live-radius"><option value="0">Sans limite</option><option value="250">250 m · ≈ 4 min</option><option value="500">500 m · ≈ 7 min</option><option value="1000">1 km · ≈ 14 min</option><option value="2000">2 km · ≈ 27 min</option></select></label><label>Places libres<select id="live-minimum"><option value="0">Sans minimum</option><option value="5">5 ou plus</option><option value="10">10 ou plus</option><option value="20">20 ou plus</option></select></label><span id="live-balance"></span><button id="live-compact" aria-controls="live-list" hidden>Comparer les disponibles en bref</button><div class="results" id="live-list"></div></details>
+  <details id="live-compare"  hidden><summary>Live Nantes · maintenant</summary><p id="live-expiry" role="status" hidden></p><small id="live-origin" class="muted"></small><label id="walk-scope" hidden><span>Trajets IGN uniquement</span><input id="walk-only" type="checkbox"></label><details class="method"><summary>Comment est calculé le classement ?</summary><p class="muted" id="live-method"></p></details><label>Trier par <select id="live-sort"><option value="smart">Compromis</option><option value="walk">Priorité marche</option><option value="budget">Compromis avec prix</option><option value="free">Le plus de places</option><option value="distance">Le plus proche</option><option value="price">Le moins cher vérifié</option></select></label> <label><span>Mémoriser ce tri sur cet appareil</span><input type="checkbox" id="remember-sort" autocomplete="off"></label><small id="sort-feedback" role="status"></small><div id="live-stay"><label>Durée<select id="live-duration"></select></label><label id="live-cap-label">Budget du séjour<select id="live-cap"><option value="">Tous</option><option value="0">Gratuit</option><option value="1">≤ 1 €</option><option value="2">≤ 2 €</option><option value="3">≤ 3 €</option><option value="5">≤ 5 €</option><option value="10">≤ 10 €</option><option value="20">≤ 20 €</option></select></label><button type="button" id="live-zero" aria-pressed="false">Gratuit pour la durée choisie</button></div><label>Rayon <select id="live-radius"><option value="0">Sans limite</option><option value="250">250 m · ≈ 4 min</option><option value="500">500 m · ≈ 7 min</option><option value="1000">1 km · ≈ 14 min</option><option value="2000">2 km · ≈ 27 min</option></select></label><label>Places libres<select id="live-minimum"><option value="0">Sans minimum</option><option value="5">5 ou plus</option><option value="10">10 ou plus</option><option value="20">20 ou plus</option></select></label><span id="live-balance"></span><details id="live-pair" hidden><summary>Comparer deux parkings</summary><label>A<select aria-label="Parking A"></select></label><label>B<select aria-label="Parking B"></select></label><div id="pair-result" aria-live="polite"></div></details><button id="live-compact" aria-controls="live-list" hidden>Comparer les disponibles en bref</button><div class="results" id="live-list"></div></details>
   <div id="compare-fields">
   <label class="compare-duration">Durée <select id="compare-duration"></select></label>
   <label class="compare-duration">Trier par <select id="compare-sort"><option value="price">Prix croissant</option><option value="distance">Distance</option></select></label>
@@ -802,6 +845,7 @@ body:has(.live-on,.view-panel:not([hidden])) #start-here{display:none}
   <button id="group-all" aria-pressed="true">Tous</button>
   <button id="group-free" aria-pressed="false">Disponibles</button>
  </div>
+ <input id="group-search" type="search" autocomplete="off" placeholder="Nom du parking" aria-label="Rechercher dans ce groupe" aria-controls="group-list" hidden>
  <div id="group-list"></div>
 </dialog>
 <dialog id="catalogue-guide" aria-labelledby="catalogue-title">
@@ -903,14 +947,14 @@ body:has(.live-on,.view-panel:not([hidden])) #start-here{display:none}
  <div role="status" id="car-status"></div>
  <small>Enregistrement local sur cet appareil jusqu’à suppression. Le minuteur se recalcule à la réouverture. ParkLibre ne déclenche pas d’alarme en arrière-plan et ne prolonge pas le paiement.</small>
 </dialog>
-<dialog id="live-sheet" aria-labelledby="live-name"><header><h2 id="live-name"></h2><button class="icon-button" id="live-close" aria-label="Fermer la fiche">×</button></header><div id="live-detail"></div></dialog>
+<dialog id="live-sheet" aria-labelledby="live-name"><header><h2 id="live-name"></h2><button class="icon-button" id="live-close" aria-label="Fermer la fiche">×</button></header><button id="live-back-group" type="button" hidden>← Retour au groupe</button><div id="live-access-detail" hidden></div><div id="live-detail"></div></dialog>
 <dialog id="parking-sheet" aria-labelledby="sheet-title"><article class="sheet" id="sheet-content"></article></dialog>
 <script src="./partage.js" integrity="sha384-V3xFVjTF5/jbH2IUaABsark0rcd7Otpq9SY/aTw+iP1psbhYCxT36MUdqK198H6y"></script>
 <script src="./vendor/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH"></script>
 <script src="./vendor/leaflet.markercluster.js" integrity="sha384-eXVCORTRlv4FUUgS/xmOyr66XBVraen8ATNLMESp92FKXLAMiKkerixTiBvXriZr"></script>
 <script src="./parking-model.js" integrity="sha384-dEPF5RXqbJ9O7PJlV1WzzaPvc5GYLPb9vQ3SWU8T4bBEByPIszW/iOmyKH98Aaxk"></script>
-<script src="./data-policy.js" integrity="sha384-tEein6ettlFZm3fT/momgfaBWziX1kmNNd25mS9bHMKmNAzNbqRKB2yKyH3MIxYs"></script>
-<script src="./static-data.js" integrity="sha384-V4WsdG24qGjWSODERj5+N1yEchYHmfKsaReDmZjtibl+etlh3WGfLDnTlULCfiQf"></script>
+<script src="./data-policy.js" integrity="sha384-yE1Bz86T36o76Ey+HcXi3lBHe2MpTbJLFmEKafiDRTMr3P9GaxCY4/CspoTcchvm"></script>
+<script src="./static-data.js" integrity="sha384-q4kqLvLdQMJtd/WlBOHyrWk6FTcUqbsrBvkRdIVhGKpwhU/77YkkXNJAjEMLF77u"></script>
 <script src="./offline-map.js" integrity="sha384-JSNKA/BLOmrcEHkxK3IIenOQfuVoZk1I8thXSqk3UiL+2QrE4gXKLSfoC3rz1MFp"></script>
 <script>
 
@@ -1654,16 +1698,36 @@ function parkingDetails(item,origin,quote){
  note.textContent = item.kind === 'street'
   ? 'Zone de stationnement répertoriée. Disponibilité inconnue. Vérifie la signalisation.'
   : 'Disponibilité inconnue. Vérifie les conditions d’accès sur place.';
+ if(item.accessWarning)note.textContent=item.accessWarning+' Disponibilité inconnue.';
  const provenance = document.createElement('p');
  provenance.className = 'detail-note';
  const link = document.createElement('a');
  const sourceUrl = item.sourceUrl || (item.id?.startsWith('paris:') ? 'https://opendata.paris.fr/' : 'https://www.openstreetmap.org/copyright');
- link.href = /^https:\/\/(?:www\.openstreetmap\.org|opendata\.paris\.fr|www\.data\.gouv\.fr|datahub\.bordeaux-metropole\.fr|data\.strasbourg\.eu|data\.metropole-rouen-normandie\.fr)\//.test(sourceUrl) ? sourceUrl : 'https://www.openstreetmap.org/copyright';
+ link.href = /^https:\/\/(?:www\.openstreetmap\.org|opendata\.paris\.fr|www\.data\.gouv\.fr|datahub\.bordeaux-metropole\.fr|data\.strasbourg\.eu|data\.metropole-rouen-normandie\.fr|data\.tours-metropole\.fr|data\.orleans-metropole\.fr|data\.grandpoitiers\.fr)\//.test(sourceUrl) ? sourceUrl : 'https://www.openstreetmap.org/copyright';
  link.target = '_blank';
  link.rel = 'noopener noreferrer';
  link.textContent = item.source || (item.id?.startsWith('paris:') ? 'Paris Data' : 'OpenStreetMap');
  const antibes=item.id?.startsWith('antibes:');
  provenance.append(antibes ? 'Source : ' : 'Source · ',link);
+ const catalog=localCatalogs.find(c=>c.sites.some(([ref])=>item.id==='osm:'+ref.replace('/',':')));
+ if(catalog){
+  const site=link.cloneNode();
+  const slug=catalog.sites.find(([ref])=>item.id==='osm:'+ref.replace('/',':'))[3];
+  site.href=slug?catalog.url+slug+(catalog.suffix??'/'):catalog.url;
+  site.textContent='Stationnement · '+catalog.label;
+  if(item.id==='osm:node:5817848092'){
+   site.href='https://villerenouvelee-mobilite.fr/parking-roubaix-tourcoing/la-tossee-tourcoing/';
+   site.textContent='Stationnement · Ville Renouvelée Mobilité';
+  }
+  provenance.append(' · ',site);
+ }
+ const cpa=reimsSites.find(([id])=>item.id==='osm:way:'+id);
+ if(cpa){
+  const site=link.cloneNode();
+  site.href='https://www.cpa-champagneparcauto.com/parking/'+cpa[3]+'/';
+  site.textContent='Vérifier chez Champagne Parc Auto';
+  provenance.append(' · ',site);
+ }
  if(item.id.startsWith('tpm:')&&item.operatorUrl?.startsWith('https://www.q-park.fr/fr-fr/villes/toulon/')){
   const site=link.cloneNode();
   site.href=item.operatorUrl;
@@ -1921,7 +1985,7 @@ function orderWalks(entries,routes,shortest){
   return left[first]-right[first] || left[second]-right[second];
  });
 }
-function destinationPicks(container,entries,open){
+function destinationPicks(container,entries,open,canNavigate){
  const panel=byId(container.id==='live-picks'?'live-walk':'destination-walk');
  const target=destination;
  const seen=new Set(),shortlist=[];
@@ -2021,7 +2085,18 @@ function destinationPicks(container,entries,open){
    }
    card.append(title,note);
    card.setAttribute('aria-label',title.textContent+' de '+target.label+' · '+note.textContent);
-   return container.id==='destination-picks'?routeChoice(item,card):card;
+   if(container.id==='destination-picks')return routeChoice(item,card);
+   if(!canNavigate?.(item))return card;
+   const line=routeChoice(item,card);
+   const link=line.querySelector('a.route');
+   link?.addEventListener('click',event=>{
+    if(!line.isConnected||!canNavigate(item)){
+     event.preventDefault();
+     link.remove();
+     note.textContent='Disponibilité à vérifier';
+    }
+   });
+   return line;
   }));
  };
  state.paint();
@@ -2047,6 +2122,14 @@ function updateResults(freshlyPublished=false){
  const visible=(freshlyPublished===true ? rows : rows.map(visibleTariff)).filter(matchesVisibleFilters);
  const h=vehicleHeight(),pmr=byId('pmr-filter').checked;
  const info=byId('access-info');
+ const constraints=[h!==0&&'hauteur',pmr&&'places PMR'].filter(Boolean);
+ for(const id of ['live-access','live-access-detail']){
+  const notice=byId(id);
+  const warning=pmr?'Conseils Live · '+constraints.join(' et ')+' documentées uniquement. Disponibilité PMR inconnue. Carte non filtrée.':
+   h!==0?'Conseils Live · hauteur vérifiée uniquement. Carte non filtrée. Vérifie le panneau.':'';
+  if(notice.textContent!==warning)notice.textContent=warning;
+  notice.hidden=!warning;
+ }
  byId('height-filter').setAttribute('aria-invalid',String(Number.isNaN(h)));
  info.hidden=!pmr&&h===0;
  if(!info.hidden){
@@ -2054,7 +2137,7 @@ function updateResults(freshlyPublished=false){
    [parkingsLoaded?visible.length+(visible.length===1?' résultat':' résultats'):'',pmr?'Places réservées signalées, disponibilité inconnue.':'',
     h?'Hauteurs inconnues exclues. Vérifie le panneau à l’entrée, accessoires compris.':'',
     h&&visible.some(item=>heightInMeters(item.maxHeight)===h)?'Attention, au moins une limite égale ta hauteur.':'',
-    'Filtres hors mode Live.'].filter(Boolean).join(' ');
+    'Live · carte non filtrée. Conseils limités aux données vérifiées.'].filter(Boolean).join(' ');
  }
  suggestParkings(visible);
  // Preserve cluster membership for unchanged pins, but refresh their detail data.
@@ -2143,7 +2226,12 @@ async function fetchJSON(url,signal,timeout = 9500,expectOverpass = false,gunzip
   const retryKey = endpoint.hostname === 'ovp.dresel.systems' || endpoint.hostname.startsWith('overpass')
    ? '' : endpoint.hostname+endpoint.pathname;
   if((sourceRetryAt.get(retryKey) || 0)>Date.now()) throw new Error('pause avant réessai');
-  const response = await fetch(url,options);
+  const early=gunzip&&initialRequest?.url===endpoint.href?initialRequest:null;
+  if(early)initialRequest=null;
+  const abortEarly=()=>early.controller.abort();
+  if(early)attempt.signal.addEventListener('abort',abortEarly,{once:true});
+  const response=early?await early.response:await fetch(url,options);
+  if(!response)throw Error('Chargement initial interrompu');
   if(!response.ok){
    const error = new Error('HTTP '+response.status);
    const retryAfter = response.headers.get('Retry-After');
@@ -2420,6 +2508,422 @@ function visibleLabel(view){
  return feeLabels[view.fee] || PARKLIBRE_DATA.indications[view.tariffState] || 'Tarif non renseigné';
 }
 
+// © OpenStreetMap contributors, ODbL, 2026-12-21. Centres des parcs CPA.
+const reimsSites=[
+ [31432939, "Erlon", [49.2561295, 4.0265756], "erlon"],
+ [92305359, "Buirette", [49.2551133, 4.0257793], "buirette"],
+ [93590965, "Parking Cathédrale", [49.2526321, 4.0292046], "cathedrale"],
+ [93591709, "Parking Hôtel de Ville", [49.2568241, 4.0315879], "hotel-de-ville"],
+ [93593326, "Parking Gambetta", [49.2494757, 4.0356414], "gambetta"],
+ [720964467, "Parking République", [49.2642795, 4.0305915], "republique"]
+];
+const saintEtienneSites=[
+ ["node/385242926", "Jean Jaurès", [45.4411803, 4.3854778]],
+ ["node/385242933", "Hôtel de Ville", [45.4390581, 4.3877638]],
+ ["node/685756004", "Chavanelle", [45.4348743, 4.3923721]],
+ ["node/2204684110", "Palais de Justice", [45.4362696, 4.3833421]],
+ ["way/44837700", "Parking Antonin Moine", [45.4361565, 4.3917959]],
+ ["way/63321984", "Les Ursules", [45.4348994, 4.3871242]],
+ ["way/219117665", "Parking du Clapier", [45.4359172, 4.3789255]]
+];
+const saintEtienneInfo='https://www.saint-etienne.fr/stationnement-pour-les-utilisateurs-occasionnels';
+const dijonSites=[
+ ["node/256608860", "DiviaPark Malraux", [47.3275375, 5.0493244]],
+ ["node/4119503384", "DiviaPark Trémouille-Marché", [47.3258039, 5.0422673]],
+ ["node/4966327826", "DiviaPark Clemenceau", [47.3293476, 5.0514163]],
+ ["node/5491256685", "DiviaPark Sainte-Anne", [47.318466, 5.0383159]],
+ ["node/5491259595", "DiviaPark Dauphine", [47.3214888, 5.0378776]],
+ ["way/23471560", "DiviaPark Darcy-Liberté", [47.3234041, 5.0342614]],
+ ["way/23471561", "DiviaPark Grangier", [47.32326, 5.0374703]],
+ ["way/243009227", "DiviaPark Condorcet", [47.3196567, 5.0325454]],
+ ["way/254846092", "DiviaPark Heudelet", [47.3322066, 5.0460847]],
+ ["way/414408989", "DiviaPark Tivoli-Berbisey", [47.3169309, 5.0336444]]
+];
+const dijonInfo='https://information.divia.fr/sinformer/voiture/parkings-en-ouvrage';
+const nimesSites=[
+ ["node/462855836", "Parking des Halles", [43.8394321, 4.3588838]],
+ ["node/579975460", "Parking des Arènes", [43.8361172, 4.363055]],
+ ["node/1711217237", "Parking de la Coupole", [43.8397463, 4.3584969]]
+];
+const clermontSites=[
+ ["node/303386067", "Parking Vercingetorix", [45.777504, 3.0822954]],
+ ["node/489590215", "Parking Saint-Pierre", [45.780254, 3.0827265]],
+ ["way/67491257", "Parking Blaise Pascal", [45.7763471, 3.0882565]],
+ ["way/132075131", "Les Salins", [45.7712403, 3.0822141]]
+];
+const leMansSites=[
+ ["node/1711642856", "Médiathèque", [48.002921, 0.1919093], "mediatheque"],
+ ["node/1711643075", "Rabelais", [47.9983291, 0.2008774], "rabelais"],
+ ["node/1810096969", "Gare Sud Souterrain (P2)", [47.9949047, 0.1895203], "gare-sud-p2"],
+ ["node/5210640299", "Parking des Halles", [48.0042679, 0.1933711], "les-halles"],
+ ["node/8123418036", "Quinconces P2", [48.0084548, 0.2020893], "les-quinconces-p2"],
+ ["node/8123418037", "Parking des Jacobins", [48.0067589, 0.1991996], "jacobins"],
+ ["node/9059539592", "Parking de la République", [48.0040959, 0.196694], "republique"],
+ ["way/138147414", "Quinconces aérien P1", [48.0084737, 0.2021286], "les-quinconces-aerien-p1"],
+ ["way/344793908", "Gare Nord", [47.9957663, 0.192814], "gare-nord"],
+ ["way/870732017", "Gare Sud aérien Courte durée (P1)", [47.994807, 0.1901009], "gare-sud-p1"]
+];
+const amiensSites=[
+ ["node/1740863379", "Parking Hôtel de ville", [49.8931583, 2.2953954]],
+ ["node/2173925774", "Parking Amiens 2", [49.8918584, 2.309157]],
+ ["node/9968269521", "Parking Perret", [49.8897536, 2.3059006]],
+ ["node/10066643997", "Parking Les Halles", [49.8960204, 2.2942083]],
+ ["node/10075364860", "Parking Jacobins", [49.8924004, 2.2975891]]
+];
+const limogesSites=[
+ ["node/344723013", "Tribunal", [45.8302309, 1.2548996], "tribunal"],
+ ["node/4370427191", "République", [45.8324054, 1.2596513], "republique"],
+ ["node/4892865797", "Jourdan", [45.832139, 1.2666652], "jourdan"],
+ ["way/70404508", "Hôtel de Ville", [45.8266899, 1.261636], "hotel-de-ville"],
+ ["way/273697908", "Winston Churchill", [45.8320037, 1.2523571], "churchill"],
+ ["way/429334116", "Les Halles", [45.8297406, 1.2568546], "les-halles"]
+];
+const perpignanSites=[
+ ["node/308993839", "Parking Saint-Martin", [42.6950303, 2.8898609], "parking-saint-martin"],
+ ["node/1942360370", "Parking Wilson", [42.7021227, 2.8960075], "parking-wilson"],
+ ["node/11793685295", "Parking Arago", [42.6974051, 2.8916949], "parking-square-et-dalle-arago"],
+ ["node/12492173032", "Place de la République", [42.6983669, 2.8953232], "parking-republique"],
+ ["way/81682948", "Central Parking", [42.6989638, 2.8892577], "central-garage-parking"],
+ ["way/81683581", "Place de Catalogne", [42.6980483, 2.8880267], "parking-catalogne"]
+];
+const metzSites=[
+ ["node/5241428067", "Parking Muse", [49.1047771, 6.1829156], "4086"],
+ ["node/11139719598", "Parking Saint Jacques", [49.1177216, 6.1788915], "363"],
+ ["way/32354030", "Gare-Centre Pompidou Metz", [49.1078234, 6.1798592], "369"],
+ ["way/36829273", "Parking de la République", [49.1160026, 6.1705242], "276"],
+ ["way/40426330", "Maud'huy", [49.1088859, 6.1672205], "368"],
+ ["way/40680893", "Théâtre-Comédie", [49.1213559, 6.1731457], "360"],
+ ["way/52773643", "Place Coislin", [49.1147798, 6.1801519], "364"],
+ ["way/59273717", "Saint-Thiébault", [49.1124777, 6.17781], "365"],
+ ["way/67220334", "Gare-Charles De Gaulle", [49.1100797, 6.1769706], "366"],
+ ["way/139504523", "Parking Mazelle", [49.113516, 6.184451], "371"],
+ ["way/192753446", "Paixhans", [49.1213267, 6.1847749], "370"],
+ ["way/205188697", "Parking Château d’eau", [49.1116021, 6.1812297], "4225"],
+ ["way/1088103254", "Parking des Messageries", [49.1032857, 6.1815057], "4273"],
+ ["relation/7370774", "Gare de Metz - Lafayette", [49.1088197, 6.1769482], "367"]
+];
+const besanconSites=[
+ ["node/5655402734", "Pasteur", [47.2385804, 6.02017]],
+ ["way/32238930", "Chamars", [47.2334251, 6.0189628]],
+ ["way/32243524", "Mairie", [47.2355572, 6.0223728]],
+ ["way/32347567", "Glacis", [47.2448284, 6.0198752]],
+ ["way/32525551", "Parking Marché Beaux-Arts", [47.2414585, 6.0242911]],
+ ["way/35882524", "Parking Rivotte", [47.2335319, 6.0342554]],
+ ["way/671995105", "Parking Arènes", [47.2386609, 6.0159714]],
+ ["way/676615776", "Petit Chamars", [47.2360452, 6.0176145]],
+ ["way/687805313", "Parking Saint-Paul", [47.2386763, 6.0316665]],
+ ["way/687811059", "Parking Cusenier", [47.2413707, 6.0267387]]
+];
+const mulhouseSites=[
+ ["node/315546645", "Gare Porte de Bâle", [47.7466803, 7.3446519]],
+ ["node/339395761", "Maréchaux", [47.7484599, 7.3360426]],
+ ["node/2548561598", "Centre", [47.7492151, 7.3421852]],
+ ["way/31112748", "Porte Haute", [47.7474198, 7.3308972]],
+ ["way/1283228317", "Parking Gare Centrale P1", [47.7441647, 7.3461764]]
+];
+const caenSites=[
+ ["node/2026665477", "Gardin", [49.1794396, -0.367609]],
+ ["way/99685237", "Courtonne", [49.1841131, -0.3572772]],
+ ["way/99685259", "Plaisance 2", [49.1811667, -0.3517014]],
+ ["way/531416155", "Plaisance 1", [49.1828276, -0.3550039]]
+];
+const nancySites=[
+ ["node/747780444", "Parking Dom Calmet", [48.6916203, 6.1811266]],
+ ["node/828668923", "Parking Saint-Dizier", [48.6892457, 6.184451]],
+ ["node/1451594041", "Parking Kennedy", [48.685952, 6.1739307]],
+ ["node/1928799087", "Parking Saint-Sébastien", [48.6873844, 6.1816405]],
+ ["node/2214587858", "Parking Charles III", [48.6892127, 6.1821523]],
+ ["node/2732079842", "Parking Saint-Nicolas", [48.6873502, 6.1896144]],
+ ["node/5455154473", "Parking Ville-Vieille Carnot", [48.6931824, 6.177806]],
+ ["node/6360675511", "Parking Joffre - Saint-Thiébaut", [48.6875732, 6.1796433]],
+ ["node/8362524282", "Parking Saint-Léon", [48.6892101, 6.172813]],
+ ["way/61559954", "Parking Place Stanislas", [48.6921058, 6.1848256]],
+ ["way/184121662", "Parking Faubourg des III Maisons", [48.7039209, 6.1762643]],
+ ["way/401664950", "Parking des Deux Rives", [48.6947443, 6.1965689]],
+ ["way/425191883", "Parking Place des Vosges", [48.6847627, 6.1884186]],
+ ["way/737592348", "Parking de la Manufacture", [48.6970798, 6.1710123]]
+];
+const roubaixSites=[
+ ["node/8627045202", "Parking Grand Rue", [50.6929567, 3.1774588], "grande-rue-roubaix"],
+ ["node/9868335540", "Parking Lannoy-Gambetta", [50.6893876, 3.1813788], "lannoy-gambetta-roubaix"],
+ ["way/27182123", "Parking Liberté", [50.6920078, 3.1786461], "parking-liberte"],
+ ["way/78704761", "Parking Churchill", [50.689308, 3.1789432], "winston-churchill-roubaix"],
+ ["way/826239671", "Parking Gare Roubaix", [50.6945532, 3.1627946], "gare-roubaix"]
+];
+const tourcoingSites=[
+ ["node/5817848092", "Parking de La Tossée", [50.7090203, 3.1705189]],
+ ["node/8075160357", "Parking Saint-Christophe", [50.7205703, 3.1600741]],
+ ["way/60410385", "Place de la Résistance", [50.7217432, 3.1604613]],
+ ["way/1271449581", "P+R Gare de Tourcoing", [50.7162818, 3.1650595]]
+];
+const nanterreSites=[
+ ["node/693343388", "Parking Les Lumières", [48.8922903, 2.1954697], "les-lumieres"],
+ ["node/2716321832", "Parking des Chenevreux", [48.8858544, 2.2091636], "les-chenevreux"],
+ ["node/5840679867", "Parking Docteur Pierre", [48.8977821, 2.1990994], "docteur-pierre"],
+ ["node/5840679868", "Parking Les Provinces Françaises", [48.9017989, 2.2168581], "les-provinces-francaises"],
+ ["node/5840679872", "Parking La Croix", [48.8870167, 2.1949475], "la-croix"],
+ ["node/5840679873", "Parking Hôtel de Ville", [48.8921631, 2.2060315], "hotel-de-ville"]
+];
+const creteilSites=[
+ ['way/80229109','Parking de la Brèche',[48.7841456,2.45375185],null,'2022-04-21'],
+ ['node/767272926','Parking Brossolette',[48.7920303,2.4620992]],
+ ['node/13457902894','Parking Joly – Porte de Brie',[48.7909149,2.4640727]]
+];
+const avignonSites=[
+ ["node/92897807", "Les Halles", [43.9476394, 4.810267]],
+ ["node/303075991", "Parking du Palais des Papes", [43.9526566, 4.8057547]],
+ ["node/1771474707", "Parking Oratoire", [43.950029, 4.8017139]],
+ ["way/79057778", "P+R Parking des Italiens Université", [43.9544327, 4.8228015]],
+ ["relation/6543907", "Parking de l'Île Piot", [43.9512738, 4.7936614]]
+];
+const localCatalogs=[
+ {city:'Avignon',center:[43.9493,4.8053],sites:avignonSites,updated:'2026-12-22',url:'https://avignon-tourisme.com/informations-pratiques/ou-se-garer-a-avignon/',label:'Avignon Tourisme'},
+ {city:'Créteil',center:[48.7778,2.4531],sites:creteilSites,updated:'2026-01-15',url:'https://www.ville-creteil.fr/stationnement-reglemente',label:'Ville de Créteil'},
+ {city:'Nanterre',center:[48.892,2.2072],sites:nanterreSites,updated:'2026-12-22',url:'https://semna.fr/parkings/',label:'SEMNA'},
+ {city:'Tourcoing',center:[50.724,3.161],sites:tourcoingSites,updated:'2026-12-22',url:'https://www.tourcoing.fr/developpement-durable/transports/',label:'Ville de Tourcoing'},
+ {city:'Roubaix',center:[50.691,3.1741],sites:roubaixSites,updated:'2026-12-22',url:'https://villerenouvelee-mobilite.fr/parking-roubaix-tourcoing/',label:'Ville Renouvelée Mobilité'},
+ {city:'Nancy',center:[48.6929,6.1837],sites:nancySites,updated:'2026-12-22',url:'https://www.nancy.fr/services/mobilites-et-stationnements/toutes-nos-offres-de-stationnement',label:'Ville de Nancy'},
+ {city:'Caen',center:[49.1811,-0.3731],sites:caenSites,updated:'2026-12-22',url:'https://caen.fr/centre-ville-les-bons-plans-stationnement',label:'Ville de Caen'},
+ {city:'Mulhouse',center:[47.7505,7.336],sites:mulhouseSites,updated:'2026-12-22',url:'https://www.mulhouse.fr/deplacements-et-stationnements/stationnement/zones-et-parkings-de-stationnement-et-tarifs-de-stationnement/',label:'Ville de Mulhouse'},
+ {city:'Besançon',center:[47.2377,6.0239],sites:besanconSites,url:'https://www.grandbesancon.fr/infos-pratiques/transports/stationnement/',label:'Grand Besançon Métropole'},
+ {city:'Metz',center:[49.1196,6.1764],sites:metzSites,url:'https://metz.fr/lieux/lieu-',suffix:'.php',label:'Ville de Metz'},
+ {city:'Perpignan',center:[42.6994,2.8947],sites:perpignanSites,url:'https://www.mairie-perpignan.fr/proximite-securite/stationnement-sur-voirie/parkings/',suffix:'',label:'Ville de Perpignan'},
+ {city:'Limoges',center:[45.8263,1.2605],sites:limogesSites,url:'https://www.effia.com/parking/parking-limoges-',suffix:'-effia',label:'EFFIA'},
+ {city:'Amiens',center:[49.8941,2.2957],sites:amiensSites,url:'https://www.amiens.fr/Vivre-a-Amiens/Mobilite/Le-stationnement/Les-parkings',label:'Amiens Métropole'},
+ {city:'Le Mans',center:[48.0075,0.1974],sites:leMansSites,url:'https://www.cenoviapark.fr/parkings/',label:'Cénovia Park'},
+ {city:'Clermont-Ferrand',center:[45.7797,3.0865],sites:clermontSites,url:'https://www.clermontmetropole.eu/habiter-se-deplacer/deplacement-et-mobilite/en-voiture/stationnement/',label:'Clermont Auvergne Métropole'},
+ {city:'Saint-Étienne',center:[45.439,4.387],sites:saintEtienneSites,url:saintEtienneInfo,label:'Ville de Saint-Étienne'},
+ {city:'Dijon',center:[47.3218,5.0416],sites:dijonSites,url:dijonInfo,label:'Divia'},
+ {city:'Nîmes',center:[43.8367,4.3602],sites:nimesSites,url:'https://nimes-tourisme.com/parkings-ou-stationnement/',label:'Nîmes Tourisme'}
+];
+// Minimal offline subset of data/regions/angers.json (Angers Loire Métropole, ODbL).
+const angersSites=[
+ ["angers:49007-P-001", "Parking Saint-Serge Cinéma", [47.4791055266, -0.5496420046]],
+ ["angers:49007-P-002", "Parking Saint-Serge Mitterrand", [47.4766083921, -0.5505741312]],
+ ["angers:49007-P-003", "Parking Fleur d'Eau Les Halles", [47.4725623676, -0.5549583804]],
+ ["angers:49007-P-004", "Parking Confluences", [47.4806753779, -0.5545456512]],
+ ["angers:49007-P-005", "Parking St Laud II", [47.4640438607, -0.5605046723]],
+ ["angers:49007-P-006", "Parking du Ralliement", [47.4712242886, -0.5518064832]],
+ ["angers:49007-P-007", "Parking Saint-Serge Mitterrand Maine", [47.4772420234, -0.5520259119]],
+ ["angers:49007-P-008", "Parking Larrey", [47.4806370511, -0.55495124]],
+ ["angers:49007-P-009", "Parking Bressigny", [47.4673424819, -0.5493422409]],
+ ["angers:49007-P-010", "Parking du Mail", [47.4712547046, -0.544924904]],
+ ["angers:49007-P-011", "Parking St Laud", [47.4644889197, -0.5589430207]],
+ ["angers:49007-P-012", "Parking Haras Public", [47.4648996364, -0.5537654166]],
+ ["angers:49007-P-013", "Parking Saint-Serge Patinoire", [47.479609228, -0.5463170241]],
+ ["angers:49007-P-014", "Parking Molière", [47.4746632157, -0.5542768918]],
+ ["angers:49007-P-015", "Parking Leclerc", [47.47144192, -0.5460560826]],
+ ["angers:49007-P-016", "Parking Marengo", [47.4648842682, -0.55482318]],
+ ["angers:49007-P-017", "Parking Le Quai", [47.472633062, -0.5650681602]],
+ ["angers:49007-P-018", "Parking Maternité", [47.481454697, -0.5544136239]]
+];
+// Métropole Rouen Normandie · Licence Ouverte 2.0
+const rouenSites=[
+ ["rouen:76231-P-001", "Parking Franklin", [49.29037864, 1.004575481]],
+ ["rouen:76540-P-001", "Parking P2 Gare", [49.45003591, 1.093261869]],
+ ["rouen:76540-P-002", "Parking de la pucelle", [49.44127784, 1.088364166]],
+ ["rouen:76540-P-003", "Parking Espace du Palais", [49.44258704, 1.093170214]],
+ ["rouen:76540-P-004", "Parking Opera", [49.43945535, 1.090890499]],
+ ["rouen:76540-P-005", "Parking Cathedrale Office du tourisme", [49.43863474, 1.095302281]],
+ ["rouen:76540-P-006", "Parking Hotel de ville", [49.44326789, 1.09857562]],
+ ["rouen:76540-P-007", "Parking Vieux marche", [49.44322384, 1.088669282]],
+ ["rouen:76540-P-008", "Parking Saint Marc", [49.43850255, 1.101491192]]
+];
+// Brest métropole · Licence Ouverte 2.0 · data/regions/brest.json
+const brestSites=[
+ ["brest:29019-3c258ffb70", "Coat-ar-Gueven", [48.3931137721, -4.48344573342]],
+ ["brest:29019-278ccf28fb", "Jaurès", [48.3933495634, -4.47974357754]],
+ ["brest:29019-22c8706c42", "Liberté", [48.3906042984, -4.48573930154]],
+ ["brest:29019-a89f8fc724", "P+R · Strasbourg", [48.4023421051, -4.46852831757], true],
+ ["brest:29061-3caf05f309", "P+R · Porte de Gouesnou", [48.4310325266, -4.46607468326], true],
+ ["brest:29019-2b2b63871b", "P+R · Fort Montbarey", [48.3781098655, -4.54376769465], true],
+ ["brest:29019-d51541f0a7", "Les Capucins", [48.389238, -4.499478]],
+ ["brest:29019-f1edee49c3", "Effia gare", [48.3882330369, -4.47990192369]],
+ ["brest:29075-d3df381039", "P2 de proximité aéroport", [48.4420112186, -4.41938408597]],
+ ["brest:29075-88c022f401", "P1 couvert aéroport", [48.4426954092, -4.41973972057]],
+ ["brest:29075-ef6197523f", "P3 économique aéroport", [48.4450373984, -4.41332815611]],
+ ["brest:29075-f2e1f9c742", "P3bis économique aéroport", [48.4458268828, -4.4137015081]],
+ ["brest:29019-f04a1c4c19", "Enclos Château", [48.3835520028, -4.49318772193]],
+ ["brest:29019-1d42843daa", "Enclos Sangnier", [48.3880588667, -4.49152726174]],
+ ["brest:29019-ef255a29ec", "Enclos Gares", [48.3875930289, -4.48131299781]],
+ ["brest:29075-bb909fb449", "P+R · Porte de Guipavas", [48.4183554154, -4.4427462332], true],
+ ["brest:29019-f8f32eca33", "P+R · St Pierre", [48.38236176142427, -4.527620640254542], true],
+ ["brest:29019-883820ce63", "Parc à Chaînes", [48.383041, -4.486416]],
+ ["brest:29069-538fe0d898", "P+R · Guilers", [48.42012926767204, -4.552744092578029], true],
+ ["brest:29019-93874211b3", "Les Glacis", [48.39138753057388, -4.488861216064284]],
+ ["brest:29189-704586ce5b", "P+R · Roc'h Kerezen", [48.38266237495728, -4.378128851646088], true]
+];
+// Tours Métropole Val de Loire · Licence Ouverte 2.0 · 04/10/2024
+const toursSites=[
+ [1, "Strasbourg", [47.3797798108, 0.6809002162]],
+ [2, "François Miterrand", [47.4216570753, 0.682876857]],
+ [3, "Beaujardin", [47.3771680224, 0.7084250447]],
+ [4, "Preuilly", [47.3948843566, 0.6750093331]],
+ [5, "Coty", [47.409964647, 0.6843885948]],
+ [6, "Saint-Paul", [47.3794774752, 0.696390384]],
+ [7, "Paul Bert", [47.4022116164, 0.6951893951]],
+ [8, "Rabelais", [47.3849267261, 0.6763780119]],
+ [9, "L'heure Tranquille", [47.3662948069, 0.676018358]],
+ [10, "Velpeau", [47.3872820004, 0.7026790001]],
+ [11, "Botanique", [47.3812589066, 0.6668062469]],
+ [12, "Napoléon", [47.396100194, 0.676632956]],
+ [13, "Bords de Loire - Bibliothèque", [47.3976299869, 0.6897098187]],
+ [14, "Mirabeau", [47.3976916539, 0.7006946148]],
+ [15, "Centre Aquatique du Lac", [47.3668894742, 0.7010484802]],
+ [16, "Mairie Annexe", [47.3653952146, 0.7078416319]],
+ [17, "Parking le Corbusier", [47.3784194129, 0.6763308964]],
+ [18, "Parc de la Gloriette", [47.3682374822, 0.6741073517]],
+ [21, "Stade Grandmont", [47.3591275593, 0.6983919732]]
+];
+// Orléans Métropole · Licence Ouverte 2.0 · data/regions/orleans.json
+const orleansSites=[
+ ["orleans:0a05739530c1981e83bf", "Saint-Paul", [47.89961260585062, 1.901363663373761], "Parking"],
+ ["orleans:189a0f2bb85c331f0556", "Bustière", [47.929033, 1.912177], "Parking Relais Tram"],
+ ["orleans:1a16fa630008897537a3", "Libération", [47.918003127265685, 1.901255590519926], "Parking Relais Tram"],
+ ["orleans:1bd04702dae4ef302cc1", "Halles Charpenterie", [47.898559873206025, 1.909292707758393], "Parking"],
+ ["orleans:20adc531a317f945532d", "Rol Tanguy", [47.902397100460554, 1.8714458317842089], "Parking Relais Tram"],
+ ["orleans:23ef0e8f702f61306de6", "Gare des Aubrais - ouvrage", [47.9260053, 1.9082201], "Parking"],
+ ["orleans:274fe7c4b3197df1f9c1", "Clos du Hameau", [47.910202274520984, 1.9768901060108763], "Parking Relais Tram"],
+ ["orleans:29595c7496b97c1af998", "Médiathèque", [47.9066841, 1.8999696], "Parking"],
+ ["orleans:2ac2b417f664c8cc6982", "Place d'Arc", [47.908056, 1.906111], "Parking"],
+ ["orleans:2ec1b566b69138cdc472", "Gare des Aubrais - enclos", [47.926092, 1.908697], "Parking"],
+ ["orleans:3ab590990bea990efb3c", "Patrimoine", [47.9031887, 1.8933123], "Parking"],
+ ["orleans:4c31643f9201b770865e", "Pont de l'Europe", [47.898689, 1.876181], "Parking Relais Tram"],
+ ["orleans:51ec51b6d7382e3d2e72", "Cheval Rouge", [47.900263836282605, 1.9024776386922277], "Parking"],
+ ["orleans:56ae770b508703c45088", "Parc Floral", [47.848215676560024, 1.9352761151398679], "Parking Relais Bus"],
+ ["orleans:5a8dadfa6c3397e20697", "Martroi", [47.90300496710795, 1.9035172728529066], "Parking"],
+ ["orleans:5b5eeee9f0b29119c77b", "Gaudier Brzeska", [47.91094663300518, 1.945380187044224], "Parking Relais Tram"],
+ ["orleans:625d8128226e61b133fb", "Halles Châtelet", [47.8985062, 1.9060689], "Parking"],
+ ["orleans:72c01ffafa5d5c6c7ca8", "Carmes", [47.9011352, 1.900785], "Parking"],
+ ["orleans:91d41447e890eb051f1c", "Les Aulnaies", [47.84634073764875, 1.9175682495290425], "Parking Relais Tram"],
+ ["orleans:9b64ba3ee5b635bc28b5", "Gaston Galloux", [47.884428, 1.9248358], "Parking Relais Bus"],
+ ["orleans:ce01667284aff48a5326", "Hôtel de Ville", [47.903311, 1.910044], "Parking"],
+ ["orleans:d9aeb496190c54bb5b48", "Victor Hugo", [47.85716555973191, 1.9046302931605894], "Parking Relais Tram"],
+ ["orleans:db1f5ae09666873b8527", "Zénith", [47.86938385027545, 1.9132893153846189], "Parking Relais Tram"],
+ ["orleans:e9c80eb9e70e091e1efc", "Pompidou", [47.8967, 1.8533], "Parking Relais Tram"],
+ ["orleans:eb92a211d165cb95f68a", "Droits de l'Homme", [47.912697418383296, 1.9225928618511234], "Parking Relais Tram"],
+ ["orleans:eed04871fd939e280b91", "Pierre Heuslin", [47.89059968954217, 1.9224044635853408], "Parking Relais Bus"],
+ ["orleans:f0933cf91ea90c2825e6", "Cathédrale", [47.901405, 1.910913], "Parking"],
+ ["orleans:f179e3a4105f9a6f4c6c", "La Jonchère", [47.83308441566024, 1.9650591334615566], "Parking Relais Bus"],
+ ["orleans:f457a325c00ee28f6e52", "Münster", [47.910992, 1.905502], "Parking"],
+ ["orleans:fee1a08232bd2f28f2f9", "Jules Verne", [47.928691244739674, 1.9261904938041003], "Parking Relais Tram"]
+];
+const poitiersSites=[
+ ["Poitiers:0", "Blossac Tison", [46.57505317559496, 0.337126307915689]],
+ ["Poitiers:1", "Notre-Dame", [46.58349874703973, 0.3450022616476489]],
+ ["Poitiers:2", "Hôtel de Ville", [46.5793235337795, 0.3385507838016221]],
+ ["Poitiers:3", "Théâtre", [46.58383455409422, 0.33779491061805567]],
+ ["Poitiers:9", "Gare Toumaï", [46.58358353103216, 0.3348348830917244]],
+ ["Poitiers:12", "Palais de Justice", [46.58595804860371, 0.3512954265806957]]
+];
+const grenobleSitesOffline=[
+ ["Grenoble:38185-P-001", "Estacade", [45.18878, 5.716033]],
+ ["Grenoble:38185-P-002", "Gares – Europole", [45.191959, 5.712008]],
+ ["Grenoble:38185-P-003", "Hoche – Centre", [45.185748, 5.726327]],
+ ["Grenoble:38185-P-004", "Sainte-Claire Les Halles", [45.190778, 5.729321]],
+ ["Grenoble:38185-P-005", "Notre-Dame – Musée", [45.194399, 5.732239]],
+ ["Grenoble:38185-P-006", "Montorge – Téléphérique", [45.191835, 5.725235]],
+ ["Grenoble:38185-P-007", "Saint-Bruno", [45.185621, 5.712443]],
+ ["Grenoble:38185-P-008", "Verdun – Préfecture", [45.18897, 5.732018]],
+ ["Grenoble:38185-P-009", "Chavant", [45.185612, 5.731463]],
+ ["Grenoble:38185-P-010", "Géants", [45.162166, 5.738663]],
+ ["Grenoble:38185-P-011", "Vallier-Catane", [45.181035, 5.70503]],
+ ["Grenoble:38185-P-012", "Stade – Palais des Sports", [45.188365, 5.741289]],
+ ["Grenoble:38185-P-013", "Presqu’île", [45.20445, 5.701214]],
+ ["Grenoble:38185-P-014", "Gares – Palais de Justice", [45.1935, 5.711838]],
+ ["Grenoble:38185-P-015", "Vaucanson", [45.188401, 5.728358]],
+ ["Grenoble:38185-P-016", "Gare routière", [45.194345, 5.713614]],
+ ["Grenoble:38185-P-017", "Grenoble – Esplanade", [45.199166, 5.717306]]
+];
+const rochelleOffline=[
+ ["rochelle:17028-P-004", "Simone Veil", [46.1430681, -1.1280115], true],
+ ["rochelle:17200-P-001", "Les Greffières", [46.1918193, -1.1459318], true],
+ ["rochelle:17200-P-002", "Vieljeux", [46.1775898, -1.1522352], true],
+ ["rochelle:17291-P-001", "Beaulieu 1", [46.179112, -1.102944], true],
+ ["rochelle:17291-P-002", "Beaulieu 2", [46.1795143, -1.1024413], true],
+ ["rochelle:17300-P-002", "Jean Moulin", [46.1536174, -1.1406937]],
+ ["rochelle:17300-P-003", "Encan 1", [46.151382, -1.1498269]],
+ ["rochelle:17300-P-004", "Vieux-Port Ouest", [46.1555279, -1.1565183]],
+ ["rochelle:17300-P-005", "Verdun (surface)", [46.1627085, -1.1541917]],
+ ["rochelle:17300-P-006", "Esplanade des Parcs", [46.1660937, -1.1546463]],
+ ["rochelle:17300-P-007", "Verdun", [46.1625275, -1.1533092]],
+ ["rochelle:17300-P-008", "Vieux-Port Sud", [46.154343, -1.149352]],
+ ["rochelle:17300-P-010", "Maubec", [46.1577984, -1.143707]],
+ ["rochelle:17300-P-012", "Les Salines", [46.1551465, -1.13871]],
+ ["rochelle:17300-P-013", "Cacaud", [46.1634896, -1.1470762]],
+ ["rochelle:17300-P-014", "Encan 2", [46.1491434, -1.150546]],
+ ["rochelle:17300-P-522", "Parking Foch", [46.1570063, -1.1565693]],
+ ["rochelle:17391-P-001", "Saint-Rogatien", [46.1485234, -1.0628322], true]
+];
+function localParkingFallback(point,read){
+ if(!read('static:rochelle')&&map.distance(point,[46.16,-1.15])<10000){
+  return rochelleOffline.filter(([, ,coords])=>map.distance(point,coords)<=2500)
+   .map(([id,name,coords,relay])=>({id,name,coords,kind:'parking',fallbackCity:'La Rochelle',
+    type:relay?'Parc relais':'Parking · entrée à vérifier',source:'Ville de La Rochelle',updated:'2026-12-11',
+    ...(relay?{restricted:true,accessWarning:'Parc relais · Vérifie les conditions de transport sur place.'}:{}),
+    sourceUrl:'https://www.data.gouv.fr/datasets/lieux-de-stationnement-sur-la-rochelle'}));
+ }
+ if(map.distance(point,[45.188,5.724])<6000){
+  return grenobleSitesOffline.filter(([, ,coords])=>map.distance(point,coords)<=2500)
+   .map(([id,name,coords])=>({id,name,coords,kind:'parking',fallbackCity:'Grenoble',
+    type:'Parking · entrée à vérifier',source:'SMMAG',updated:'2026-12-14',
+    sourceUrl:'https://www.data.gouv.fr/datasets/parkings-6'}));
+ }
+ if(map.distance(point,[46.581,0.34])<5000){
+  return poitiersSites.filter(([, ,coords])=>map.distance(point,coords)<=2500)
+   .map(([id,name,coords])=>({id,name,coords,kind:'parking',fallbackCity:'Poitiers',
+    type:'Parking · entrée à vérifier',source:'Grand Poitiers',updated:'2026-12-15',
+    sourceUrl:'https://data.grandpoitiers.fr/datasets/mobilites-stationnement-des-parkings-en-temps-reel'}));
+ }
+ if(!read('static:orleans')&&map.distance(point,[47.9028,1.9093])<12000){
+  return orleansSites.filter(([, ,coords])=>map.distance(point,coords)<=2500)
+   .map(([id,name,coords,type])=>({id,name,coords,kind:'parking',type,
+    fallbackCity:'Orléans',source:'Orléans Métropole',
+    accessWarning:type.includes('Relais')?type+' · Vérifie les conditions d’accès et le titre de transport requis sur place.':undefined,
+    sourceUrl:'https://data.orleans-metropole.fr/explore/dataset/om-mobilite-parcs-stationnement/'}));
+ }
+ if(map.distance(point,[47.3908,0.6894])<7000){
+  return toursSites.filter(([, ,coords])=>map.distance(point,coords)<=2500)
+   .map(([id,name,coords])=>({id:'tours-parking:'+id,name,coords,kind:'parking',
+    fallbackCity:'Tours',type:'Parking · vérifier les conditions sur place',
+    accessWarning:id===12?'Zone inondable. Durée limitée à quelques heures. Vérifie la signalisation sur place.':'Tarifs et durée à vérifier sur place.',
+    source:'Tours Métropole Val de Loire',updated:'2024-10-04',
+    sourceUrl:'https://data.tours-metropole.fr/explore/dataset/parking-gratuit-tours/'}));
+ }
+ if(!read('static:brest')&&map.distance(point,[48.3913,-4.485])<11000){
+  const local=brestSites.filter(([, ,coords])=>map.distance(point,coords)<=2500);
+  if(local.length)return local.map(([id,name,coords,restricted=false])=>({id,name,coords,kind:'parking',
+   restricted,feeConditions:restricted?'Accès lié au réseau de transport Bibus. Vérifie les conditions du titre de transport.':undefined,
+   fallbackCity:'Brest',type:restricted?'Parking relais · entrée à vérifier':'Parking · entrée à vérifier',source:'Brest métropole',
+   sourceUrl:'https://www.data.gouv.fr/datasets/parkings-5'}));
+ }
+ if(!read('static:rouen')){
+  const local=rouenSites.filter(([, ,coords])=>map.distance(point,coords)<=2500);
+  if(local.length)return local.map(([id,name,coords])=>({id,name,coords,kind:'parking',
+   fallbackCity:id.startsWith('rouen:76231-')?'Elbeuf':'Rouen',
+   type:'Parking · entrée à vérifier',source:'Métropole Rouen Normandie',
+   sourceUrl:'https://data.metropole-rouen-normandie.fr/explore/dataset/parkings-en-ouvrage-metropole-rouen-normandie/'}));
+ }
+ if(!read('static:angers')&&map.distance(point,[47.4675,-.5625])<=4400){
+  return angersSites.filter(([, ,coords])=>map.distance(point,coords)<=2500)
+   .map(([id,name,coords])=>({id,name,coords,kind:'parking',fallbackCity:'Angers',
+    type:'Parking · entrée à vérifier',source:'Angers Loire Métropole',
+    sourceUrl:'https://www.data.gouv.fr/datasets/angers-stationnement'}));
+ }
+ const catalogs=localCatalogs.filter(c=>map.distance(point,c.center)<5000);
+ const nearby=map.distance(point,[49.256,4.03])<5000
+  ?reimsSites.map(([id,name,coords])=>['way/'+id,name,coords,'Reims'])
+  :catalogs.flatMap(c=>c.sites.map(([ref,name,coords,,date])=>[ref,name,coords,c.city,date??c.updated]));
+ return nearby.filter(([ref, ,coords])=>map.distance(point,coords)<=2500 &&
+   !(ref==='way/1271449581' && read('static:lille')?.data?.some(x=>x.id==='lille:GDT1')))
+  .map(([ref,name,coords,city,updated='2026-12-21'])=>({id:'osm:'+ref.replace('/',':'),name,coords,kind:'parking',
+   fallbackCity:city,type:'Parking · entrée à vérifier',source:'OpenStreetMap',
+   sourceUrl:'https://www.openstreetmap.org/'+ref,updated,
+   ...(ref==='relation/6543907'||ref==='way/79057778'?{accessWarning:'Parc relais · Vérifie la hauteur indiquée à l’entrée. Camping-cars et minivans uniquement en journée.'}:{}),
+   ...(city==='Créteil'?{restricted:true,accessWarning:'Parking municipal avec abonnement. Vérifie auprès de la mairie si l’accès sans abonnement est possible.'}:{}),
+   ...(ref==='way/1271449581'?{restricted:true,accessWarning:'Parc relais · Vérifie les conditions du réseau Ilévia.'}:{}),
+   ...(ref==='node/8075160357'?{accessWarning:'Gratuité sous conditions d’achat. Vérifie les modalités sur place.'}:{})}));
+}
 function mergeSources(official,osm){
  const unique = rows=>[...new Map(rows.map(item=>[item.id,item])).values()];
  return PARKLIBRE_DATA.resolve(unique(official),unique(osm)).items.map(visibleTariff);
@@ -2794,6 +3298,7 @@ async function loadCurrentArea(force = false){
  const parkingKeys = city ? [staticKey] : ['osm',...parkingSources.map(source=>source.key)];
  const streetKeys = includeStreets ? city ? [staticKey] : ['osm',...streetSources.map(source=>source.key)] : [];
 
+ let lastSelection;
  function publish(){
   if(signal.aborted || sector!==currentSector()) return;
   cancelSectorFrame();
@@ -2812,41 +3317,55 @@ async function loadCurrentArea(force = false){
    const values = convert(entry.data);
    return validCurrent.has(key) ? values : values.map(item=>({...item,staleAt:entry.time}));
   };
+  // Nanterre and Créteil straddle the Paris dataset boundary.
+  const missingLots=city ? !read(staticKey)||partialAvailability?.parking===false : !read('osm');
+  const fallback=missingLots?localParkingFallback(actual,read):[];
   const stamp=read(parkingKeys[0])?.time;
   const savedIds=offline && restoredView?.sector===sector && stamp===restoredView.time
    ? new Set(restoredView.ids) : null;
   const within = radius=>item=>savedIds ? savedIds.has(item.id) : map.distance(actual,item.coords)<=radius;
   if(city){
-   const lots=[],parisRows=[],otherStreets=[];
-   const origin=[actual.lat,actual.lng];
-   for(const row of items(staticKey)){
-    const item=staticCoordinates(row,origin);
-    const distance=map.distance(actual,item.coords);
-    const lot=item.kind==='parking';
-    if(savedIds ? !savedIds.has(item.id) : !(distance<=(lot?3500:900)))continue;
-    if(lot)lots.push(item);
-    else if(includeStreets && item.kind==='street'){
-     if(item.id.startsWith('paris-street:'))parisRows.push({item,distance});
-     else otherStreets.push(item);
+   // Zooming within the same sector keeps the radius and street mode.
+   // Always recompute tariffs and filters, even when geometry is unchanged.
+   const entry=read(staticKey),fresh=validCurrent.has(staticKey);
+   if(savedIds || !lastSelection || lastSelection.entry!==entry || lastSelection.fresh!==fresh ||
+      lastSelection.lat!==actual.lat || lastSelection.lng!==actual.lng){
+    const lots=[],parisRows=[],otherStreets=[];
+    const origin=[actual.lat,actual.lng];
+    for(const row of items(staticKey)){
+     const item=staticCoordinates(row,origin);
+     const distance=map.distance(actual,item.coords);
+     const lot=item.kind==='parking';
+     if(savedIds ? !savedIds.has(item.id) : !(distance<=(lot?3500:900)))continue;
+     if(lot)lots.push(item);
+     else if(includeStreets && item.kind==='street'){
+      if(item.id.startsWith('paris-street:'))parisRows.push({item,distance});
+      else otherStreets.push(item);
+     }
     }
+    // Sort on the distance already computed for the radius check.
+    const closest=parisRows.sort((a,b)=>a.distance-b.distance).slice(0,100);
+    lastSelection={entry,fresh,lat:actual.lat,lng:actual.lng,lots,
+     roads:[...closest.map(r=>r.item),...otherStreets]};
    }
-   // Sort on the distance already computed for the radius check.
-   const closest=parisRows.sort((a,b)=>a.distance-b.distance).slice(0,100);
-   parkings=lots.map(visibleTariff);
-   streets=[...closest.map(r=>r.item),...otherStreets].map(visibleTariff);
+   const {lots,roads}=lastSelection;
+   if(savedIds)lastSelection=undefined;
+   parkings=(lots.length?lots:fallback).map(visibleTariff);
+   streets=roads.map(visibleTariff);
   }else{
-   const osm=items('osm',data=>osmItems(data,[actual.lat,actual.lng]));
+   const osm=fallback.length?fallback:items('osm',data=>osmItems(data,[actual.lat,actual.lng]));
    parkings=mergeSources(parkingSources.flatMap(source=>items(source.key)).filter(within(3500)),
     osm.filter(item=>item.kind==='parking' && within(2500)(item)));
    streets=includeStreets ? mergeSources(streetSources.flatMap(source=>items(source.key)).filter(within(900)),
     osm.filter(item=>item.kind==='street' && within(900)(item))) : [];
   }
-  parkingsLoaded = parkingKeys.some(read) && partialAvailability?.parking!==false;
+  parkingsLoaded = fallback.length>0 || (parkingKeys.some(read) && partialAvailability?.parking!==false);
   streetsLoaded = streetKeys.some(read) && partialAvailability?.street!==false;
   function warning(keys){
    const errors = [...new Set(keys)].filter(key=>failed.has(key)).map(key=>failed.get(key));
    return [
-    sourceMode+'.',
+    fallback.length&&fallback[0].source!=='OpenStreetMap'?fallback[0].fallbackCity+' · sélection locale · '+fallback[0].source+'.':
+    fallback.length?[...new Set(fallback.map(x=>x.fallbackCity))].join(' / ')+' · sélection locale · © OpenStreetMap · '+[...new Set(fallback.map(x=>x.updated.split('-').reverse().join('/')))].join(', ')+'.':sourceMode+'.',
     offline ? 'Hors connexion.' : '',
     savedDataMessage(oldest(keys)),
     partialCells ? 'Couverture partielle · '+partialCells+' fichier(s) de cellule indisponible(s). Réessaie pour compléter les résultats.' : '',
@@ -2860,7 +3379,12 @@ async function loadCurrentArea(force = false){
   }
   const sameNotice=includeStreets && !loading && parkingsLoaded && streetsLoaded &&
    warning(parkingKeys)===warning(streetKeys);
-  announce('parkingStatus',report(parkingKeys,parkingsLoaded,parkings,'de parkings',includeStreets&&!sameNotice?'Parkings ·':''),loading);
+  const parkingReady=loading && parkingsLoaded && parkings.length>0 &&
+   parkingSources.some(source=>current.get(source.key)?.data.some(item=>within(3500)(item)));
+  const parkingMessage=parkingReady
+   ? 'Parkings affichés · chargement des autres données en cours. '+warning(parkingKeys)
+   : report(parkingKeys,parkingsLoaded,parkings,'de parkings',includeStreets&&!sameNotice?'Parkings ·':'');
+  announce('parkingStatus',parkingMessage,loading&&!parkingReady);
   announce('status',!includeStreets ? 'Zoome pour afficher les zones en rue.' :
    sameNotice ? (streets.length ? '' : 'Aucune zone en rue répertoriée ici.') :
    report(streetKeys,streetsLoaded,streets,'de voirie','Zones en rue ·'),includeStreets && loading);
@@ -3314,6 +3838,9 @@ returnButton.onclick=async()=>{
   output.textContent='Vérifie les accès piétons et les obstacles sur place.';
   if(steps)byId('return-steps').append(steps);
  }catch{
+  if(returnEstimate!==estimate)return;
+  // The expiry timer may have been suspended while the route was pending.
+  carTick();
   if(returnEstimate===estimate)output.textContent='Trajet IGN indisponible.'+fallback;
  }finally{
   clearTimeout(timeout);
@@ -3486,6 +4013,7 @@ byId('car-center').onclick=()=>{
  const {lat,lng}=map.getCenter();
  chooseCar([lat,lng],'Centre de carte');
 };
+const carGpsLimit=50;
 byId('car-gps').onclick=()=>{
  clearCandidate();
  const seq=carRequest;
@@ -3493,7 +4021,17 @@ byId('car-gps').onclick=()=>{
  byId('car-status').textContent='Localisation…';
  if(!navigator.geolocation)return error();
  navigator.geolocation.getCurrentPosition(({coords:c})=>{
-  if(seq===carRequest&&carDialog.open)chooseCar([c.latitude,c.longitude],'GPS · précision ± '+Math.ceil(c.accuracy)+' m',c.accuracy);
+  if(seq!==carRequest||!carDialog.open)return;
+  if(!c||!validCarPoint([c.latitude,c.longitude]))return error();
+  const known=Number.isFinite(c.accuracy)&&c.accuracy>0;
+  if(!known||c.accuracy>carGpsLimit){
+   const reason=known?'GPS trop imprécis (± '+Math.ceil(c.accuracy)+' m).':'Précision GPS inconnue.';
+   byId('car-status').textContent=reason+' Limite de '+carGpsLimit+' m. '+
+    (parked?'Stationnement conservé. ':'')+'Réessaie ou choisis « Repère sans GPS » ou « Centre de carte ».';
+   byId('car-status').scrollIntoView({block:'nearest'});
+   return;
+  }
+  chooseCar([c.latitude,c.longitude],'GPS · précision ± '+Math.ceil(c.accuracy)+' m',c.accuracy);
  },error,{enableHighAccuracy:true,maximumAge:0,timeout:10000});
 };
 byId('car-form').onsubmit=e=>{
@@ -3678,8 +4216,12 @@ function renderHistory(){
     credentials:'omit',cache:'no-store',referrerPolicy:'origin',redirect:'error',signal:AbortSignal.timeout(8000)});
    const {code}=await res.json();
    if(!vote&&res.status===200&&code==='ready'){
+    form.hidden=false;
     options.disabled=send.disabled=false;
     message('');
+   }else if(res.status===503&&code==='unconfigured'){
+    form.hidden=true;
+    message('Les avis ne sont pas activés sur cette version. Aucun vote enregistré.');
    }else if(vote&&res.status===201&&code==='saved'){
     sent=true;
     try{sessionStorage.setItem(key,'sent')}catch{}
@@ -3731,6 +4273,14 @@ function dismissShortcuts(){
 byId('start-close').onclick=()=>{dismissShortcuts();byId('guide-open').focus()};
 byId('start-search').onclick=()=>{dismissShortcuts();showView('search')};
 byId('start-gps').onclick=()=>locate(true);
+let retryGps=false;
+function clearGpsFix(){
+ gpsCoords=undefined;
+ gpsAccuracy=undefined;
+ positionMarker?.remove();
+ positionMarker=undefined;
+ updateSheetDistance();
+}
 function locate(quick=false){
  const shortcut=quick===true;
  const fallback=()=>{
@@ -3740,6 +4290,8 @@ function locate(quick=false){
  };
  const gps = byId('gps');
  if(!navigator.geolocation){
+  retryGps=true;
+  clearGpsFix();
   announce('gpsStatus','La localisation GPS est indisponible dans ce navigateur.');
   fallback();
   return;
@@ -3757,6 +4309,7 @@ function locate(quick=false){
    return;
   }
   resetDestination();
+  retryGps=false;
   gpsCoords = [position.coords.latitude,position.coords.longitude];
   gpsAccuracy=Number.isFinite(position.coords.accuracy) && position.coords.accuracy>0 ? Math.ceil(position.coords.accuracy) : undefined;
   positionMarker?.remove();
@@ -3778,23 +4331,21 @@ function locate(quick=false){
   if(id !== gpsRequest) return;
   gps.disabled = byId('start-gps').disabled = false;
   byId('start-gps').textContent='Autour de moi';
+  retryGps=true;
+  clearGpsFix();
   announce('gpsStatus',error.code === 1 ? 'Position refusée. Vérifie les autorisations du navigateur.' :
    error.code === 3 ? 'Délai GPS dépassé. Réessaie.' : 'Position GPS introuvable.');
   fallback();
- },{maximumAge:refine ? 0 : 30000,enableHighAccuracy:refine,timeout:10000});
+ },{maximumAge:refine||retryGps ? 0 : 30000,enableHighAccuracy:refine,timeout:10000});
 }
 
 byId('forget-gps').addEventListener('click',()=>{
  cancelLocation();
- gpsCoords = undefined;
- gpsAccuracy = undefined;
+ retryGps=true;
+ clearGpsFix();
  restoredView=undefined;
  try{sessionStorage.removeItem(viewKey);}catch{}
- positionMarker?.remove();
- positionMarker = undefined;
-
  announce('settingsStatus','Position GPS effacée de cette session.');
- updateSheetDistance();
 });
 
 function nearest(focus = true){
@@ -4896,6 +5447,6 @@ if('serviceWorker' in navigator && !loadedFromOfflineShell){
 }
 
 </script>
-<script type="module" src="./parklibre-live-start.mjs?v=169budget"></script>
+<script type="module" src="./parklibre-live-start.mjs?v=231nantes"></script>
 </body>
 </html>

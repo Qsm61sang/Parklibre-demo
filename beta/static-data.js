@@ -69,7 +69,7 @@ async function recoverableTile(hash,signal,compressed,batch){
  }catch{ /* Corrupt or unavailable storage must not block a fresh download. */ }
  if(signal.aborted) throw signal.reason;
  let data,body;
- if(batch){
+ if(batch && await batch.useBundle(storage)){
   try{
    data=(await batch())[hash];
    body=await verifiedBody(data,hash);
@@ -144,6 +144,15 @@ async function loadStaticArea(city,center,includeStreets,signal){
   Array.isArray(initial) && initial.length===scheduled.length && initial.every(hash=>hashes.has(hash)) &&
   !scheduled.some(hash=>cache.has('tile:'+hash)) ?
   ()=>pendingBatch ??= fetchJSON(new URL('initial-'+manifest.version+'.json.gz',datasetRoot),signal,9500,false,true) : null;
+ // Inspect the cache only on a miss. Repair up to three cells individually.
+ let decision;
+ if(batch) batch.useBundle=storage=>decision??=(async()=>{
+  if(!storage || scheduled.length<=3) return true;
+  try{
+   const urls=new Set((await storage.keys()).map(request=>request.url));
+   return scheduled.filter(hash=>!urls.has(new URL('tiles/'+hash+'.json',datasetRoot).href)).length>3;
+  }catch{ return true; }
+ })();
  const tiles = await Promise.allSettled(scheduled.map(async hash=>{
   if(!/^[a-f0-9]{20}$/.test(hash)) throw new Error('Référence de lot ParkLibre invalide');
   return cached('tile:'+hash,()=>recoverableTile(hash,signal,manifest.gzipTiles===true,batch),signal,3600000);

@@ -6,12 +6,17 @@ export async function onRequest({request, env}) {
   if (request.method !== 'POST') return reply(405);
   if (request.headers.get('Origin') !== new URL(request.url).origin) return reply(403);
   if (!env.AVIS?.list) return reply(503, {code:'storage'});
-  if (!env.AVIS_SECRET) return reply(503, {code:'missing'});
-  if (env.AVIS_SECRET.trim().length < 20) return reply(503, {code:'invalid'});
+  // A random 256-bit preview code is valid only on the dedicated branch alias.
+  const preview = !env.AVIS_SECRET && new URL(request.url).origin === 'https://preprod-v200.parklibre-5rj.pages.dev'
+    && /^[a-f0-9]{64}$/.test(env.AVIS_PREVIEW_SHA256 || '');
+  if (!env.AVIS_SECRET && !preview) return reply(503, {code:'missing'});
+  if (!preview && env.AVIS_SECRET.trim().length < 20) return reply(503, {code:'invalid'});
   const auth = request.headers.get('Authorization') || '';
   if (!auth.startsWith('Bearer ') || auth.length > 1024) return reply(401);
   const hash = async s => new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)));
-  const expected = await hash(env.AVIS_SECRET.trim());
+  const expected = preview
+    ? Uint8Array.from(env.AVIS_PREVIEW_SHA256.match(/../g), pair=>parseInt(pair,16))
+    : await hash(env.AVIS_SECRET.trim());
   const actual = await hash(auth.slice(7));
   let diff = 0;
   for (let i=0; i<expected.length; i++) diff |= expected[i] ^ actual[i];

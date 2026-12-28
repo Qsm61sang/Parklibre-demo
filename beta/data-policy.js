@@ -33,6 +33,9 @@ const PARKLIBRE_DATA = (() => {
  };
  // Older Lyon tiles and saved favorites stored the closure field as opening hours.
  function schedule(item){
+  // End the 2026 Paris catalogue review at local midnight, including cached rows.
+  if(item.id?.startsWith('paris:') && item.tariffExpiry==='2027-01-01T01:00:00.000Z')
+   return {...item,tariffExpiry:'2026-12-31T23:00:00Z'};
   if(!item.id?.startsWith('lyon:gid:')) return item;
   const partial='24 h/24 · jours non précisés';
   if(item.hours===partial) return item;

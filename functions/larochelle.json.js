@@ -44,7 +44,19 @@ export async function onRequestGet(){
  const controller=new AbortController();
  const timeout=setTimeout(()=>controller.abort(),7500);
  try{
-  const res=await fetch(source,{redirect:'manual',signal:controller.signal,headers:{Accept:'text/csv'},cf:{cacheTtlByStatus:{'200-299':60,'400-599':0},cacheEverything:true}});
+  const request=()=>fetch(source,{redirect:'manual',signal:controller.signal,headers:{Accept:'text/csv'},cf:{cacheTtlByStatus:{'200-299':60,'400-599':0},cacheEverything:true}});
+  // Share the original deadline across both attempts.
+  let res;
+  try{res=await request()}
+  catch(error){
+   if(controller.signal.aborted||!(error instanceof TypeError))throw error;
+  }
+  if(!res||([502,503,504].includes(res.status)&&!res.headers.has('retry-after'))){
+   await res?.body?.cancel();
+   await new Promise(resolve=>setTimeout(resolve,300));
+   controller.signal.throwIfAborted();
+   res=await request();
+  }
   stage='http-'+res.status;
   if(!res.ok||Number(res.headers.get('content-length'))>100000)throw Error();
   const csv=await res.text();

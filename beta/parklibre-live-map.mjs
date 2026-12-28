@@ -1,4 +1,4 @@
-import {fresherChoice,liveDifferences,measurementTime,scoreEntries,walkMinutes} from './parklibre-live.mjs?v=142quota';
+import {fresherChoice,liveDifferences,measurementTime,scoreEntries,walkMinutes} from './parklibre-live.mjs?v=216flux';
 import {nightSites} from './live-rates.mjs?v=101quick';
 // Annuaires municipaux et fiches des exploitants vérifiés le 18 décembre 2026.
 const providers=new Map([
@@ -69,7 +69,7 @@ const parkingClock=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',hour
 const januarySites=new Set(['1503','4765','2','4915','5066','597','6925','5011','74'].map(id=>'Rennes Citédia:'+id));
 const januaryStart=Date.parse('2027-01-01T00:00:00+01:00');
 const rateExpiry={
- Nantes:Date.parse('2027-01-01T00:00:00+01:00'),
+ Nantes:Date.parse('2027-02-01T00:00:00+01:00'),
  'Orléans':Date.parse('2027-02-01T00:00:00+01:00'),
  'Fleury-les-Aubrais':Date.parse('2027-01-01T00:00:00+01:00'),
  'La Rochelle':Date.parse('2027-01-01T00:00:00+01:00'),
@@ -77,7 +77,7 @@ const rateExpiry={
  Marseille:Date.parse('2027-01-01T00:00:00+01:00'),
  Lyon:Date.parse('2027-01-01T00:00:00+01:00'),
  'Rennes Citédia':Date.parse('2027-02-01T00:00:00+01:00'),
- Bordeaux:Date.parse('2027-01-01T00:00:00+01:00'),
+ Bordeaux:Date.parse('2027-02-01T00:00:00+01:00'),
  Strasbourg:Date.parse('2027-01-01T00:00:00+01:00'),
  Lille:Date.parse('2027-01-01T00:00:00+01:00'),
  Poitiers:Date.parse('2027-01-01T00:00:00+01:00')
@@ -94,6 +94,12 @@ export function budgetSummary(entries,limit,city,end){
  }
  return parts.length?' · '+parts.join(' · '):'';
 }
+export function tariffNotice(city,end,now=Date.now()){
+ const limit=rateExpiry[city];
+ if(now>=limit)return 'Tarifs en attente de vérification. Les prix sont masqués.';
+ if(end>=limit)return 'Prix masqués pour ce séjour. La grille ne couvre pas toute la durée choisie.';
+ return '';
+}
 export function nextTariffCheck(city,now){
  const end=rateExpiry[city];
  return now<end?Math.min(end,now+60000-now%60000):Infinity;
@@ -107,7 +113,20 @@ export function metparkPrice(p,minutes,stay,now=Date.now()){
  const parts=Object.fromEntries(parkingClock.formatToParts(stay.start).map(x=>[x.type,x.value]));
  const start=Number(parts.hour)*60+Number(parts.minute);
  const end=start+minutes;
+ // METPARK 2026/05/04P, annexes p. 1 et 4. La rectification ne vise que Mériadeck.
+ if(stay.start<januaryStart&&stay.end>=januaryStart)return null;
  if(p.id==='bordeaux:593'&&(/^(sam|dim)/.test(parts.weekday)||(end>=1440&&parts.weekday.startsWith('ven'))))return null;
+ if(stay.start>=januaryStart){
+  const centre=p.id==='bordeaux:231'||p.id==='bordeaux:593';
+  const units=minutes/15;
+  if(centre)return minutes<=480?units*70/100:null;
+  if(start>=1200||start<420){
+   if(end>(start>=1200?1860:420))return null;
+   if(minutes>120)return 7;
+  }else if(end>1200)return null;
+  if(minutes>480)return null;
+  return (Math.min(units,12)*90+Math.max(0,units-12)*60)/100;
+ }
  // Forfait strictement au-delà du seuil de la fiche, en minutes.
  if(start>=1200||start<420){
   const closing=start>=1200?1440+420:420;
@@ -394,11 +413,31 @@ function verifiedUrl(p){
  return providers.get(p.id.split(':')[0])[1]+slug+(p.id.startsWith('Strasbourg:')?'/':'');
 }
 const sites=nightSites();
+// Neuf fiches Naolib du 28/12/2026. Vérification suivante au 1er février.
+// Montants en centimes par tranche exacte de dix minutes, sans arrondi de durée.
+// Aucune interpolation après 4 h.
+const januaryDay=[0,50,90,160,270,310,350,400,460,500,540,560,580,620,670,710,750,760,790,820,840,870,880,890,900];
+const januaryNight=[0,70,90,110,120,140,160,180,220,240,250,280,290,310,330,350,360,380,390];
+const januaryIds=new Set([4320,284,299,288,1043,134,677,1046,3652].map(id=>'naolib:'+id));
+export function nantesJanuary(site,minutes,stay,now=Date.now()){
+ if(!januaryIds.has(site?.id)||!stay||stay.error||stay.holiday||stay.clockChange||
+    !(stay.start>=januaryStart&&stay.start>=now&&stay.end<rateExpiry.Nantes)||
+    !Number.isInteger(minutes)||minutes<=0||minutes%10||stay.end-stay.start!==minutes*60000)return null;
+ // En janvier, Paris reste à UTC+1 durant tout le mois.
+ const start=((stay.start-januaryStart)/60000)%1440;
+ if(start>=8*60&&start+minutes<=19*60){
+  if(minutes===480)return 13.20;
+  if(minutes===540)return 14;
+  return minutes<=240?januaryDay[minutes/10]/100:null;
+ }
+ if(start<19*60&&start+minutes>8*60||start+minutes>32*60)return null;
+ return januaryNight[Math.min(minutes/10,18)]/100;
+}
 const age=t=>{
  const minutes=Math.floor((Date.now()-t)/60000);
  return !Number.isFinite(minutes)||minutes<0?'Heure inconnue':minutes===0?'À l’instant':'Il y a '+minutes+' min';
 };
-import {siteInventory,loadNantes,loadBordeaux,loadRegional,orleansTowns} from './parklibre-live.mjs?v=142quota';
+import {siteInventory,loadNantes,loadBordeaux,loadRegional,orleansTowns} from './parklibre-live.mjs?v=216flux';
 
 
 const date=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',dateStyle:'short',timeStyle:'short'});
@@ -495,6 +534,122 @@ export function backupChoices(current,ranked,eligible,now=Date.now()){
   return true;
  }).slice(0,2);
 }
+const pairMinutes=a=>a.route?.minutes??walkMinutes(a.d);
+export function pairSummary(a,b,currency){
+ const lines=[];
+ if([a.price,b.price].every(n=>Number.isFinite(n)&&n>=0)){
+  const cents=Math.round(a.price*100)-Math.round(b.price*100);
+  lines.push(cents===0?'Même prix estimé':(cents<0?'A':'B')+' · '+currency.format(Math.abs(cents)/100)+' de moins');
+ }else lines.push('Économie inconnue');
+ const first=pairMinutes(a),second=pairMinutes(b);
+ if(Number.isFinite(first)&&Number.isFinite(second)&&!!a.route===!!b.route){
+  const gap=first-second;
+  lines.push(gap===0?'Même temps de marche estimé':(gap<0?'A':'B')+' · ≈ '+Math.abs(gap)+' min de marche en moins');
+ }
+ return lines;
+}
+// Nantes Métropole, ODbL, 27 Dec 2026. data.nantesmetropole.fr datasets
+// 244400404_parkings-publics-nantes[-disponibilites] and 244400404_lieux-stationnement-nantes-metropole.
+// Match location then idobj=equipub_id. PMR requires OUI and both counts equal.
+// Live ID, name, lat, lon, centimetres, reserved bays, inventory ID.
+const accessReviewEnd=Date.parse('2027-01-26T00:00:00+01:00');
+const nantesAccess=new Map([
+ [1, "FEYDEAU", 47.214075, -1.552559, 215, 11, "4320"],
+ [2, "DECRE - BOUFFAY", 47.216663, -1.554005, 180, 10, "284"],
+ [3, "TOUR BRETAGNE", 47.217843, -1.55825, 180, 13, "299"],
+ [4, "GRASLIN", 47.21431, -1.562572, 180, 10, "288"],
+ [5, "ARISTIDE BRIAND", 47.217094, -1.562936, 180, 9, "1043"],
+ [6, "MEDIATHEQUE", 47.210871, -1.562338, 180, 9, "134"],
+ [8, "TALENSAC", 47.220256, -1.558357, 180, 7, "1046"],
+ [9, "CITE INT DES CONGRES", 47.212902, -1.543971, 180, 10, "1044"],
+ [10, "CATHEDRALE", 47.220813, -1.551056, 220, 9, "3652"],
+ [11, "LES MACHINES", 47.205901, -1.562728, 210, 21, "3951"],
+ [12, "DESCARTES", 47.217189, -1.564365, 215, 6, "5552"],
+ [15, "HOTEL DIEU", 47.211057, -1.551983, null, 4, "3550"],
+ [16, "GARE SUD-LIMITE 1H", 47.213705, -1.540581, null, 1, "3590"],
+ [17, "CHU", 47.209362, -1.55725, null, 3, "3651"],
+ [21, "GARE NORD", 47.216689, -1.544984, 180, 12, "280"],
+ [27, "GARE SUD 3", 47.214915, -1.539256, 220, 14, "3555"],
+ [29, "BELLAMY", 47.22236, -1.557694, null, 2, "3650"],
+ [34, "GARE SUD 4", 47.215103, -1.537934, 220, 9, "3989"],
+ [35, "BACO 1", 47.214332, -1.548989, null, 3, "4142"],
+ [36, "BACO 2", 47.213151, -1.551604, null, 4, "3551"],
+ [37, "GLORIETTE 2", 47.210274, -1.560284, null, 3, "4073"],
+ [40, "FONDERIES", 47.20497, -1.544333, null, 3, "4319"],
+ [44, "GARE SUD 2", 47.216981, -1.536316, 215, null, "5533"],
+ [47, "LES NEFS", 47.204093, -1.563287, 215, 11, "5840"]
+].map(([id,name,lat,lon,cm,bays,inventory])=>['244400404_parkings-publics-nantes-disponibilites:'+id,{name,lat,lon,cm,bays,inventory}]));
+// Lyon Parc Auto / Métropole de Lyon, 27 Dec 2026. WFS data.grandlyon.com/geoserver/ows
+// lyon-parc-auto:lpa_mobilite.parking_lpa_2_0_0 (identifier) matched to id_gestionnaire in
+// metropole-de-lyon:parkings-des-operateurs-de-stationnements-de-la-metropole-de-lyon.
+// Public sites only. Both sources agree on height in cm and reserved car bays.
+const lyonAccess=new Map([
+ ["Lyon:LPA0701", "Parking LPA Saint Antoine", 45.764326, 4.831946, 205, 11],
+ ["Lyon:LPA0702", "Parking LPA Cordeliers", 45.764463, 4.837211, 180, 10],
+ ["Lyon:LPA0703", "Parking LPA Les Halles", 45.76287, 4.85133, 180, 10],
+ ["Lyon:LPA0706", "Parking LPA Perrache", 45.749339, 4.828786, 180, 10],
+ ["Lyon:LPA0709", "Parking LPA Saint Jean", 45.760576, 4.828487, 180, 11],
+ ["Lyon:LPA0716", "Parking LPA Galaxie P3", 45.758674, 4.862898, 180, 11],
+ ["Lyon:LPA0724", "Parking LPA Antonin Poncet", 45.75653, 4.83587, 180, 10],
+ ["Lyon:LPA0729", "Parking LPA Terreaux", 45.767543, 4.832217, 190, 11],
+ ["Lyon:LPA0731", "Parking LPA République", 45.76011, 4.83689, 190, 10],
+ ["Lyon:LPA0732", "Parking LPA Célestins", 45.75992, 4.83087, 190, 9],
+ ["Lyon:LPA0737", "Parking LPA Bonnel Servient", 45.76178, 4.84847, 180, 10],
+ ["Lyon:LPA0738", "Parking LPA Croix Rousse", 45.78162, 4.83287, 190, 7],
+ ["Lyon:LPA0739", "Parking LPA Villette P2", 45.76054, 4.8617, 190, 11],
+ ["Lyon:LPA0740", "Parking LPA Berthelot", 45.74617, 4.83638, 190, 7],
+ ["Lyon:LPA0746", "Parking LPA Saint Georges", 45.759798, 4.827721, 190, 14],
+ ["Lyon:LPA0749", "Parking LPA Cité Internationale P0", 45.7841, 4.8501, 190, 20],
+ ["Lyon:LPA0750", "Parking LPA Aéroport Lyon Saint Exupéry P1 ", 45.719753, 5.076918, 190, 10],
+ ["Lyon:LPA0751", "Parking LPA Fosse aux Ours", 45.75714, 4.84052, 190, 9],
+ ["Lyon:LPA0752", "Parking LPA Hôtel de Ville Villeurbanne", 45.76618, 4.87877, 190, 9],
+ ["Lyon:LPA0754", "Parking LPA Tony Garnier", 45.729445, 4.822946, 190, 17],
+ ["Lyon:LPA0755", "Parking LPA Gros Caillou", 45.7747, 4.833557, 190, 14],
+ ["Lyon:LPA0756", "Parking LPA Morand", 45.767741, 4.841533, 190, 12],
+ ["Lyon:LPA0758", "Parking LPA Cité Internationale P2", 45.785853, 4.856708, 270, 24],
+ ["Lyon:LPA0759", "Parking LPA Grolée", 45.76308, 4.83654, 190, 8],
+ ["Lyon:LPA0764", "Parking LPA Hôtel de Ville", 45.768522, 4.83773, 190, 4],
+ ["Lyon:LPA0768", "Parking LPA Marché Gare - La Confluence", 45.741054, 4.823733, 230, 17],
+ ["Lyon:LPA0772", "Parking LPA Béraudier P1", 45.75958, 4.858517, 205, 23],
+ ["Lyon:LPA0773", "Parc des Sports Gerland - Gare routière internationale", 45.724848, 4.829207, 190, null],
+ ["Lyon:LPA0774", "Jean Jaurès", 45.727888, 4.831583, 200, null],
+ ["Lyon:LPA0776", "Parking LPA Arlès-Dufour", 45.71669, 4.80804, 195, 7],
+ ["Lyon:LPA0777", "Parking LPA Musée des Confluences-Gerland", 45.731699, 4.823836, 195, 4]
+].map(([id,name,lat,lon,cm,bays])=>[id,{name,lat,lon,cm,bays}]));
+export function nantesVehicle(p,now=Date.now()){
+ return checkedVehicle(nantesAccess.get(p.id),p,now);
+}
+// 27 Dec 2026: data.strasbourg.eu datasets parkings + occupation-parkings-temps-reel
+// joined on idsurfs and location. Cross-check www.parcus.com/parkings/{slug}/.
+// No PMR count if missing or conflicting (Broglie 5/9, Wilson 25/26).
+const strasbourgAccess=new Map([
+ ['1375_DEP_1',190,10],['1377_DEP_3',200,6],['1378_DEP_4',190,null],
+ ['1382_DEP_8',190,null],['1383_DEP_9',190,5],['1385_DEP_11',190,null],
+ ['1386_DEP_12',190,null],['1390_DEP_16',190,22],['1703_DEP_27',185,5]
+].map(([key,cm,bays])=>{
+ const id='Strasbourg:'+key;
+ const [name,,lat,lon]=verifiedSites.get(id);
+ return [id,{name,lat,lon,cm,bays}];
+}));
+// MEL mel_mobilite_et_transport:parking, BNLS id_local and EFFIA operator
+// pages in verifiedSites, 27 Dec 2026. Heights in cm. No verified PMR counts.
+const lilleAccess=new Map([
+ ['LIL0001',190],['LIL0005',185],['LIL0009',190],['LIL0014',230]
+].map(([key,cm])=>{
+ const id='Lille:'+key;
+ const [name,,lat,lon]=verifiedSites.get(id);
+ return [id,{name,lat,lon,cm,bays:null}];
+}));
+export function liveVehicle(p,now=Date.now()){
+ // The MEL feed includes trailing spaces on République.
+ if(lilleAccess.has(p.id))return checkedVehicle(lilleAccess.get(p.id),{...p,name:typeof p.name==='string'?p.name.trim():''},now);
+ return checkedVehicle(strasbourgAccess.get(p.id)??lyonAccess.get(p.id)??nantesAccess.get(p.id),p,now);
+}
+function checkedVehicle(row,p,now){
+ if(!row||row.name!==p.name||p.conflict||!(now>=Date.parse('2026-12-27T00:00:00+01:00')&&now<accessReviewEnd))return null;
+ return Math.abs(p.coords?.[0]-row.lat)<0.00001&&Math.abs(p.coords?.[1]-row.lon)<0.00001?row:null;
+}
+
 export function attachLive(map,L,base){
  const get=id=>document.getElementById(id);
  const info=get('live-info'),state=get('live-state'),counts=get('live-counts'),time=get('live-time');
@@ -692,6 +847,16 @@ export function attachLive(map,L,base){
  const radius=get('live-radius'),minimum=get('live-minimum');
  const clearMinimum=get('clear-minimum');
  clearMinimum.onclick=()=>{minimum.value='0';minimum.dispatchEvent(new Event('change'))};
+ // Counts describe all spaces. Never infer accessible bays from vacancies.
+ function meetsAccess(p){
+  const site=liveVehicle(p);
+  if(get('pmr-filter').checked&&!site?.bays)return false;
+  const height=vehicleHeight();
+  if(height===0)return true;
+  if(site)return !!site.cm&&site.cm/100>=height;
+  const entry=operator(p);
+  return !!entry&&heightInMeters(entry[2])>=height;
+ }
  const meetsMinimum=p=>!Number(minimum.value)||(p.status==='available'&&p.free>=Number(minimum.value));
  const inRange=d=>!Number(radius.value)||d<=Number(radius.value);
  const recent=p=>recentReading(p);
@@ -705,19 +870,23 @@ export function attachLive(map,L,base){
   near.click();
  },true);
  near.onclick=()=>{
-  const best=rows.filter(p=>p.status==='available'&&recent(p)&&meetsMinimum(p)&&meetsCap(p)&&inRange(distance(p))).sort((a,b)=>distance(a)-distance(b))[0];
+  const best=rows.filter(p=>p.status==='available'&&recent(p)&&meetsAccess(p)&&meetsMinimum(p)&&meetsCap(p)&&inRange(distance(p))).sort((a,b)=>distance(a)-distance(b))[0];
   if(best)locate(best);else render();
  };
  best.onclick=()=>{
   const choice=rows.find(p=>p.id===bestId);
-  if(choice?.status==='available'&&recent(choice)&&meetsMinimum(choice)&&meetsCap(choice)&&inRange(distance(choice)))locate(choice);
+  if(choice?.status==='available'&&recent(choice)&&meetsAccess(choice)&&meetsMinimum(choice)&&meetsCap(choice)&&inRange(distance(choice)))locate(choice);
   else render();
  };
  const duration=get('compare-duration');
  const detail=get('live-sheet'),body=get('live-detail');
+ const backGroup=get('live-back-group');
+ let returnGroup=null;
  let selectedId=null;
  detail.addEventListener('close',()=>{
   if(detail.open)return;
+  returnGroup=null;
+  backGroup.hidden=true;
   comparisonCenter=null;
   focus=null;
   if(active)ranking();
@@ -726,6 +895,10 @@ export function attachLive(map,L,base){
  detail.addEventListener('click',event=>{
   if(event.target===detail&&event.clientY<detail.getBoundingClientRect().top)detail.close();
  });
+ function canPlanRoute(p){
+  return connected()&&['Lille','Poitiers','Strasbourg'].includes(city.value)&&p.status==='unknown'&&
+   !p.conflict&&!p.regressed&&!p.sessionOnly&&(p.inventoryOnly||p.invalidClock||afterPublication(p)||expired(p));
+ }
  function directions(p){
   const link=element('a','Y aller');
   const [provider,url]=routeLinks(p.coords)[/iPhone|iPad|Macintosh/.test(navigator.userAgent)?0:1];
@@ -735,6 +908,7 @@ export function attachLive(map,L,base){
   return link;
  }
  function livePrice(p,minutes,arrival,stay){
+  if(tariffNotice(city.value,stay?.end))return null;
   if(p.id.startsWith('Orléans:'))return orleansPrice(p,minutes,stay);
   if(p.id.startsWith('La Rochelle:'))return rochellePrice(p,minutes,stay);
   if(p.id.startsWith('Grenoble:'))return grenoblePrice(p,minutes,stay);
@@ -749,10 +923,11 @@ export function attachLive(map,L,base){
   const clean=s=>normalized(s).replace(/[^a-z0-9]/g,'');
   if(!site||!p.id.startsWith('244400404_parkings-publics-')||
     clean(site.name.slice(8))!==clean(p.name)||map.distance(site.coords,p.coords)>=1)return null;
+  if(stay?.start>=januaryStart)return nantesJanuary(site,minutes,stay);
   return naolibNight(site,minutes,arrival,stay)?.price??null;
  }
  const effia='https://www.effia.com/parking/parking-bordeaux-bassins-flot-effia';
- const gridEnd=rateExpiry.Bordeaux;
+ const gridEnd=januaryStart; // Les fiches 2026 et EFFIA expirent séparément.
  // Live arrival is rounded up to the next minute, as in ranking().
  const priceCutoff=()=>gridEnd-(Number(duration.value)+1)*60000;
  const expiryNotice='Tarif à vérifier · séjour non couvert jusqu’au départ';
@@ -789,9 +964,13 @@ export function attachLive(map,L,base){
   source.target='_blank';source.rel='noopener noreferrer';
   more.append(source);facts.append(more);
  }
- function showDetail(id){
+ function showDetail(id,originGroup=null){
   const p=rows.find(item=>item.id===id);
   if(!p||(!shown(p)&&!(detail.open&&selectedId===id))){detail.close();return}
+  if(!detail.open){
+   returnGroup=originGroup;
+   backGroup.hidden=!originGroup;
+  }
   selectedId=id;
   const fresh=recent(p);
   const expanded=detail.open&&body.querySelector('.facts details')?.open;
@@ -829,7 +1008,7 @@ export function attachLive(map,L,base){
   if(expiryWarning(p))body.append(element('div',expiryWarning(p)));
   if(!outage&&(warning||backupStatuses.has(p.status))){
    const canReplace=item=>item.id!==id&&item.status==='available'&&recent(item)&&item.free>0&&
-    meetsMinimum(item)&&meetsCap(item)&&inRange(distance(item))&&pins.has(item.id);
+    meetsAccess(item)&&meetsMinimum(item)&&meetsCap(item)&&inRange(distance(item))&&pins.has(item.id);
    const choices=()=>backupChoices(p,rankedChoices,canReplace);
    const replacements=choices();
    if(!replacements.length)body.append(element('small',warning?'Aucune alternative sans alerte avec plus de places selon les relevés de moins de 5 min.':'Aucune autre disponibilité confirmée pour ces critères.'));
@@ -906,10 +1085,12 @@ export function attachLive(map,L,base){
    }
   }else if(price!==null&&p.id.startsWith('bordeaux:')){
    const quote=element('strong',euros.format(price)+' · '+duration.selectedOptions[0].text+' dès '+arrival);
-   const source=element('a',arrival>='20:00'||arrival<'07:00'?'Forfait nuit METPARK · 20 h à 7 h':'Grille METPARK · voiture en journée');
-   source.href='https://www.mtpk.fr/parking/parking-'+metparkRates.get(p.id)[4]+'/';
+   const january=local.slice(0,7)==='2027-01';
+   const night=(arrival>='20:00'||arrival<'07:00')&&(!january||(price===7&&Number(duration.value)>120&&!['bordeaux:231','bordeaux:593'].includes(p.id)));
+   const source=element('a',night?'Forfait nuit METPARK · 20 h à 7 h':'Grille METPARK · voiture');
+   source.href=january?'https://www.mtpk.fr/wp-content/uploads/2026/10/Affaire-n%C2%B0-4-tarifs-2027.pdf':'https://www.mtpk.fr/parking/parking-'+metparkRates.get(p.id)[4]+'/';
    source.target='_blank';source.rel='noopener noreferrer';
-   facts.append(quote,element('small','Estimation hors abonnement et remise · tarifs vérifiés le 18/12/2026'),source);
+   facts.append(quote,element('small','Estimation hors abonnement et remise · tarifs vérifiés le '+(january?'27/12/2026':'18/12/2026')),source);
    if(operator(p))operatorFacts(p,facts,expanded);
   }else if(operator(p))operatorFacts(p,facts,expanded);
   else if(isBassins(p)&&Date.now()>=priceCutoff())facts.append('Parking ouvert 24 h/24, 7 j/7 · '+expiryNotice);
@@ -923,13 +1104,30 @@ export function attachLive(map,L,base){
    source.href=effia;source.target='_blank';source.rel='noopener noreferrer';
    table.append(source);facts.append(table);
   }else{
-   facts.textContent=(price===null?'Tarif non vérifié':euros.format(price)+' · nuit Naolib · '+duration.selectedOptions[0].text+' dès '+arrival)+'\nHoraires non vérifiés';
+   facts.textContent=(price===null?'Tarif non vérifié':euros.format(price)+' · estimation Naolib · '+duration.selectedOptions[0].text+' dès '+arrival)+'\nHoraires non vérifiés';
+  }
+  const vehicle=liveVehicle(p);
+  if(vehicle){
+   if(vehicle.cm)facts.append(element('small','Hauteur maximale · '+(vehicle.cm/100).toFixed(2).replace('.',',')+' m. Vérifie le panneau.'));
+   if(vehicle.bays)facts.append(element('small','Places PMR répertoriées · '+vehicle.bays+'. Disponibilité inconnue.'));
+   const attribution=lilleAccess.has(p.id)?'MEL · EFFIA · BNLS':
+    strasbourgAccess.has(p.id)?'Eurométropole de Strasbourg · Parcus':
+    lyonAccess.has(p.id)?'Lyon Parc Auto · Métropole de Lyon':'Nantes Métropole · ODbL';
+   facts.append(element('small',attribution+' · 27/12/2026'));
   }
   body.append(carButton(p),element('small',(cities[city.value].source||city.value+' Métropole')+' · '+cities[city.value].license));
   if(fresh&&p.status==='available'){
    const go=directions(p);
    go.textContent=/maps.apple.com/.test(go.hostname)?'Itinéraire dans Plans':'Itinéraire dans Google Maps';
    body.append(go);
+  }else if(canPlanRoute(p)){
+   const plan=element('details','');
+   plan.className='route-preview';
+   const go=directions(p);
+   go.textContent=/maps.apple.com/.test(go.hostname)?'Ouvrir dans Plans':'Ouvrir dans Google Maps';
+   go.setAttribute('aria-label',go.textContent+' · '+p.name+' · places inconnues');
+   plan.append(element('summary','Voir l’itinéraire'),element('small','Places et ouverture à vérifier avant de partir.'),go);
+   body.append(plan);
   }
   if(!detail.open){detail.showModal();detail.scrollTop=0}
  }
@@ -971,9 +1169,103 @@ export function attachLive(map,L,base){
   const local=parisWallTime(Date.now()+60000),arrival=local.slice(11),minutes=Number(duration.value);
   return withinCap(livePrice(p,minutes,arrival,plannedStay(local.slice(0,10),arrival,minutes))??null);
  }
+ const pair=get('live-pair'),pairResult=get('pair-result');
+ const selectors=Array.from(pair.querySelectorAll('select'));
+ let pairIds=null;
+ function updatePair(options){
+  pair.hidden=options.length<2&&!pair.open;
+  if(!pair.open){pairIds=null;return}
+  if(!pairIds&&options.length>=2)pairIds=options.slice(0,2).map(a=>a.p.id);
+  const selected=selectors.map((select,i)=>{
+   const other=pairIds?.[1-i];
+   const item=options.find(a=>a.p.id===pairIds?.[i]);
+   select.replaceChildren(new Option('Choisir…',''),...options.filter(a=>a.p.id!==other).map(a=>new Option(a.p.name,a.p.id)));
+   select.value=item?.p.id||'';
+   select.disabled=options.length<2;
+   return item;
+  });
+  if(options.length<2||selected.some(a=>!a)){
+   const index=selected.findIndex((entry,i)=>!entry&&rows.some(p=>p.id===pairIds?.[i]&&p.status==='full'&&recent(p)));
+   if(index>=0&&!outage){
+    const full=rows.find(p=>p.id===pairIds[index]);
+    const [next]=backupChoices(full,rankedChoices,p=>!pairIds.includes(p.id)&&options.some(a=>a.p===p));
+    pairResult.replaceChildren(element('small',full.name+' est complet.'));
+    if(next){
+     const suggest=element('button','Remplacer '+(index?'B':'A')+' par '+next.p.name+' · '+label(next.p));
+     suggest.type='button';
+     suggest.onclick=()=>{
+      if(pairIds?.[index]!==full.id||!rows.includes(next.p)||!recent(next.p)||!meetsAccess(next.p)||!recent(full)||next.p.status!=='available'){render();return}
+      pairIds[index]=next.p.id;
+      ranking();
+      selectors[index].focus({preventScroll:true});
+     };
+     pairResult.append(suggest);
+    }else if(!selected.some(Boolean)){
+     pairResult.append(element('small','Aucune alternative confirmée pour ces critères.'));
+    }
+    const other=selected[1-index];
+    if(other){
+     const link=directions(other.p);
+     link.textContent='Itinéraire vers '+other.p.name;
+     link.onclick=event=>{
+      if(!rows.includes(other.p)||!recent(other.p)||other.p.status!=='available'){event.preventDefault();render()}
+     };
+     const routes=element('div','');
+     routes.className='pair-routes';
+     link.style.gridColumn='1 / -1';
+     routes.append(link);
+     pairResult.append(routes);
+    }
+    return;
+   }
+   pairResult.replaceChildren(element('small',options.length<2?'Il faut deux parkings avec des places confirmées. Vérifie les filtres.':'Un choix manque ou ne correspond plus aux résultats. Sélectionne un parking.'));
+   return;
+  }
+  const table=element('table','');
+  function line(title,format,header=false){
+   const tr=table.insertRow();
+   const th=element('th',title);
+   th.scope=header?'col':'row';
+   tr.append(th);
+   for(const a of selected){
+    const cell=element(header?'th':'td',format(a));
+    if(header)cell.scope='col';
+    tr.append(cell);
+   }
+  }
+  line('Parking',a=>a.p.name,true);
+  line('Places libres',a=>String(a.p.free));
+  line('Distance',a=>displayDistance(a.route?.distance??a.d));
+  line('Marche',a=>'≈ '+pairMinutes(a)+' min');
+  line('Prix estimé',a=>a.price===null?'Inconnu':euros.format(a.price));
+  const summary=element('div','');
+  summary.className='pair-summary';
+  for(const text of pairSummary(selected[0],selected[1],euros))summary.append(element('div',text));
+  const actions=element('div','');
+  actions.className='pair-routes';
+  selected.forEach(({p},i)=>{
+   const link=directions(p);
+   link.className='pair-route';
+   link.textContent='Itinéraire '+(i?'B':'A');
+   link.setAttribute('aria-label',link.textContent+' · '+p.name+' · '+(link.hostname==='maps.apple.com'?'Plans':'Google Maps'));
+   link.onclick=event=>{
+    if(pairIds?.[i]!==p.id||!rows.includes(p)||p.status!=='available'||!recent(p)){
+     event.preventDefault();
+     render();
+    }
+   };
+   actions.append(link);
+  });
+  pairResult.replaceChildren(table,summary,element('small',duration.selectedOptions[0].text+' · '+(selected.every(a=>a.route)?'Trajets à pied IGN':'Distances à vol d’oiseau et marche estimée')+' · '+originLabel()),actions);
+ }
+ pair.ontoggle=()=>{if(!pair.open)pairIds=null;ranking()};
+ selectors.forEach((select,i)=>select.onchange=()=>{
+  if(pairIds)pairIds[i]=select.value;
+  ranking();
+ });
  const compactButton=get('live-compact');
  let compact=false;
- compactButton.onclick=()=>{compact=!compact;list.scrollTop=0;ranking()};
+ compactButton.onclick=()=>{compact=!compact;list.scrollTop=0;ranking();if(matchMedia('(max-width:600px)').matches)compactButton.scrollIntoView({block:'start'})};
  function ranking(){
   if(!active)return;
   if(rows.some(p=>p.status==='available'&&!recent(p))){render();return}
@@ -981,6 +1273,10 @@ export function attachLive(map,L,base){
   const local=parisWallTime(Date.now()+60000);
   const arrival=local.slice(11);
   const stay=plannedStay(local.slice(0,10),arrival,minutes);
+  const notice=get('live-expiry');
+  const message=tariffNotice(city.value,stay?.end);
+  if(notice.textContent!==message)notice.textContent=message;
+  notice.hidden=!message;
   const mode=sort.value;
   const indicative=['Grenoble','La Rochelle'].includes(city.value);
   const budget=mode==='budget';
@@ -989,7 +1285,7 @@ export function attachLive(map,L,base){
   const compromise=walking||mode==='smart'||budget;
   const all=[];
   for(const p of rows){
-   if(!shown(p))continue;
+   if(!shown(p)||!meetsAccess(p))continue;
    const d=distance(p);
    if(inRange(d))all.push({p,d,price:livePrice(p,minutes,arrival,stay)??null});
   }
@@ -1007,9 +1303,9 @@ export function attachLive(map,L,base){
   const picks=get('live-picks');
   const walkState=destinationPicks(picks,destination?available.filter(({p})=>recent(p)&&p.free>0)
    .map(({p,d})=>({item:p,d,free:p.free})):[],p=>{
-    if(rows.includes(p)&&recent(p)&&p.status==='available')locate(p);
+    if(rows.includes(p)&&meetsAccess(p)&&recent(p)&&p.status==='available')locate(p);
     else render();
-   });
+   },p=>navigator.onLine&&!outage&&rows.includes(p)&&recent(p)&&p.status==='available'&&p.free>0);
   if(lastWalk!==walkState){walkOnly.checked=false;lastWalk=walkState}
   const routed=available.filter(a=>walkState.routes.has(a.p.id));
   const subset=compromise&&routed.length>=2&&routed.length<available.length;
@@ -1081,11 +1377,13 @@ export function attachLive(map,L,base){
   const coverage=mode==='smart'&&!usePrice&&pricedCount?' Prix exclus ('+pricedCount+'/'+available.length+(indicative?' estimés).':' vérifiés).'):'';
   const period=city.value==='Rennes Citédia'&&Date.now()>=januaryStart&&Date.now()<rateExpiry[city.value]?' Kennedy · tarif à confirmer.':cities[city.value]?.provisional?' Données en vérification, hors conseil.':['Nantes','Bordeaux','Strasbourg','Lille','Poitiers','Rennes Citédia','Lyon','Marseille','Grenoble','La Rochelle','Orléans','Fleury-les-Aubrais'].includes(city.value)?' Séjour de '+duration.selectedOptions[0].text+' dès '+arrival+'.':'';
   const freshnessRule=mode==='smart'?' À un point près, un relevé de moins de 5 min peut remplacer un relevé de 10 à 15 min. Maximum 200 m de plus à vol d’oiseau ou 3 min de plus avec les trajets IGN. Au moins 5 places ou autant que le premier si celui-ci en a moins. En cas de baisse rapide, à un point près et avec le même détour maximal, priorité à un parking sans alerte avec plus de places et un relevé de moins de 5 min. Un tarif connu doit rester égal ou baisser.':'';
-  get('live-method').textContent=(partial&&rows.length?'Flux partiel. ':'')+note+coverage+period+(Date.now()>=rateExpiry[city.value]?' Tarifs en attente de vérification.':'')+(compromise?' Fraîcheur comptée une fois par rang (moins de 5 min, 5 à moins de 10 min, 10 à 15 min).':'')+' '+(byFoot?basis:originLabel()+' '+assumption)+freshnessRule+' Hors filtres classiques.';
+  get('live-method').textContent=(partial&&rows.length?'Flux partiel. ':'')+note+coverage+period+(compromise?' Fraîcheur comptée une fois par rang (moins de 5 min, 5 à moins de 10 min, 10 à 15 min).':'')+' '+(byFoot?basis:originLabel()+' '+assumption)+freshnessRule+' Hors filtres classiques.';
   const closest=Math.min(...available.map(range)),most=Math.max(...available.map(a=>a.p.free));
   const priced=available.filter(a=>a.price!==null),lowest=Math.min(...priced.map(a=>a.price));
+  updatePair(entries.filter(a=>a.p.status==='available'&&recent(a.p)));
   compactButton.hidden=!available.length;
-  compactButton.textContent=compact?'Voir les fiches détaillées':'Comparer les disponibles en bref';
+  const countLabel=available.length+(available.length===1?' parking disponible':' parkings disponibles');
+  compactButton.textContent=compact?'Voir les fiches détaillées':'En bref · '+countLabel;
   function comparisonStrip({p,price,d,route}){
    const strip=element('span','');
    strip.className='live-metrics';
@@ -1105,7 +1403,7 @@ export function attachLive(map,L,base){
   function comparisonContext(entry){
    const {route,d,price,p}=entry;
    const distance=route?displayDistance(route.distance)+' à pied':displayDistance(d)+' à vol d’oiseau';
-   return distance+(price===null?'':' · '+duration.selectedOptions[0].text+(['Orléans','Fleury-les-Aubrais'].includes(city.value)?' · Orléans Gestion':city.value==='La Rochelle'?' · simulation municipale':['Grenoble','La Rochelle'].includes(city.value)?(price===0?' · offre de décembre':' · estimation SMMAG'):city.value==='Lyon'?' · estimation LPA':city.value==='Poitiers'?' · Grand Poitiers 2025':['Marseille','Lille'].includes(city.value)?' · estimation EFFIA':city.value==='Strasbourg'?' · estimation Parcus':city.value==='Bordeaux'?' · estimation METPARK dès '+arrival:' · nuit Naolib'))+(entry===winner&&compromise?'':' · '+age(p.time));
+   return distance+(price===null?'':' · '+duration.selectedOptions[0].text+(['Orléans','Fleury-les-Aubrais'].includes(city.value)?' · Orléans Gestion':city.value==='La Rochelle'?' · simulation municipale':['Grenoble','La Rochelle'].includes(city.value)?(price===0?' · offre de décembre':' · estimation SMMAG'):city.value==='Lyon'?' · estimation LPA':city.value==='Poitiers'?' · Grand Poitiers 2025':['Marseille','Lille'].includes(city.value)?' · estimation EFFIA':city.value==='Strasbourg'?' · estimation Parcus':city.value==='Bordeaux'?' · estimation METPARK dès '+arrival:' · estimation Naolib'))+(entry===winner&&compromise?'':' · '+age(p.time));
   }
   if(compact&&available.length){
    const choices=entries.filter(a=>a.p.status==='available');
@@ -1147,8 +1445,9 @@ export function attachLive(map,L,base){
    }else{
     button.append(p.name,element('span',' · '+label(p)),
      element('small',displayDistance(d)+' · '+walk(d)+(city.value==='Rennes Citédia'?' · Lot publié · ':' · ')+(afterPublication(p)?'Heure incohérente':age(p.time))),
-     element('small',(operator(p)||isBassins(p))&&Date.now()>=priceCutoff()?expiryNotice:operator(p)?'Tarifs METPARK sur la fiche':isBassins(p)?'Grille EFFIA sur la fiche':price===null?'Tarif non vérifié':euros.format(price)+(city.value==='Rennes Citédia'?' · estimation C-Park':['Orléans','Fleury-les-Aubrais'].includes(city.value)?' · Orléans Gestion':city.value==='La Rochelle'?' · simulation municipale':['Grenoble','La Rochelle'].includes(city.value)?(price===0?' · offre de décembre':' · estimation SMMAG'):city.value==='Lyon'?' · estimation LPA':city.value==='Poitiers'?' · Grand Poitiers 2025':['Marseille','Lille'].includes(city.value)?' · estimation EFFIA':city.value==='Strasbourg'?' · estimation Parcus':city.value==='Bordeaux'?' · estimation METPARK':' · nuit Naolib')));
+     element('small',(operator(p)||isBassins(p))&&Date.now()>=priceCutoff()?expiryNotice:operator(p)?'Tarifs METPARK sur la fiche':isBassins(p)?'Grille EFFIA sur la fiche':price===null?'Tarif non vérifié':euros.format(price)+(city.value==='Rennes Citédia'?' · estimation C-Park':['Orléans','Fleury-les-Aubrais'].includes(city.value)?' · Orléans Gestion':city.value==='La Rochelle'?' · simulation municipale':['Grenoble','La Rochelle'].includes(city.value)?(price===0?' · offre de décembre':' · estimation SMMAG'):city.value==='Lyon'?' · estimation LPA':city.value==='Poitiers'?' · Grand Poitiers 2025':['Marseille','Lille'].includes(city.value)?' · estimation EFFIA':city.value==='Strasbourg'?' · estimation Parcus':city.value==='Bordeaux'?' · estimation METPARK':' · estimation Naolib')));
    }
+   if(canPlanRoute(p))button.append(element('small','Itinéraire sur la fiche'));
    const differences=liveDifferences(entry,winner);
    if(differences.length){
     const comparison=element('small','Par rapport au premier choix · '+differences.join(' · '));
@@ -1201,6 +1500,9 @@ export function attachLive(map,L,base){
   priority=sort.value;
   savePriority();
  };
+ const refreshAccess=()=>{if(active)render()};
+ get('height-filter').addEventListener('input',refreshAccess);
+ get('pmr-filter').addEventListener('change',refreshAccess);
  cap.onchange=minimum.onchange=radius.onchange=()=>{list.scrollTop=0;ranking()};
  sort.onchange=()=>{
   priority=sort.value;
@@ -1213,9 +1515,34 @@ export function attachLive(map,L,base){
 
  const groupSheet=get('group-sheet'),groupList=get('group-list');
  const groupFilter=get('group-filter'),groupAll=get('group-all'),groupFree=get('group-free');
+ const groupSearch=get('group-search');
+ const searchKey=value=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'');
+ groupSearch.oninput=()=>{
+  if(groupIds){updateGroup();groupList.scrollTop=0}
+ };
  let groupIds=null,groupAvailable=false;
+ backGroup.onclick=()=>{
+  if(!returnGroup)return;
+  const saved=returnGroup;
+  detail.close();
+  groupIds=saved.ids;
+  groupAvailable=saved.available;
+  groupSearch.value=saved.query;
+  updateGroup();
+  if(!groupIds)return;
+  groupSheet.showModal();
+  groupList.scrollTop=saved.scroll;
+  const row=Array.from(groupList.querySelectorAll('button')).find(b=>b.dataset.site===saved.id);
+  if(row){
+   row.focus({preventScroll:true});
+   row.scrollIntoView({block:'nearest'});
+  }
+ };
  groupSheet.addEventListener('close',()=>{
+  if(groupSheet.open)return;
   groupIds=null;
+  groupSearch.value='';
+  groupSearch.hidden=true;
   groupAvailable=false;
   groupFilter.hidden=true;
  });
@@ -1247,8 +1574,12 @@ export function attachLive(map,L,base){
   const minutes=Number(duration.value),stay=plannedStay(local.slice(0,10),arrival,minutes);
   // Le premier choix est trié en tête seulement s’il appartient à ce groupe.
   let reference;
-  const buttons=(groupAvailable?sites.filter(available):sites).map(p=>{
-   const groupName=p.id==='La Rochelle:17300-P-007'&&p.name==='Verdun'?'Verdun (souterrain)':p.name;
+  groupSearch.hidden=sites.length<5&&!groupSearch.value;
+  const query=searchKey(groupSearch.value);
+  const title=p=>p.id==='La Rochelle:17300-P-007'&&p.name==='Verdun'?'Verdun (souterrain)':p.name;
+  const matches=(groupAvailable?sites.filter(available):sites).filter(p=>!query||searchKey(title(p)).includes(query));
+  const buttons=matches.map(p=>{
+   const groupName=title(p);
    const row=element('button',groupName);
    row.dataset.site=p.id;
    if(recommended(p)){
@@ -1281,13 +1612,15 @@ export function attachLive(map,L,base){
    const wasAvailable=available(p);
    row.onclick=()=>{
     if(!rows.includes(p)||(wasAvailable&&!available(p))){render();return}
+    const saved={ids:groupIds,available:groupAvailable,query:groupSearch.value,scroll:groupList.scrollTop,id:p.id};
     groupSheet.close();
     focus=null;
-    showDetail(p.id);
+    showDetail(p.id,saved);
    };
    return row;
   });
-  groupList.replaceChildren(element('small',count+(count===1?' parking avec des places':' parkings avec des places')+' · '+originLabel()),...buttons);
+  const summary=query?(buttons.length?buttons.length+(buttons.length===1?' résultat':' résultats'):groupAvailable?'Aucun résultat disponible. Essaie « Tous ».':'Aucun parking trouvé dans ce groupe.'):count+(count===1?' parking avec des places':' parkings avec des places');
+  groupList.replaceChildren(element('small',summary+' · '+originLabel()),...buttons);
   if(previous)buttons.find(row=>row.dataset.site===previous)?.focus({preventScroll:true});
   const zoom=get('group-zoom'),bounds=L.latLngBounds(sites.map(p=>p.coords));
   zoom.hidden=map.getBoundsZoom(bounds)<=map.getZoom();
@@ -1303,6 +1636,7 @@ export function attachLive(map,L,base){
   clearTimeout(expiry);
   const now=Date.now();
   let next=reviewed()&&gridEnd-now<900001?gridEnd:Infinity,latest=-Infinity;
+  if(['Nantes','Lyon','Strasbourg','Lille'].includes(city.value)&&now<accessReviewEnd&&accessReviewEnd-now<900001)next=Math.min(next,accessReviewEnd);
   next=Math.min(next,nextTariffCheck(city.value,now));
   const totals={available:0,full:0,limited:0,expired:0,unknown:0};
   const ids=new Set(rows.map(p=>p.id));
@@ -1363,7 +1697,13 @@ export function attachLive(map,L,base){
   const old=totals.expired;
   if(measured&&old===measured)state.textContent=old===1?'Relevé expiré':'Tous les relevés sont expirés';
   const freshness=outage?'Disponibilités inconnues':latest>0?(city.value==='Rennes Citédia'?'Publication du lot · ':'Dernier relevé · ')+age(latest):'Aucun relevé récent';
-  time.textContent=[measured&&clockMismatch===measured?'Relevés postérieurs à leur publication':measured&&future===measured?'Heures incohérentes · disponibilité inconnue':freshness,future&&clockMismatch!==measured&&future+(future===1?' heure écartée':' heures écartées'),city.value==='La Rochelle'&&'Différé',['Grenoble','La Rochelle'].includes(city.value)&&'Horaires à vérifier',city.value==='Rennes'&&'P+R · solistes',cities[city.value]?.provisional&&'À vérifier'].filter(Boolean).join(' · ');
+  const timing=measured&&clockMismatch===measured?'Places masquées · relevés postérieurs à leur publication':
+   measured&&future===measured?'Places masquées · heures incohérentes':freshness;
+  time.textContent=[timing,future&&future<measured&&future+(future===1?' relevé écarté':' relevés écartés'),city.value==='La Rochelle'&&'Différé',['Grenoble','La Rochelle'].includes(city.value)&&'Horaires à vérifier',city.value==='Rennes'&&'P+R · solistes',cities[city.value]?.provisional&&'À vérifier'].filter(Boolean).join(' · ');
+  if(measured&&old===measured&&!outage){
+   const last=rows.reduce((t,p)=>expired(p)&&!p.inventoryOnly?Math.max(t,p.time):t,-Infinity);
+   if(Number.isFinite(last))time.textContent='Dernier relevé · '+date.format(last)+' (Paris) · disponibilité inconnue';
+  }
   const regressions=rows.filter(p=>p.regressed&&!expired(p)).length;
   if(regressions)time.textContent+=' · '+regressions+(regressions===1?' relevé plus ancien écarté':' relevés plus anciens écartés');
   const excess=rows.filter(p=>p.overCapacity&&recent(p)).length;
@@ -1374,7 +1714,7 @@ export function attachLive(map,L,base){
   }
   if(Number.isFinite(next))expiry=setTimeout(render,Math.max(1,next-now));
   if(quotaNotice)time.textContent=quotaNotice;
-  get('live-diagnostics').textContent=[city.value,quotaNotice||freshness,
+  get('live-diagnostics').textContent=[city.value,quotaNotice||timing,
    staticCount&&staticCount+' emplacements sans relevé',
    unlocated.length&&'Sans coordonnées : '+unlocated.join(', '),
    future&&future+(future===1?' horodatage écarté':' horodatages écartés'),city.value==='La Rochelle'&&'La Rochelle · différé',Object.hasOwn(orleansTowns,city.value)?city.value:city.value==='Orléans'&&'Orléans Métropole',city.value==='Poitiers'&&'Grand Poitiers',['Grenoble','La Rochelle'].includes(city.value)&&'SMMAG · horaires à vérifier',city.value==='Rennes'&&'P+R · solistes',cities[city.value]?.provisional&&'Comptages à vérifier'].filter(Boolean).join(' · ');
@@ -1428,6 +1768,7 @@ export function attachLive(map,L,base){
   render();
  }
  function clear(message){
+  pair.open=false;pairIds=null;pair.hidden=true;
   fullChoice=undefined;
   bestId=undefined;
   updateReplacement();
@@ -1495,7 +1836,10 @@ export function attachLive(map,L,base){
     timer=setInterval(()=>{if(rows.length)render();refresh()},60000);
    },Math.max(1000,quota.retryAt-Date.now()+250));
   }
-  if(!records.size)return unavailable('Flux indisponible');
+  if(!records.size){
+   const empty=results.length>0&&results.every(r=>r.reason?.message==='Flux vide'||r.value?.length===0);
+   return unavailable(empty?'Aucun relevé transmis':'Flux indisponible');
+  }
   const previousRows=new Map(rows.map(p=>[p.id,p]));
   for(const [id,t] of latestSeen)if(now-t>900000||t>now)latestSeen.delete(id);
   for(const p of records.values()){
