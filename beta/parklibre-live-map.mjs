@@ -624,7 +624,18 @@ const strasbourgAccess=new Map([
  const [name,,lat,lon]=verifiedSites.get(id);
  return [id,{name,lat,lon,cm,bays}];
 }));
+// MEL mel_mobilite_et_transport:parking, BNLS id_local and EFFIA operator
+// pages in verifiedSites, 27 Dec 2026. Heights in cm. No verified PMR counts.
+const lilleAccess=new Map([
+ ['LIL0001',190],['LIL0005',185],['LIL0009',190],['LIL0014',230]
+].map(([key,cm])=>{
+ const id='Lille:'+key;
+ const [name,,lat,lon]=verifiedSites.get(id);
+ return [id,{name,lat,lon,cm,bays:null}];
+}));
 export function liveVehicle(p,now=Date.now()){
+ // The MEL feed includes trailing spaces on République.
+ if(lilleAccess.has(p.id))return checkedVehicle(lilleAccess.get(p.id),{...p,name:typeof p.name==='string'?p.name.trim():''},now);
  return checkedVehicle(strasbourgAccess.get(p.id)??lyonAccess.get(p.id)??nantesAccess.get(p.id),p,now);
 }
 function checkedVehicle(row,p,now){
@@ -1092,7 +1103,10 @@ export function attachLive(map,L,base){
   if(vehicle){
    if(vehicle.cm)facts.append(element('small','Hauteur maximale · '+(vehicle.cm/100).toFixed(2).replace('.',',')+' m. Vérifie le panneau.'));
    if(vehicle.bays)facts.append(element('small','Places PMR répertoriées · '+vehicle.bays+'. Disponibilité inconnue.'));
-   facts.append(element('small',(strasbourgAccess.has(p.id)?'Eurométropole de Strasbourg · Parcus':lyonAccess.has(p.id)?'Lyon Parc Auto · Métropole de Lyon':'Nantes Métropole · ODbL')+' · 27/12/2026'));
+   const attribution=lilleAccess.has(p.id)?'MEL · EFFIA · BNLS':
+    strasbourgAccess.has(p.id)?'Eurométropole de Strasbourg · Parcus':
+    lyonAccess.has(p.id)?'Lyon Parc Auto · Métropole de Lyon':'Nantes Métropole · ODbL';
+   facts.append(element('small',attribution+' · 27/12/2026'));
   }
   body.append(carButton(p),element('small',(cities[city.value].source||city.value+' Métropole')+' · '+cities[city.value].license));
   if(fresh&&p.status==='available'){
@@ -1615,7 +1629,7 @@ export function attachLive(map,L,base){
   clearTimeout(expiry);
   const now=Date.now();
   let next=reviewed()&&gridEnd-now<900001?gridEnd:Infinity,latest=-Infinity;
-  if(['Nantes','Lyon','Strasbourg'].includes(city.value)&&now<accessReviewEnd&&accessReviewEnd-now<900001)next=Math.min(next,accessReviewEnd);
+  if(['Nantes','Lyon','Strasbourg','Lille'].includes(city.value)&&now<accessReviewEnd&&accessReviewEnd-now<900001)next=Math.min(next,accessReviewEnd);
   next=Math.min(next,nextTariffCheck(city.value,now));
   const totals={available:0,full:0,limited:0,expired:0,unknown:0};
   const ids=new Set(rows.map(p=>p.id));
