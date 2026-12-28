@@ -4,6 +4,15 @@ import {recentCheck} from '../analytics/retention.js';
 export async function onRequest({request,env}){
   const reply=status=>new Response(null,{status,headers:{'Cache-Control':'no-store'}});
   const url=new URL(request.url);
+  // Readiness only. HEAD never enables participation or returns usage data.
+  if(request.method==='HEAD' && url.protocol==='https:' && url.origin===env.ANALYTICS_ORIGIN && !url.search){
+    if(!env.ANALYTICS_DB?.prepare) return reply(503);
+    try{
+      const row=await env.ANALYTICS_DB.prepare(`SELECT ${recentCheck} AS ok,
+        NOT EXISTS(SELECT day,metric,n FROM audience WHERE day < date('now','-29 days')) AS clean`).first();
+      return reply(row?.ok===1 && row.clean===1 ? 204 : 503);
+    }catch{return reply(503)}
+  }
   if(!configured(env,url.origin)) return reply(404);
   if(url.search||request.body||Number(request.headers.get('Content-Length'))>0) return reply(400);
   const db=env.ANALYTICS_DB;
