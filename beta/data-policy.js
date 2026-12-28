@@ -3,10 +3,13 @@ const PARKLIBRE_DATA = (() => {
  const cellSize = 0.02;
  const contains = ([lat,lon],[south,west,north,east]) =>
   lat>=south && lat<=north && lon>=west && lon<=east;
- const distance = (a,b) => {
+ const haversine = (a,b) => {
   const rad = Math.PI/180;
-  const h = Math.sin((b[0]-a[0])*rad/2)**2 +
+  return Math.sin((b[0]-a[0])*rad/2)**2 +
    Math.cos(a[0]*rad)*Math.cos(b[0]*rad)*Math.sin((b[1]-a[1])*rad/2)**2;
+ };
+ const distance = (a,b) => {
+  const h=haversine(a,b);
   return 12742000*Math.asin(Math.min(1,Math.sqrt(h)));
  };
  function cells([south,west,north,east],size=cellSize){
@@ -116,13 +119,15 @@ const PARKLIBRE_DATA = (() => {
    (item.bounds && contains(other.coords,item.bounds)) || distance(item.coords,other.coords)<28;
  }
  function nearest(point,line){
+  const scale=Math.cos(point[0]*Math.PI/180);
   let nearestPoint=line[0], min=Infinity;
   for(let i=1;i<line.length;i++){
    const a=line[i-1], b=line[i];
-   const dy=b[0]-a[0], dx=(b[1]-a[1])*Math.cos(point[0]*Math.PI/180);
-   const ratio=Math.max(0,Math.min(1,((point[0]-a[0])*dy+(point[1]-a[1])*dx*Math.cos(point[0]*Math.PI/180))/(dy*dy+dx*dx || 1)));
+   const dy=b[0]-a[0], dx=(b[1]-a[1])*scale;
+   const ratio=Math.max(0,Math.min(1,((point[0]-a[0])*dy+(point[1]-a[1])*dx*scale)/(dy*dy+dx*dx || 1)));
    const p=[a[0]+dy*ratio,a[1]+(b[1]-a[1])*ratio];
-   const d=distance(point,p);
+   // The haversine increases with distance. Compare before converting to metres.
+   const d=haversine(point,p);
    if(d<min){min=d;nearestPoint=p;}
   }
   return nearestPoint;
