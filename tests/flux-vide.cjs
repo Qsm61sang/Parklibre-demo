@@ -22,7 +22,7 @@ async function run(engine){
    mode=value;
    await page.evaluate(()=>window.dispatchEvent(new Event('online')));
   };
-  for(const [state,text] of [['vide','Aucun relevé transmis'],['panne','Flux indisponible'],['futur','postérieurs à leur publication']]){
+  for(const [state,text] of [['vide','Aucun relevé transmis'],['panne','Flux indisponible'],['futur','Places masquées · relevés postérieurs à leur publication']]){
    await refresh(state);
    await page.waitForFunction(t=>document.querySelector('#live-state').textContent.includes(t)||document.querySelector('#live-time').textContent.includes(t),text);
    assert(await page.isDisabled('#live-best'));
@@ -32,6 +32,7 @@ async function run(engine){
   }
   await refresh('retour');
   await page.waitForSelector('#live-best:enabled',{state:'attached'});
+  assert.doesNotMatch(await page.textContent('#live-time'),/masquées|écarté/);
   assert.equal(await page.locator('#live-list [data-choice] .live-metrics b').first().innerText(),'6');
   console.log(engine.name(),'OK');
  }finally{await browser.close()}

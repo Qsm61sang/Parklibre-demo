@@ -1,2 +1,2 @@
-import {attachLive} from './parklibre-live-map.mjs?v=228access';
+import {attachLive} from './parklibre-live-map.mjs?v=229clock';
 if(typeof map !== 'undefined' && typeof L !== 'undefined') attachLive(map,L,markerLayer);
