@@ -10,7 +10,8 @@ const call=(code,settings=env,site=origin)=>onRequest({env:settings,request:new 
 assert.equal((await call(secret,{})).status,503);
 assert.equal((await call('wrong')).status,401);
 assert.equal((await call(secret,env,'https://other.example')).status,403);
-const {days,...totals}=await (await call(secret)).json();
+const {days,usage,...totals}=await (await call(secret)).json();
+assert.equal(usage,"off");
 assert.deepEqual(totals,counts);
 assert.equal(days.length,30);
 assert.equal(days.at(-1).partiel,1);

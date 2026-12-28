@@ -6,6 +6,8 @@ const chart = panel.querySelector('article');
 const rows = panel.querySelector('tbody');
 const range = panel.querySelector('#range');
 const periods = [...panel.querySelectorAll('nav button')];
+const usage=document.querySelector('#usage');
+let usageState;
 let days = [];
 let active, idleTimer;
 function resetIdleTimer(){
@@ -24,6 +26,8 @@ function lock() {
   active?.abort();
   input.value = '';
   days = [];
+  usage.replaceChildren();
+  usageState=null;
   range.textContent = '';
   rows.replaceChildren();
   panel.querySelector('details').open = false;
@@ -77,6 +81,7 @@ form.onsubmit = async event => {
     const data = await res.json();
     if (active.signal.aborted) return;
     days = data.days;
+    usageState=data.usage;
     showPeriod(30);
     msg.textContent = '';
     form.hidden = true;
@@ -93,6 +98,24 @@ form.onsubmit = async event => {
 
 function showPeriod(length) {
     const selected = days.slice(-length);
+    const heading=document.createElement('h2'),note=document.createElement('p');
+    heading.textContent='Participation volontaire';
+    usage.replaceChildren(heading);
+    const metrics=[['visit','Visites'],['search','Recherches'],['route','Itinéraires']];
+    if(usageState==='active'&&selected.every(d=>metrics.every(([key])=>Number.isSafeInteger(d.usage?.[key])))){
+      const totals=document.createElement('dl');
+      for(const [key,label] of metrics){
+        const dt=document.createElement('dt'),dd=document.createElement('dd');
+        dt.textContent=label;
+        dd.textContent=selected.reduce((sum,d)=>sum+d.usage[key],0).toLocaleString('fr-FR');
+        totals.append(dt,dd);
+      }
+      usage.append(totals);
+      note.textContent='Une visite par page avec accord. Les recherches comptent les résultats sélectionnés et les itinéraires comptent les demandes, même en cas d’échec. Ces totaux ne mesurent pas les personnes uniques.';
+    }else{
+      note.textContent=usageState==='off'?'Statistiques d’usage désactivées.':usageState==='paused'?'Collecte suspendue. Vérifie la purge quotidienne.':'Statistiques d’usage indisponibles.';
+    }
+    usage.append(note);
     const date = d => d.date.slice(5).split('-').reverse().join('/');
     range.textContent = 'Du '+date(selected[0])+' au '+date(selected.at(-1))+' · UTC';
     periods.forEach((button,i)=>button.setAttribute('aria-pressed',length === [7,30][i]));

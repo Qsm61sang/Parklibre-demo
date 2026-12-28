@@ -1,3 +1,4 @@
+import {usageReport} from '../analytics/usage.js';
 // The dashboard secret is independent of Cloudflare account credentials.
 export async function onRequest({request, env}) {
   const reply = (status, data = {}) => Response.json(data, {
@@ -41,7 +42,10 @@ export async function onRequest({request, env}) {
         day[match[1]]++;
         counts[match[1]]++;
       }
-      if (result.list_complete) return reply(200, {...counts, days});
+      if (result.list_complete) {
+        const usage=await usageReport(env,new URL(request.url).origin,days);
+        return reply(200, {...counts, days, usage});
+      }
       if (!result.cursor || cursor === result.cursor) break;
       cursor = result.cursor;
     }
