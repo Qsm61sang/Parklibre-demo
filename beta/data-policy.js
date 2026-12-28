@@ -257,6 +257,18 @@ const PARKLIBRE_DATA = (() => {
   if(mode==='osm') return reported;
   return mode==='all' || (item.fee || (reported ? 'osm' : 'unknown'))===mode;
  }
- return {disputed,validReference,candidates,disagrees,schedule,cells,contains,distance,nearest,display,resolve,compact,indications,matchesFee};
+ // Insert after equal distances to preserve the original stable ordering.
+ function keepClosestStreet(rows,item,distance){
+  if(rows.length===100 && distance>=rows[99].distance)return;
+  let lo=0,hi=rows.length;
+  while(lo<hi){
+   const mid=(lo+hi)>>1;
+   if(rows[mid].distance<=distance)lo=mid+1;
+   else hi=mid;
+  }
+  if(rows.length===100)rows.pop();
+  rows.splice(lo,0,{item,distance});
+ }
+ return {keepClosestStreet,disputed,validReference,candidates,disagrees,schedule,cells,contains,distance,nearest,display,resolve,compact,indications,matchesFee};
 })();
 if(typeof module!=='undefined') module.exports=PARKLIBRE_DATA;
