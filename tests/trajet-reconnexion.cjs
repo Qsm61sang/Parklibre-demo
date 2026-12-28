@@ -15,6 +15,37 @@ const assert=require('node:assert/strict');
    return {center:[lat,lng],ids:parkings.map(row=>row.id).sort()};
   });
   assert(paris.ids.length);
+  // Hold a real response across a disconnect, even if its caller cancels.
+  await p.evaluate(()=>{
+   const original=window.fetch;
+   const gate=new Promise(resolve=>window.releaseAngers=resolve);
+   window.fetch=async function(url,options){
+    if(!String(url).includes('angers-osm.json'))return original.call(window,url,options);
+    window.fetch=original;
+    const response=await original.call(window,url,options);
+    const bytes=await response.arrayBuffer();
+    window.angersWaiting=true;
+    await gate;
+    return new Response(bytes,{headers:{'Content-Type':'application/json'}});
+   };
+   const load=loadCurrentArea;
+   loadCurrentArea=function(force){
+    loadCurrentArea=load;
+    return window.pendingAngers=load(force);
+   };
+   map.setView([47.4675,-.5625],15,{animate:false});
+  });
+  await p.waitForFunction(()=>window.angersWaiting&&activeLoad);
+  await p.context().setOffline(true);
+  await p.waitForFunction(()=>offline&&!activeLoad&&displayedArea===currentSector());
+  assert(await p.evaluate(()=>[...displayedPins.values()].every(pin=>map.distance(map.getCenter(),pin.getLatLng())<5000)),'Aucun repère parisien à Angers');
+  await p.evaluate(center=>{map.setView(center,15,{animate:false})},paris.center);
+  await p.waitForFunction(()=>offline&&displayedArea===currentSector()&&parkingsLoaded);
+  await p.evaluate(async()=>{window.releaseAngers();await window.pendingAngers});
+  assert.deepEqual(await p.evaluate(()=>parkings.map(row=>row.id).sort()),paris.ids);
+  await p.context().setOffline(false);
+  await p.waitForFunction(()=>!offline&&!refreshPending&&!activeLoad&&parkingsLoaded);
+  assert.deepEqual(await p.evaluate(()=>parkings.map(row=>row.id).sort()),paris.ids);
   await p.evaluate(()=>{map.setView([47.4675,-.5625],15,{animate:false})});
   await p.waitForFunction(()=>!activeLoad&&parkings.some(row=>row.id.startsWith('angers:')));
   await p.context().setOffline(true);
