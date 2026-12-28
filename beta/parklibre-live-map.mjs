@@ -96,8 +96,11 @@ export function budgetSummary(entries,limit,city,end){
 }
 export function tariffNotice(city,end,now=Date.now()){
  const limit=rateExpiry[city];
- if(now>=limit)return 'Tarifs en attente de vérification. Les prix sont masqués.';
- if(end>=limit)return 'Prix masqués pour ce séjour. La grille ne couvre pas toute la durée choisie.';
+ if(now>=limit || end>=limit){
+  const date=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',dateStyle:'short',timeStyle:'short'}).format(limit);
+  return (now>=limit?'Tarifs en attente de vérification.':'La grille ne couvre pas toute la durée choisie.')+
+   ' Prix masqués pour les séjours se terminant à partir du '+date+' (heure de Paris).';
+ }
  return '';
 }
 export function nextTariffCheck(city,now){

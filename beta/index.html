@@ -2,7 +2,7 @@
 <html lang="fr" data-packed="true">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-ptID4pkYFto2SiXWUI28qacyuOG3ggqitt3haaM2CJzNeO545pNfAMUVulvrnUEl' 'sha384-DKRhqMvdss9Wugw31+/PffGQPKHhGMJlB0i8pJts10+N/7sWn2WnQhA7p90ucGml'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-BrYev3ZeDuqgiBuXD0vcXy70/2WBZ8OGB/kFrhVHebeHEReQEJsmrHIRRy9/3Ild'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-ptID4pkYFto2SiXWUI28qacyuOG3ggqitt3haaM2CJzNeO545pNfAMUVulvrnUEl' 'sha384-Us2k7GtFOO+MtejBDMkyha1KBCszINeIgArtPgD3n9xZC2Zavy12m1aBrNexs+Rw'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-BrYev3ZeDuqgiBuXD0vcXy70/2WBZ8OGB/kFrhVHebeHEReQEJsmrHIRRy9/3Ild'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -37,8 +37,8 @@ if(navigator.onLine && !document.documentElement.hasAttribute('data-offline') &&
 <link rel="preload" as="script" href="./static-data.js" integrity="sha384-q4kqLvLdQMJtd/WlBOHyrWk6FTcUqbsrBvkRdIVhGKpwhU/77YkkXNJAjEMLF77u">
 <link rel="preload" as="script" href="./offline-map.js" integrity="sha384-JSNKA/BLOmrcEHkxK3IIenOQfuVoZk1I8thXSqk3UiL+2QrE4gXKLSfoC3rz1MFp">
 <link rel="preload" as="script" href="./partage.js" integrity="sha384-V3xFVjTF5/jbH2IUaABsark0rcd7Otpq9SY/aTw+iP1psbhYCxT36MUdqK198H6y">
-<link rel="modulepreload" fetchpriority="low" href="./parklibre-live-start.mjs?v=231nantes">
-<link rel="modulepreload" fetchpriority="low" href="./parklibre-live-map.mjs?v=231nantes">
+<link rel="modulepreload" fetchpriority="low" href="./parklibre-live-start.mjs?v=237janvier">
+<link rel="modulepreload" fetchpriority="low" href="./parklibre-live-map.mjs?v=237janvier">
 <link rel="modulepreload" fetchpriority="low" href="./parklibre-live.mjs?v=216flux">
 <link rel="modulepreload" fetchpriority="low" href="./live-rates.mjs?v=101quick">
 <link rel="manifest" href="./app.webmanifest">
@@ -1665,6 +1665,7 @@ function updateFavoriteButton(favorite,item){
   favorite.textContent = saved ? '★ Favori enregistré' : '☆ Ajouter aux favoris';
   favorite.setAttribute('aria-pressed',String(saved));
  }
+let sheetCostTimer;
 function parkingDetails(item,origin,quote){
  sheetQuote=quote;
  sheetOrigin=origin || (sheet.open && selectedParking?.id===item.id ? sheetOrigin : map.getCenter());
@@ -1864,6 +1865,18 @@ function parkingDetails(item,origin,quote){
  cost.textContent=quote && (quote.price==null || quote.price!==amount)
   ? label+' · Tarif à vérifier'
   : amount!==null ? label+' · '+euros.format(amount) : tariffLabel(item);
+ clearTimeout(sheetCostTimer);
+ const priceEnd=Date.parse(item.tariffExpiry);
+ if(amount!==null && Number.isFinite(priceEnd)){
+  const checkCost=()=>{
+   const now=Date.now();
+   const remaining=priceEnd-(quote?.end??(now+minutes*60000));
+   if(quote?.end && remaining>0)return;
+   if(remaining<=0)cost.textContent=label+' · Tarif non vérifié pour toute la durée';
+   else sheetCostTimer=setTimeout(checkCost,Math.min(2147483647,remaining));
+  };
+  checkCost();
+ }
  availability.textContent='Places libres · inconnues';
  if(closureNotice(item)){
   summaryBox.classList.add('blocked');
@@ -1957,7 +1970,7 @@ function parkingDetails(item,origin,quote){
 }
 
 sheet.addEventListener('click',event=>{if(event.target === sheet) sheet.close();});
-sheet.addEventListener('close',()=>{selectedParking = undefined;sheetQuote=undefined;});
+sheet.addEventListener('close',()=>{clearTimeout(sheetCostTimer);selectedParking = undefined;sheetQuote=undefined;});
 
 function updateSheetDistance(){
  if(selectedParking && sheet.open) byId('sheet-distance').textContent = distanceLabel(selectedParking,sheetOrigin)+' · '+originLabel();
@@ -5502,6 +5515,6 @@ if('serviceWorker' in navigator && !loadedFromOfflineShell){
 }
 
 </script>
-<script type="module" src="./parklibre-live-start.mjs?v=231nantes"></script>
+<script type="module" src="./parklibre-live-start.mjs?v=237janvier"></script>
 </body>
 </html>
