@@ -1,6 +1,6 @@
 # ParkLibre · Bordeaux et les huit secteurs à confirmer
 
-**27 décembre 2026 · Deux secteurs sur dix ont désormais des prix de janvier vérifiés pour une partie de leurs parkings.** Nantes est couvert pour neuf parkings de nuit. Bordeaux est couvert pour sept parkings METPARK dans le comparateur en direct.
+**27 décembre 2026 · Deux secteurs sur dix ont désormais des prix de janvier vérifiés pour une partie de leurs parkings.** Mise à jour du 28 décembre 2026 — Nantes couvre neuf parkings de jour et de nuit. Entre 8 h et 19 h, les neuf fiches indiquent 3,50 € pour 1 h, 5,80 € pour 2 h et 9 € pour 4 h. Au-delà, seules les durées publiées de 8 h et 9 h sont reprises. Bordeaux est couvert pour sept parkings METPARK dans le comparateur en direct.
 
 ## Bordeaux · Tarifs automobiles au 1er janvier
 

@@ -413,8 +413,10 @@ function verifiedUrl(p){
  return providers.get(p.id.split(':')[0])[1]+slug+(p.id.startsWith('Strasbourg:')?'/':'');
 }
 const sites=nightSites();
-// Neuf fiches Naolib du 27/12/2026. Vérification suivante au 1er février.
+// Neuf fiches Naolib du 28/12/2026. Vérification suivante au 1er février.
 // Montants en centimes par tranche exacte de dix minutes, sans arrondi de durée.
+// Aucune interpolation après 4 h.
+const januaryDay=[0,50,90,160,270,310,350,400,460,500,540,560,580,620,670,710,750,760,790,820,840,870,880,890,900];
 const januaryNight=[0,70,90,110,120,140,160,180,220,240,250,280,290,310,330,350,360,380,390];
 const januaryIds=new Set([4320,284,299,288,1043,134,677,1046,3652].map(id=>'naolib:'+id));
 export function nantesJanuary(site,minutes,stay,now=Date.now()){
@@ -423,6 +425,11 @@ export function nantesJanuary(site,minutes,stay,now=Date.now()){
     !Number.isInteger(minutes)||minutes<=0||minutes%10||stay.end-stay.start!==minutes*60000)return null;
  // En janvier, Paris reste à UTC+1 durant tout le mois.
  const start=((stay.start-januaryStart)/60000)%1440;
+ if(start>=8*60&&start+minutes<=19*60){
+  if(minutes===480)return 13.20;
+  if(minutes===540)return 14;
+  return minutes<=240?januaryDay[minutes/10]/100:null;
+ }
  if(start<19*60&&start+minutes>8*60||start+minutes>32*60)return null;
  return januaryNight[Math.min(minutes/10,18)]/100;
 }
@@ -1097,7 +1104,7 @@ export function attachLive(map,L,base){
    source.href=effia;source.target='_blank';source.rel='noopener noreferrer';
    table.append(source);facts.append(table);
   }else{
-   facts.textContent=(price===null?'Tarif non vérifié':euros.format(price)+' · nuit Naolib · '+duration.selectedOptions[0].text+' dès '+arrival)+'\nHoraires non vérifiés';
+   facts.textContent=(price===null?'Tarif non vérifié':euros.format(price)+' · estimation Naolib · '+duration.selectedOptions[0].text+' dès '+arrival)+'\nHoraires non vérifiés';
   }
   const vehicle=liveVehicle(p);
   if(vehicle){
@@ -1396,7 +1403,7 @@ export function attachLive(map,L,base){
   function comparisonContext(entry){
    const {route,d,price,p}=entry;
    const distance=route?displayDistance(route.distance)+' à pied':displayDistance(d)+' à vol d’oiseau';
-   return distance+(price===null?'':' · '+duration.selectedOptions[0].text+(['Orléans','Fleury-les-Aubrais'].includes(city.value)?' · Orléans Gestion':city.value==='La Rochelle'?' · simulation municipale':['Grenoble','La Rochelle'].includes(city.value)?(price===0?' · offre de décembre':' · estimation SMMAG'):city.value==='Lyon'?' · estimation LPA':city.value==='Poitiers'?' · Grand Poitiers 2025':['Marseille','Lille'].includes(city.value)?' · estimation EFFIA':city.value==='Strasbourg'?' · estimation Parcus':city.value==='Bordeaux'?' · estimation METPARK dès '+arrival:' · nuit Naolib'))+(entry===winner&&compromise?'':' · '+age(p.time));
+   return distance+(price===null?'':' · '+duration.selectedOptions[0].text+(['Orléans','Fleury-les-Aubrais'].includes(city.value)?' · Orléans Gestion':city.value==='La Rochelle'?' · simulation municipale':['Grenoble','La Rochelle'].includes(city.value)?(price===0?' · offre de décembre':' · estimation SMMAG'):city.value==='Lyon'?' · estimation LPA':city.value==='Poitiers'?' · Grand Poitiers 2025':['Marseille','Lille'].includes(city.value)?' · estimation EFFIA':city.value==='Strasbourg'?' · estimation Parcus':city.value==='Bordeaux'?' · estimation METPARK dès '+arrival:' · estimation Naolib'))+(entry===winner&&compromise?'':' · '+age(p.time));
   }
   if(compact&&available.length){
    const choices=entries.filter(a=>a.p.status==='available');
@@ -1438,7 +1445,7 @@ export function attachLive(map,L,base){
    }else{
     button.append(p.name,element('span',' · '+label(p)),
      element('small',displayDistance(d)+' · '+walk(d)+(city.value==='Rennes Citédia'?' · Lot publié · ':' · ')+(afterPublication(p)?'Heure incohérente':age(p.time))),
-     element('small',(operator(p)||isBassins(p))&&Date.now()>=priceCutoff()?expiryNotice:operator(p)?'Tarifs METPARK sur la fiche':isBassins(p)?'Grille EFFIA sur la fiche':price===null?'Tarif non vérifié':euros.format(price)+(city.value==='Rennes Citédia'?' · estimation C-Park':['Orléans','Fleury-les-Aubrais'].includes(city.value)?' · Orléans Gestion':city.value==='La Rochelle'?' · simulation municipale':['Grenoble','La Rochelle'].includes(city.value)?(price===0?' · offre de décembre':' · estimation SMMAG'):city.value==='Lyon'?' · estimation LPA':city.value==='Poitiers'?' · Grand Poitiers 2025':['Marseille','Lille'].includes(city.value)?' · estimation EFFIA':city.value==='Strasbourg'?' · estimation Parcus':city.value==='Bordeaux'?' · estimation METPARK':' · nuit Naolib')));
+     element('small',(operator(p)||isBassins(p))&&Date.now()>=priceCutoff()?expiryNotice:operator(p)?'Tarifs METPARK sur la fiche':isBassins(p)?'Grille EFFIA sur la fiche':price===null?'Tarif non vérifié':euros.format(price)+(city.value==='Rennes Citédia'?' · estimation C-Park':['Orléans','Fleury-les-Aubrais'].includes(city.value)?' · Orléans Gestion':city.value==='La Rochelle'?' · simulation municipale':['Grenoble','La Rochelle'].includes(city.value)?(price===0?' · offre de décembre':' · estimation SMMAG'):city.value==='Lyon'?' · estimation LPA':city.value==='Poitiers'?' · Grand Poitiers 2025':['Marseille','Lille'].includes(city.value)?' · estimation EFFIA':city.value==='Strasbourg'?' · estimation Parcus':city.value==='Bordeaux'?' · estimation METPARK':' · estimation Naolib')));
    }
    if(canPlanRoute(p))button.append(element('small','Itinéraire sur la fiche'));
    const differences=liveDifferences(entry,winner);

@@ -3,14 +3,14 @@ const {chromium,webkit}=require('playwright');
 async function run(engine){
  const browser=await engine.launch(engine===chromium?{executablePath:'/usr/bin/chromium'}:{executablePath:process.env.WEBKIT_PATH});
  try{
-  for(const [date,expected] of [['2026-12-29','2,80'],['2027-01-05','2,90']]){
+  for(const [date,expected,hour=19] of [['2026-12-29','2,80'],['2027-01-05','2,90'],['2027-01-05','5,80',10]]){
    const page=await browser.newPage({viewport:{width:320,height:568},hasTouch:true,isMobile:true,serviceWorkers:'block'});
    page.setDefaultTimeout(7000);
-   await page.clock.setFixedTime(new Date(date+'T19:00:00Z'));
+   await page.clock.setFixedTime(new Date(date+'T'+hour+':00:00Z'));
    await page.route(/^https:/,route=>{
     const url=route.request().url();
     if(!url.includes('data.nantesmetropole.fr'))return route.abort();
-    const results=url.includes('parcs-relais')?[]:[{grp_identifiant:1,grp_nom:'Feydeau',grp_statut:5,grp_disponible:12,grp_complet:2,grp_exploitation:200,grp_horodatage:date+'T18:59:00Z',location:{lat:47.214075295,lon:-1.552558781}}];
+    const results=url.includes('parcs-relais')?[]:[{grp_identifiant:1,grp_nom:'Feydeau',grp_statut:5,grp_disponible:12,grp_complet:2,grp_exploitation:200,grp_horodatage:new Date(Date.parse(date+'T'+hour+':00:00Z')-60000).toISOString(),location:{lat:47.214075295,lon:-1.552558781}}];
     return route.fulfill({json:{results}});
    });
    await page.goto(process.env.BASE,{waitUntil:'domcontentloaded'});

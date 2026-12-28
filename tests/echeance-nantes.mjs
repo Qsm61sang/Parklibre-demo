@@ -27,6 +27,10 @@ const check=(site,day,time,n,price)=>{
 for(const site of sites){
  for(const [i,c] of [70,90,110,120,140,160,180,220,240,250,280,290,310,330,350,360,380,390].entries())
   check(site,'2027-01-04','19:00',(i+1)*10,c/100);
+ for(const [minutes,price] of [[10,0.5],[60,3.5],[120,5.8],[180,7.9],[240,9],[250,null],[480,13.2],[540,14],[550,null]])
+  check(site,'2027-01-04','08:00',minutes,price);
+ check(site,'2027-01-04','18:00',60,3.5);
+ check(site,'2027-01-01','10:00',60,null);
  check(site,'2027-01-04','23:00',240,3.90);
  check(site,'2027-01-04','07:00',60,1.60);
  check(site,'2027-01-04','07:01',60,null);
