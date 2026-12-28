@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
-<title>Avis · ParkLibre</title>
+<title>Bilan · ParkLibre</title>
 <meta name="theme-color" content="#101827">
 <style>
 :root{color-scheme:dark}
@@ -31,17 +31,23 @@ th:first-child{text-align:left}td,th{padding:7px 1px;border-bottom:1px solid #29
 caption{padding:8px 0;color:#c0cddd}
 footer{margin-top:16px}strong{line-height:1.2}
 @media(max-width:370px){section,form{padding:14px}table{font-size:13px}}
+#usage{margin:16px 0 24px}
+#usage dl{margin:0}
+#usage dt{float:left;clear:left}
+#usage dd{text-align:right;font-size:20px;font-weight:700;color:#8ef3cb;margin:0 0 8px}
+#usage p{font-size:14px}
+h2{font-size:18px;margin:12px 0}
 </style>
 <main>
 <header>ParkLibre <small>Accès privé</small></header>
-<h1>Avis des visiteurs</h1>
-<p>Votes reçus sur 7 ou 30 jours</p>
+<h1>Activité et avis</h1>
+<p>Bilan privé sur 7 ou 30 jours</p>
 <form><label>Code privé du tableau de bord<input type="password" required autocomplete="current-password" maxlength="512"></label>
 <button>Voir les résultats</button></form>
 <p role="status" id="msg"></p>
 <section hidden>
 <nav aria-label="Période"><button aria-pressed="false">7 jours</button><button aria-pressed="true">30 jours</button></nav>
-<small id="range"></small><strong aria-live="polite"></strong><p>ParkLibre t’a aidé à trouver une place ?</p>
+<small id="range"></small><div id="usage"></div><h2>Avis des visiteurs</h2><strong aria-live="polite"></strong><p>ParkLibre t’a aidé à trouver une place ?</p>
 <article></article>
 <details><summary>Évolution par jour</summary>
 <table><caption>Votes par jour · UTC</caption>
@@ -49,4 +55,4 @@ footer{margin-top:16px}strong{line-height:1.2}
 </details><button type="button">Masquer les résultats</button></section>
 <footer>Les résultats se masquent après 5 minutes d’inactivité. Une personne peut voter plusieurs fois. Les nouveaux votes peuvent prendre un peu de temps à apparaître.</footer>
 </main>
-<script src="/bilan.js?v=5"></script></html>
+<script src="/bilan.js?v=6"></script></html>

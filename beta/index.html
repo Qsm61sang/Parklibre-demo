@@ -2,7 +2,7 @@
 <html lang="fr" data-packed="true">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-ptID4pkYFto2SiXWUI28qacyuOG3ggqitt3haaM2CJzNeO545pNfAMUVulvrnUEl' 'sha384-/yk/FsyeimXJD1ovP5dv5jz2fatSOk6+4bRFl/ekUv99qh17cZTjOR22Vkibst1L'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-BrYev3ZeDuqgiBuXD0vcXy70/2WBZ8OGB/kFrhVHebeHEReQEJsmrHIRRy9/3Ild'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha384-ptID4pkYFto2SiXWUI28qacyuOG3ggqitt3haaM2CJzNeO545pNfAMUVulvrnUEl' 'sha384-Us2k7GtFOO+MtejBDMkyha1KBCszINeIgArtPgD3n9xZC2Zavy12m1aBrNexs+Rw'; script-src-attr 'none'; worker-src 'self'; style-src 'self' 'sha384-BrYev3ZeDuqgiBuXD0vcXy70/2WBZ8OGB/kFrhVHebeHEReQEJsmrHIRRy9/3Ild'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://data.orleans-metropole.fr https://data.grandpoitiers.fr https://data.mobilites-m.fr https://data.lillemetropole.fr https://data.ampmetropole.fr https://download.data.grandlyon.com https://data.rennesmetropole.fr https://data.strasbourg.eu https://data.nantesmetropole.fr https://datahub.bordeaux-metropole.fr https://opendata.paris.fr https://data.geopf.fr https://ovp.dresel.systems https://overpass.private.coffee https://overpass-api.de">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -33,12 +33,12 @@ if(navigator.onLine && !document.documentElement.hasAttribute('data-offline') &&
 <link rel="preload" as="script" href="./vendor/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH">
 <link rel="preload" as="script" href="./vendor/leaflet.markercluster.js" integrity="sha384-eXVCORTRlv4FUUgS/xmOyr66XBVraen8ATNLMESp92FKXLAMiKkerixTiBvXriZr">
 <link rel="preload" as="script" href="./parking-model.js" integrity="sha384-dEPF5RXqbJ9O7PJlV1WzzaPvc5GYLPb9vQ3SWU8T4bBEByPIszW/iOmyKH98Aaxk">
-<link rel="preload" as="script" href="./data-policy.js" integrity="sha384-yE1Bz86T36o76Ey+HcXi3lBHe2MpTbJLFmEKafiDRTMr3P9GaxCY4/CspoTcchvm">
+<link rel="preload" as="script" href="./data-policy.js" integrity="sha384-3bgfYZpklNjqSLP3oapaPWwE+1vJrg4XcAAqrsRJ7WpA38x2WBJ6vPgj6aEbezlm">
 <link rel="preload" as="script" href="./static-data.js" integrity="sha384-q4kqLvLdQMJtd/WlBOHyrWk6FTcUqbsrBvkRdIVhGKpwhU/77YkkXNJAjEMLF77u">
 <link rel="preload" as="script" href="./offline-map.js" integrity="sha384-JSNKA/BLOmrcEHkxK3IIenOQfuVoZk1I8thXSqk3UiL+2QrE4gXKLSfoC3rz1MFp">
 <link rel="preload" as="script" href="./partage.js" integrity="sha384-V3xFVjTF5/jbH2IUaABsark0rcd7Otpq9SY/aTw+iP1psbhYCxT36MUdqK198H6y">
-<link rel="modulepreload" fetchpriority="low" href="./parklibre-live-start.mjs?v=231nantes">
-<link rel="modulepreload" fetchpriority="low" href="./parklibre-live-map.mjs?v=231nantes">
+<link rel="modulepreload" fetchpriority="low" href="./parklibre-live-start.mjs?v=237janvier">
+<link rel="modulepreload" fetchpriority="low" href="./parklibre-live-map.mjs?v=237janvier">
 <link rel="modulepreload" fetchpriority="low" href="./parklibre-live.mjs?v=216flux">
 <link rel="modulepreload" fetchpriority="low" href="./live-rates.mjs?v=101quick">
 <link rel="manifest" href="./app.webmanifest">
@@ -745,7 +745,15 @@ body:has(.live-on,.view-panel:not([hidden])) #start-here{display:none}
    </form>
    <p role="status" id="feedback-status" class="status-line"></p>
   </details>
+  <div id="usage-choice" hidden>
+   <h3>Statistiques facultatives</h3>
+   <label><input id="usage-opt" type="checkbox" autocomplete="off"> Participer pour cette page</label>
+   <p>En cochant, tu ajoutes une visite. Ensuite, chaque adresse ou parking sélectionné dans la recherche et chaque demande d’itinéraire vers Plans, Google Maps ou IGN ajoute un comptage. ParkLibre conserve uniquement le jour UTC, le type d’action et le total. Les compteurs ne contiennent ni adresse IP, ni identifiant de visiteur, ni recherche saisie, ni coordonnées GPS.</p>
+   <p>La purge quotidienne garde les 30 derniers jours, aujourd’hui compris. En cas de panne, les anciens totaux peuvent subsister jusqu’à la prochaine purge réussie. Cloudflare D1 permet aussi de restaurer un état antérieur de la base sur 7 ou 30 jours selon le forfait.</p>
+   <p>Décoche pour arrêter les prochains envois. Les totaux déjà enregistrés restent agrégés. Le choix est réinitialisé au rechargement.</p>
+  </div>
   <h3>Confidentialité</h3>
+  <p class="muted">Cloudflare héberge ParkLibre et traite ton adresse IP pour transmettre les pages. Certains journaux techniques peuvent conserver cette adresse. ParkLibre ne connaît pas la durée exacte pour ce site. Ouvrir les réglages peut déclencher une vérification de disponibilité des statistiques, sans ajouter de visite.</p>
   <p class="muted">Pour suggérer des adresses et des lieux, ParkLibre envoie la saisie à l’IGN après une pause dès trois caractères, ou à la validation. Effacer l’historique supprime aussi la saisie et les suggestions temporaires dans cet onglet. La destination active reste sur la carte. Les favoris restent dans ce navigateur. Seul un appui sur l’étoile enregistre le nom et les coordonnées d’une destination dans les favoris. Tu peux la retirer dans Favoris. L’historique est désactivé par défaut et peut être activé ici. La position GPS précise reste en mémoire pendant la session, sauf enregistrement volontaire dans Ma voiture. Le calcul facultatif du retour à pied avec l’IGN transmet la position mesurée et le point de stationnement à l’IGN. Efface ce point séparément dans Ma voiture. Oublier le GPS conserve les secteurs consultés. Les fournisseurs de cartes et Overpass peuvent déduire la zone affichée. Le chargement de la carte utilise un secteur arrondi. Les copies de secteurs et le plan IGN sont utilisables 24 h. ParkLibre retire les copies expirées à la lecture. Les fichiers publics de récupération peuvent rester plus longtemps et indiquer les zones consultées. ParkLibre en conserve jusqu’à 160 après nettoyage.</p>
   <label><input id="remember-history" type="checkbox"> Enregistrer mes prochaines recherches</label>
   <div class="results"><button id="clear-history">Effacer l’historique</button><button id="forget-gps">Oublier ma position GPS</button></div>
@@ -953,7 +961,7 @@ body:has(.live-on,.view-panel:not([hidden])) #start-here{display:none}
 <script src="./vendor/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH"></script>
 <script src="./vendor/leaflet.markercluster.js" integrity="sha384-eXVCORTRlv4FUUgS/xmOyr66XBVraen8ATNLMESp92FKXLAMiKkerixTiBvXriZr"></script>
 <script src="./parking-model.js" integrity="sha384-dEPF5RXqbJ9O7PJlV1WzzaPvc5GYLPb9vQ3SWU8T4bBEByPIszW/iOmyKH98Aaxk"></script>
-<script src="./data-policy.js" integrity="sha384-yE1Bz86T36o76Ey+HcXi3lBHe2MpTbJLFmEKafiDRTMr3P9GaxCY4/CspoTcchvm"></script>
+<script src="./data-policy.js" integrity="sha384-3bgfYZpklNjqSLP3oapaPWwE+1vJrg4XcAAqrsRJ7WpA38x2WBJ6vPgj6aEbezlm"></script>
 <script src="./static-data.js" integrity="sha384-q4kqLvLdQMJtd/WlBOHyrWk6FTcUqbsrBvkRdIVhGKpwhU/77YkkXNJAjEMLF77u"></script>
 <script src="./offline-map.js" integrity="sha384-JSNKA/BLOmrcEHkxK3IIenOQfuVoZk1I8thXSqk3UiL+2QrE4gXKLSfoC3rz1MFp"></script>
 <script>
@@ -1118,6 +1126,7 @@ function displayDistance(distance){
 
 // Both endpoints come from the explicitly requested walking task.
 async function footRoute(coords,target,signal){
+ countUsage('route');
    const point=([lat,lon])=>Number(lon.toFixed(5))+','+Number(lat.toFixed(5));
    const query=new URLSearchParams({resource:'bdtopo-osrm',start:point(coords),end:point(target.coords),
     profile:'pedestrian',optimization:'shortest',distanceUnit:'meter',timeUnit:'second'});
@@ -1260,6 +1269,37 @@ function routeLinks(coords){
 }
 
 const byId = id => document.getElementById(id);
+const usageOpt=byId('usage-opt');
+let participating=false,visitCounted=false;
+const optOut=()=>navigator.globalPrivacyControl===true||navigator.doNotTrack==='1'||window.doNotTrack==='1';
+function stopUsage(){
+ participating=false;
+ usageOpt.checked=false;
+}
+stopUsage();
+window.addEventListener('pageshow',stopUsage);
+window.addEventListener('pagehide',stopUsage);
+async function offerUsage(){
+ if(optOut()||!byId('usage-choice').hidden||!navigator.onLine)return;
+ try{
+  // Health check only. No event or stored preference is sent.
+  const response=await fetch('/usage',{credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer'});
+  if(response.status===204&&!optOut())byId('usage-choice').hidden=false;
+ }catch{}
+}
+function countUsage(metric){
+ if(!participating||optOut()||!navigator.onLine)return;
+ fetch('/usage',{method:'POST',headers:{'X-ParkLibre-Usage':metric},credentials:'omit',
+  cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',keepalive:true}).catch(()=>{});
+}
+usageOpt.onchange=()=>{
+ participating=usageOpt.checked&&!byId('usage-choice').hidden&&!optOut();
+ if(participating&&!visitCounted){visitCounted=true;countUsage('visit')}
+};
+document.addEventListener('click',event=>{
+ const link=event.target.closest?.('a[href]');
+ if(link&&(link.hostname==='maps.apple.com'||(link.hostname==='www.google.com'&&link.pathname.startsWith('/maps/dir/'))))countUsage('route');
+});
 const sheet = byId('parking-sheet');
 let selectedParking;
 let gpsCoords, gpsAccuracy;
@@ -1625,6 +1665,7 @@ function updateFavoriteButton(favorite,item){
   favorite.textContent = saved ? '★ Favori enregistré' : '☆ Ajouter aux favoris';
   favorite.setAttribute('aria-pressed',String(saved));
  }
+let sheetCostTimer;
 function parkingDetails(item,origin,quote){
  sheetQuote=quote;
  sheetOrigin=origin || (sheet.open && selectedParking?.id===item.id ? sheetOrigin : map.getCenter());
@@ -1824,6 +1865,18 @@ function parkingDetails(item,origin,quote){
  cost.textContent=quote && (quote.price==null || quote.price!==amount)
   ? label+' · Tarif à vérifier'
   : amount!==null ? label+' · '+euros.format(amount) : tariffLabel(item);
+ clearTimeout(sheetCostTimer);
+ const priceEnd=Date.parse(item.tariffExpiry);
+ if(amount!==null && Number.isFinite(priceEnd)){
+  const checkCost=()=>{
+   const now=Date.now();
+   const remaining=priceEnd-(quote?.end??(now+minutes*60000));
+   if(quote?.end && remaining>0)return;
+   if(remaining<=0)cost.textContent=label+' · Tarif non vérifié pour toute la durée';
+   else sheetCostTimer=setTimeout(checkCost,Math.min(2147483647,remaining));
+  };
+  checkCost();
+ }
  availability.textContent='Places libres · inconnues';
  if(closureNotice(item)){
   summaryBox.classList.add('blocked');
@@ -1917,7 +1970,7 @@ function parkingDetails(item,origin,quote){
 }
 
 sheet.addEventListener('click',event=>{if(event.target === sheet) sheet.close();});
-sheet.addEventListener('close',()=>{selectedParking = undefined;sheetQuote=undefined;});
+sheet.addEventListener('close',()=>{clearTimeout(sheetCostTimer);selectedParking = undefined;sheetQuote=undefined;});
 
 function updateSheetDistance(){
  if(selectedParking && sheet.open) byId('sheet-distance').textContent = distanceLabel(selectedParking,sheetOrigin)+' · '+originLabel();
@@ -2315,7 +2368,7 @@ async function cached(key,load,signal,lifetime = 300000){
  if(signal.aborted) throw signal.reason;
  cache.delete(key);
  if(cache.size >= 36) cache.delete(cache.keys().next().value);
- cache.set(key,{data,time:Date.now()});
+ cache.set(key,{data,time:Date.now(),lifetime});
  return data;
 }
 
@@ -3202,9 +3255,24 @@ byId('clear-map-data').onclick=async function(){
  }
 };
 
+// Reclaim expired references on navigation without a background timer.
+function releaseExpiredData(now){
+ for(const [key,entry] of cache){
+  if(now-entry.time>=entry.lifetime)cache.delete(key);
+ }
+ for(const pauses of [sourceRetryAt,overpassRetryAt]){
+  for(const [key,until] of pauses)if(until<=now)pauses.delete(key);
+ }
+ for(const [sector,entries] of lastValidAreas){
+  for(const [key,entry] of entries)if(entry.expiresAt<=now)entries.delete(key);
+  if(!entries.size)lastValidAreas.delete(sector);
+ }
+}
+
 async function loadCurrentArea(force = false){
  cancelSectorFrame();
  if(cleaningMap)return;
+ releaseExpiredData(Date.now());
  const sector = currentSector();
  if(activeLoad?.sector === sector && !areaAbort.signal.aborted && !offline && !force) return;
  areaAbort?.abort();
@@ -3339,14 +3407,12 @@ async function loadCurrentArea(force = false){
      if(savedIds ? !savedIds.has(item.id) : !(distance<=(lot?3500:900)))continue;
      if(lot)lots.push(item);
      else if(includeStreets && item.kind==='street'){
-      if(item.id.startsWith('paris-street:'))parisRows.push({item,distance});
+      if(item.id.startsWith('paris-street:'))PARKLIBRE_DATA.keepClosestStreet(parisRows,item,distance);
       else otherStreets.push(item);
      }
     }
-    // Sort on the distance already computed for the radius check.
-    const closest=parisRows.sort((a,b)=>a.distance-b.distance).slice(0,100);
     lastSelection={entry,fresh,lat:actual.lat,lng:actual.lng,lots,
-     roads:[...closest.map(r=>r.item),...otherStreets]};
+     roads:[...parisRows.map(r=>r.item),...otherStreets]};
    }
    const {lots,roads}=lastSelection;
    if(savedIds)lastSelection=undefined;
@@ -3550,6 +3616,7 @@ const views = ['search','favorites','settings','nearest','compare'];
 const navigation = document.querySelectorAll('[data-view]');
 
 function showView(view,focus = true){
+ if(view==='settings')offerUsage();
  if(activeView === 'search' && view !== 'search') cancelSearch();
  activeView = view;
  document.querySelector('.map-surface').inert = view !== 'map';
@@ -4530,14 +4597,14 @@ async function searchAddress(query,selectFirst,generation){
   const caution=places||matches.some(m=>m.postalOk&&m.numberOk)?'':
    matches.some(m=>m.postalOk)?'Numéro non confirmé. ':'Code postal non confirmé. ';
   if(selectFirst && entries.length===1&&!kind&&!caution){
-   selectAddress(entries[0]);
+   countUsage('search');selectAddress(entries[0]);
    return;
   }
   let shown=0;
   function showNext(){
    const start=shown;
    for(const entry of entries.slice(start,start+5)){
-    const suggestion=button(entry.label,()=>selectAddress(entry));
+    const suggestion=button(entry.label,()=>{countUsage('search');selectAddress(entry)});
     const hint=document.createElement('small');
     const type=({municipality:'Commune',street:'Rue',housenumber:'Adresse',locality:'Lieu-dit'})[entry.type]||'Adresse';
     hint.textContent=places?[({'gare voyageurs uniquement':'Gare voyageurs','gare voyageurs et fret':'Gare voyageurs et fret','divers commercial':'Commerce'})[entry.category]||entry.category||'Lieu',entry.postcode||(entry.department&&'Dép. '+entry.department)].filter(Boolean).join(' · '):[type,entry.postcode&&!entry.label.includes(entry.postcode)&&entry.postcode].filter(Boolean).join(' · ');
@@ -4806,6 +4873,7 @@ function localSuggestions(){
  announce('searchStatus',matches.length?'Disponibilité inconnue · '+originLabel():'Aucun parking trouvé dans la zone chargée.');
  for(const {item,d} of matches.slice(0,8)){
   const pick=button(item.name,()=>{
+   countUsage('search');
    showView('map',false);
    map.setView(item.coords,17,{animate:false});
    parkingDetails(item,origin);
@@ -5447,6 +5515,6 @@ if('serviceWorker' in navigator && !loadedFromOfflineShell){
 }
 
 </script>
-<script type="module" src="./parklibre-live-start.mjs?v=231nantes"></script>
+<script type="module" src="./parklibre-live-start.mjs?v=237janvier"></script>
 </body>
 </html>
