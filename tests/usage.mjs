@@ -12,6 +12,7 @@ const db={prepare(source){
  return {bind(...values){args=values;return this},first:()=>q.get(...args),
  all:()=>({results:q.all(...args)}),run:()=>({meta:q.run(...args)})};
 },batch:items=>items.map(q=>q.run())};
+assert(JSON.parse(readFileSync(new URL('../beta/_routes.json',import.meta.url))).include.includes('/usage'));
 const origin='https://example.org',secret=crypto.randomUUID();
 const env={ANALYTICS_DB:db,ANALYTICS_ENABLED:'yes',ANALYTICS_REVIEWED:'yes',ANALYTICS_NO_IP_RETENTION:'confirmed',ANALYTICS_ORIGIN:origin,
  AVIS_SECRET:secret,AVIS:{list:async()=>({list_complete:true,keys:[]})}};
