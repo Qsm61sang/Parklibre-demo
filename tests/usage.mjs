@@ -50,3 +50,17 @@ sql.exec('UPDATE analytics_purge SET completed=unixepoch()-91000');
 assert.equal((await probe()).status,503);
 sql.exec('DROP TABLE audience');
 assert.equal((await probe()).status,503);
+
+// Chaque garantie doit bloquer la collecte même si toutes les autres sont actives.
+for(const key of ['ANALYTICS_REVIEWED','ANALYTICS_NO_IP_RETENTION','ANALYTICS_ORIGIN']){
+ const settings={...env,ANALYTICS_ENABLED:'yes'};
+ delete settings[key];
+ let queried=false;
+ settings.ANALYTICS_DB={prepare(){queried=true;throw Error('unexpected query')}};
+ for(const method of ['GET','POST']){
+  const request=new Request(origin+'/usage',{method,headers:{Origin:origin,'X-ParkLibre-Usage':'visit'}});
+  assert.equal((await collect({request,env:settings})).status,404,key);
+ }
+ assert.equal(queried,false,key);
+}
+console.log('Blocage sans confirmation de confidentialité OK');
