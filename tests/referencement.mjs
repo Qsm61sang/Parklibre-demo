@@ -4,7 +4,7 @@ const read=file=>readFileSync(new URL('../beta/'+file,import.meta.url),'utf8');
 const site='https://parklibre-5rj.pages.dev/';
 assert(read('robots.txt').includes('Sitemap: '+site+'sitemap.xml'));
 const urls=[...read('sitemap.xml').matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>m[1]);
-assert.deepEqual(urls,[site,site+'decouvrir',site+'sources']);
+assert.deepEqual(urls,[site,site+'decouvrir',site+'sources',site+'nantes']);
 for(const url of urls){
  const html=read((url.slice(site.length)||'index')+'.html');
  assert(html.includes('rel="canonical" href="'+url+'"'));
